@@ -78,11 +78,19 @@ async function verifyCheckoutIdentity(dev, checkout, commits) {
 
 /** Run one selected, owned guest phase and retain verifiable admission and cleanup evidence. */
 export async function runInstallerQualificationPhase(spec) {
-  if (spec.inventory !== undefined) {
-    const { runExactInstallerQualificationPhase } = await import('./run-exact-installer-qualification.mjs');
-    return runExactInstallerQualificationPhase(spec, observeQualificationEnvironment);
+  if (spec.inventory === undefined) return runPhase(spec, false);
+  const { runRetainedQualificationPhase } = await import('./run-installer-qualification-cycle.mjs');
+  const { os, arch } = spec.inventory.target;
+  const key = createHash('sha256').update(await realpath(spec.evidenceRoot)).digest('hex');
+  const result = await runRetainedQualificationPhase({
+    root: spec.root, cycle: 'direct-' + key, target: os + '-' + arch,
+    phases: [{ id: 'native', kind: 'candidate', mode: spec.scenario.mode, surface: spec.scenario.surface, spec }],
+  }, 'native');
+  if (result.status === 'passed') return { code: 0 };
+  if (result.status === 'unavailable') {
+    return { code: 1, status: result.status, reason: result.reason, retained: result.closure === 'confirmed' };
   }
-  return runPhase(spec, false);
+  throw new Error(result.reason ?? 'Native installer qualification failed');
 }
 
 /** A controlled test phase has real target observations but cannot qualify release inputs. */
@@ -222,17 +230,11 @@ async function main() {
     if (hostSmoke) {
       const { runExactInstallerHostSmoke } = await import('./run-exact-installer-qualification.mjs');
       process.exitCode = (await runExactInstallerHostSmoke(config, observeQualificationEnvironment)).code;
-    } else if (config.inventory) {
-      const { runRetainedQualificationPhase } = await import('./run-installer-qualification-cycle.mjs');
-      const { os, arch } = config.inventory.target;
-      const key = createHash('sha256').update(await realpath(config.evidenceRoot)).digest('hex');
-      const result = await runRetainedQualificationPhase({
-        root: config.root, cycle: 'direct-' + key, target: os + '-' + arch,
-        phases: [{ id: 'native', kind: 'candidate', mode: config.scenario.mode, surface: config.scenario.surface, spec: config }],
-      }, 'native');
+    } else {
+      const result = await runInstallerQualificationPhase(config);
       if (result.reason) process.stderr.write(result.reason + '\n');
-      process.exitCode = result.status === 'passed' ? 0 : 1;
-    } else process.exitCode = (await runInstallerQualificationPhase(config)).code;
+      process.exitCode = result.code;
+    }
   } catch (error) {
     process.stderr.write(`${error.message}\n`);
     process.exitCode = 1;

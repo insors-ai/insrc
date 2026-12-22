@@ -10,12 +10,15 @@ import { test, type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../../out/installer/runtime-policy.js';
-import { serviceFact } from '../../out/installer/ollama-service-records.js';
+import { serviceAdmission, serviceFact } from '../../out/installer/ollama-service-records.js';
 import { canonicalJson, digest } from '../../out/installer/release-descriptor.js';
-import { dependencyAttemptPaths } from '../../out/installer/ollama-policy.js';
+import { createOllamaOffer, dependencyAttemptPaths, ollamaPolicySha256, ollamaPayloadRelativePath } from '../../out/installer/ollama-policy.js';
+import type { OllamaPolicy } from '../../out/installer/ollama-policy.js';
+import { resolveInstallationLocation } from '../../out/installer/location.js';
 import { buildJetBrainsQualificationDriver } from '../installer-exact-desktop.mjs';
 import { verifyFailedScenarioShutdown, verifyRawNativeEvidence } from '../installer-promotion-evidence.mjs';
 import { unavailableExactIdeMedia } from '../run-exact-installer-qualification.mjs';
+import { runInstallerQualificationPhase } from '../run-installer-qualification.mjs';
 import { createCandidateInventory } from '../installer-qualification-candidate.mjs';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
 import { captureQualificationWorkspace, retireQualificationWorkspace, snapshotQualificationOllama,
@@ -80,14 +83,14 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   sharedScratch = false, nested = false, mismatchedEnvironment = false, nextCandidate = false, nativeEvidence = true,
   incompleteConsumption = false, incompleteProbe = false, unboundLog = false, unclosedTransport = false, legacy = false,
   laterCandidateArtifact = '', launchFailure, uncertainOllama = false, reportScope, ollamaDirectory = false,
-  closedPreparation = false, installUpgrade = false }:
+  closedPreparation = false, installUpgrade = false, direct = false, ollamaService }:
   { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean | 'symlink' | 'chained';
     nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean; nativeEvidence?: boolean;
     incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean; unclosedTransport?: boolean; legacy?: boolean;
     laterCandidateArtifact?: 'artifact' | 'metadata'; launchFailure?: 'failed' | 'unavailable' | 'inconsistent';
     uncertainOllama?: boolean | 'orphan-lock'; reportScope?: string; ollamaDirectory?: boolean; closedPreparation?: boolean;
-    installUpgrade?: boolean } = {}) {
-  const { root, cycle, target, phases } = await fixture(t);
+    installUpgrade?: boolean; direct?: boolean; ollamaService?: 'worker-closed' | 'worker-lock-missing' | 'manager-not-started' } = {}) {
+  const { root, cycle: defaultCycle, target, phases } = await fixture(t);
   const status = launchFailure === 'inconsistent' ? 'failed' : launchFailure ?? 'passed';
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
   const phaseRoot = nested ? join(root, 'nested') : root;
@@ -96,6 +99,7 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   const home = kind === 'candidate' ? join(workspace, 'home') : workspace;
   const protectedHome = join(root, 'protected');
   const protectedInstallation = { home: protectedHome, endpoint: join(protectedHome, 'daemon.sock') };
+  const cycle = direct ? 'direct-' + digest(evidenceRoot) : defaultCycle;
   const journal = join(root, cycle, target);
   for (const path of [evidenceRoot, checkout, workspace, scratch, protectedHome, journal]) {
     await mkdir(path, { recursive: true });
@@ -133,8 +137,8 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   const spec = { root: phaseRoot, checkout, evidenceRoot, candidateRoot, scratchRoot, protectedInstallation, scenario,
     expectedEnvironment: mismatchedEnvironment ? { ...environment, virtualization: 'orbstack' } : environment,
     installation: { home, endpoint: join(home, 'daemon.sock') }, ...(kind === 'candidate' && { inventory }) };
-  const phase = { id: 'native', mode: scenario.mode, surface: scenario.surface, kind, spec };
-  const config = { root, cycle, target, phases: [phase, phases[1]!] };
+  const phase = { id: 'native', kind, mode: scenario.mode, surface: scenario.surface, spec };
+  const config = { root, cycle, target, phases: direct ? [phase] : [phase, phases[1]!] };
   const nextEvidence = join(root, 'next-evidence');
   if (nextCandidate) {
     await mkdir(nextEvidence);
@@ -193,24 +197,46 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     await writeFile(join(workspace, 'already-deleted'), 'disposable');
     await symlink(candidateRoot, join(workspace, 'candidate-link'));
     if (ollamaDirectory) await mkdir(join(home, 'deps', 'ollama'), { recursive: true, mode: 0o700 });
-    if (uncertainOllama || closedPreparation) {
+    if (uncertainOllama || closedPreparation || ollamaService) {
       const directories = [home, join(home, 'deps'), join(home, 'deps/ollama'), join(home, 'deps/ollama/.attempts'),
         join(home, 'deps/ollama/.attempts/install')];
       for (const directory of directories) await mkdir(directory, { mode: 0o700 });
       const nonce = 'a'.repeat(32);
-      if (closedPreparation) {
+      if (closedPreparation || ollamaService) {
+        const absence = { binary: 'missing', endpoint: 'refused', destination: 'absent', searchSha256: sentinel } as const;
         const identity = { schemaVersion: 1, installationId: 'qualification-' + admission.runId.slice(0, 8),
           operationId: 'install', attemptNonce: nonce, offerId: sentinel, policySha256: sentinel,
           payloadRelativePath: 'deps/ollama/1.0.0/' + platform.os + '-' + platform.arch + '/' + sentinel,
           ...dependencyAttemptPaths('install', nonce) };
+        const attempt = { schemaVersion: 1, identity, actor: 'in-process-preparation', externalActors: 0, absence } as const;
+        const journals: Record<string, unknown> = { '.json': attempt };
+        if (ollamaService) {
+          const policy: OllamaPolicy = {
+            schemaVersion: 1, target: platform, version: '1.0.0',
+            asset: { url: 'https://github.com/ollama/ollama/releases/download/v1.0.0/ollama.zip',
+              sha256: sentinel, bytes: 100, format: 'zip' },
+            limits: { expandedBytes: 1000, fileBytes: 500, files: 8, windowBytes: 1024 },
+            layout: { executable: 'bin/ollama', requiredFiles: ['bin/ollama'], aliases: [] },
+            endpoint: 'http://127.0.0.1:11434', modelsRelativePath: 'deps/ollama/data/models',
+            logsRelativePath: 'deps/ollama/logs/server', start: true,
+          };
+          policy.qualification = { policySha256: ollamaPolicySha256(policy), native: true, evidence: 'fixture.json',
+            checks: { version: true, readiness: true, reuse: true, decline: true, userOnly: true } };
+          const location = resolveInstallationLocation(identity.installationId, { home });
+          const offer = createOllamaOffer(location, policy, absence)!;
+          Object.assign(identity, { offerId: offer.id, policySha256: offer.policySha256, payloadRelativePath: ollamaPayloadRelativePath(policy) });
+          const service = serviceAdmission(attempt, sentinel, 'b'.repeat(64));
+          journals['.service.json'] = service;
+          journals['.service-input.json'] = { schemaVersion: 1, location, policy, attempt, admission: service };
+          const suffix = ollamaService === 'manager-not-started' ? '.service-result.json' : '.service-exit.json';
+          journals[suffix] = serviceFact(service, 'not-started');
+          if (ollamaService === 'worker-closed') await writeFile(join(directories.at(-1)!, nonce + '.service.lock'), '', { mode: 0o600 });
+        }
         const binding = { schemaVersion: 1, identitySha256: digest(canonicalJson(identity)) };
-        const journals = {
-          '.json': { schemaVersion: 1, identity, actor: 'in-process-preparation', externalActors: 0,
-            absence: { binary: 'missing', endpoint: 'refused', destination: 'absent', searchSha256: sentinel } },
-          '.closed.json': { ...binding, closed: true, outcome: 'cancelled' },
-          '.cleanup.json': { ...binding, purpose: 'private-stage-disposal' },
-          '.disposed.json': { ...binding, closed: true, stageRemoved: true },
-        };
+        journals['.closed.json'] = { ...binding, closed: true,
+          ...(ollamaService ? { outcome: 'prepared', inventorySha256: sentinel } : { outcome: 'cancelled' }) };
+        journals['.cleanup.json'] = { ...binding, purpose: 'private-stage-disposal' };
+        journals['.disposed.json'] = { ...binding, closed: true, stageRemoved: true };
         for (const [suffix, value] of Object.entries(journals)) {
           await writeFile(join(directories.at(-1)!, nonce + suffix), canonicalJson(value), { mode: 0o600 });
         }
@@ -459,6 +485,14 @@ test('the direct native CLI remains eligible for retry after a preflight rejecti
   await assert.rejects(stat(outcome), { code: 'ENOENT' });
 });
 
+test('the standalone native API retires and replays a completed phase through the retained cycle', native, async t => {
+  const fx = await completedWorkspace(t, { direct: true });
+  const { spec } = fx.config.phases[0]!;
+  assert.deepEqual(await runInstallerQualificationPhase(spec), { code: 0 });
+  await assertWorkspaceRetired(fx.workspace);
+  assert.deepEqual(await runInstallerQualificationPhase(spec), { code: 0 });
+});
+
 test('replay and later phase admission reject outcome status that conflicts with the exact receipt', native, async t => {
   const fx = await completedWorkspace(t);
   for (const forged of [{ status: 'failed' }, { closure: 'not-run', status: 'unavailable', phaseEvidence: undefined }]) {
@@ -522,6 +556,20 @@ test('replay retains finite Ollama preparation and disposal proof without a serv
   assert.equal(stored.attempts[0].preparation.closure.outcome, 'cancelled');
   assert.equal(stored.attempts[0].preparation.disposed.stageRemoved, true);
   assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
+});
+
+test('Ollama worker exit needs a released worker lock even when the binary never started', native, async t => {
+  const unsafe = await completedWorkspace(t, { ollamaService: 'worker-lock-missing' });
+  await assert.rejects(runRetainedQualificationPhase(unsafe.config, 'native'), error =>
+    error instanceof Error && error.cause instanceof Error && /no closed worker lock evidence/.test(error.cause.message));
+  assert.equal(await readFile(join(unsafe.workspace, 'generated'), 'utf8'), 'disposable');
+
+  for (const ollamaService of ['worker-closed', 'manager-not-started'] as const) {
+    const fx = await completedWorkspace(t, { ollamaService });
+    assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
+    await assertWorkspaceRetired(fx.workspace);
+    assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
+  }
 });
 
 test('a passed upgrade cannot retire with a contradictory never-opened broker', native, async t => {

@@ -8,7 +8,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { describeQualificationEvidence, verifyPhaseClosure } from './installer-qualification-evidence.mjs';
 import { canonicalQualificationPath } from './installer-qualification-preflight.mjs';
 import { qualificationRetirementMarker, recordQualificationRetirement, retireQualificationWorkspace, snapshotQualificationOllama } from './installer-qualification-workspace.mjs';
-import { runInstallerFixturePhase, runInstallerQualificationPhase } from './run-installer-qualification.mjs';
+import { observeQualificationEnvironment, runInstallerFixturePhase, runInstallerQualificationPhase } from './run-installer-qualification.mjs';
 import { actorsClosed } from './test-harness/process.mjs';
 
 const id = /^[a-z0-9][a-z0-9-]{0,95}$/;
@@ -354,7 +354,11 @@ async function verifyOllamaAttemptProof(location, { preparation, service }) {
     throw new Error('Qualification Ollama service admission changed');
   }
   if (service.facts.diagnostic) parseServiceDiagnostic(service.admission, service.facts.diagnostic);
-  return verifyQualificationOllamaFacts(service.admission, service.facts);
+  if (service.facts.exit && (!service.workerLock || !/^\d+$/.test(service.workerLock.device)
+    || !/^\d+$/.test(service.workerLock.inode))) {
+    throw new Error('Qualification Ollama service has no closed worker lock evidence');
+  }
+  await verifyQualificationOllamaFacts(service.admission, service.facts);
 }
 
 async function inspectOllamaExits(location) {
@@ -372,6 +376,7 @@ async function inspectOllamaExits(location) {
     try {
       if (!isDeepStrictEqual(dependencyLockIdentity(file), identity)) throw new Error('Qualification Ollama lock changed');
     } finally { binding.close(held); }
+    return identity;
   }
   const attempts = await closedOllamaAttempts(location);
   const attemptRoot = dependencyPath(location, 'deps/ollama/.attempts');
@@ -423,11 +428,9 @@ async function inspectOllamaExits(location) {
       const fact = service[key];
       if (await lstat(fact).catch(error => { if (error.code !== 'ENOENT') throw error; })) serviceFacts[key] = await readRecord(fact);
     }
-    proof.service = { frame, admission, facts: serviceFacts };
-    const state = await verifyOllamaAttemptProof(location, proof);
     const lock = await lstat(service.lock).catch(error => { if (error.code !== 'ENOENT') throw error; });
-    if (lock) verifyUnlocked(service.lock);
-    else if (state === 'closed') throw new Error('Qualification Ollama service has no closed worker lock evidence');
+    proof.service = { frame, admission, facts: serviceFacts, ...(lock && { workerLock: verifyUnlocked(service.lock) }) };
+    await verifyOllamaAttemptProof(location, proof);
     const updates = proof.updates;
     updates.push(...['exit', 'result', 'logError', 'diagnostic'].filter(key => serviceFacts[key]).map(key => service[key]));
     const log = join(dependencyPath(location, frame.policy.logsRelativePath), 'ollama-' + admission.nonce + '.log');
@@ -586,7 +589,12 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
     try {
       const spec = exact ? { ...phase.spec, retainedCycle: start, ...(supervisor && { supervisor }),
         async admitRetainedCycle() { await writeOnce(journal, start); admitted = true; } } : phase.spec;
-      observed = await (phase.kind === 'fixture' ? runInstallerFixturePhase : runInstallerQualificationPhase)(spec);
+      if (exact) {
+        const { runExactInstallerQualificationPhase } = await import('./run-exact-installer-qualification.mjs');
+        observed = await runExactInstallerQualificationPhase(spec, observeQualificationEnvironment);
+      } else {
+        observed = await (phase.kind === 'fixture' ? runInstallerFixturePhase : runInstallerQualificationPhase)(spec);
+      }
     } catch (error) {
       if (exact && !admitted) throw error;
       failed = error.message;

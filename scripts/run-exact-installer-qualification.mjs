@@ -397,6 +397,9 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
 }
 
 export async function runExactInstallerQualificationPhase(spec, observeEnvironment) {
+  if (!spec.retainedCycle || typeof spec.admitRetainedCycle !== 'function') {
+    throw new Error('Native release qualification requires a retained cycle admission');
+  }
   return runExactInstallerPhase(spec, observeEnvironment, false);
 }
 

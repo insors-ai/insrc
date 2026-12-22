@@ -424,7 +424,7 @@ test('legacy fixture outcomes leave the borrowed installation and scratch roots 
 test('exact retirement refuses changed owner journals and a candidate alias inside the phase workspace', native, async t => {
   const audit = await completedWorkspace(t);
   await writeFile(audit.closes, '{}\n');
-  await assert.rejects(runRetainedQualificationPhase(audit.config, 'native'), /owner closes/);
+  await assert.rejects(runRetainedQualificationPhase(audit.config, 'native'), /Retained qualification evidence changed: exact-child-results.jsonl/);
   assert.ok((await stat(audit.workspace)).isDirectory());
 
   const alias = await completedWorkspace(t, { candidateAlias: true });

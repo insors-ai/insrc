@@ -350,8 +350,18 @@ const native = { skip: process.platform === 'win32' };
 const retirementStaging = '.insrc-retirement';
 
 async function assertWorkspaceRetired(path: string) {
-  assert.deepEqual(await readdir(path), [retirementStaging]);
-  assert.deepEqual(await readdir(join(path, retirementStaging)), []);
+  assert.deepEqual(await readdir(path), []);
+}
+
+async function legacyStagingInventory(workspace: string, evidenceRoot: string, file: string) {
+  const stage = join(workspace, retirementStaging);
+  await mkdir(stage, { mode: 0o700 });
+  const info = await stat(stage, { bigint: true });
+  const path = join(evidenceRoot, file);
+  const inventory = await readFile(path, 'utf8');
+  const identity = [info.dev, info.ino, info.uid, info.mode & 0o170000n].join(',');
+  await writeFile(path, inventory.replace(/^\{/, `{"staging":[${identity}],`));
+  return describeQualificationEvidence(evidenceRoot, file, { singleLink: true });
 }
 
 test('completed native phases retire read-only generated files before the next phase and preserve evidence', native, async t => {
@@ -372,13 +382,11 @@ test('completed native phases retire read-only generated files before the next p
 test('retained native outcomes resume interrupted retirement without running the phase again', native, async t => {
   const fx = await completedWorkspace(t);
   await rm(join(fx.workspace, 'already-deleted'));
-  const staged = createHash('sha256').update('generated').digest('hex');
-  const stagedPath = join(fx.workspace, retirementStaging, staged);
-  await rename(join(fx.workspace, 'generated'), stagedPath);
+  const remaining = join(fx.workspace, 'generated');
   const unexpected = join(fx.workspace, 'unrelated');
   await writeFile(unexpected, 'keep');
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /Unrecorded or changed entry/);
-  assert.equal(await readFile(stagedPath, 'utf8'), 'disposable');
+  assert.equal(await readFile(remaining, 'utf8'), 'disposable');
   assert.equal(await readFile(unexpected, 'utf8'), 'keep');
   await rm(unexpected);
   assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
@@ -393,23 +401,54 @@ test('retained native outcomes resume interrupted retirement without running the
   assert.equal(await readFile(join(fx.workspace, 'replacement'), 'utf8'), 'new owner');
 });
 
-test('interrupted retirement preserves a staged file edited with its original size and mtime', native, async t => {
+test('interrupted retirement preserves a modified single-link file with its original size and mtime', native, async t => {
   const { root } = await fixture(t);
   const directory = join(root, 'workspace');
   await mkdir(directory, { mode: 0o700 });
   const path = join(directory, 'generated');
+  const removed = join(directory, 'already-deleted');
   const timestamp = 1766381000;
   await writeFile(path, 'original');
+  await writeFile(removed, 'disposable');
   await utimes(path, timestamp, timestamp);
   const workspace = await captureQualificationWorkspace(directory);
   const inventory = await snapshotQualificationWorkspace(workspace, root);
-  const staged = join(directory, retirementStaging, digest('generated'));
-  await rename(path, staged);
+  await rm(removed);
   await new Promise(resolve => setTimeout(resolve, 25));
+  await writeFile(path, 'modified');
+  await utimes(path, timestamp, timestamp);
+  await assert.rejects(retireQualificationWorkspace(workspace, { evidenceRoot: root, inventory }), /Unrecorded or changed entry/);
+  assert.equal(await readFile(path, 'utf8'), 'modified');
+});
+
+test('retirement preserves unresolved legacy staging when its directory timestamp advances', native, async t => {
+  const { root } = await fixture(t);
+  const directory = join(root, 'workspace');
+  await mkdir(directory, { mode: 0o700 });
+  const path = join(directory, 'generated');
+  const other = join(directory, 'untouched');
+  const timestamp = 1766381000;
+  await writeFile(path, 'original');
+  await writeFile(other, 'disposable');
+  await utimes(path, timestamp, timestamp);
+  const workspace = await captureQualificationWorkspace(directory);
+  const initial = await snapshotQualificationWorkspace(workspace, root);
+  const inventory = await legacyStagingInventory(directory, root, initial.path);
+  const stage = join(directory, retirementStaging);
+  const staged = join(stage, digest('generated'));
+  await rename(path, staged);
   await writeFile(staged, 'modified');
   await utimes(staged, timestamp, timestamp);
-  await assert.rejects(retireQualificationWorkspace(workspace, { evidenceRoot: root, inventory }), /staging entry changed after its move/);
+  const advanced = Date.now() / 1000 + 60;
+  await utimes(stage, advanced, advanced);
+  await assert.rejects(retireQualificationWorkspace(workspace, { evidenceRoot: root, inventory }), /Unresolved legacy qualification staging/);
   assert.equal(await readFile(staged, 'utf8'), 'modified');
+  assert.equal(await readFile(other, 'utf8'), 'disposable');
+
+  await rm(staged);
+  await retireQualificationWorkspace(workspace, { evidenceRoot: root, inventory });
+  assert.deepEqual(await readdir(directory), [retirementStaging]);
+  assert.deepEqual(await readdir(stage), []);
 });
 
 test('interrupted retirement preserves a changed hard link after its sibling was removed', native, async t => {
@@ -1129,7 +1168,8 @@ test('cleanup stops before using staging or a nested directory moved after openi
     const displaced = join(root, 'displaced');
     await mkdir(join(workspace, 'nested'), { recursive: true });
     await writeFile(join(workspace, 'nested', 'generated'), 'preserved');
-    const inventory = await snapshotQualificationWorkspace(await captureQualificationWorkspace(workspace), root);
+    const initial = await snapshotQualificationWorkspace(await captureQualificationWorkspace(workspace), root);
+    const inventory = moved === retirementStaging ? await legacyStagingInventory(workspace, root, initial.path) : initial;
     const helper = fileURLToPath(new URL('../installer-qualification-empty-workspace.py', import.meta.url));
     const script = `
 import json
@@ -1176,7 +1216,7 @@ with patch("os.open", side_effect=move_on_open):
   }
 });
 
-test('nested staging preserves replacements at the source and refuses to overwrite the destination', native, async t => {
+test('direct retirement rechecks a nested entry at its original path before unlink', native, async t => {
   const { root } = await fixture(t);
   const workspace = join(root, 'workspace');
   await mkdir(join(workspace, 'nested'), { recursive: true });
@@ -1194,48 +1234,32 @@ module = runpy.run_path(sys.argv[1])
 workspace = os.fstat(3)
 with open(sys.argv[2]) as source:
     snapshot = json.load(source)
-stage_entry = module["stage_entry"]
+owned_entry = module["owned_entry"]
+observations = 0
 
-def replace_on_move(fd, stage, name, destination):
-    if name != "generated":
-        return stage_entry(fd, stage, name, destination)
-    os.rename(name, sys.argv[3], src_dir_fd=fd)
-    with os.fdopen(os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=fd), "w") as replacement:
-        replacement.write("preserve this replacement")
-    return stage_entry(fd, stage, name, destination)
+def replace_on_final_observation(fd, name, device, owner):
+    global observations
+    if name == "generated":
+        observations += 1
+        if observations == 3:
+            os.rename(name, sys.argv[3], src_dir_fd=fd)
+            with os.fdopen(os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=fd), "w") as replacement:
+                replacement.write("preserve this replacement")
+    return owned_entry(fd, name, device, owner)
 
-def populate_destination(fd, stage, name, destination):
-    with os.fdopen(os.open(destination, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=stage), "w") as replacement:
-        replacement.write("preserve the destination")
-    return stage_entry(fd, stage, name, destination)
-
-def empty_with(move):
-    with patch.dict(module["empty"].__globals__, {"stage_entry": move}):
+with patch.dict(module["empty"].__globals__, {"owned_entry": replace_on_final_observation}):
+    try:
         module["empty"](3, workspace.st_dev, workspace.st_uid, snapshot)
-
-try:
-    empty_with(populate_destination)
-except FileExistsError:
-    staged = os.path.join(sys.argv[4], module["STAGING"], module["staging_name"]("nested/generated"))
-    with open(staged) as destination:
-        assert destination.read() == "preserve the destination"
-    with open(os.path.join(sys.argv[4], "nested", "generated")) as public_file:
-        assert public_file.read() == "original"
-    os.unlink(staged)
-else:
-    raise AssertionError("Disposal overwrote an unexpected destination")
-
-try:
-    empty_with(replace_on_move)
-except RuntimeError as error:
-    assert "Unrecorded or changed entry" in str(error)
-else:
-    raise AssertionError("Disposal accepted the replacement file")
+    except RuntimeError as error:
+        assert "Unrecorded or changed entry" in str(error)
+        assert observations == 3
+    else:
+        raise AssertionError("Disposal accepted the replacement file")
 `;
   const original = join(root, 'saved-generated');
   const handle = await open(workspace, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
   try {
-    const child = spawn('/usr/bin/python3', ['-c', script, helper, join(root, inventory.path), original, workspace],
+    const child = spawn('/usr/bin/python3', ['-c', script, helper, join(root, inventory.path), original],
       { stdio: ['pipe', 'ignore', 'inherit', handle.fd] });
     try { assert.deepEqual(await once(child, 'close'), [0, null]); }
     finally { child.stdin.destroy(); }

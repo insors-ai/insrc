@@ -1,11 +1,10 @@
 """Empty the workspace directory handle inherited from the qualification owner.
 
-The VM's qualification account has exclusive control of this workspace and
-its private staging directory through retirement. The workspace lock
-serializes cleanup helpers within that account.
+The VM's qualification account has exclusive control of this workspace
+through retirement. The workspace lock serializes cleanup helpers within
+that account.
 """
 
-import ctypes
 import fcntl
 import hashlib
 import json
@@ -17,21 +16,6 @@ import sys
 STAGING = ".insrc-retirement"
 DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 OLLAMA_ROOT = "home/deps/ollama"
-
-
-LIBC = ctypes.CDLL(None, use_errno=True)
-if sys.platform == "darwin":
-    RENAME, NO_REPLACE = LIBC.renameatx_np, 0x00000004  # RENAME_EXCL
-else:
-    RENAME, NO_REPLACE = LIBC.renameat2, 1  # RENAME_NOREPLACE
-RENAME.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
-RENAME.restype = ctypes.c_int
-
-
-def stage_entry(fd, stage, name, destination):
-    if RENAME(fd, os.fsencode(name), stage, os.fsencode(destination), NO_REPLACE):
-        error = ctypes.get_errno()
-        raise OSError(error, os.strerror(error), name)
 
 
 def owner_alive():
@@ -85,57 +69,28 @@ def hardlink_content(fd, name, entry):
         return digest.hexdigest()
 
 
-def verify_entry(entry, recorded, path, moved=False, fd=None, name=None):
+def verify_entry(entry, recorded, path, fd=None, name=None):
     key = identity(entry)
     if not recorded or recorded[0] != key:
         raise RuntimeError("Unrecorded or changed entry in qualification workspace: " + path)
     if not stat.S_ISDIR(entry.st_mode):
         metadata = leaf_metadata(entry)
         original = recorded[1]
-        # Rename affects ctime, and removing a recorded hard link can affect its siblings.
+        # Removing a recorded hard link changes its siblings' ctime and link count.
         if original != metadata:
-            if original[:3] != metadata[:3] or metadata[4] > original[4] or (not moved and metadata[4] == original[4]):
+            if original[:3] != metadata[:3] or metadata[4] >= original[4]:
                 raise RuntimeError("Unrecorded or changed entry in qualification workspace: " + path)
-            if original[4] > 1 and (len(recorded) < 3 or hardlink_content(fd, name, entry) != recorded[2]):
+            if len(recorded) < 3 or hardlink_content(fd, name, entry) != recorded[2]:
                 raise RuntimeError("Qualification hard link contents changed: " + path)
 
 
-def workspace_names(fd):
-    return [name for name in os.listdir(fd) if name != STAGING]
-
-
-def staging_name(path):
-    return hashlib.sha256(os.fsencode(path)).hexdigest()
-
-
-def remove_staged(stage, name, device, owner, path, record, source=None, guard=lambda: None):
+def inspect(fd, device, owner, inventory=None, prefix="", names=None, remove=False, guard=lambda: None):
     owner_alive()
-    try:
-        entry = owned_entry(stage, name, device, owner)
-        verify_entry(entry, record, path, moved=True, fd=stage, name=name)
-    except RuntimeError:
-        if source is not None:
-            source_fd, source_name = source
-            try:
-                stage_entry(stage, source_fd, name, source_name)
-            except FileExistsError:
-                # A new public entry won the name. Preserve both entries.
-                pass
-        raise
     guard()
-    if stat.S_ISDIR(entry.st_mode):
-        os.rmdir(name, dir_fd=stage)
-    else:
-        os.unlink(name, dir_fd=stage)
-
-
-def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None, guard=lambda: None, moved_inodes=()):
-    owner_alive()
     current = os.fstat(fd)
     if current.st_dev != device or current.st_uid != owner:
         raise RuntimeError("Unexpected mounted or foreign qualification directory")
-    if stage is not None and not current.st_mode & stat.S_IWUSR:
-        guard()
+    if remove and not current.st_mode & stat.S_IWUSR:
         os.fchmod(fd, stat.S_IMODE(current.st_mode) | stat.S_IWUSR)
     for name in os.listdir(fd) if names is None else names:
         owner_alive()
@@ -149,7 +104,7 @@ def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None
             yield path, record
         else:
             record = inventory.get(path)
-            verify_entry(entry, record, path, moved=tuple(identity(entry)) in moved_inodes, fd=fd, name=name)
+            verify_entry(entry, record, path, fd=fd, name=name)
         if directory:
             child = os.open(name, DIRECTORY_FLAGS, dir_fd=fd)
             try:
@@ -158,25 +113,28 @@ def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None
                     guard()
                     if identity(owned_entry(fd, name, device, owner)) != identity(os.fstat(child)):
                         raise RuntimeError("Qualification subdirectory moved from its admitted path: " + path)
-                yield from inspect(child, device, owner, inventory, path + "/", stage=stage,
-                                   guard=guard_child, moved_inodes=moved_inodes)
+                yield from inspect(child, device, owner, inventory, path + "/", remove=remove, guard=guard_child)
             finally:
                 os.close(child)
-        if stage is not None:
-            # Move each entry, including nested leaves, off its original path
-            # before verifying its identity and removing it in private staging.
-            destination = staging_name(path)
+        if remove:
+            owner_alive()
             guard()
-            stage_entry(fd, stage, name, destination)
-            remove_staged(stage, destination, device, owner, path, record, source=(fd, name), guard=guard)
-    if stage is not None:
+            observed = owned_entry(fd, name, device, owner)
+            if identity(observed) != identity(entry) or (not directory and leaf_metadata(observed) != leaf_metadata(entry)):
+                raise RuntimeError("Unrecorded or changed entry in qualification workspace: " + path)
+            if directory:
+                os.rmdir(name, dir_fd=fd)
+            else:
+                os.unlink(name, dir_fd=fd)
+    if remove:
         os.fsync(fd)
 
 
-def staging_snapshot(fd, device, owner):
-    os.mkdir(STAGING, 0o700, dir_fd=fd)
-    key = identity(owned_entry(fd, STAGING, device, owner))
-    return {"staging": key, "entries": dict(inspect(fd, device, owner, None, names=workspace_names(fd)))}
+def workspace_snapshot(fd, device, owner):
+    names = os.listdir(fd)
+    if STAGING in names:
+        raise RuntimeError("Unexpected legacy staging in disposable qualification workspace")
+    return {"entries": dict(inspect(fd, device, owner, names=names))}
 
 
 def ollama_snapshot(fd, device, owner, records):
@@ -222,56 +180,47 @@ def is_ollama_path(path):
 
 
 def empty(fd, device, owner, snapshot, check_only=False, guard=lambda: None):
+    def empty_inventory(guard_entries, legacy=False):
+        def current_names():
+            return [name for name in os.listdir(fd) if not (legacy and name == STAGING)]
+
+        guard_entries()
+        if check_only:
+            if current_names():
+                raise RuntimeError("Retired qualification workspace is not empty")
+            return
+        inventory = snapshot["entries"]
+        names = current_names()
+        for _ in inspect(fd, device, owner, inventory, names=names, guard=guard_entries):
+            pass
+        for _ in inspect(fd, device, owner, inventory, names=names, remove=True, guard=guard_entries):
+            pass
+        guard_entries()
+        if current_names():
+            raise RuntimeError("Qualification workspace is not empty")
+
+    if "staging" not in snapshot:
+        empty_inventory(guard)
+        return
+
     guard()
     stage = os.open(STAGING, DIRECTORY_FLAGS, dir_fd=fd)
     try:
         info = os.fstat(stage)
         if identity(info) != snapshot["staging"] or info.st_mode & 0o077:
             raise RuntimeError("Qualification retirement staging directory changed")
-        def guard_stage():
+
+        def guard_legacy():
             guard()
-            if identity(owned_entry(fd, STAGING, device, owner)) != identity(os.fstat(stage)):
+            if identity(owned_entry(fd, STAGING, device, owner)) != identity(info):
                 raise RuntimeError("Qualification retirement staging directory moved")
-        guard_stage()
-        if check_only:
-            if workspace_names(fd) or os.listdir(stage):
-                raise RuntimeError("Retired qualification workspace is not empty")
-            return
-        inventory = snapshot["entries"]
-        pending = os.listdir(stage)
-        moved_inodes = set()
-        if pending:
-            # The serial helper can leave only the entry it just moved. Its
-            # rename updates the staging directory's mtime. A later write to
-            # that private entry changes its ctime, even if its mtime is reset.
-            if len(pending) != 1:
-                raise RuntimeError("Unexpected number of qualification staging entries")
-            staged_at = os.fstat(stage).st_mtime_ns
-            recorded = {staging_name(path): path for path in inventory}
-            for name in pending:
-                path = recorded.get(name)
-                if path is None:
-                    raise RuntimeError("Unrecorded qualification staging entry: " + name)
-                entry = owned_entry(stage, name, device, owner)
-                verify_entry(entry, inventory[path], path, moved=True, fd=stage, name=name)
-                if entry.st_ctime_ns > staged_at:
-                    raise RuntimeError("Qualification staging entry changed after its move: " + path)
-                moved_inodes.add(tuple(identity(entry)))
-        # Staging a link changes ctime for its remaining links. Check their
-        # saved identity and metadata before removing any staged entry.
-        names = workspace_names(fd)
-        for _ in inspect(fd, device, owner, inventory, names=names, moved_inodes=moved_inodes):
-            pass
-        if pending:
-            for name in pending:
-                path = recorded[name]
-                remove_staged(stage, name, device, owner, path, inventory[path], guard=guard_stage)
-        for _ in inspect(fd, device, owner, inventory, names=names, stage=stage, guard=guard_stage):
-            pass
-        guard_stage()
-        if workspace_names(fd) or os.listdir(stage):
-            raise RuntimeError("Qualification workspace is not empty")
-        os.fsync(stage)
+
+        guard_legacy()
+        if os.listdir(stage):
+            raise RuntimeError("Unresolved legacy qualification staging requires verified reclamation")
+        empty_inventory(guard_legacy, legacy=True)
+        if os.listdir(stage):
+            raise RuntimeError("Unresolved legacy qualification staging requires verified reclamation")
     finally:
         os.close(stage)
 
@@ -281,7 +230,7 @@ if __name__ == "__main__":
     lock_workspace(3)
     workspace = os.fstat(3)
     if mode == "--snapshot":
-        json.dump(staging_snapshot(3, workspace.st_dev, workspace.st_uid), sys.stdout, separators=(",", ":"))
+        json.dump(workspace_snapshot(3, workspace.st_dev, workspace.st_uid), sys.stdout, separators=(",", ":"))
     elif mode == "--snapshot-ollama":
         json.dump(ollama_snapshot(3, workspace.st_dev, workspace.st_uid, sys.argv[2:]), sys.stdout, separators=(",", ":"))
     else:

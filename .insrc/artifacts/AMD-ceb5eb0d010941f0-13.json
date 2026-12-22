@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-180fbad9-18ab-4317-94be-6b59c0b59faa",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T04:36:16.376Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "63e4ee5d31db4bc3005a7f716c7d0e581ae96f439611ac0ebf4c96ed27470a75",
+        "at": "2026-12-07T04:36:16.376Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-13",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc4",
+      "field": {
+        "name": "undo-approval",
+        "type": "{ kind: 'undo-approval'; languageId: string; toolVersionKey: string; shownGeneratedAt: string }",
+        "optional": false,
+        "purpose": "A sixth ReviewSettingsChange. The writer turns the named approved version back into 'held' and removes its approvedAt, keeping its groups, left-over files and generatedAt. It refuses an unknown language or tool version, a version that carries no approvedAt, and a shownGeneratedAt that is not the stored generatedAt."
+      },
+      "breaking": false
+    },
+    "rationale": "The user decided that a person must be able to correct an approval after seeing what it dropped, including one recorded by the one-click chat card. No existing change turns an approved version back into a held one, and regenerating the same groups keeps the approval. The change is additive and goes through the single writer that Story s1 owns, so the s1 design needs the rule and its tests.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796617585581-5yb35b",
+      "storyId": "s6",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-07T04:36:16.369Z"
+  },
+  "citations": []
+}

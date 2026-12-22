@@ -1,0 +1,200 @@
+{
+  "meta": {
+    "workflow": "define",
+    "runId": "wf-1796582373748-xmvmxt",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T18:40:21.825Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "client"
+        }
+      ]
+    },
+    "elapsedMs": 46296,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "storyId": "s12",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "2215d4664526f88a3bf108272de90368a8feedb921524b47661d358d1aee4de6",
+        "at": "2026-12-06T18:40:21.826Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "scope": "L",
+    "notify": "Extends Epic `language-owned-coverage-foundation-reviews` (ceb5eb0d010941f0): adds Story s12, the security bootstrap on repository registration, building on its approved DEF and HLD (sc4 review settings, sc6 pattern settlement, sc7 gatherer) and on the code in src/daemon/handler-runtime.ts (repo.add) and src/workflow/config/repo-config-store.ts (the repo-config writer).",
+    "addedStory": {
+      "id": "s12",
+      "title": "Security bootstrap on repository registration",
+      "userValue": "A newly registered repository is prepared once with everything the security review, the build gate, the analyzer and the package tool need (settled patterns for each language and tool version), so none of them meets a repository with nothing stored. A flag in the repository's own settings entry makes this happen once, survives removing and registering the repository again, and is trusted only when the bootstrap finished and is still current.",
+      "acceptanceCriteria": [
+        {
+          "id": "ac1",
+          "given": "a repository that is registered for the first time and has no bootstrap flag",
+          "when": "the registration succeeds",
+          "then": "the daemon starts the security bootstrap for it without making the registration wait or fail, even if the bootstrap fails",
+          "operationalizes": []
+        },
+        {
+          "id": "ac2",
+          "given": "a running bootstrap",
+          "when": "it finishes for every registered language",
+          "then": "the flag is written last, by the daemon alone, stating the state (complete or partial), when it ran, the languages covered and the digest of their default groups",
+          "operationalizes": []
+        },
+        {
+          "id": "ac3",
+          "given": "a bootstrap that failed, was cancelled, or was cut short by a restart",
+          "when": "the flag has not been written",
+          "then": "the flag stays unset, and the next registration or retry runs the bootstrap again",
+          "operationalizes": []
+        },
+        {
+          "id": "ac4",
+          "given": "a repository that was removed and registered again, whose entry says the bootstrap is complete and current",
+          "when": "it is registered again",
+          "then": "the bootstrap is skipped and nothing stored is regenerated",
+          "operationalizes": []
+        },
+        {
+          "id": "ac5",
+          "given": "a repository whose flag is complete but names fewer languages or an older digest than the registry now has",
+          "when": "it is registered again or the daemon starts",
+          "then": "the flag is treated as out of date and the bootstrap runs again for what is new or changed",
+          "operationalizes": []
+        },
+        {
+          "id": "ac6",
+          "given": "a repository settings file that cannot be read or is malformed",
+          "when": "the bootstrap checks or writes the flag",
+          "then": "the repository is not treated as bootstrapped, the file is not overwritten, and the bootstrap reports that settings are unreadable",
+          "operationalizes": []
+        },
+        {
+          "id": "ac7",
+          "given": "an agent-facing tool or the generic repository settings call",
+          "when": "it tries to set, clear or change the flag",
+          "then": "the call is refused, and only the daemon's bootstrap and the Review settings re-run change it",
+          "operationalizes": []
+        },
+        {
+          "id": "ac8",
+          "given": "two registrations or a registration and a re-run for the same repository at the same time",
+          "when": "both start the bootstrap",
+          "then": "one bootstrap runs and the other waits for it or reports that it is running",
+          "operationalizes": []
+        },
+        {
+          "id": "ac9",
+          "given": "a language whose new patterns would drop files the defaults match",
+          "when": "the bootstrap settles it",
+          "then": "the version is stored as held for a person to approve in the Review settings surface, the bootstrap approves nothing, and project tooling permission is not changed",
+          "operationalizes": []
+        },
+        {
+          "id": "ac10",
+          "given": "a running bootstrap",
+          "when": "the person cancels it or its time limit passes",
+          "then": "it stops, writes no flag, and the Review settings surface and the daemon log show what finished and what did not; model calls ran one at a time",
+          "operationalizes": []
+        },
+        {
+          "id": "ac11",
+          "given": "a repository whose bootstrap is complete",
+          "when": "the person asks to regenerate from the Review settings surface",
+          "then": "the bootstrap runs again, changes only what regeneration changes, and clears no other setting",
+          "operationalizes": []
+        },
+        {
+          "id": "ac12",
+          "given": "a daemon older than the one that wrote the flag",
+          "when": "it writes other keys of the same entry",
+          "then": "it keeps the flag key it does not know",
+          "operationalizes": []
+        }
+      ]
+    },
+    "amendmentId": "AMD-ceb5eb0d010941f0-8",
+    "evidence": [
+      {
+        "kind": "code",
+        "ref": "src/daemon/handler-runtime.ts:360",
+        "quote": "'repo.add': async (params) => {"
+      },
+      {
+        "kind": "code",
+        "ref": "src/daemon/handler-runtime.ts:430",
+        "quote": "'repo.remove': async (params) => {"
+      },
+      {
+        "kind": "code",
+        "ref": "src/workflow/config/repo-config-store.ts:224",
+        "quote": "export function writeRepoEntryKeys("
+      },
+      {
+        "kind": "code",
+        "ref": "src/daemon/handler-runtime.ts:416",
+        "quote": "const buildDefaults: BuildDefaultsOutcome = await applyBuildDefaults("
+      },
+      {
+        "kind": "doc",
+        "ref": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/HLD.md:518",
+        "quote": "**Phase G: other tools stop guessing, after TypeScript**"
+      }
+    ],
+    "nextAction": {
+      "command": "insrc_workflow_step phase=start workflow=design.story params={\"epicHash\":\"ceb5eb0d010941f0\",\"storyId\":\"s12\"}",
+      "description": "Approve the HLD amendment (`AMD-ceb5eb0d010941f0-8`) and the updated Epic, then run `design.story` for the new Story `s12` to produce its LLD."
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/daemon/handler-runtime.ts:360",
+      "quotedText": "'repo.add': async (params) => {"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/handler-runtime.ts:430",
+      "quotedText": "'repo.remove': async (params) => {"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/config/repo-config-store.ts:224",
+      "quotedText": "export function writeRepoEntryKeys("
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/daemon/handler-runtime.ts:416",
+      "quotedText": "const buildDefaults: BuildDefaultsOutcome = await applyBuildDefaults("
+    },
+    {
+      "id": "c5",
+      "kind": "doc",
+      "ref": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/HLD.md:518",
+      "quotedText": "**Phase G: other tools stop guessing, after TypeScript**"
+    }
+  ]
+}

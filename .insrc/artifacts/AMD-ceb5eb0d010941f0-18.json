@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-8f6964cf-249f-4a22-a3e3-af88a1ed7297",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T05:13:44.518Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "53276e7305c73c5294be6f2ba079c4c2850afa80d4133fb16b8bdbe6790a76a2",
+        "at": "2026-12-12T05:13:44.519Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-18",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc4",
+      "field": {
+        "name": "bootstrapFailures",
+        "type": "{ count: number; lastAt: string; lastReason: string; atVersion: number } | absent   // on LanguagePatternRecord",
+        "optional": true,
+        "purpose": "Decisions 55, 56, 58 and 65. (1) A failure count: how many security bootstraps for this language in this repository failed in a row; Story s12 stops retrying automatically after three and treats a count at a different atVersion (the language's bootstrapVersion) as zero. (2) Two further changes: clean-up { languages: { languageId, gonePaths, versionKeys }[] } removes the named paths from approvedDrops, undoneDrops and the left-over files of the versions kept, and removes the named stored versions, refusing anything not in the record; set-bootstrap-result { languageId, outcome: 'failed' | 'succeeded' | 'reset', reason?, atVersion } adds one to the count on a failure and removes it on a success or reset. approve-patterns and undo-approval for a language also clear its count. (3) set-provenance and set-not-source carry basedOn, the whole value the person saw, and are refused with 'changed elsewhere, reload' when the stored value differs."
+      },
+      "breaking": false
+    },
+    "rationale": "Decision 55 and 56 add a manual cleanup of approvals of deleted files and of pattern versions no longer in use; decision 58 refuses a save made from an outdated list; decision 65 stops automatic retries after three failed bootstraps in a row, which needs a stored count. All three live on the one record with the one writer that sc4 already names, so no new store is needed.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1797051961376-dt2bs7",
+      "storyId": "s1",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-12T05:13:44.511Z"
+  },
+  "citations": []
+}

@@ -1,20 +1,20 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1797069922438-qrkd5i",
+    "runId": "wf-1797915083801-t4ab2w",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-12T10:15:11.129Z",
+    "createdAt": "2026-12-22T04:56:39.675Z",
     "attribution": {
       "outputs": [
         {
           "role": "(client)",
           "tier": "core",
           "runner": "cli-claude",
-          "model": "unknown"
+          "model": "claude-sonnet-5-5"
         }
       ]
     },
-    "elapsedMs": 584786,
+    "elapsedMs": 310058,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicCreatedAt": "2026-12-05T09:25:53.131Z",
@@ -43,9 +43,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 2,
-        "contentHash": "32677ca818375595a459a77ff6546076630b15dda6543f2927424345a9695728",
-        "at": "2026-12-12T10:15:12.864Z",
+        "number": 3,
+        "contentHash": "8d721dc277ceee09af93eef94a01e3eff9c13ca6a8a113f73f566b0ccb00fadd",
+        "at": "2026-12-22T04:56:41.984Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -54,27 +54,11 @@
       },
       "signoffs": []
     },
-    "revision": 2,
-    "questionResolutions": {
-      "qf71afa81": {
-        "question": "Should the review report name the sources asked and their addresses? Each result now carries them; printing them belongs to Stories s9 and s5. Recommended: yes, since an address setting pointed somewhere else would otherwise be invisible.",
-        "status": "resolved",
-        "choice": "Yes: the review report names the advisory sources asked and their addresses (decision 69). S7's results carry them; S9 passes them on and S5 prints them.",
-        "rationale": "An address pointed somewhere else could make every package look clean; naming sources and addresses in the report makes that visible.",
-        "resolvedAt": "2026-12-12T16:33:20.264Z"
-      },
-      "qff1c0e32": {
-        "question": "An unusable stored private name pattern makes every would-be lookup of that repository unavailable. Story s6 should refuse such a pattern on save.",
-        "status": "resolved",
-        "choice": "Refuse a bad private name pattern on save (S6), with the reason. Private name patterns are gitignore-style like every other list (decision 70); an already stored bad pattern still makes would-be lookups unavailable.",
-        "rationale": "Gitignore syntax is already familiar; neither git nor the ignore package rejects a broken pattern, so the check is our own and belongs where the pattern is typed.",
-        "resolvedAt": "2026-12-12T16:46:58.410Z"
-      }
-    }
+    "revision": 3
   },
   "body": {
     "summary": {
-      "prose": "This Story builds the one path through which advisories are looked up. It first decides, from where a package comes from, the repository's declared mirrors and its private name patterns, whether anything about it may be sent. Only public packages are then named, by ecosystem and name and never with a version, to every advisory source that is switched on; OSV is the first source and later releases can add others. The installed version is matched with the language's own version rules, and a dependency is clean only when every source that was asked answered and nothing any of them listed affects it.",
+      "prose": "This Story builds the one path through which advisories are looked up. It first decides, from where a package comes from, the repository's declared mirrors and its private name patterns (written like .gitignore lines), whether anything about it may be sent. Only public packages are then named, by ecosystem and name and never with a version, to every advisory source that is switched on; OSV is the first source and later releases can add others. The installed version is matched with the language's own version rules, and a dependency is clean only when every source that was asked answered and nothing any of them listed affects it.",
       "audience": "product"
     },
     "hldContextSlice": {
@@ -425,7 +409,7 @@
           ],
           "postconditions": [
             "Every failure of a source, of its answers, of a version comparison, of a setting or of a stored pattern is an outcome of kind 'unavailable' or 'version-uncomparable'; nothing else is thrown.",
-            "A dependency is judged in this order. local-path and workspace are 'in-repository'. git-url and tarball-url are 'not-checked' with reasons 'git-url' and 'tarball-url'. undetermined is 'not-checked' with 'source-undetermined'. A name matching a private name pattern is 'not-checked' with 'source-not-accessible', whatever its source. A public-registry source is looked up. A declared-mirror or other-registry source whose host is declared as a mirror is looked up. A declared-mirror source whose host is not declared, or has no host, is 'not-checked' with 'undeclared-proxy'. Any other registry is 'not-checked' with 'source-not-accessible'.",
+            "A dependency is judged in this order. local-path and workspace are 'in-repository'. git-url and tarball-url are 'not-checked' with reasons 'git-url' and 'tarball-url'. undetermined is 'not-checked' with 'source-undetermined'. A name matching a private name pattern (gitignore-style, decision 70) is 'not-checked' with 'source-not-accessible', whatever its source. A public-registry source is looked up. A declared-mirror or other-registry source whose host is declared as a mirror is looked up. A declared-mirror source whose host is not declared, or has no host, is 'not-checked' with 'undeclared-proxy'. Any other registry is 'not-checked' with 'source-not-accessible'.",
             "Only a dependency that is looked up causes anything to be sent, and a source is handed its ecosystem and name only, never its version, its source kind, its host or anything about the repository.",
             "A not-checked result carries the dependency's registry host exactly when declaring that host as a mirror would let the package be looked up, that is when no private pattern matches the name and the source is a registry; otherwise the returned dependency leaves the host out.",
             "Every enabled source that covers the dependency's ecosystem is asked, one source at a time, in registry order; a source that does not declare the ecosystem is not asked for it.",
@@ -433,7 +417,7 @@
             "A dependency is 'clean' only when every source asked for it answered and every advisory any of them listed was read and found not to affect the installed version. A package no source lists anything for is clean, whether or not its version could be ordered.",
             "When several apply to one dependency the outcome is 'unavailable' before 'version-uncomparable' before 'matched' before 'clean'. The first two name the sources concerned in their detail and carry every match already found.",
             "A match is reported once for each source and advisory id, with the source that listed it; matches from different sources are all kept.",
-            "An invalid advisory setting or an unusable stored private name pattern (empty, blank, containing a space or control character, longer than 256 characters, or holding no character other than '*') makes every dependency that would otherwise be looked up 'unavailable' naming it, and nothing is sent.",
+            "An invalid advisory setting, or a stored private name pattern that Story s1's checkPrivateNamePattern refuses, makes every dependency that would otherwise be looked up 'unavailable' naming it, and nothing is sent.",
             "Nothing is fetched from a dependency's own source or location, and the lookup writes no ledger entry and no setting."
           ]
         },
@@ -586,14 +570,16 @@
           ],
           "returns": {
             "type": "PrivateNameMatcher | PatternProblem",
-            "meaning": "A matcher over every pattern, or the first pattern that cannot be matched safely with the reason."
+            "meaning": "A matcher over every pattern, or the first pattern Story s1's check refuses, with its reason words."
           },
           "errors": [],
           "preconditions": [],
           "postconditions": [
-            "Never throws and never builds a regular expression from a pattern: '*' matches any run of characters, '/' and ':' included, and every other character is itself.",
-            "A name and a pattern are compared whole and without regard to case, after the ecosystem's own name folding (PyPI: runs of '-', '_' and '.' become one '-'; crates.io: '_' and '-' are the same; NuGet: case only).",
-            "Matching time is bounded by the lengths of the pattern and the name, whatever the pattern holds."
+            "Checks every pattern first with Story s1's checkPrivateNamePattern and returns the first one it refuses as a PatternProblem carrying s1's reason words.",
+            "Patterns are gitignore-style (decision 70) and are matched with Story s1's createPatternMatcher with ignoreCase; this Story builds no matcher and no regular expression of its own. So 'core' covers '@angular/core', '*' stays within one part of a name, '**' crosses parts, and a trailing '/' names a folder and not a package.",
+            "The name and each pattern are folded by the ecosystem's own rule before matching (PyPI: runs of '-', '_' and '.' become one '-'; crates.io: '_' and '-' are the same; NuGet: case only), with one matcher per ecosystem.",
+            "A name the matcher cannot take (empty, starting with '/', or holding a '.' or '..' part) counts as matching, so it is not sent.",
+            "Never throws; matching time is bounded by the 256-character pattern limit and the length of the name."
           ]
         },
         {
@@ -702,7 +688,7 @@
       {
         "entity": "ProvenanceVerdict, PrivateNameMatcher, PatternProblem",
         "change": "new",
-        "details": "Internal to the client: whether a dependency is looked up or what it is settled as, the compiled private names, and a stored pattern that cannot be matched safely.",
+        "details": "Internal to the client: whether a dependency is looked up or what it is settled as, the private names compiled from gitignore-style patterns through Story s1's pattern functions, and a stored pattern that Story s1's check refuses, carrying s1's reason words.",
         "schemaDiff": "type ProvenanceVerdict = { readonly kind: 'look-up' } | { readonly kind: 'settled'; readonly outcome: AdvisoryOutcome; readonly keepHost: boolean }; interface PrivateNameMatcher { matches(ecosystem: string, name: string): boolean }; interface PatternProblem { readonly problem: string; readonly pattern: string }",
         "callSites": [
           "src/workflow/language-coverage/graph.ts"
@@ -738,7 +724,7 @@
       {
         "contractId": "sc1",
         "role": "consumes",
-        "howDetails": "Takes the LanguageUnit only to ask the comparer for it; it calls no handler and makes no language decision."
+        "howDetails": "Takes the LanguageUnit only to ask the comparer for it; it calls no handler and makes no language decision. It also uses Story s1's shared pattern functions, checkPrivateNamePattern and createPatternMatcher (AMD-ceb5eb0d010941f0-19), for the private name patterns, and builds no matcher of its own."
       },
       {
         "contractId": "sc2",
@@ -753,7 +739,7 @@
       {
         "contractId": "sc4",
         "role": "consumes",
-        "howDetails": "Receives ProvenanceSetting as a parameter of lookup and never reads or writes the per-repository review settings; the advisory settings it reads are daemon-wide and are not part of that record."
+        "howDetails": "Receives ProvenanceSetting as a parameter of lookup and never reads or writes the per-repository review settings; the advisory settings it reads are daemon-wide and are not part of that record. The patterns in it are checked on save by Story s1's writer, and this Story checks a stored one again before use."
       }
     ],
     "errorPaths": {
@@ -843,10 +829,17 @@
           "recoverable": true
         },
         {
-          "scenario": "A stored private name pattern or mirror host is not usable.",
-          "detection": "compilePrivateNames returns a PatternProblem; a mirror value is compared only if it is a plain host and optional port.",
-          "response": "An unusable pattern makes every dependency that would be looked up unavailable naming it, and nothing is sent. An unusable mirror value equals no host, so the dependency is 'not-checked' with 'undeclared-proxy'.",
-          "userImpact": "No name leaves the machine while the privacy rules cannot be applied.",
+          "scenario": "A stored private name pattern is one Story s1's shared check refuses (empty, a character outside letters, digits and @ / . _ - : ~ + *, only '*', or over 256 characters), or a mirror host value is not usable.",
+          "detection": "compilePrivateNames runs checkPrivateNamePattern on every pattern and returns a PatternProblem with its reason words; a mirror value is compared only if it is a plain host and optional port.",
+          "response": "A refused pattern makes every dependency that would be looked up unavailable naming the pattern, and nothing is sent. An unusable mirror value equals no host, so the dependency is 'not-checked' with 'undeclared-proxy'.",
+          "userImpact": "No name leaves the machine while the privacy rules cannot be applied; the report names the pattern to correct on the Review settings screen.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A package name that the pattern matcher cannot take (empty, starting with '/', or holding a '.' or '..' part).",
+          "detection": "The private-name matcher guards its call to the shared matcher and catches the matcher's refusal of the name.",
+          "response": "The name counts as matching a private pattern: it is 'not-checked' with 'source-not-accessible' and is not sent.",
+          "userImpact": "A malformed name never leaves the machine; the report shows it as not checked.",
           "recoverable": true
         }
       ],
@@ -884,8 +877,28 @@
           "expected": "Equal (case ignored, port included); the same host without the port is not equal."
         },
         {
-          "input": "A PyPI package 'My_Package' with a private pattern 'my-package'.",
-          "expected": "Both fold to 'my-package' and match, so it is not sent."
+          "input": "A PyPI package 'My_Package' with a private pattern 'my_package' or 'my-package'.",
+          "expected": "Name and pattern both fold to 'my-package' and match, so it is not sent."
+        },
+        {
+          "input": "A pattern 'core' and a package '@angular/core'.",
+          "expected": "It matches, because a pattern without '/' matches any part of a name."
+        },
+        {
+          "input": "A pattern '@acme/*' with packages '@acme/utils' and '@acme/utils/deep'.",
+          "expected": "The first matches; '*' stays within one part, so the second matches only through '**'."
+        },
+        {
+          "input": "A pattern 'Internal-Lib' and a package 'internal-lib'.",
+          "expected": "It matches; case is ignored."
+        },
+        {
+          "input": "A pattern 'core/' and a package named 'core'.",
+          "expected": "It does not match, as in a .gitignore file a trailing '/' names a folder."
+        },
+        {
+          "input": "A package named '../x'.",
+          "expected": "The matcher cannot take it, so it counts as private and is not sent."
         },
         {
           "input": "A range introduced '0' with no fix; an exact version listed with no range; a withdrawn advisory.",
@@ -920,6 +933,10 @@
         {
           "text": "A name matching the repository's private patterns is never sent, even from a declared mirror.",
           "source": "c18"
+        },
+        {
+          "text": "A private name pattern is never read as a regular expression; a pattern that is refused makes nothing leave the machine.",
+          "source": "c69"
         }
       ]
     },
@@ -931,7 +948,7 @@
           "purpose": "Prove the pure rules in isolation: provenance, private names, advisory evaluation, source registration and settings reading.",
           "subjects": [
             "classifyDependency: every source kind, declared and undeclared hosts, host compared without case with the port included, an unusable mirror value",
-            "compilePrivateNames: '*' over the whole name, ecosystem name folding, unusable patterns, many '*' against a long name finishing quickly, no regular expression built",
+            "compilePrivateNames: patterns Story s1's check refuses come back with its words; gitignore forms ('core' covers '@angular/core', '@acme/*', '**'); case ignored; 'core/' does not match the name 'core'; a name the matcher cannot take counts as matching; PyPI and crates.io folding of both name and pattern; many '*' against a long name finishing quickly; no regular expression built by this code",
             "evaluateAdvisory: listed versions, SEMVER and ECOSYSTEM ranges, introduced '0', fixed and last_affected, reintroduced interval, withdrawn, malformed, commit-only ranges, a version or event value the comparer cannot order",
             "AdvisorySourceRegistry: each refusal reason, duplicate id, registration order, the shipped registry holds OSV with no refusal",
             "readAdvisorySettings: defaults, empty address takes the built-in one, https and loopback http accepted, other addresses and out-of-range limits are problems",
@@ -954,7 +971,8 @@
             "a source covering one ecosystem is asked only for it",
             "context.send: joins the configured address, one retry for no answer, 429 and 5xx inside the time limit on a controlled clock, later sends of that source refused, other sources still asked, a path not starting with one '/' refused",
             "OSV source: serial batches of at most batchSize, pages followed to maxPages, each advisory read once, unreadable advisory, redirect, 4xx, non-JSON, wrong shape and count mismatch",
-            "an invalid setting or unusable private pattern sends nothing",
+            "an invalid setting or a stored private pattern Story s1's check refuses sends nothing",
+            "a malformed package name such as '../x' is not sent",
             "abort before and during a lookup rejects with the abort reason, nothing sent afterwards",
             "a changed setting applies to the next lookup"
           ],
@@ -1054,14 +1072,14 @@
           "criterionId": "ac43",
           "provingTests": [
             "advisory-client.test.ts: a private-pattern name from a declared mirror is source-not-accessible and nothing about it is sent",
-            "private-names.test.ts: PyPI and crates.io folding make the pattern match"
+            "private-names.test.ts: gitignore-style patterns match as .gitignore does (any part, '*', ignoring case), and PyPI and crates.io folding make the pattern match"
           ]
         }
       ]
     },
     "migration": {
       "stateBefore": "The security review gets advisories through its own collector under the security-review folder (src/workflow/security-review/collect-dependency-advisories.ts and src/workflow/security-review/dependency-advisories.ts). Nothing knows a declared mirror or a private name pattern. The language-coverage module holds the graph types and version comparers (src/workflow/language-coverage/graph.ts, src/workflow/language-coverage/version-comparers.ts) and no advisory client. The settings catalog has no advisory settings.",
-      "stateAfter": "The language-coverage module has one advisory client over a shipped registry of sources holding OSV, a default transport and the pure provenance, private-name and evaluation functions, and the settings catalog has the advisory rows. Nothing calls the client yet; Story s9 makes the review call it. The old collector is untouched here.",
+      "stateAfter": "The language-coverage module has one advisory client over a shipped registry of sources holding OSV, a default transport and the pure provenance, private-name and evaluation functions, and the settings catalog has the advisory rows. Private name patterns are matched with Story s1's shared gitignore-style functions, not a matcher of this Story. Nothing calls the client yet; Story s9 makes the review call it. The old collector is untouched here.",
       "migrationSteps": [
         {
           "order": 1,
@@ -1075,8 +1093,11 @@
         },
         {
           "order": 3,
-          "action": "Add the pure provenance, private-name and evaluation functions with their tests.",
-          "rollbackable": true
+          "action": "Add the pure provenance, private-name and evaluation functions with their tests; the private-name functions are built over Story s1's checkPrivateNamePattern and createPatternMatcher.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "s1's checkPrivateNamePattern and createPatternMatcher are built"
+          ]
         },
         {
           "order": 4,
@@ -1089,7 +1110,7 @@
           "rollbackable": true
         }
       ],
-      "backwardCompat": "Additive only. No existing export changes and no daemon method is added. The new settings take their defaults on the next daemon start and appear on the existing settings screens. A later release that removes a source leaves its two rows in a user's settings file unread, unless the release lists them as retired. A source whose service needs a credential cannot be added without a change to the client, which sends none. Language epics whose version scheme is pep440, maven, nuget or gem must give their own compareVersions before their dependencies can be judged; until then a package with advisories is reported as version-uncomparable, never clean.",
+      "backwardCompat": "Additive only. No existing export changes and no daemon method is added. The new settings take their defaults on the next daemon start and appear on the existing settings screens. A later release that removes a source leaves its two rows in a user's settings file unread, unless the release lists them as retired. A source whose service needs a credential cannot be added without a change to the client, which sends none. A private name pattern stored before decision 70 that the shared check refuses makes lookups for that repository unavailable until it is corrected; nothing is sent meanwhile. Language epics whose version scheme is pep440, maven, nuget or gem must give their own compareVersions before their dependencies can be judged; until then a package with advisories is reported as version-uncomparable, never clean.",
       "zeroDowntime": true,
       "dataRewriteRequired": false
     },
@@ -1165,7 +1186,7 @@
         {
           "id": "rules",
           "label": "Provenance and name rules",
-          "description": "classifyDependency and the private name matcher: pure functions, no request."
+          "description": "classifyDependency and the private name matcher built over Story s1's pattern functions: pure functions, no request."
         },
         {
           "id": "source",
@@ -1201,9 +1222,9 @@
         {
           "from": "client",
           "to": "rules",
-          "label": "compile patterns, classify each dependency",
+          "label": "check and compile patterns, classify each dependency",
           "kind": "call",
-          "description": "Decides before anything is sent."
+          "description": "Decides before anything is sent; a pattern the shared check refuses sends nothing."
         },
         {
           "from": "rules",
@@ -1281,10 +1302,20 @@
     "openQuestions": [
       "Should the review report name the sources asked and their addresses? Each result now carries them; printing them belongs to Stories s9 and s5. Recommended: yes, since an address setting pointed somewhere else would otherwise be invisible.",
       "A source that declares it does not cover an ecosystem is not asked for it, and only when no enabled source covers it is the dependency unavailable. This reads 'a source that cannot answer' as one that failed, not one that does not serve that ecosystem.",
-      "An unusable stored private name pattern makes every would-be lookup of that repository unavailable. Story s6 should refuse such a pattern on save.",
+      "Settled by decision 70: private name patterns are gitignore-style and checked on save by Story s1's writer, and Story s6 shows the refusal. This Story still refuses a stored pattern that fails the check, so nothing is sent if one gets through.",
       "A language whose version scheme is pep440, maven, nuget or gem must give its own compareVersions with scheme 'custom'; the language epics need to know.",
-      "Reading each listed advisory one at a time has an unmeasured cost; the live test measures it for a well-known package."
+      "Reading each listed advisory one at a time has an unmeasured cost; the live test measures it for a well-known package.",
+      "My reading of decision 70, which states only that the name is folded by the ecosystem's rule: the patterns are folded the same way, so a PyPI pattern 'my_package' covers 'My-Package'. Please confirm.",
+      "My reading: a package name the shared matcher cannot take (empty, starting with '/', or a '.' or '..' part) is treated as private and not sent, which fails safe.",
+      "If the test with many '*' against a long name shows the `ignore` package slows badly, Story s1's check must cap the number of stars; that is owed to Story s1, not built here."
     ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "No Story of this Epic has been built: there is no BUILD record for epic ceb5eb0d010941f0, only designs.",
+      "storiesCovered": [],
+      "findings": "",
+      "sources": []
+    },
     "companions": [
       {
         "kind": "diagram-mermaid",
@@ -1353,6 +1384,12 @@
       "kind": "code",
       "ref": "src/config/review.ts:9",
       "quotedText": "Invalid configured values fail explicitly instead of silently reducing a limit."
+    },
+    {
+      "id": "c69",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:335",
+      "quotedText": "70. **Private name patterns are gitignore-style and checked on save**"
     }
   ]
 }

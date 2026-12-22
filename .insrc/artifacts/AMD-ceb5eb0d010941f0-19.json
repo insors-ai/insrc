@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-19cf686b-f79b-4351-ac93-39c46d7c00f6",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T05:13:44.526Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "233081c7610ecc014cfa1ed69abacf9dd9e1215c098b5144ccffe626e8d83305",
+        "at": "2026-12-12T05:13:44.527Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-19",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc1",
+      "field": {
+        "name": "gitignore-style patterns",
+        "type": "PatternGroup.defaults, GroupPatterns.patterns, GeneratedGroup.patterns and lockfileLookalikes are gitignore-style lines   // + checkPattern(pattern, options?): string | null and createPatternMatcher(patterns): (path) => boolean",
+        "optional": false,
+        "purpose": "Decision 57. The language's own patterns change from regular-expression sources to gitignore-style lines over a repository-relative '/' path (a lockfile look-alike is matched against a file name or path as .gitignore would): the last matching line wins, a line starting with '!' re-includes, a comment line, an empty line and a line break are refused. This replaces the regular-expression wording of the sketch on PatternGroup.defaults, GroupPatterns.patterns and lockfileLookalikes. Story s1 adds the one check, checkPattern (negation allowed for language patterns and refused for approved not-source patterns), and the one matcher, createPatternMatcher, built on the `ignore` package, so the pattern settler, the walk and every language match the same way. Nothing has been built on the earlier wording."
+      },
+      "breaking": false
+    },
+    "rationale": "One syntax across the Review settings screen, the language descriptions and the not-source approvals; the screen then behaves like a gitignore editor. The `ignore` package is already a dependency, and the draft descriptor checker is the only code that tests a pattern today, so changing the wording before anything is built is cheaper than later.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1797051961376-dt2bs7",
+      "storyId": "s1",
+      "stepId": "s5"
+    },
+    "proposedAt": "2026-12-12T05:13:44.525Z"
+  },
+  "citations": []
+}

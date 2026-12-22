@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-a1571023-e123-4afb-8e18-2e21b8af0316",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-20T05:46:41.351Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "6666dd9581d44e90fe6da309cddb042885ce0775d7fd35398f7363744971d789",
+        "at": "2026-12-20T05:46:41.352Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-27",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc8",
+      "field": {
+        "name": "advisorySources",
+        "type": "readonly { readonly sourceId: string; readonly address: string }[]",
+        "optional": false,
+        "purpose": "The advisory sources asked during the audit and the address each was asked at (decision 69), copied unchanged from the ledger's advisorySources (sc2, AMD-ceb5eb0d010941f0-23) and printed by render so a reader can see an address pointed elsewhere. An empty list means the ledger recorded no source asked."
+      },
+      "breaking": false
+    },
+    "rationale": "Decision 69 makes the review report name the advisory sources asked and their addresses, and gives the printing to Story s5. The sc8 section is built from the ledger alone, so it needs a field to carry them; the ledger side is AMD-ceb5eb0d010941f0-23 on sc2.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1797745337202-8yuyqb",
+      "storyId": "s5",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-20T05:46:41.346Z"
+  },
+  "citations": []
+}

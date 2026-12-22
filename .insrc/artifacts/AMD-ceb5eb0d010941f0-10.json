@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-08aea072-f155-4a54-ae60-e2982bb2cad7",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-06T19:23:10.279Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "b5432aaa77a3aa2859ec5bd4bd7affb848823ae58a4031805247b6132f667a22",
+        "at": "2026-12-06T19:23:10.279Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-10",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "storyBoundary.addConsumer",
+      "contractId": "sc4",
+      "consumer": "s12"
+    },
+    "rationale": "s12 reads the review settings through ReviewSettingsStore.read and, from the chat approval card's daemon method, applies the approve-patterns change; today s12's boundary lists no dependency, and sc4's consumers do not include it. It also consumes sc1 (the new bootstrapVersion field), sc5, sc6 and sc7 (the same dependency rows the AMD-8 boundary lacks); this proposal names the one consumption that is an approval written by a chat click, which is the part that conflicts with the s6 boundary text ('is the only way a person records an approval'). That wording has no typed amendment of its own: s6's LLD, the sc9 section and the Review settings description need a back-flow edit so that the Review settings surface stays the full view and the chat card is a second route to the same sc4 change. The rule that no agent-facing tool writes the tooling permission or an approval is unchanged.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1796584540572-jwumoq",
+      "storyId": "s12",
+      "stepId": "s5"
+    },
+    "proposedAt": "2026-12-06T19:23:10.278Z"
+  },
+  "citations": []
+}

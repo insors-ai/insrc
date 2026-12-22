@@ -1,0 +1,2135 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1797874854128-cm3kkk",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-21T17:45:02.526Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 242418,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "epicHash": "ceb5eb0d010941f0",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "storyId": "s12",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "hldEffectiveHash": "71d88bcb48bba09f284abd36af03ab7b344981b04719db669487561f33f5a39f",
+    "hldAmendmentsApplied": [
+      "AMD-ceb5eb0d010941f0-1",
+      "AMD-ceb5eb0d010941f0-8",
+      "AMD-ceb5eb0d010941f0-2",
+      "AMD-ceb5eb0d010941f0-3",
+      "AMD-ceb5eb0d010941f0-4",
+      "AMD-ceb5eb0d010941f0-5",
+      "AMD-ceb5eb0d010941f0-7",
+      "AMD-ceb5eb0d010941f0-11",
+      "AMD-ceb5eb0d010941f0-12",
+      "AMD-ceb5eb0d010941f0-14",
+      "AMD-ceb5eb0d010941f0-15",
+      "AMD-ceb5eb0d010941f0-16",
+      "AMD-ceb5eb0d010941f0-17"
+    ],
+    "storyTitle": "Security bootstrap on repository registration",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 9,
+        "contentHash": "48f439198623462f04adbe6ca1cbc21c54df812ff6d8b6dd274a69c4e1e56c1f",
+        "at": "2026-12-21T17:45:04.499Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 9
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "When a repository is registered, or the daemon starts, or a build finds a language not set up, the daemon prepares that repository's language patterns in the background. Set-up runs wait in the same one-at-a-time queue as Generate again in Review settings and have the same time limit. A build never waits: it asks once, is told the set-up has started, is waiting for a person's approval, or cannot proceed, and is run again later. While REVIEW_ENABLED is off, registration and daemon start prepare nothing; the build's route keeps working."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "A language is registered as a LanguageUnit: a validated description plus required handlers, held in one shipped registry that refuses a unit lacking any required part. The shared framework decides nothing about languages. Each language inspects the tools and versions in use, produces its own search patterns where it needs to (building its own model prompt), answers whether a file is relevant, claims its projects, reads their dependency graphs and compares its versions. The framework stores generated patterns and approvals in the repository's own settings entry, holds a project whose new patterns would drop files the defaults match until the user approves, and accounts for every file in scope: claimed by a language, ignored, in a folder it must not enter, or matched by a user-approved not-source pattern. Anything else fails the review. Project tooling runs only in a permission-gated sandbox, only public-registry coordinates are sent to the advisory service, and the security review runs the whole pipeline over a private copy of the latest commit plus the named files. The build gate, package tool and analyzer read the same registry once TypeScript support is fully built.",
+      "ownedContracts": [],
+      "consumedContracts": [
+        {
+          "id": "sc4",
+          "name": "Per-repository review settings",
+          "purpose": "The one typed record of what a repository's owner has permitted, declared and approved, and of the patterns generated for it, with one writer. It is owned by the first Story because Stories in separate branches read and change it.",
+          "interfaceSketch": "interface MirrorDeclaration { readonly registryHost: string; readonly mirrorOf: 'public-registry' }\ninterface ProvenanceSetting { readonly mirrors: readonly MirrorDeclaration[]; readonly privateNamePatterns: readonly string[] }\ninterface NotSourceApproval { readonly pattern: string; readonly approvedAt: string; readonly reason?: string }\ninterface LeftOverFiles { readonly groupId: string; readonly files: readonly string[] }\ninterface StoredPatternVersion { readonly toolVersionKey: string; readonly groups: readonly GroupPatterns[]; readonly generatedAt: string; readonly state: 'active' | 'held'; readonly leftOver: readonly LeftOverFiles[]; readonly approvedAt?: string }\ninterface LanguagePatternRecord { readonly languageId: string; readonly defaultsDigest: string; readonly versions: readonly StoredPatternVersion[] }\ninterface ReviewSettings { readonly allowProjectTooling: boolean; readonly provenance: ProvenanceSetting; readonly notSource: readonly NotSourceApproval[]; readonly languages: readonly LanguagePatternRecord[] }   // every field defaults to off or empty\ninterface SettingUnreadable { readonly unreadable: true; readonly detail: string }\ntype ReviewSettingsChange =\n  | { readonly kind: 'set-tooling-permission'; readonly allow: boolean }\n  | { readonly kind: 'set-provenance'; readonly provenance: ProvenanceSetting }\n  | { readonly kind: 'set-not-source'; readonly approvals: readonly NotSourceApproval[] }\n  | { readonly kind: 'put-patterns'; readonly languageId: string; readonly defaultsDigest: string; readonly version: StoredPatternVersion }\n  | { readonly kind: 'approve-patterns'; readonly languageId: string; readonly toolVersionKey: string };\ninterface ReviewSettingsStore { read(repoPath: string): ReviewSettings | SettingUnreadable; apply(repoPath: string, change: ReviewSettingsChange): Promise<{ readonly ok: true } | { readonly ok: false; readonly detail: string }> }   // repoPath: the registered repository; the daemon is the only writer\ninterface ReviewSettingsStoreFactory { create(): ReviewSettingsStore }\n  // + shownGeneratedAt: string;  // Carried by the approve-patterns change: the generatedAt of the stored pattern version the user was shown. The writer refuses the approval when the stored version's generatedAt differs. (amend:AMD-ceb5eb0d010941f0-1)\n  // + approvedDrops: readonly { readonly path: string; readonly approvedAt: string }[]   // on LanguagePatternRecord;  // Approval is per repository and language (decision 47). StoredPatternVersion loses approvedAt, and its state is no longer stored: the reader answers 'held' while a left-over path is not in approvedDrops. approve-patterns becomes { kind; languageId; files: readonly string[] } with no toolVersionKey and no shownGeneratedAt (this replaces AMD-ceb5eb0d010941f0-1), a sixth change undo-approval { kind; languageId; files: readonly string[] } is added, and put-patterns carries a version without state. (amend:AMD-ceb5eb0d010941f0-14)\n  // + undoneDrops: readonly { readonly path: string; readonly undoneAt: string }[]   // on LanguagePatternRecord;  // Remembers the files whose approval a person undid (decision 49). undo-approval moves a path from approvedDrops to undoneDrops; approve-patterns takes it out again; a path is never in both. (amend:AMD-ceb5eb0d010941f0-16)",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3",
+            "s4",
+            "s6",
+            "s7",
+            "s9",
+            "s10",
+            "s11",
+            "s12"
+          ],
+          "assumptions": [
+            "c29",
+            "c30",
+            "c34"
+          ]
+        }
+      ],
+      "boundary": {
+        "storyId": "s12",
+        "owns": [],
+        "depends": [
+          "sc4"
+        ],
+        "internal": "Private implementation of s12: Security bootstrap on repository registration"
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "depends": [],
+          "internal": "Reworking the existing module and its draft test units to the handler contract, including removal of the shared marker catalogue and any shared file-name rule; the description schema and its checker; the registry's refusal messages; the shipped list of units; the schema-version rule; the semver, Go module and custom orderings; how the review settings record is stored under the repository's own entry in the daemon's settings file, validated on read and written on the existing serialised writer queue with a new typed writer beside the flat key writer."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "The private copy tooling runs in and its record of copied bytes, the Linux sandbox, the macOS sandbox, the Windows Subsystem for Linux 2 protections, the hiding of home folders, other disks and shares, the recorded list of proven platforms and how each platform is proven on a real machine before it is recorded, cancellation and the guidance for enabling permission."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5"
+          ],
+          "internal": "Running machine tools from outside the repository and reading pinned versions; the model service behind PatternModel and which model role it uses; the check that each generated pattern is a valid, bounded pattern; the comparison of default and generated matches and the hold; when new patterns are generated; and the trial of generation against a real model that must succeed before generated patterns are relied on, with the design reworked if it fails."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc7"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6"
+          ],
+          "internal": "How the walk visits a root; how the .gitignore and committed-file rules, the source-control folders, the per-project never-entered folders and the link rules are applied and recorded; how projects found only by generated patterns are settled before they are checked; how approved not-source patterns are matched; how a handler is guarded, bounded in time, abandoned and cancelled."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc8"
+          ],
+          "depends": [
+            "sc2"
+          ],
+          "internal": "The rules that put each entry under exactly one heading, heading wording, the per-host tally, the naming of skipped content and generated patterns, the all-covered line, the rendered text and its escaping."
+        },
+        {
+          "storyId": "s6",
+          "owns": [
+            "sc9"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc8",
+            "sc7"
+          ],
+          "internal": "Which causes stop and which are declared limits, the wording of what is missing, and the Review settings surface in both IDE clients that shows permission, mirrors, private name patterns, approved not-source patterns and pending pattern approvals together, lets the user change them and ask for regeneration, and is the only way a person records an approval."
+        },
+        {
+          "storyId": "s7",
+          "owns": [
+            "sc10"
+          ],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc3",
+            "sc4"
+          ],
+          "internal": "The advisory service and batching, the source-to-outcome rules including private name patterns and how an undeclared registry is explained, matching a version against a range with the language's comparer, retry, timeout and cancellation."
+        },
+        {
+          "storyId": "s8",
+          "owns": [
+            "sc11"
+          ],
+          "depends": [],
+          "internal": "How the commit's objects are written without a checkout; how links, submodules and large-file pointers are materialised or recorded as unavailable; how named files are checked and copied; how left-out content is listed; where the folder lives and how abandoned ones are removed; keeping the registered repository's path on the copy so that repository's settings apply; keeping the freshness pause for named files; the translation of the analyze tools' paths and the confirmation of findings against the snapshot's files."
+        },
+        {
+          "storyId": "s9",
+          "owns": [
+            "sc12"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The order of the audit; how each advisory outcome and each left-out path becomes a ledger entry; changing the review rounds and report to run on the snapshot and take a complete audit; the failed answer and the record kept in the repository; cancellation through the step; and removing the handler's call to the previous collector, with no flag. The previous collector stays in the repository unused by the review."
+        },
+        {
+          "storyId": "s10",
+          "owns": [
+            "sc13"
+          ],
+          "depends": [
+            "sc1",
+            "sc10",
+            "sc11",
+            "sc12",
+            "sc2",
+            "sc3",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7",
+            "sc8",
+            "sc9"
+          ],
+          "internal": "The case list and example layout with its required cases, how a missing tool, model or service makes a case skipped, the rule that completeness needs every case passed, the check that no credential reaches a generation prompt, the stand-in advisory transport and the report language epics attach to their approvals."
+        },
+        {
+          "storyId": "s11",
+          "owns": [],
+          "depends": [
+            "sc1",
+            "sc2",
+            "sc4",
+            "sc5",
+            "sc6",
+            "sc7"
+          ],
+          "internal": "Switching the build gate, package tool and analyzer to the registry after TypeScript support is fully built: asking the tool's version in the repository and using that version's listed commands, running each language's typecheck and tests where languages share a folder, per-language command settings that override them, keeping explicitly set commands, the package tool's error for an unsupported language, the analyzer's unknown test status, and the tests that pin today's behaviour until the switch."
+        }
+      ],
+      "rolloutPhase": "<not in any phase>",
+      "nonFunctional": {
+        "performance": "Targets to be confirmed by measurement in the Story designs: a snapshot of a 50,000-file repository is written within 5 minutes and gathering it, without graph handlers or model calls, completes within 60 seconds on a developer machine. Advisory requests carry at most 100 coordinates, run one at a time, and one unanswered within 60 seconds is unavailable. Each graph handler is bounded by the limit its description declares. Gathering bounds each language's claim or relevance sweep at 120 seconds and each file read through its file view at 64 MiB; both are defaults, and the daemon's configuration can change either. Model calls run one at a time and only when a tool version needs new patterns. A failure is never traded for a faster pass.",
+        "security": "Only public-registry coordinates leave the machine through the advisory service, never a name matching the repository's private patterns. What a generation prompt contains is each language's choice; keeping credentials out of it is its obligation, checked by the acceptance suite. Project code runs only in a sandbox from the permission gate, off by default, on a platform recorded as proven; it cannot read home folders, other disks or shares, including Windows drives, or start Windows programs, and the network stays shared. Language handlers are insrc's own code and are not sandboxed. No agent-facing tool writes the tooling permission or an approval. The snapshot is an owner-only folder outside the repository, written from raw objects so no repository filter runs or alters content. The walk follows no links. An unreadable settings record fails the review.",
+        "observability": "The report states the commit, the named files, everything skipped and every generated pattern used; every outcome not audited is a ledger entry with a cause and what would resolve it; every failure names what is missing and is kept as a record; every language run records whether it completed, failed or could not run.",
+        "durability": "The description carries a schema version from its first release. Review settings live in the repository's own entry, written only by the daemon through one serialised, verified writer; an older daemon keeps the keys it does not know. Approvals are tied to a tool version and survive restarts. Abandoned snapshots are removed later; review records stay in the registered repository."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "repo.add",
+          "signature": "'repo.add': (params: { path: string; steering?: SteeringSelection }) => Promise<{ ok: true; steering?: unknown; mcp?: unknown; buildDefaults: BuildDefaultsOutcome }>",
+          "parameters": [
+            {
+              "name": "params",
+              "type": "{ path: string; steering?: SteeringSelection }",
+              "purpose": "The registration request, unchanged.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "{ ok: true; steering?: unknown; mcp?: unknown; buildDefaults: BuildDefaultsOutcome }",
+            "meaning": "Unchanged; no bootstrap field."
+          },
+          "errors": [
+            {
+              "type": "Error('Cannot add repository: ...')",
+              "condition": "Unchanged: an invalid path. A bootstrap that cannot start or fails is logged and never raised."
+            }
+          ],
+          "preconditions": [
+            "Registration and indexing queueing succeeded."
+          ],
+          "postconditions": [
+            "After applyBuildDefaults the handler sends the in-daemon security.bootstrap.run with no languages, without awaiting it, catching and logging every failure. The method itself does nothing while REVIEW_ENABLED is false, and otherwise decides on the shared-state thread whether anything is needed.",
+            "The registration is not delayed by the bootstrap, which approves nothing."
+          ]
+        },
+        {
+          "name": "writeRepoEntryKeys",
+          "signature": "writeRepoEntryKeys(repoPath: string, patch: EntryPatch, configPath?: string, seams?: StoreSeams): Promise<WriteResult>",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "The registered repository.",
+              "optional": false
+            },
+            {
+              "name": "patch",
+              "type": "EntryPatch",
+              "purpose": "{ securityBootstrapVersion: <non-negative integer> } and nothing else.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<WriteResult>",
+            "meaning": "ok or a failure code."
+          },
+          "errors": [
+            {
+              "type": "WriteResult failure",
+              "condition": "The file cannot be written or read strictly; the flag stays as it was."
+            }
+          ],
+          "preconditions": [
+            "The run finished, no language in use is left needing a bootstrap and the repository is still registered."
+          ],
+          "postconditions": [
+            "The flag is the last write of a run."
+          ]
+        },
+        {
+          "name": "readRepoEntry",
+          "signature": "readRepoEntry(repoPath: string, configPath?: string): ReadResult",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "The registered repository.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ReadResult",
+            "meaning": "The strict read; a missing file means no flag."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "A malformed flag value is treated as unreadable, never as no flag, and is never overwritten."
+          ]
+        },
+        {
+          "name": "validateRepoSetting",
+          "signature": "validateRepoSetting(key: string, value: unknown, table?: readonly RepoFieldDef[]): RepoSettingCheck",
+          "parameters": [
+            {
+              "name": "key",
+              "type": "string",
+              "purpose": "The key a generic settings call names.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "RepoSettingCheck",
+            "meaning": "unknown-key for securityBootstrapVersion, which is not a row of the table."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The generic settings call can neither set nor clear the flag."
+          ]
+        },
+        {
+          "name": "Gatherer.gather",
+          "signature": "gather(request: GatherRequest): Promise<GatherResult>",
+          "parameters": [
+            {
+              "name": "request",
+              "type": "GatherRequest",
+              "purpose": "For a check: stored-only patterns, graphs off, no model call. For a run: settle, graphs off, one language at a time, with the signal the queue aborts at the time limit.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<GatherResult>",
+            "meaning": "One UnitRun per language, with its settled scopes and claimed projects. A language is in use when it has at least one scope, of any status, or a claimed project. An unavailable scope carries modelUnreachable when only the model call failed."
+          },
+          "errors": [
+            {
+              "type": "AbortError",
+              "condition": "The run's time limit passed; no flag is written."
+            }
+          ],
+          "preconditions": [
+            "The bootstrap never enables the permission gate."
+          ],
+          "postconditions": [
+            "The gatherer and settler approve nothing.",
+            "A held or unavailable language is seen through its scopes although it claims nothing."
+          ]
+        },
+        {
+          "name": "ReviewSettingsStore.read",
+          "signature": "read(repoPath: string): ReviewSettings | SettingUnreadable",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "The registered repository.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ReviewSettings | SettingUnreadable",
+            "meaning": "Among the rest, each language record's stored pattern versions, bootstrapFailures, approved files and undone files."
+          },
+          "errors": [
+            {
+              "type": "SettingUnreadable",
+              "condition": "The record cannot be read; check, run and requestApproval answer unreadable."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "A language is stopped when its bootstrapFailures count is three or more and atVersion equals its descriptor's bootstrapVersion.",
+            "A language is set up before only when its record holds at least one stored pattern version; a record that holds failures and no version counts as never set up."
+          ]
+        },
+        {
+          "name": "ReviewSettingsStore.apply",
+          "signature": "apply(repoPath: string, change: ReviewSettingsChange): Promise<{ readonly ok: true } | { readonly ok: false; readonly detail: string }>",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "The registered repository.",
+              "optional": false
+            },
+            {
+              "name": "change",
+              "type": "ReviewSettingsChange",
+              "purpose": "set-bootstrap-result: { languageId, outcome: 'failed' | 'succeeded', reason?, atVersion } (AMD-ceb5eb0d010941f0-18).",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<{ ok: true } | { ok: false; detail }>",
+            "meaning": "Whether the count was recorded."
+          },
+          "errors": [
+            {
+              "type": "{ ok: false }",
+              "condition": "The write is refused or fails; the delegate logs it and the run's own answer stands."
+            }
+          ],
+          "preconditions": [
+            "'failed' carries a non-empty reason."
+          ],
+          "postconditions": [
+            "The delegate records 'failed' for a language whose own set-up failed or ran out of time, and 'succeeded' only when the record holds failures.",
+            "Nothing is recorded for a language whose only unavailable scopes carry modelUnreachable.",
+            "As the first design states, a 'failed' result for a language with no record creates one with no pattern version."
+          ]
+        },
+        {
+          "name": "hubApprovalGate",
+          "signature": "hubApprovalGate(hub: Pick<HubClient, 'request' | 'send'>): ApprovalGate",
+          "parameters": [
+            {
+              "name": "hub",
+              "type": "Pick<HubClient, 'request' | 'send'>",
+              "purpose": "The worker's channel to the main thread.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ApprovalGate",
+            "meaning": "The worker's ask, unchanged. The delegate's approval port uses it and adds the two operations of the data model."
+          },
+          "errors": [],
+          "preconditions": [
+            "Installed at worker start."
+          ],
+          "postconditions": [
+            "ask never rejects: a failed channel answers 'no-client'."
+          ]
+        },
+        {
+          "name": "ApprovalBroker.ask",
+          "signature": "ask(request: ApprovalRequest, signal?: AbortSignal): Promise<ApprovalAnswer | ApprovalDenial>",
+          "parameters": [
+            {
+              "name": "request",
+              "type": "ApprovalRequest",
+              "purpose": "The language set-up request, with languageSetup set and expiresAt = now plus review.bootstrap.approvalWaitMinutes (default 5).",
+              "optional": false
+            },
+            {
+              "name": "signal",
+              "type": "AbortSignal",
+              "purpose": "Not passed: the request outlives the build call that raised it.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<ApprovalAnswer | ApprovalDenial>",
+            "meaning": "approve, or declined, timed-out or no-client."
+          },
+          "errors": [],
+          "preconditions": [
+            "The delegate has no request of its own pending for the repository and language, and the approval port reports a connected screen.",
+            "The request is asked of the broker directly, not through the tool executor, so the common-approval setting never answers it."
+          ],
+          "postconditions": [
+            "Only an approve answer starts the set-up and approval; every other result changes nothing and counts no failure.",
+            "The broker times the request from its expiresAt, so the configured wait needs no broker change."
+          ]
+        },
+        {
+          "name": "approval.subscribe",
+          "signature": "'approval.subscribe': stream of 'gate' frames of type ApprovalGateFrame",
+          "parameters": [],
+          "returns": {
+            "type": "ApprovalGateFrame",
+            "meaning": "request and cancel as today, plus an outcome frame after a language set-up was approved."
+          },
+          "errors": [],
+          "preconditions": [
+            "The client is subscribed when the request is raised, or subscribes while it is pending."
+          ],
+          "postconditions": [
+            "A client that does not know the outcome frame ignores it."
+          ]
+        },
+        {
+          "name": "approval.answer",
+          "signature": "'approval.answer': (params: { requestId: string; decision: 'approve' | 'decline' }) => Promise<{ accepted: boolean }>",
+          "parameters": [
+            {
+              "name": "params",
+              "type": "{ requestId: string; decision: 'approve' | 'decline' }",
+              "purpose": "The person's choice, unchanged.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<{ accepted: boolean }>",
+            "meaning": "false when the request is no longer open."
+          },
+          "errors": [
+            {
+              "type": "Error",
+              "condition": "Unchanged: malformed params."
+            }
+          ],
+          "preconditions": [
+            "Sent only from a person's key press or click; no MCP tool exposes it. That an agent does not call it on the socket is a written rule, with no daemon check (decision 60)."
+          ],
+          "postconditions": [
+            "The first answer wins; the other screens receive cancel with reason answered."
+          ]
+        },
+        {
+          "name": "repo.reviewSettings.get",
+          "signature": "(params: { repo: string }) => Promise<{ ok: true; screen: ReviewSettingsScreen } | RpcRefusal>",
+          "parameters": [
+            {
+              "name": "repo",
+              "type": "string",
+              "purpose": "The repository of the approved request.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "{ ok: true; screen } | RpcRefusal",
+            "meaning": "The daemon reads the language's pending files, each with undoneAt when a person undid it."
+          },
+          "errors": [
+            {
+              "type": "RpcRefusal",
+              "condition": "As the sixth design states; the outcome reports it and nothing is approved."
+            }
+          ],
+          "preconditions": [
+            "Called by the daemon's follow-up through the same handler the screens use, after the run completed."
+          ],
+          "postconditions": [
+            "Changes nothing."
+          ]
+        },
+        {
+          "name": "repo.reviewSettings.apply",
+          "signature": "(params: { repo: string; change: ScreenChange }) => Promise<{ ok: true; screen: ReviewSettingsScreen } | RpcRefusal>",
+          "parameters": [
+            {
+              "name": "repo",
+              "type": "string",
+              "purpose": "The repository of the approved request.",
+              "optional": false
+            },
+            {
+              "name": "change",
+              "type": "ScreenChange",
+              "purpose": "approve-patterns with exactly the pending files that carry no undoneAt; the VS Code card's Undo sends undo-approval with exactly the files the outcome lists.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "{ ok: true; screen } | RpcRefusal",
+            "meaning": "The screen after the change."
+          },
+          "errors": [
+            {
+              "type": "RpcRefusal",
+              "condition": "refused when a file is no longer dropped (or, for undo, no longer approved); nothing is changed."
+            }
+          ],
+          "preconditions": [
+            "The approval follows a person's approve answer."
+          ],
+          "postconditions": [
+            "A file that carries undoneAt is never approved by this flow.",
+            "Approving or undoing clears the language's failure count (the writer's rule)."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "SecurityBootstrapDelegate",
+        "change": "new",
+        "details": "One module with three operations, hosted on the daemon's one shared-state thread. A language is in use when a gather gives it at least one settled scope, of any status, or a claimed project; one rule used by all three operations. It is stopped when its record holds three or more failures at its descriptor's current bootstrapVersion. It was set up before only when its record holds a stored pattern version. check(repoPath, options?) answers not-needed, needed (cause no-flag or language-newer, with the ids of the languages in use) or unreadable, from a stored-only gather, comparing each language's bootstrapVersion with the flag. With the build-time option it also answers, per language in use, stopped, never-set-up, pending-approval (dropped files that are neither approved nor undone exist), only-undone, no-patterns (a scope is unavailable for the tool version in use) or set-up. run({ repoPath, languages? }) is used by registration and the daemon start: it puts one job on the sixth design's queue and resolves when that job ends. Inside its turn it settles one language at a time with model calls one at a time and leaves stopped languages alone. With no languages it first checks and answers completed without settling when nothing is needed. A language is prepared when its run completed and none of its scopes is unavailable; a held scope is prepared, because its patterns are stored and only the approval is waiting. It answers completed, partial, stopped (every language it was asked for is stopped, with the message), timed-out, already-running (a set-up job for this repository is waiting or running), unreadable, failed-to-record or not-enabled, writes the flag last, as the registry's highest bootstrapVersion, only when no language in use is left needing a bootstrap, approves nothing and never changes the tooling permission. requestApproval({ repoPath, languageId }) is the one call a build makes. It never waits for a model call or a run and answers at once, with the message the build error shows: requested or already-pending (a person's approval is asked for, when the language was never set up or has files waiting); started (it was set up before, nothing waits for a person and it has no patterns for the tool version in use: the delegate queues the run itself and does not await it); in-progress (a set-up or Generate again for it is waiting or running); stopped; no-client; only-undone; not-needed (nothing to set up, the build goes on); or unreadable. A stopped language raises no request and no approval card (decision 77): the message gives the last reason and names Generate again in Review settings. The delegate keeps in memory why the last attempt for a repository and language did not finish, and puts it in the started message. After an approve answer it queues a run for that language, reads the screen, approves the pending files without undoneAt through the Review settings handlers, and sends the outcome frame.",
+        "callSites": [
+          "src/daemon/handler-runtime.ts:360",
+          "src/daemon/main.ts:429"
+        ]
+      },
+      {
+        "entity": "set-up failure count (sc4 bootstrapFailures)",
+        "change": "invariant-change",
+        "details": "The delegate is what writes it. After each language of a set-up run: 'failed' with the reason and the language's bootstrapVersion when its own set-up failed, could not run or left an unavailable scope that does not carry modelUnreachable; 'succeeded' when it was prepared and the record holds failures; nothing, neither way, when every unavailable scope of an otherwise completed language carries modelUnreachable (decision 76). When the time limit passes, the language being set up at that moment gets 'failed' with a reason naming the limit (decision 75), also when the model call was still waiting; languages not reached get nothing. A run ended by a daemon stop writes nothing. A declined or expired request writes nothing. A Generate again that fails or passes the time limit records nothing, as the sixth design has it. The count goes back to zero by success, by an approve or undo naming the language, by a finished Generate again in Review settings (decision 71), or by a release that changes the language's bootstrapVersion.",
+        "callSites": []
+      },
+      {
+        "entity": "ReviewRunQueue (the sixth design's one queue)",
+        "change": "new",
+        "details": "Owned and built by Story s6, stated here as what this Story needs of it. One queue for the whole daemon, one job at a time in the order asked, taking both Generate again and set-up runs (decision 85). The queue, not the job, applies the time limit to every job (decision 97): it reads review.bootstrap.timeoutMinutes when a job's turn begins and aborts that job's signal when it passes, so the signal means the time limit and nothing else; a waiting job is not being timed. It answers, for a repository and language, whether a job is waiting or running, so that requestApproval can say so and Review settings can show it. It has no cancel. It lives on the shared-state thread with the Review settings handlers and the delegate.",
+        "schemaDiff": "+ interface ReviewRunQueue { add<T>(job: { readonly repoPath: string; readonly languageIds?: readonly string[]; readonly kind: 'set-up' | 'regenerate' }, run: (signal: AbortSignal) => Promise<T>): Promise<T>; find(repoPath: string, languageId?: string): 'waiting' | 'running' | undefined }\n+ on ReviewSettingsServices: readonly queue: ReviewRunQueue",
+        "callSites": []
+      },
+      {
+        "entity": "REVIEW_ENABLED",
+        "change": "new",
+        "details": "One constant in one shared module, false until the review framework is integrated; not a setting (decision 90, on the reading recorded there). Created by the first Story built that needs it, expected to be s6. This Story reads it in one place, the security.bootstrap.run method, which answers not-enabled and does nothing while it is false, so registration and daemon start prepare nothing. requestApproval, the runs it leads to and Review settings' approvals, undo and Generate again do not read it (decisions 91 and 92). The delegate takes the value as a part, so tests set it either way.",
+        "schemaDiff": "+ export const REVIEW_ENABLED: boolean = false",
+        "callSites": [
+          "src/daemon/handler-runtime.ts:360",
+          "src/daemon/main.ts:429"
+        ]
+      },
+      {
+        "entity": "SettledScope.modelUnreachable (sc6)",
+        "change": "field-add",
+        "details": "An optional boolean on a settled scope, proposed for sc6 by AMD-ceb5eb0d010941f0-26. Story s3 sets it when the model cannot be reached and it is the scope's only reason for being unavailable. The delegate only reads it.",
+        "schemaDiff": "+ modelUnreachable?: boolean   // on SettledScope",
+        "callSites": []
+      },
+      {
+        "entity": "daemon settings review.bootstrap.timeoutMinutes and review.bootstrap.approvalWaitMinutes",
+        "change": "new",
+        "details": "Two rows of the settings catalog, whole numbers of minutes: the time limit of one job of the queue, a set-up run or a Generate again (default 60, decisions 64 and 97), and how long a set-up approval request waits (default 5, decision 66). Read when a job's turn begins and when a request is raised. Absent, unreadable or not a whole number from 1 to 1440 gives the default, and a bad value is logged. The time-limit row is added by whichever of s6 and this Story is built first, expected to be s6.",
+        "schemaDiff": "+ review.bootstrap.timeoutMinutes (number, 60); review.bootstrap.approvalWaitMinutes (number, 5)",
+        "callSites": [
+          "src/config/config-catalog.ts:119",
+          "src/daemon/approval-broker.ts:29",
+          "src/daemon/tools/approval-policy.ts:121"
+        ]
+      },
+      {
+        "entity": "repo-config entry key securityBootstrapVersion",
+        "change": "field-add",
+        "details": "A non-negative integer in the repository's own entry; absent means never bootstrapped; any other value is unreadable. Not a repoFields row. repo.remove leaves the entry, so the flag survives a new registration, and an older daemon keeps it as an unknown key.",
+        "schemaDiff": "+ securityBootstrapVersion?: number",
+        "callSites": [
+          "src/workflow/config/repo-config-store.ts:224",
+          "src/workflow/config/repo-config-store.ts:109",
+          "src/daemon/handler-runtime.ts:430"
+        ]
+      },
+      {
+        "entity": "LanguageDescriptor.bootstrapVersion",
+        "change": "field-add",
+        "details": "The number at which a language's security data last changed, proposed for sc1 by AMD-ceb5eb0d010941f0-11. Required; shipped units start at 1.",
+        "callSites": []
+      },
+      {
+        "entity": "security.bootstrap.run and security.bootstrap.requestApproval (in-daemon methods)",
+        "change": "new",
+        "details": "Two methods added to the in-daemon-only set served on the shared-state thread: the socket answers them as unknown, so no client or agent can start a run or raise a request directly. repo.add and the boot pass call run; Story s11's build gate calls requestApproval and nothing else. Serving both, and the Review settings methods, on the one shared-state thread makes the queue and the pending maps cover the whole daemon; the sixth design's repo.reviewSettings methods are session-class and would otherwise be served by any session worker, so their prefix joins the shared-state families. Both new methods refuse an unregistered path and an unknown language.",
+        "callSites": [
+          "src/daemon/threads/method-class.ts:346",
+          "src/daemon/threads/method-class.ts:375",
+          "src/daemon/threads/session-routing.ts:46"
+        ]
+      },
+      {
+        "entity": "daemon boot pass",
+        "change": "new",
+        "details": "A fire-and-forget step after step 5c: for each registered repository, one at a time, security.bootstrap.run with no languages, awaited before the next, so that jobs a build or a person asks for can take turns between repositories. It never delays boot-ready, and does nothing while REVIEW_ENABLED is false.",
+        "callSites": [
+          "src/daemon/main.ts:429"
+        ]
+      },
+      {
+        "entity": "ApprovalExchange",
+        "change": "new",
+        "details": "What the delegate needs of the one broker, from whichever thread it runs on: ask, whether any screen is connected, and send an outcome frame. On a worker, ask is the existing hub gate and two hub operations are added beside approval.ask and approval.cancel: a request that answers whether any client is subscribed, and a one-way message that has the main thread's broker send the frame to every subscriber. With daemon threads off it is the broker itself. No pending accessor is needed: the delegate is the only raiser of these request ids and keeps its own pending map; when its worker goes, the main thread cancels the requests that worker raised. If the connected-screen question cannot be answered, the answer is no.",
+        "schemaDiff": "+ interface ApprovalExchange extends ApprovalGate { hasSubscriber(): Promise<boolean>; announce(frame: ApprovalOutcomeFrame): void }\n+ hub operations 'approval.subscribed' (request) and 'approval.announce' (one way)",
+        "callSites": [
+          "src/daemon/threads/approval-hub.ts:37",
+          "src/daemon/threads/approval-hub.ts:70",
+          "src/daemon/threads/main-services.ts:159",
+          "src/daemon/threads/worker-entry.ts:87",
+          "src/daemon/approval.ts:72"
+        ]
+      },
+      {
+        "entity": "ApprovalRequest.languageSetup",
+        "change": "field-add",
+        "details": "An optional field that marks a request as a language set-up and carries what the screens show. The request has toolId security.bootstrap, approvalClass common, the repository path, the language id in arguments, a daemon-written reason that says what approving does, and a requestId built from the repository and language, so only one can be pending. A client that does not know the field shows the request as it shows any other, and the reason tells the person what they are approving.",
+        "schemaDiff": "+ languageSetup?: { languageId: string; undone: number }",
+        "callSites": [
+          "src/shared/types.ts:1054"
+        ]
+      },
+      {
+        "entity": "ApprovalGateFrame outcome",
+        "change": "field-add",
+        "details": "A third frame type, sent to every subscribed client once the approved set-up finishes or fails. Clients of today act only on request and cancel and ignore it. It is not stored or replayed: a client that was not connected sees the result in Review settings.",
+        "schemaDiff": "+ { type: 'outcome'; requestId: string; repoPath: string; languageId: string; status: 'approved' | 'nothing-to-approve' | 'failed'; approved: readonly string[]; leftOut: number; message?: string }",
+        "callSites": [
+          "src/shared/approval-stream.ts:42"
+        ]
+      },
+      {
+        "entity": "ApprovalBroker accessors",
+        "change": "field-add",
+        "details": "Whether any client is subscribed, and a send of an outcome frame to every subscriber. The broker's request, answer, timeout and replay rules are unchanged.",
+        "callSites": [
+          "src/daemon/approval-broker.ts:41",
+          "src/daemon/approval.ts:72"
+        ]
+      },
+      {
+        "entity": "Language set-up card (VS Code)",
+        "change": "new",
+        "details": "A request with languageSetup is shown as a card in an open insrc chat panel, separate from the agent permission card and its queue; with no panel open it is the existing notification. The card is drawn only from daemon frames, never from an agent's tool result. Approve sends approval.answer and the card shows that the language is waiting its turn or being set up. The outcome frame turns it into a list of the approved files, the number of undone files left out, Undo approval (with a confirmation, through repo.reviewSettings.apply) and a button that opens Review settings. There is no cancel button for the set-up (decision 63). It starts no agent turn; the person asks for the build to be run again.",
+        "callSites": [
+          "vscode-plugin/src/chat/approval-subscribe.ts:125",
+          "vscode-plugin/src/chat/render-registry.ts:709"
+        ]
+      },
+      {
+        "entity": "Language set-up prompt (terminal UI)",
+        "change": "new",
+        "details": "The existing inline prompt, for a request with languageSetup, shows the language, the repository, what approving does, the number of undone files not included and the time left; y approves and n declines. Then one status line says the language is waiting its turn or being set up, and the outcome frame replaces it with the result and the approved files; undo is in the Review settings screen. There is no cancel key for the set-up.",
+        "callSites": [
+          "src/cli/ui/ApprovalPrompt.tsx:23"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "Reads each unit's languageId and bootstrapVersion (AMD-ceb5eb0d010941f0-11)."
+      },
+      {
+        "contractId": "sc4",
+        "role": "consumes",
+        "howDetails": "The delegate reads the settings (an unreadable record stops it), writes the failure count with set-bootstrap-result (AMD-ceb5eb0d010941f0-18) and approves only through the Review settings handlers, the same path as the screens, in the shape of AMD-ceb5eb0d010941f0-14 and -16; the consumer row is AMD-ceb5eb0d010941f0-12."
+      },
+      {
+        "contractId": "sc6",
+        "role": "consumes",
+        "howDetails": "Settling is done by the settler behind the gatherer; the delegate adds no settling logic. A scope's status says whether a language is prepared, and its modelUnreachable field, set by Story s3, says whether a failure is counted."
+      },
+      {
+        "contractId": "sc7",
+        "role": "consumes",
+        "howDetails": "Gatherer.gather finds the languages in use from their scopes and claimed projects (stored-only) and prepares them (settle), graphs off."
+      },
+      {
+        "contractId": "sc5",
+        "role": "consumes",
+        "howDetails": "Passes the repository's permission gate unchanged and never sets the permission."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The hand-off from repo.add or the boot pass to security.bootstrap.run is refused or fails.",
+          "detection": "The sent request's promise rejects and is caught.",
+          "response": "A warning names the repository and reason; registration returns as usual and the flag is unchanged. Nothing is counted.",
+          "userImpact": "The repository is prepared at the next daemon start or when a build asks.",
+          "recoverable": true
+        },
+        {
+          "scenario": "repo-config.json or the review record is unreadable or malformed, or the flag is not a non-negative integer.",
+          "detection": "readRepoEntry or ReviewSettingsStore.read reports unreadable, or the value fails the integer check.",
+          "response": "check, run and requestApproval answer unreadable, write nothing, queue nothing and raise nothing.",
+          "userImpact": "The build error names the settings as unreadable.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A language fails or cannot run while others finish, for a reason other than reaching the model, including a model answer that does not pass the checks.",
+          "detection": "Its UnitRun is failed or could-not-run, or one of its scopes is unavailable without modelUnreachable.",
+          "response": "run answers partial naming it, records 'failed' with the reason for that language, writes no flag; finished languages keep their patterns.",
+          "userImpact": "Retried at the next daemon start or when a build asks, up to three failures in a row.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The model cannot be reached: no connection, the model is not installed, or the request errors.",
+          "detection": "Every unavailable scope of the language carries modelUnreachable.",
+          "response": "The job answers partial naming the language and the reason, records nothing for it either way and writes no flag; the reason is kept in memory for the next build's message, and a follow-up to an approval sends a failed outcome with it.",
+          "userImpact": "It is tried again at the next daemon start or when a build asks, for as long as the model stays unreachable.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A language has failed three times in a row at its current bootstrapVersion.",
+          "detection": "Its record's bootstrapFailures count is three or more and atVersion equals the descriptor's bootstrapVersion.",
+          "response": "run leaves it alone and calls no model for it; a run asked only for stopped languages answers stopped; requestApproval raises no request, queues nothing and answers stopped with the last reason.",
+          "userImpact": "No approval card is shown; Review settings shows 'set-up failed, not retrying' with the reason and the build error names Generate again there.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A language cannot say what tools apply, so the settler answers one unavailable scope for the root whether or not the repository uses it.",
+          "detection": "The language has an unavailable scope although its run completed; the scope's detail names the inspection.",
+          "response": "It counts as in use and as failed; after three in a row it is stopped. Nothing is guessed about whether the repository uses it.",
+          "userImpact": "The person sees which language could not inspect and why.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A set-up job passes the time limit.",
+          "detection": "The queue's timer for that job fires and aborts the signal the job was given.",
+          "response": "The language being set up at that moment gets 'failed' with a reason naming the limit, also when it was waiting on the model; the run answers timed-out, writes no flag and sends no further model call. Languages already finished keep their patterns and results.",
+          "userImpact": "It counts as one of the three failures for that language.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A Generate again passes the time limit.",
+          "detection": "The same timer of the queue aborts its signal.",
+          "response": "The sixth design ends that run as failed with a reason naming the limit; no failure is counted and stored patterns stay as the settler left them.",
+          "userImpact": "Review settings shows the failed run; the person can ask again.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A job does not end when its signal is aborted.",
+          "detection": "Its promise has not settled after the abort.",
+          "response": "The queue gives the next job its turn only when this one has settled, so two model calls never overlap; the daemon logs the job that is over its limit. The build of this Story tests that the settler ends on abort.",
+          "userImpact": "Later set-ups and Generate again wait until it ends or the daemon restarts.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The daemon stops while a job is running or waiting.",
+          "detection": "The process or its shared-state thread ends; no queue timer has fired.",
+          "response": "Nothing is written: no flag and no failure. The queue and the pending requests are lost.",
+          "userImpact": "The next daemon start, if REVIEW_ENABLED is on, or the next build asks again.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The failure count cannot be recorded.",
+          "detection": "ReviewSettingsStore.apply returns ok false.",
+          "response": "The refusal is logged; the run's answer and the other languages stand.",
+          "userImpact": "That failure is not counted, so the language is tried once more than the rule allows.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The flag cannot be written after the run.",
+          "detection": "writeRepoEntryKeys returns a failure.",
+          "response": "run answers failed-to-record; patterns are kept.",
+          "userImpact": "The next start repeats the check from stored patterns.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The repository is removed while its job is waiting or running.",
+          "detection": "The delegate checks the path is still registered when the job's turn begins and again before the flag write.",
+          "response": "A job not yet started ends without a model call; a running one writes no flag. A pending request and an unfinished follow-up approve nothing.",
+          "userImpact": "A new registration runs it again.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A time setting is not a whole number from 1 to 1440, or the settings file cannot be read.",
+          "detection": "The value fails the range check when it is read.",
+          "response": "The default is used (60 minutes for a job, 5 for an approval) and a bad value is logged.",
+          "userImpact": "The configured value has no effect until corrected.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The stored-only gather a build's request needs throws.",
+          "detection": "requestApproval's gather rejects.",
+          "response": "requestApproval refuses with the reason; nothing is queued, raised or counted.",
+          "userImpact": "The build fails showing why the check could not be made.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A run the delegate started for a build fails.",
+          "detection": "Nothing awaits it; the delegate sees the job's answer.",
+          "response": "The answer is logged, a failure is recorded or not by the same rules as any run, and the reason is kept in memory.",
+          "userImpact": "The next build's message gives that reason, and after three counted failures says the language has stopped.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A build needs approval and no VS Code window or terminal UI is connected.",
+          "detection": "The approval port reports that no client is subscribed.",
+          "response": "No request is raised and nothing is queued; the outcome is no-client.",
+          "userImpact": "The build error says to open VS Code or the insrc terminal UI and run the build again.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The delegate's thread cannot ask the main thread whether a screen is connected.",
+          "detection": "The hub request rejects.",
+          "response": "Answered as no screen connected: no request is raised, the outcome is no-client and the failure is logged.",
+          "userImpact": "The build error says to open a screen and run again; the log shows the real cause.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The channel to the main thread fails after the request was raised, or the delegate's worker is gone.",
+          "detection": "The hub gate answers no-client, or the main thread cancels the requests of a closed channel.",
+          "response": "Nothing is run or approved; the screens get the existing cancel frame where the broker still holds the request.",
+          "userImpact": "The next build raises it again.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The person declines, does not answer within the configured wait, or the last screen closes.",
+          "detection": "ask resolves declined, timed-out or no-client.",
+          "response": "Nothing is run, approved or counted as a failure; the daemon logs which; the screens get the existing cancel frame.",
+          "userImpact": "The next build raises the request again.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The run after an approval does not complete.",
+          "detection": "The queued job answers anything but completed for the language.",
+          "response": "The screen is not read and nothing is approved; the outcome frame is failed with the reason.",
+          "userImpact": "The person sees why and can run the build again.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Reading the pending files or applying the approval is refused after the run.",
+          "detection": "The get or apply handler answers a refusal, or the screen is unreadable.",
+          "response": "The outcome frame is failed with those words; apply is all or none.",
+          "userImpact": "Nothing is approved; Review settings shows the current state.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A screen was closed, or reconnected, before the outcome was sent, or the outcome message cannot cross to the main thread.",
+          "detection": "It is not among the subscribers when the frame is sent, or the one-way send fails.",
+          "response": "The frame is not replayed; the daemon logs the result.",
+          "userImpact": "The person sees the approved files in Review settings.",
+          "recoverable": true
+        },
+        {
+          "scenario": "An answer arrives for a request that has expired or was answered on the other screen.",
+          "detection": "approval.answer returns accepted false.",
+          "response": "The screen says the request was no longer open.",
+          "userImpact": "Nothing happens twice.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Undo from the VS Code card is refused, for example because a file was already undone in Review settings.",
+          "detection": "apply answers refused.",
+          "response": "The card says so and offers Review settings; nothing changes.",
+          "userImpact": "The person sees the current state there.",
+          "recoverable": true
+        },
+        {
+          "scenario": "requestApproval names a repository that is not registered or a language the daemon does not know.",
+          "detection": "Both are checked before anything else.",
+          "response": "It refuses with a code; nothing is queued or raised.",
+          "userImpact": "The build error shows the refusal.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A repository path or file name holds markup or hidden characters.",
+          "detection": "Card and prompt tests render hostile strings.",
+          "response": "Both screens draw every value as text with control, bidirectional and zero-width characters made visible; calls send the stored values.",
+          "userImpact": "A hostile name cannot change what the person is asked.",
+          "recoverable": false
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A repository registered while REVIEW_ENABLED is false.",
+          "expected": "Nothing is queued and no flag is written; a build later asks for the language by requestApproval as usual."
+        },
+        {
+          "input": "REVIEW_ENABLED turned on in a release, with repositories registered before it.",
+          "expected": "The next daemon start prepares each one that has no flag."
+        },
+        {
+          "input": "A newly registered repository with the flag on: nothing is stored, so no language claims a project.",
+          "expected": "Every language with a scope is in use; the run settles them and writes the flag once each is prepared."
+        },
+        {
+          "input": "An update raises a language's bootstrapVersion and changes its defaults, so its stored patterns are no longer usable and it claims nothing.",
+          "expected": "It is still in use through its scope, so the start-up check finds it needed and runs it; a build that meets it first gets started."
+        },
+        {
+          "input": "A stopped language whose bootstrapVersion a release then changes.",
+          "expected": "It is no longer stopped; the next failure starts the count again at one."
+        },
+        {
+          "input": "A language with two failures that then succeeds.",
+          "expected": "Its failures are removed."
+        },
+        {
+          "input": "A language with two failures whose next run cannot reach the model.",
+          "expected": "The count stays at two."
+        },
+        {
+          "input": "A language with one scope unavailable because the model was unreachable and another because an answer failed the checks.",
+          "expected": "It counts as one failure."
+        },
+        {
+          "input": "A language whose record holds a failure and no stored version.",
+          "expected": "It counts as never set up: a build raises the approval request and does not start a run by itself."
+        },
+        {
+          "input": "The daemon starts many times with the local model off.",
+          "expected": "No language is stopped; each start tries again and writes no flag."
+        },
+        {
+          "input": "Approve or undo in Review settings for a stopped language that has waiting files, or a finished Generate again.",
+          "expected": "Its count is cleared and it is set up again at the next daemon start or when a build asks."
+        },
+        {
+          "input": "One language stopped and the others prepared.",
+          "expected": "No flag is written; each start runs the check, settles the others from stored patterns and leaves the stopped one alone."
+        },
+        {
+          "input": "The time limit passes during the first stored-only check, before any language is being set up.",
+          "expected": "No failure is counted against any language."
+        },
+        {
+          "input": "A build for a language never set up.",
+          "expected": "The build fails at once and a request is raised; approving queues the set-up and then approves whatever it drops."
+        },
+        {
+          "input": "A build for a language set up before, with nothing waiting and no patterns for the new tool version, with no screen open.",
+          "expected": "started: the run is queued without a card; if the new patterns drop more files, the next build raises the request."
+        },
+        {
+          "input": "A language whose scope is held.",
+          "expected": "It is in use, counts as prepared for the flag, and a build asks for approval."
+        },
+        {
+          "input": "A language whose inspection names no directory.",
+          "expected": "Not in use; a build's request answers not-needed."
+        },
+        {
+          "input": "Settling drops no file.",
+          "expected": "No apply call; the outcome is nothing-to-approve."
+        },
+        {
+          "input": "Waiting files, some of them undone.",
+          "expected": "Only those not undone are approved; the request and the outcome say how many were left out; the build keeps failing until they are approved in Review settings."
+        },
+        {
+          "input": "Every waiting file was undone.",
+          "expected": "No request; the error says to approve them in Review settings."
+        },
+        {
+          "input": "The run itself generates patterns that drop more files than before, after an approval.",
+          "expected": "They are approved with the rest and listed in the outcome, where they can be undone."
+        },
+        {
+          "input": "A second build while the request is pending, or while the set-up it started or approved is waiting or running.",
+          "expected": "No second request or job; the message says approval is waiting, or the set-up is waiting its turn or running."
+        },
+        {
+          "input": "A build while a Generate again for that language is waiting or running.",
+          "expected": "in-progress; nothing more is queued."
+        },
+        {
+          "input": "A person asks for Generate again while a set-up is running.",
+          "expected": "It waits in the queue, shown as waiting, and gets its own time limit when its turn begins."
+        },
+        {
+          "input": "A job waits behind another repository's long run.",
+          "expected": "Its own time limit starts only when its turn begins."
+        },
+        {
+          "input": "Approval arrives while the registration's own run for that repository is still going.",
+          "expected": "The follow-up is queued behind it, then runs for the language."
+        },
+        {
+          "input": "Two repositories, or two languages, need approval at once.",
+          "expected": "One request each, answered separately; their set-ups run one after the other."
+        },
+        {
+          "input": "VS Code and the terminal UI are both open.",
+          "expected": "Both show the request; the first answer wins and both receive the outcome."
+        },
+        {
+          "input": "A person has tool approval set to automatic.",
+          "expected": "The language set-up still asks."
+        },
+        {
+          "input": "An older VS Code extension or terminal UI.",
+          "expected": "It shows the request in its usual form with the daemon's reason, can answer it, and shows no outcome."
+        },
+        {
+          "input": "JetBrains only.",
+          "expected": "No screen is connected; parked for now."
+        },
+        {
+          "input": "A run for one language on a repository with no flag that uses two.",
+          "expected": "No flag is written; the next start prepares the rest."
+        },
+        {
+          "input": "A repository that uses no known language.",
+          "expected": "The run completes and writes the flag."
+        },
+        {
+          "input": "A flag higher than the registry's highest number, after a downgrade.",
+          "expected": "Not needed; the flag is not lowered."
+        },
+        {
+          "input": "Many repositories without a flag at start.",
+          "expected": "One at a time, model calls one at a time; boot-ready is not delayed and a build's or person's job takes a turn between repositories."
+        },
+        {
+          "input": "A registration of a repository with a current flag.",
+          "expected": "The run checks, settles nothing and no model call is made."
+        },
+        {
+          "input": "A daemon with worker threads off.",
+          "expected": "The approval port is the broker itself, the queue and methods are served by the one runtime and neither registration nor the build waits."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "A bootstrap run approves nothing and never changes the tooling permission; an approval is made only after a person's answer, never by an MCP tool.",
+          "source": "c6"
+        },
+        {
+          "text": "An approval a person undid is not given again by this flow.",
+          "source": "c77"
+        },
+        {
+          "text": "An approval belongs to the registered repository and the language, and records the files accepted.",
+          "source": "c76"
+        },
+        {
+          "text": "Registration succeeds whether or not the bootstrap can start or finish, and the settings entry is written only by the daemon through the serialised writer that keeps unknown keys.",
+          "source": "c101"
+        },
+        {
+          "text": "Only the queue's time limit and a daemon stop end a set-up job; a job that ends either way writes no flag and sends no further model call.",
+          "source": "c130"
+        },
+        {
+          "text": "A language stopped after three failures in a row is not set up again at daemon start, by a build or on a set-up approval.",
+          "source": "c131"
+        },
+        {
+          "text": "A run cut off by its time limit counts against the language being set up; a daemon stop counts nothing.",
+          "source": "c132"
+        },
+        {
+          "text": "A failure caused only by a model that cannot be reached changes no count.",
+          "source": "c141"
+        },
+        {
+          "text": "A stopped language raises no approval request.",
+          "source": "c142"
+        },
+        {
+          "text": "Set-up runs and Generate again take turns in one queue, so their model calls never overlap.",
+          "source": "c143"
+        },
+        {
+          "text": "A build never waits for a set-up run.",
+          "source": "c144"
+        },
+        {
+          "text": "While REVIEW_ENABLED is false nothing is prepared at registration or daemon start, and a build's set-up still works.",
+          "source": "c146"
+        },
+        {
+          "text": "There is one approval broker for the daemon; a worker reaches it only through its channel, and a failed channel never counts as an approval.",
+          "source": "c116"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with node:assert/strict, run through the test coordinator and tsx; terminal UI tests beside the existing ones; the VS Code chat tests beside the existing ones in vscode-plugin/src/chat/__tests__; live tests gated by INSRC_LIVE_TESTS=1",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "The decision, the run and the request over stand-in gatherer, store, registry, writer, queue, approval port, settings handlers and flag value.",
+          "subjects": [
+            "in use: a language with a held or unavailable scope and no claimed project is in use; one with a claimed project is in use; one whose inspection names no directory is not",
+            "check: no flag, current flag, newer language in use (also one that claims nothing), newer language not in use, flag above the registry, malformed flag, unreadable file or record",
+            "check with the build-time option: stopped, never set up (no record, and a record with only failures), waiting files not undone, every waiting file undone, no patterns for the tool version, set up",
+            "run: a new repository with nothing stored settles every language with a scope; a held language counts as prepared and an unavailable one does not; completed, partial, already-running, flag written last and only when no language in use is left needing a bootstrap, no write for a removed repository, never calls apply for approvals, never changes the tooling permission",
+            "failures: 'failed' is recorded with the reason and bootstrapVersion for a failed, could-not-run or unavailable language; 'succeeded' only when failures are stored; a refused write does not change the run's answer",
+            "unreachable model: scopes all marked modelUnreachable record nothing and leave an existing count as it was; a mix with an unmarked unavailable scope counts once; repeated runs never stop the language; a time-out while the model call waits still counts",
+            "stopped: three failures at the current version are left alone with no model call, two are not, three at an older version are not; a run asked only for stopped languages answers stopped; one stopped language keeps the flag unwritten while the others are settled",
+            "time limit: a job's abort records the language being set up as failed and no other; an abort during the first check records nothing; no caller can end a set-up job",
+            "REVIEW_ENABLED: with the value false, security.bootstrap.run answers not-enabled and neither gathers, queues nor writes; requestApproval, its queued runs and the approval follow-up behave the same with either value",
+            "requestApproval: returns without waiting for a queued job; one request per repository and language; each of requested, already-pending, started, in-progress, stopped, no-client, only-undone, not-needed and unreadable with its message; started only for a language set up before with nothing waiting; a record with failures and no version raises a request; in-progress while a set-up or a Generate again is waiting or running; a stopped language raises and queues nothing",
+            "requestApproval: the started message carries why the last attempt did not finish",
+            "the request expires after the configured wait, and the default applies for a missing, unreadable or out-of-range setting",
+            "after approve: run, then get, then apply with exactly the pending files without undoneAt; outcome approved, nothing-to-approve or failed",
+            "after decline, time-out or no-client, or a run that does not complete, nothing is approved; decline and time-out record no failure",
+            "the request is raised even when tool approval is set to automatic"
+          ],
+          "fixturesNeeded": [
+            "a fake registry with chosen bootstrapVersion numbers",
+            "a fake gatherer with scripted scopes, including ones marked modelUnreachable, and claimed projects, that can stay pending until aborted",
+            "a fake queue that records jobs and can abort one",
+            "a fake approval port",
+            "a recording store, settings handler and writer",
+            "the shared review-settings fixture"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "The approval port on a worker and on the main thread.",
+          "subjects": [
+            "approval-hub: the subscribed question answers true and false with and without a subscriber; an announced frame reaches every subscriber; a failed channel answers not connected and announce drops with a log",
+            "approval-hub: the existing ask and cancel behaviour is unchanged"
+          ],
+          "fixturesNeeded": [
+            "a pair of message ports",
+            "the real broker"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "The real broker, queue, settler, settings writer, review store, router and method table.",
+          "subjects": [
+            "repo.add returns as usual while the hand-off is pending, refused or failing",
+            "remove then add keeps the flag; a flat write keeps the flag and unknown keys",
+            "the generic settings call refuses the flag",
+            "three failing runs over the real review store stop a language that had no record before, and a release's higher bootstrapVersion starts it again",
+            "approve-patterns and a finished Generate again clear the count so the next run sets the language up",
+            "the real gatherer and settler with a model that refuses connections mark the scopes modelUnreachable and no count is written",
+            "the real queue: a set-up run and a Generate again from two different sessions take turns, the second shows as waiting, and their model calls never overlap",
+            "the real queue: the configured minutes apply to both kinds of job and count from the job's turn, and the real settler ends when the signal is aborted",
+            "the boot pass over several repositories, one at a time, with another job taking a turn between two of them",
+            "the security.bootstrap and repo.reviewSettings methods are all served on the shared-state thread with worker threads on; the security.bootstrap ones answer unknown method on the socket, are not MCP tools and refuse an unregistered path and an unknown language",
+            "with worker threads on, a request raised for an agent session reaches a subscriber on the main thread, is answered by it and the outcome comes back to it",
+            "the agent session's worker being released does not stop a pending request or its follow-up",
+            "the real gatherer in stored-only mode over a repository with nothing stored reports every language in use through its scopes",
+            "the two time settings are in the settings catalog with their defaults"
+          ],
+          "fixturesNeeded": [
+            "a temporary registry and settings file",
+            "a router with real worker threads and two client identities",
+            "a stand-in language unit",
+            "a stand-in model provider that can be held mid-call",
+            "a model provider pointed at a closed port"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "The two screens.",
+          "subjects": [
+            "VS Code: a request with languageSetup becomes a chat card when a panel is open and a notification when none is; nothing in an agent's tool result makes a card",
+            "VS Code: Approve sends approval.answer once; the outcome lists every approved file and the number left out; Undo asks for confirmation and sends exactly the listed files; there is no cancel button; the card never joins the agent permission queue and starts no agent turn",
+            "terminal UI: the prompt shows language, repository, reason, undone count and time left; y and n answer; the outcome replaces the status line; no key cancels a set-up",
+            "both: a failed or declined outcome says so, and hostile paths and names are drawn as text with hidden characters made visible",
+            "the shared stream reader passes the outcome frame on and still ignores unknown frames"
+          ],
+          "fixturesNeeded": [
+            "stand-in daemon gateway recording calls",
+            "recorded gate frames"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Shapes shared with s1, s3, s6, s11 and the clients.",
+          "subjects": [
+            "every shipped unit has a non-negative integer bootstrapVersion",
+            "the settler sets modelUnreachable for a refused connection, a missing model and an errored request, and not for an answer that fails the checks",
+            "ApprovalRequest.languageSetup and the outcome frame are the same types in the daemon, the terminal UI and the extension",
+            "each requestApproval message that Story s11 shows names what the person has to do",
+            "the requestApproval statuses match the port Story s11 declares",
+            "the queue Review settings uses and the queue this Story uses are the same object",
+            "REVIEW_ENABLED is one constant with one definition, false as shipped",
+            "the stopped threshold is the one Review settings uses to show 'set-up failed, not retrying'"
+          ],
+          "fixturesNeeded": [
+            "the shipped registry"
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "A real bootstrap with a local model.",
+          "subjects": [
+            "with the flag value on, registering a small repository starts a bootstrap and the flag appears only at the end",
+            "a restart in the middle leaves no flag and no failure and the next start finishes it",
+            "approving a request from the terminal UI for a repository with dropped files approves them and Review settings can take them back"
+          ],
+          "fixturesNeeded": [
+            "INSRC_LIVE_TESTS=1",
+            "a running Ollama",
+            "a small temporary repository"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "repo.add returns as usual while the hand-off is pending, refused or failing",
+            "run: a new repository with nothing stored settles every language with a scope",
+            "REVIEW_ENABLED: with the value false, security.bootstrap.run answers not-enabled"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "run: the flag is written last and only when no language in use is left needing a bootstrap"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "run: partial and timed-out runs leave the flag unset",
+            "stopped: three failures at the current version are left alone",
+            "unreachable model: repeated runs never stop the language",
+            "live: a restart in the middle leaves no flag and no failure and the next start finishes it"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "run with no languages checks first and settles nothing for a current flag",
+            "remove then add keeps the flag"
+          ]
+        },
+        {
+          "criterionId": "ac5",
+          "provingTests": [
+            "check: a newer language in use is needed even when it claims nothing, a newer one not in use is not",
+            "the boot pass runs for a repository with no flag or an older one"
+          ]
+        },
+        {
+          "criterionId": "ac6",
+          "provingTests": [
+            "check: an unreadable file or malformed flag answers unreadable and writes nothing"
+          ]
+        },
+        {
+          "criterionId": "ac7",
+          "provingTests": [
+            "the generic settings call refuses the flag",
+            "the two security.bootstrap methods answer unknown method on the socket and are not MCP tools"
+          ]
+        },
+        {
+          "criterionId": "ac8",
+          "provingTests": [
+            "run: a second run for one repository answers already-running",
+            "requestApproval: in-progress while a set-up or a Generate again is waiting or running",
+            "the real queue: a set-up run and a Generate again from two different sessions take turns"
+          ]
+        },
+        {
+          "criterionId": "ac9",
+          "provingTests": [
+            "run: never calls apply for approvals and never changes the tooling permission",
+            "after approve: apply is sent exactly the pending files without undoneAt"
+          ]
+        },
+        {
+          "criterionId": "ac10",
+          "provingTests": [
+            "time limit: a job's abort records the language being set up as failed",
+            "no caller can end a set-up job",
+            "the real queue: their model calls never overlap",
+            "the real queue: the configured minutes apply to both kinds of job"
+          ]
+        },
+        {
+          "criterionId": "ac11",
+          "provingTests": [
+            "approve-patterns and a finished Generate again clear the count so the next run sets the language up",
+            "review-settings-rpc.test.ts of the sixth design: regenerate runs the settler in regenerate mode and changes no other setting"
+          ]
+        },
+        {
+          "criterionId": "ac12",
+          "provingTests": [
+            "a flat write keeps the flag and unknown keys"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "repo.add registers a repository, queues indexing, optionally injects steering and registers MCP clients, applies build defaults and returns; nothing prepares security data, and repo.remove leaves the repository's settings entry in place. The boot sequence ends its background passes after step 5c. The daemon has one approval exchange on its main thread, for tool calls, that the terminal UI shows as a prompt and VS Code as a notification; a request waits until its own expiresAt. No REVIEW_ENABLED flag exists (analyze bundle on registration and on the approval wait). The sixth design, not yet built, has a queue for Generate again only, without a time limit (analyze bundle on Generate again).",
+      "stateAfter": "Set-up runs and Generate again take turns in one queue with one time limit. A build that needs a language asks once and never waits: the daemon asks the person where an approval is needed, or starts the set-up itself where it is not. With REVIEW_ENABLED on, registration and daemon start also prepare repositories in the background and record a version number; with it off, as shipped, they do nothing. Nothing is approved without a person's answer. A language that fails three times in a row, not counting an unreachable model, is left until the person acts.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add bootstrapVersion to every shipped language unit, starting at 1.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "AMD-ceb5eb0d010941f0-11 approved and s1 built"
+          ]
+        },
+        {
+          "order": 2,
+          "action": "Confirm that the sixth Story built the queue with its time limit and waiting state, REVIEW_ENABLED, the time-limit setting, and its methods on the shared-state thread; add the approval-wait setting.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "s6's design revised for decisions 85, 90, 92 and 97, and built"
+          ]
+        },
+        {
+          "order": 3,
+          "action": "Add the delegate's check and run over that queue, with the failure counting, with their tests and no caller.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "s3 and s4 built, s3 setting modelUnreachable",
+            "AMD-ceb5eb0d010941f0-18 and AMD-ceb5eb0d010941f0-26 approved",
+            "s1's writer creates a language's record on a failed set-up"
+          ]
+        },
+        {
+          "order": 4,
+          "action": "Add the two security.bootstrap methods to the in-daemon-only set served on the shared-state thread, with their audit entries; run answers not-enabled while REVIEW_ENABLED is false.",
+          "rollbackable": true
+        },
+        {
+          "order": 5,
+          "action": "Send the run from repo.add without waiting, and add the boot pass after step 5c. Neither does anything until a release turns REVIEW_ENABLED on; the first start after that prepares every registered repository once, one at a time, and approves nothing.",
+          "rollbackable": true
+        },
+        {
+          "order": 6,
+          "action": "Add the approval port with its two hub operations and the broker's subscribed question and frame send, then the languageSetup request field, the outcome frame and requestApproval with its follow-up.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "The approval-exchange fix 276a059d is in the running daemon",
+            "AMD-ceb5eb0d010941f0-14 and -16 approved"
+          ]
+        },
+        {
+          "order": 7,
+          "action": "Add the set-up card to VS Code and the set-up prompt and result line to the terminal UI.",
+          "rollbackable": true
+        },
+        {
+          "order": 8,
+          "action": "Hand requestApproval, its messages and statuses to Story s11, whose build gate calls nothing else.",
+          "rollbackable": true,
+          "prerequisiteFlags": [
+            "s11 design checked against these statuses and approved"
+          ]
+        }
+      ],
+      "backwardCompat": "The registration result is unchanged. The flag is an unknown key to an older daemon, which keeps it. The new scope field is optional, so a settler that does not set it has every unavailable scope counted. The new request field is optional and the outcome frame is ignored by clients that do not know it, so an older extension or terminal UI can still answer and only misses the result. A newer client on an older daemon receives no set-up request. Tool approval requests, their five-minute wait and the existing hub operations are unchanged. The Review settings methods keep their names and shapes; they move to the shared-state thread before they have ever shipped.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Set-up runs go on the sixth design's queue; the build only asks",
+        "oneLineSummary": "One queue with one time limit for set-up and Generate again, a build call that starts what it needs and returns, and one flag checked where set-up is triggered without a person or a build.",
+        "approach": "The delegate of revision 7 is kept, but its runs are put on the queue the sixth Story already has for Generate again, and that queue applies review.bootstrap.timeoutMinutes to every run from the start of its turn. The build gate calls requestApproval only: it either raises the approval request or, when no approval is needed, starts the set-up run itself, and returns at once either way. REVIEW_ENABLED is a constant in one shared module; repo.add and the boot pass start nothing while it is false, and requestApproval is unaffected.",
+        "pros": [
+          "One queue that already exists by the time this Story is built",
+          "Model calls can never overlap",
+          "The build has one call that cannot block it"
+        ],
+        "cons": [
+          "The sixth design has to expose its queue, add the time limit and show a waiting run",
+          "A build behind a long queue is told to try again more than once"
+        ],
+        "costEstimate": "L"
+      },
+      {
+        "id": "a2",
+        "name": "This Story owns the queue and Generate again calls into it",
+        "oneLineSummary": "As a1, but the delegate has the queue and the sixth Story's regenerate method sends its run to the delegate.",
+        "approach": "The delegate owns the queue and time limit and gains a regenerate operation; repo.reviewSettings.regenerate calls it. The build call and the flag are as in a1.",
+        "pros": [
+          "The queue sits with the Story that manages set-up runs"
+        ],
+        "cons": [
+          "The sixth Story is built first and would depend on a later one",
+          "Its run state and screen would have to be rewritten around this Story"
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "It moves finished work: the sixth Story's Generate again, run state and screen would be rebuilt around a Story built after it."
+      },
+      {
+        "id": "a3",
+        "name": "Two queues and one lock on model calls",
+        "oneLineSummary": "Each Story keeps its own queue and a shared lock makes model calls take turns.",
+        "approach": "The delegate keeps its own queue and the sixth Story its own; a lock around the pattern model makes calls take turns, and each queue applies its own time limit. The build call and the flag are as in a1.",
+        "pros": [
+          "Neither Story's queue changes"
+        ],
+        "cons": [
+          "Decision 85 asks for one queue, and a lock interleaves two runs call by call",
+          "A run's time limit would count the other run's model calls",
+          "The screen could not tell a person their run is waiting"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "It contradicts decision 85: two queues let two runs interleave, a waiting run could not be shown as waiting, and one run's time limit would count the other's model calls."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [
+      "The one queue, its time limit and waiting state, REVIEW_ENABLED and the thread the Review settings methods are served on belong to the sixth Story, whose design must be revised for decisions 85, 90, 92 and 97. As it stands its repo.reviewSettings methods are session-class, so with worker threads on they are served by any session worker and its queue would not be one queue for the daemon.",
+      "A language whose tool inspection fails gets one unavailable scope for the root whether or not the repository uses it, so it counts as in use and as failed, and is stopped after three runs. The pattern settler would need to say 'could not tell' for it to be otherwise.",
+      "AMD-ceb5eb0d010941f0-18 (sc4 failure count) and AMD-ceb5eb0d010941f0-26 (sc6 modelUnreachable) must be approved before building; -9 and -10 are earlier duplicates and must not be approved.",
+      "Story s11's design must call requestApproval and nothing else, and handle requested, already-pending, started, in-progress, stopped, no-client, only-undone, not-needed and unreadable.",
+      "A build behind other repositories' jobs can be told to try again several times, for up to the time limit of each job ahead of it.",
+      "The person sees the files the new patterns drop only after approving, and can undo; the user accepted this on 2026-12-07. DEF constraint k28 still words it the other way.",
+      "ac10 says the person can cancel; there is no cancel control (decision 63), so it needs a definition amendment or a note. Review settings shows a failure only after the third; the first two are in the daemon log.",
+      "ac11 says the bootstrap runs again when a person regenerates in Review settings. Generate again regenerates through the settler, clears the failure count and leaves the flag as it is (decision 71); the criterion's wording should follow.",
+      "DEF: s12 ac2 and ac5 still describe the flag as a state record with a digest, ac3 does not mention the three-failure limit, no criterion covers the approval request, a daemon start that finds no flag or REVIEW_ENABLED, and JetBrains is parked; fix when the DEF is next revised.",
+      "HLD back-flow: the s6 boundary says Review settings is the only way a person records an approval and names both IDE clients, while the set-up request is a second route through the same handlers; the s12 boundary lacks its dependencies on sc1, sc5, sc6 and sc7 and on the sixth Story's queue; the s11 boundary lacks its dependency on s12.",
+      "Gathering, settling and the Review settings methods, including the not-source preview that walks the repository, run on the shared-state thread, which also serves chat. A large repository could slow chat; measure it during the build.",
+      "A repository that uses no known language gets the flag at once; a language added later is found only at build time.",
+      "REVIEW_ENABLED is read here as decision 90 records it: one constant, off as shipped, not a setting."
+    ],
+    "sequenceDefinition": {
+      "id": "s12-bootstrap-and-approval",
+      "narrative": "Registration and daemon start hand a repository to the delegate, which does nothing while REVIEW_ENABLED is off. Set-up runs take turns with Generate again in one queue. A build asks once and fails at once; where an approval is needed the person's answer starts the set-up, which the daemon runs and approves itself.",
+      "participants": [
+        {
+          "id": "start",
+          "label": "repo.add and boot pass",
+          "description": "Hand each repository to the delegate without delaying registration or start-up."
+        },
+        {
+          "id": "build",
+          "label": "Build gate",
+          "description": "Story s11's gate, which asks the delegate and fails at once."
+        },
+        {
+          "id": "delegate",
+          "label": "Bootstrap delegate",
+          "description": "On the daemon's shared-state thread."
+        },
+        {
+          "id": "queue",
+          "label": "Run queue",
+          "description": "The sixth design's one queue: one job at a time, each under the time limit."
+        },
+        {
+          "id": "store",
+          "label": "Review settings store",
+          "description": "Holds each language's stored versions, failure count, waiting files and undone files."
+        },
+        {
+          "id": "settle",
+          "label": "Gatherer and settler",
+          "description": "Find the languages in use and settle their patterns, one model call at a time."
+        },
+        {
+          "id": "broker",
+          "label": "Approval exchange",
+          "description": "The daemon's one broker, on the main thread, reached over the delegate's channel."
+        },
+        {
+          "id": "screen",
+          "label": "VS Code or terminal UI",
+          "description": "Where the person answers and sees the result."
+        },
+        {
+          "id": "rs",
+          "label": "Review settings handlers",
+          "description": "The sixth design's get and apply."
+        }
+      ],
+      "messages": [
+        {
+          "from": "start",
+          "to": "delegate",
+          "label": "run(path), not awaited by repo.add",
+          "kind": "call",
+          "description": "Answers not-enabled and does nothing while REVIEW_ENABLED is off."
+        },
+        {
+          "from": "delegate",
+          "to": "queue",
+          "label": "add a set-up job",
+          "kind": "call",
+          "description": "The job settles only when the flag is missing or a language in use is newer."
+        },
+        {
+          "from": "queue",
+          "to": "delegate",
+          "label": "turn begins, with a signal",
+          "kind": "call",
+          "description": "The signal is aborted when the time limit passes."
+        },
+        {
+          "from": "delegate",
+          "to": "settle",
+          "label": "settle one language",
+          "kind": "call",
+          "description": "Stopped languages are left alone. Approves nothing."
+        },
+        {
+          "from": "delegate",
+          "to": "store",
+          "label": "record failed or succeeded",
+          "kind": "call",
+          "description": "A time-out counts as failed; a daemon stop or an unreachable model records nothing. The flag is written last."
+        },
+        {
+          "from": "build",
+          "to": "delegate",
+          "label": "requestApproval(path, language)",
+          "kind": "call",
+          "description": "The only call a build makes. It waits for no run."
+        },
+        {
+          "from": "delegate",
+          "to": "queue",
+          "label": "set up before, nothing waiting: add a job",
+          "kind": "call",
+          "description": "Not awaited; the build is answered started."
+        },
+        {
+          "from": "delegate",
+          "to": "broker",
+          "label": "never set up or files waiting: ask, not awaited",
+          "kind": "call",
+          "description": "Only when a screen is connected and the language is not stopped."
+        },
+        {
+          "from": "delegate",
+          "to": "build",
+          "label": "requested, started, in-progress or a reason",
+          "kind": "return",
+          "description": "The build fails at once with the message, or goes on when nothing is needed."
+        },
+        {
+          "from": "broker",
+          "to": "screen",
+          "label": "request",
+          "kind": "call",
+          "description": "Shown to every connected screen."
+        },
+        {
+          "from": "screen",
+          "to": "broker",
+          "label": "approval.answer(approve)",
+          "kind": "call",
+          "description": "The person's one approval; the first answer wins."
+        },
+        {
+          "from": "broker",
+          "to": "delegate",
+          "label": "approved",
+          "kind": "return",
+          "description": "Anything else changes nothing."
+        },
+        {
+          "from": "delegate",
+          "to": "queue",
+          "label": "add a job for the language",
+          "kind": "call",
+          "description": "Anything but a completed run approves nothing."
+        },
+        {
+          "from": "delegate",
+          "to": "rs",
+          "label": "get, then apply(files not undone)",
+          "kind": "call",
+          "description": "All or none."
+        },
+        {
+          "from": "delegate",
+          "to": "broker",
+          "label": "announce outcome",
+          "kind": "call",
+          "description": "The broker sends it to every connected screen."
+        },
+        {
+          "from": "broker",
+          "to": "screen",
+          "label": "outcome",
+          "kind": "call",
+          "description": "Lists what was approved and how many files were left out."
+        }
+      ]
+    },
+    "uxDefinition": {
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "narrative": "The same request in VS Code and in the terminal UI, before the answer and after the daemon has finished, and the build errors that raise no request.",
+      "body": [
+        {
+          "type": "TextBlock",
+          "text": "VS Code chat card: the request",
+          "weight": "bolder",
+          "description": "Section heading."
+        },
+        {
+          "type": "Container",
+          "description": "The card as the daemon's request draws it.",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "Set up typescript",
+              "weight": "bolder",
+              "wrap": true,
+              "description": "Title from the language id."
+            },
+            {
+              "type": "TextBlock",
+              "text": "Repository: /home/me/work/insrc",
+              "wrap": true,
+              "description": "The repository the answer applies to."
+            },
+            {
+              "type": "TextBlock",
+              "text": "The build cannot continue. Approving prepares the file patterns for typescript and approves dropping the files they no longer match. You will see the list and can undo it.",
+              "wrap": true,
+              "description": "The daemon's reason."
+            },
+            {
+              "type": "TextBlock",
+              "text": "2 files you undid earlier are not included. Approve them in Review settings.",
+              "wrap": true,
+              "isSubtle": true,
+              "description": "Shown only when some waiting files were undone."
+            },
+            {
+              "type": "ActionSet",
+              "actions": [
+                {
+                  "type": "Action.Submit",
+                  "title": "Approve",
+                  "description": "Sends the approval; the card then shows that typescript is waiting its turn or being set up."
+                },
+                {
+                  "type": "Action.Submit",
+                  "title": "Decline",
+                  "description": "Nothing is changed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "VS Code chat card: the result",
+          "weight": "bolder",
+          "description": "Section heading."
+        },
+        {
+          "type": "Container",
+          "description": "The card after the outcome arrives.",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "typescript is set up. 3 files approved to drop.",
+              "weight": "bolder",
+              "wrap": true,
+              "description": "Result line."
+            },
+            {
+              "type": "TextBlock",
+              "text": "src/legacy/a.ts, src/legacy/b.ts, src/legacy/c.ts",
+              "wrap": true,
+              "isSubtle": true,
+              "description": "Every approved file, in a scrolling list when long."
+            },
+            {
+              "type": "TextBlock",
+              "text": "2 undone files were left out; the build keeps failing until you approve them in Review settings. Otherwise, ask for the build to be run again.",
+              "wrap": true,
+              "description": "What happens next."
+            },
+            {
+              "type": "ActionSet",
+              "actions": [
+                {
+                  "type": "Action.Submit",
+                  "title": "Undo approval",
+                  "description": "Asks for confirmation, then undoes exactly the files listed."
+                },
+                {
+                  "type": "Action.Submit",
+                  "title": "Open Review settings",
+                  "description": "Opens the screen for this repository."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "Terminal UI: the prompt",
+          "weight": "bolder",
+          "description": "Section heading."
+        },
+        {
+          "type": "Container",
+          "description": "The inline prompt in the terminal UI.",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "Set up typescript",
+              "weight": "bolder",
+              "wrap": true,
+              "description": "Title line."
+            },
+            {
+              "type": "TextBlock",
+              "text": "Repository: /home/me/work/insrc",
+              "wrap": true,
+              "description": "The repository."
+            },
+            {
+              "type": "TextBlock",
+              "text": "The build cannot continue. Approving prepares the file patterns for typescript and approves dropping the files they no longer match. 2 files you undid earlier are not included.",
+              "wrap": true,
+              "description": "The daemon's reason and the undone count."
+            },
+            {
+              "type": "TextBlock",
+              "text": "[y] approve   [n] decline   (4m 52s left)",
+              "wrap": true,
+              "description": "Keys and time left."
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "Terminal UI: the result",
+          "weight": "bolder",
+          "description": "Section heading."
+        },
+        {
+          "type": "Container",
+          "description": "The status line after the outcome.",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "typescript is set up. 3 files approved to drop: src/legacy/a.ts, src/legacy/b.ts, src/legacy/c.ts",
+              "wrap": true,
+              "description": "Result and files."
+            },
+            {
+              "type": "TextBlock",
+              "text": "To undo, open Review settings from the Repos pane (v).",
+              "wrap": true,
+              "isSubtle": true,
+              "description": "Where undo is."
+            }
+          ]
+        },
+        {
+          "type": "TextBlock",
+          "text": "Build errors with no request",
+          "weight": "bolder",
+          "description": "Section heading."
+        },
+        {
+          "type": "Container",
+          "description": "What the build reports when no card is raised.",
+          "items": [
+            {
+              "type": "TextBlock",
+              "text": "typescript is not set up for this tool version. Set-up has started; run the build again. The last attempt did not finish: the local model could not be reached.",
+              "wrap": true,
+              "description": "The started message, with the last reason when there is one."
+            },
+            {
+              "type": "TextBlock",
+              "text": "typescript set-up is waiting its turn. Run the build again.",
+              "wrap": true,
+              "description": "The in-progress message."
+            },
+            {
+              "type": "TextBlock",
+              "text": "python set-up failed three times: model did not return patterns. Open Review settings and use Generate again.",
+              "wrap": true,
+              "description": "The stopped message with the last reason."
+            }
+          ]
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "ux-mock",
+        "relPath": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/S012/ux-mock.html",
+        "title": "UX mock"
+      },
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/S012/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c6",
+      "kind": "doc",
+      "ref": "docs/standalone/complete-language-coverage-across-reviews-E20261202ce5d9546/SPEC.md",
+      "quotedText": "Unsupported ecosystems or unresolved coverage gaps stop the review."
+    },
+    {
+      "id": "c76",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:288",
+      "quotedText": "**Approvals are per repository and language**"
+    },
+    {
+      "id": "c77",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:298",
+      "quotedText": "**An undone approval is not given again by the card**"
+    },
+    {
+      "id": "c101",
+      "kind": "code",
+      "ref": "src/daemon/handler-runtime.ts:360",
+      "quotedText": "'repo.add': async (params) => {"
+    },
+    {
+      "id": "c102",
+      "kind": "code",
+      "ref": "src/daemon/handler-runtime.ts:430",
+      "quotedText": "'repo.remove': async (params) => {"
+    },
+    {
+      "id": "c103",
+      "kind": "code",
+      "ref": "src/workflow/config/repo-config-store.ts:224",
+      "quotedText": "export function writeRepoEntryKeys("
+    },
+    {
+      "id": "c104",
+      "kind": "code",
+      "ref": "src/workflow/config/repo-config-store.ts:109",
+      "quotedText": "export function readRepoEntry(repoPath: string, configPath: string = repoConfigPath()): ReadResult {"
+    },
+    {
+      "id": "c105",
+      "kind": "code",
+      "ref": "src/config/repo-fields.ts:175",
+      "quotedText": "export function validateRepoSetting(key: string, value: unknown, table: readonly RepoFieldDef[] = REPO_TRACKER_FIELDS): RepoSettingCheck {"
+    },
+    {
+      "id": "c107",
+      "kind": "code",
+      "ref": "src/daemon/threads/session-routing.ts:46",
+      "quotedText": "services.onRoute(r => router.request(r.cls, r.method, r.params, { underHold: r.underHold, shared: r.shared }));"
+    },
+    {
+      "id": "c108",
+      "kind": "code",
+      "ref": "src/daemon/main.ts:429",
+      "quotedText": "void runSchemaMigrations({ registeredRepos: async () => (await listRepos(db)).map(r => r.path) })"
+    },
+    {
+      "id": "c112",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/render-registry.ts:709",
+      "quotedText": "register('approval',function(vm){"
+    },
+    {
+      "id": "c114",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:307",
+      "quotedText": "**One approval flow, raised by the daemon**"
+    },
+    {
+      "id": "c115",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:304",
+      "quotedText": "**JetBrains is parked**"
+    },
+    {
+      "id": "c116",
+      "kind": "code",
+      "ref": "src/daemon/approval.ts:48",
+      "quotedText": "const rpc = createApprovalRpc(approvalBroker);"
+    },
+    {
+      "id": "c117",
+      "kind": "code",
+      "ref": "src/daemon/approval-broker.ts:52",
+      "quotedText": "ask(request: ApprovalRequest, signal?: AbortSignal): Promise<ApprovalAnswer | ApprovalDenial> {"
+    },
+    {
+      "id": "c118",
+      "kind": "code",
+      "ref": "src/daemon/threads/method-class.ts:346",
+      "quotedText": "const SHARED_STATE_FAMILIES = ['chat.', 'todos.', 'understanding.', 'models.'] as const;"
+    },
+    {
+      "id": "c119",
+      "kind": "code",
+      "ref": "src/shared/approval-stream.ts:42",
+      "quotedText": "else if (frame.type === 'cancel') opts.onCancel(frame.requestId);"
+    },
+    {
+      "id": "c120",
+      "kind": "code",
+      "ref": "src/daemon/threads/approval-hub.ts:37",
+      "quotedText": "export function hubApprovalGate(hub: Pick<HubClient, 'request' | 'send'>): ApprovalGate {"
+    },
+    {
+      "id": "c121",
+      "kind": "code",
+      "ref": "src/daemon/threads/method-class.ts:375",
+      "quotedText": "export const IN_DAEMON_SHARED_METHODS: ReadonlySet<string> = new Set(['chat.dropSession']);"
+    },
+    {
+      "id": "c122",
+      "kind": "doc",
+      "ref": "docs/epics/language-owned-coverage-foundation-reviews-E20261205ceb5eb0d/S003/LLD.md:76",
+      "quotedText": "One settled scope per directory the language's inspection named"
+    },
+    {
+      "id": "c130",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:328",
+      "quotedText": "**The security bootstrap has no cancel control**"
+    },
+    {
+      "id": "c131",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:330",
+      "quotedText": "**A language that fails three bootstraps in a row is no longer retried automatically**"
+    },
+    {
+      "id": "c132",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:348",
+      "quotedText": "**A set-up run cut off by its time limit counts as a failure**"
+    },
+    {
+      "id": "c133",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:329",
+      "quotedText": "**The security bootstrap's time limit is 60 minutes**"
+    },
+    {
+      "id": "c134",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:331",
+      "quotedText": "**A set-up approval request waits five minutes, as a daemon setting**"
+    },
+    {
+      "id": "c135",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:336",
+      "quotedText": "**\"Generate again\" is how a failed set-up is retried by hand**"
+    },
+    {
+      "id": "c136",
+      "kind": "code",
+      "ref": "src/daemon/tools/approval-policy.ts:121",
+      "quotedText": "expiresAt: new Date((opts.now ?? Date.now()) + APPROVAL_WAIT_MS).toISOString(),"
+    },
+    {
+      "id": "c137",
+      "kind": "code",
+      "ref": "src/config/config-catalog.ts:119",
+      "quotedText": "{ path: 'review.maxJsonBytes', type: 'number', default: DEFAULT_REVIEW_JSON_BYTES"
+    },
+    {
+      "id": "c140",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:325",
+      "quotedText": "**No socket-level check on the Review settings methods**"
+    },
+    {
+      "id": "c141",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:352",
+      "quotedText": "**A set-up failure caused by a model that cannot be reached is not counted**"
+    },
+    {
+      "id": "c142",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:358",
+      "quotedText": "**A build shows no approval card for a language that has stopped retrying**"
+    },
+    {
+      "id": "c143",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:400",
+      "quotedText": "**\"Generate again\" waits in the same one-at-a-time queue as set-up runs**"
+    },
+    {
+      "id": "c144",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:405",
+      "quotedText": "**A build does not wait for a language set-up**"
+    },
+    {
+      "id": "c145",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:430",
+      "quotedText": "**One flag, `REVIEW_ENABLED`, keeps the security review parts dormant**"
+    },
+    {
+      "id": "c146",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:437",
+      "quotedText": "**The build gate can run a language set-up while `REVIEW_ENABLED` is false**"
+    },
+    {
+      "id": "c147",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:467",
+      "quotedText": "**A Generate again run has the same time limit as a set-up run**"
+    },
+    {
+      "id": "c148",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md:485",
+      "quotedText": "**The set-up request does not say \"for security checks\"**"
+    }
+  ]
+}

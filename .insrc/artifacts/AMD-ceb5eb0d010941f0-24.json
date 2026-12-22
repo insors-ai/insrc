@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-d0f0af69-37e1-47ad-9a46-0e861da72504",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T17:42:12.535Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "e82f10d002388e05790eb2dd3093c0f46c8282efb99f12de670b415f1b1c83c1",
+        "at": "2026-12-12T17:42:12.535Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-24",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc11",
+      "field": {
+        "name": "unsafe-path",
+        "type": "a further LeftOutKind value",
+        "optional": false,
+        "purpose": "A file whose path holds '?', '{', '}' or a backslash cannot be passed safely to the session view (decision 62): the snapshot does not hold it, lists it as left out with that reason, and the build goes on. The snapshot's Story builds it."
+      },
+      "breaking": false
+    },
+    "rationale": "Decision 62 makes such a file a named left-out path instead of a failed review. None of the four left-out kinds says that; content-unavailable would stop the review.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1797096753072-8hn8dt",
+      "storyId": "s9",
+      "stepId": "s5"
+    },
+    "proposedAt": "2026-12-12T17:42:12.534Z"
+  },
+  "citations": []
+}

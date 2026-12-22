@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-41abc0dd-73f8-4c22-8d6c-7d963a275d77",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-12T10:15:11.360Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "5f38005f5a72f6a2d9eb0412a04c4c19677f8df02dffa118afc6b2c2a6b19e16",
+        "at": "2026-12-12T10:15:11.360Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-21",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc10",
+      "field": {
+        "name": "sources",
+        "type": "AdvisorySourceRegistry",
+        "optional": false,
+        "purpose": "Advisory sources are delegates (decision 61). The factory takes { sources: AdvisorySourceRegistry; settings: () => AdvisorySettings | AdvisorySettingsProblem; transport; comparers; now }. An AdvisorySource is a description { sourceId, name, ecosystems, defaultAddress } plus the required handler lookup(packages: {ecosystem,name}[], context), answering per package the advisory records it lists or why it could not. The registry ships with each release, OSV first. AdvisoryTransport.send's init gains maxAnswerBytes. AdvisoryMatch gains sourceId; the 'unavailable' and 'version-uncomparable' outcomes gain the matches already found; AdvisoryResult gains askedSources. A dependency is clean only when every asked source answered and nothing listed affects it."
+      },
+      "breaking": false
+    },
+    "rationale": "Decision 61 replaces the one service fixed in the code with a shipped registry of sources combined strictly, so the factory, the match and the outcomes need to name sources, and a finding from one source must survive another source failing.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1797069922438-qrkd5i",
+      "storyId": "s7",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-12T10:15:11.356Z"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "doc",
+      "ref": "docs/plans/language-coverage-decisions.md"
+    }
+  ]
+}

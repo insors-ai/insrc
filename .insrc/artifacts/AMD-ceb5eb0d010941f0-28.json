@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-c6dd2003-e7de-4acb-8170-43454e75d162",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-21T10:06:41.178Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "c2c1da0356a72c231497faea845539e563ff934a84128b23db4039da735bbe28",
+        "at": "2026-12-21T10:06:41.178Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-28",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc1",
+      "breaking": false,
+      "field": {
+        "name": "versionRange and packageManager",
+        "type": "CommandDefault.versionRange: string (replaces CommandDefault.version); ProjectKindDescriptor.packageManager: string   // + commandDefaultFor(unit, tool, version): CommandDefault | null",
+        "optional": false,
+        "purpose": "Decisions 87 and 93. A language lists its default commands by version range, written as package dependencies are: comparators =, >, >=, <, <= separated by spaces, all of which must hold, judged by the language's version ordering. A version no range covers gets no default, and overlapping or empty ranges of one tool are refused at registration. This replaces the single version on CommandDefault. Each project kind also states its package manager, which the package tool reads instead of guessing it from the kind's name. Nothing has been built on the earlier wording."
+      }
+    },
+    "rationale": "Exact version text would need an entry for every release and prefix matching would guess; a range in the familiar dependency form does neither. A language naming its project kinds differently would make a name-derived package manager fail without saying why.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1797847179019-cnow0k",
+      "storyId": "s1",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-21T10:06:41.172Z"
+  },
+  "citations": []
+}

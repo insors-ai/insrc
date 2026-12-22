@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-b5d04325-8706-4158-b2b9-3a49a3fab3c8",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-13T04:17:22.625Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "a728e0cbe5e54843597438e87fa907206866179c28c886942c23109c6abe4877",
+        "at": "2026-12-13T04:17:22.625Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-25",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc13",
+      "field": {
+        "name": "roster",
+        "type": "readonly string[]",
+        "optional": false,
+        "purpose": "The language's required list of package managers or build systems, passed as the third argument of AcceptanceSuite.run, which is then called as run(unit, fixtures, roster). The suite matches each entry by exact name with AcceptanceFixture.ecosystem: an entry with no example fails by name, and an example whose name is not on the list fails too. The suite does not check that the list itself is right (decision 73). No Story consumes sc13 yet."
+      },
+      "breaking": false
+    },
+    "rationale": "Decision 73: the suite, not only each language's own test, must notice a required package manager or build system that has no example, and it can only do so when the language passes the list to it.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1797135059529-1chkt0",
+      "storyId": "s10",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-13T04:17:22.617Z"
+  },
+  "citations": []
+}

@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-a28fc59d-7149-4e29-8624-77ff3c77383b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-13T05:11:21.198Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "57a52686ad71edc616fe1db51ca6bebf1736601e5c414e77b915bc5361aaf112",
+        "at": "2026-12-13T05:11:21.199Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-26",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc6",
+      "field": {
+        "name": "modelUnreachable",
+        "type": "boolean",
+        "optional": true,
+        "purpose": "On SettledScope: true when the scope is unavailable only because the call to the model failed (no connection, model not installed, the request errored), not because of what the model answered. The security bootstrap does not count such a failure (decision 76)."
+      },
+      "breaking": false
+    },
+    "rationale": "A caller of the settler cannot tell an unreachable model from a bad answer from the scope's status and detail text, and decision 76 counts one and not the other.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1797138256543-qh7dwb",
+      "storyId": "s12",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-13T05:11:21.189Z"
+  },
+  "citations": []
+}

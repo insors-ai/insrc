@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-3b6d070d-f1e1-4a85-963c-f49fbb69c55a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-21T11:52:51.918Z",
+    "epicCreatedAt": "2026-12-05T09:25:53.131Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "ceb5eb0d010941f0",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "6f816e7118df63010860e71dddca4c5b799340cdc982b101f00772d87351bbfb",
+        "at": "2026-12-21T11:52:51.919Z",
+        "by": {
+          "id": "insrc:design.story",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-ceb5eb0d010941f0-29",
+    "epicSlug": "language-owned-coverage-foundation-reviews",
+    "hldBaseRunId": "wf-1796474811055-9c4l91",
+    "amendment": {
+      "type": "sharedContract.fieldAdd",
+      "contractId": "sc1",
+      "breaking": false,
+      "field": {
+        "name": "packageManagers",
+        "type": "LanguageDescriptor.packageManagers: readonly PackageManagerDescriptor[]   // per manager: install, add, remove, outdated and audit as argument lists, each null where the manager has no such command",
+        "optional": false,
+        "purpose": "Decision 98. The package tool reads the commands of a supported language from its description and holds none of its own for it, so adding a language with a new manager needs no edit to the tool. Every project kind's packageManager names an entry, and two languages may not give one manager different commands."
+      }
+    },
+    "rationale": "With the commands in the tool, a language using a new manager would need a tool edit, against the criterion that adding a language needs none.",
+    "proposedBy": {
+      "workflow": "design.story",
+      "runId": "wf-1797853610509-tv7dry",
+      "storyId": "s1",
+      "stepId": "s4"
+    },
+    "proposedAt": "2026-12-21T11:52:51.912Z"
+  },
+  "citations": []
+}

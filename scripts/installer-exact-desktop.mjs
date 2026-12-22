@@ -176,8 +176,28 @@ async function unpackJetBrains(path, destination) {
   } finally { archive.close(); }
 }
 
+/** Build guest driver outputs and the Gradle project cache in the disposable phase. */
+export async function buildJetBrainsQualificationDriver({ run, commands, native, sidecar, env, evidenceRoot, hostSmoke }) {
+  const checkout = join(run.root, 'jetbrains-plugin');
+  const buildDirectory = hostSmoke ? join(checkout, 'build') : join(sidecar, 'build');
+  const args = ['--no-daemon', '--console=plain', '-PinsrcInstallerHostSdk=' + native.root];
+  if (!hostSmoke) {
+    const init = join(sidecar, 'qualification.gradle');
+    await writeFile(init, [
+      'gradle.beforeProject { project ->',
+      "  project.layout.buildDirectory.set(project.file(project.findProperty('insrcInstallerQualificationBuild')))",
+      '}',
+      '',
+    ].join('\n'), { flag: 'wx', mode: 0o600 });
+    args.push('-I', init, '--project-cache-dir', join(sidecar, 'project-cache'), '-PinsrcInstallerQualificationBuild=' + buildDirectory);
+  }
+  args.push('installerHostDriverJar');
+  await execute(run, commands, join(checkout, 'gradlew'), args, env, checkout, join(evidenceRoot, 'jetbrains-driver.log'), run.budgets.buildMs);
+  return readFile(join(buildDirectory, 'installer-host/insrc-installer-host-driver.jar'));
+}
+
 export async function createExactDesktopDriver({ run, commands, inventory, scenario, native, phaseRoot, location, env, evidenceRoot,
-  installOllama, interactiveBudgetMs = run.budgets.fileMs }) {
+  installOllama, interactiveBudgetMs = run.budgets.fileMs, hostSmoke = false }) {
   const profile = join(phaseRoot, 'ide'), project = join(profile, 'project');
   await mkdir(profile, { mode: 0o700 });
   await mkdir(project, { mode: 0o700 });
@@ -209,12 +229,9 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
     await build({ entryPoints: [fileURLToPath(suite)], bundle: true,
       platform: 'node', format: 'cjs', external: ['vscode'], outfile: driver });
   } else {
-    const checkout = join(run.root, 'jetbrains-plugin');
-    await execute(run, commands, join(checkout, 'gradlew'), ['--no-daemon', '--console=plain',
-      '-PinsrcInstallerHostSdk=' + native.root, 'installerHostDriverJar'], env, checkout, join(evidenceRoot, 'jetbrains-driver.log'), run.budgets.buildMs);
+    const jar = await buildJetBrainsQualificationDriver({ run, commands, native, sidecar, env, evidenceRoot, hostSmoke });
     const library = join(pluginRoot, 'insrc-installer-host-driver', 'lib');
     await mkdir(library, { recursive: true, mode: 0o700 });
-    const jar = await readFile(join(checkout, 'build/installer-host/insrc-installer-host-driver.jar'));
     await writeFile(join(library, 'driver.jar'), jar, { flag: 'wx', mode: 0o600 });
     await mkdir(join(project, '.idea'));
   }

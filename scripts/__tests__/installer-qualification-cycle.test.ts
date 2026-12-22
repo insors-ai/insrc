@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { buildJetBrainsQualificationDriver } from '../installer-exact-desktop.mjs';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
 import { captureQualificationWorkspace } from '../installer-qualification-workspace.mjs';
 import { runRetainedQualificationPhase, verifyPhaseClosure } from '../run-installer-qualification-cycle.mjs';
@@ -286,4 +287,41 @@ test('retirement preserves a workspace if its original journal changed or a late
   await writeFile(scratch, 'used by a later phase');
   await assert.rejects(runRetainedQualificationPhase(shared.config, 'native'), /overlaps retained state/);
   assert.equal(await readFile(scratch, 'utf8'), 'used by a later phase');
+});
+
+test('retired outcomes still require intact owner evidence before a later phase can start', native, async t => {
+  const fx = await completedWorkspace(t);
+  await runRetainedQualificationPhase(fx.config, 'native');
+  await assert.rejects(stat(fx.workspace), { code: 'ENOENT' });
+  await writeFile(fx.rawDisposals, '{}\n');
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /original coordinator child-disposals/);
+});
+
+test('the exact guest JetBrains build writes its driver and Gradle cache inside the disposable phase', async t => {
+  const { root } = await fixture(t);
+  const sidecar = join(root, 'phase', 'driver');
+  const checkout = join(root, 'jetbrains-plugin');
+  const evidenceRoot = join(root, 'evidence');
+  await mkdir(sidecar, { recursive: true });
+  const output = join(sidecar, 'build');
+  const original = join(checkout, 'build/installer-host');
+  await mkdir(original, { recursive: true });
+  const originalJar = join(original, 'insrc-installer-host-driver.jar');
+  await writeFile(originalJar, 'existing checkout driver');
+  const commands = { start: async (program: string, args: string[], opts: { cwd: string }) => {
+    assert.equal(program, join(checkout, 'gradlew'));
+    assert.equal(opts.cwd, checkout);
+    assert.ok(args.includes('-PinsrcInstallerQualificationBuild=' + output));
+    assert.equal(args[args.indexOf('--project-cache-dir') + 1], join(sidecar, 'project-cache'));
+    const init = args[args.indexOf('-I') + 1]!;
+    assert.equal(init, join(sidecar, 'qualification.gradle'));
+    assert.match(await readFile(init, 'utf8'), /project\.layout\.buildDirectory\.set/);
+    await mkdir(join(output, 'installer-host'), { recursive: true });
+    await writeFile(join(output, 'installer-host', 'insrc-installer-host-driver.jar'), 'phase driver');
+    return { code: 0 };
+  } };
+  const jar = await buildJetBrainsQualificationDriver({ run: { root, budgets: { buildMs: 20_000 } }, commands,
+    native: { root: join(root, 'sdk') }, sidecar, env: {}, evidenceRoot, hostSmoke: false });
+  assert.equal(jar.toString(), 'phase driver');
+  assert.equal(await readFile(originalJar, 'utf8'), 'existing checkout driver');
 });

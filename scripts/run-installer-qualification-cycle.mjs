@@ -42,12 +42,12 @@ function contains(root, path) {
   return suffix !== '..' && !suffix.startsWith('../') && !isAbsolute(suffix);
 }
 
-async function verifyRetirementOwner(spec, report, phase) {
+async function verifyRetirementOwner(spec, report, phase, retiring) {
   const checkout = await realpath(spec.checkout);
   const harness = join(checkout, '.insrc/tmp/test-harness');
   const active = await lstat(join(harness, 'active')).catch(error => { if (error.code !== 'ENOENT') throw error; });
   const workspace = join(harness, 'runs', report.runId);
-  if (active || !actorsClosed({ workspace })) throw new Error('Qualification checkout still has an active owner');
+  if ((retiring && active) || !actorsClosed({ workspace })) throw new Error('Qualification checkout still has an active owner');
   if (await realpath(workspace) !== workspace) throw new Error('Aliased qualification coordinator journal');
   const released = await readOptional(join(workspace, 'exact-phase-released.json'));
   const bound = await readOptional(join(workspace, 'exact-phase-bound.json'));
@@ -92,8 +92,9 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
     throw new Error('Invalid disposable qualification workspace evidence');
   }
   const marker = join(cycle, row.id + '.retired-' + phase.sha256);
-  if (await qualificationRetirementMarker(marker)) return;
-  await verifyRetirementOwner(spec, report, phase);
+  const retired = await qualificationRetirementMarker(marker);
+  await verifyRetirementOwner(spec, report, phase, !retired);
+  if (retired) return;
 
   const home = spec.installation.home;
   const { path } = workspace;

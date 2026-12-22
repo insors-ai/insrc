@@ -293,7 +293,7 @@ async function retainOwnerClosure(run, root, admission, retained) {
   const path = 'exact-owner-closure.json';
   await writeJSON(join(root, path), { schemaVersion: 1, kind: 'installer-exact-candidate-closure', runId, owner, candidateSha256, scenario,
     confirmedClosed: true, closureMode: 'owned-groups', cancellationErrors: [], evidenceErrors: [], journals });
-  return describeQualificationEvidence(root, path, { singleLink: true });
+  return { reference: await describeQualificationEvidence(root, path, { singleLink: true }), journals };
 }
 
 /** Finish the same retained evidence boundary for a passed or failed native phase.
@@ -303,7 +303,7 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
   disposableWorkspace }) {
   const cleanup = { confirmedClosed: daemonClosed && actorClosed && transportClosed && !cancellationErrors.length && !evidenceErrors.length,
     closureMode: 'owned-groups', actorClosed, daemonClosed, transportClosed, cancellationErrors, evidenceErrors };
-  let result, ownerClosure = null, bound;
+  let result, ownerClosure = null, ownerJournals = [], bound;
   try {
     await writeJSON(join(evidenceRoot, 'exact-cleanup.json'), cleanup);
     evidence.push(await describeQualificationEvidence(evidenceRoot, 'exact-cleanup.json', { singleLink: true }));
@@ -326,7 +326,11 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
       } catch (cause) { error = cause; }
     }
     if (cleanup.confirmedClosed && !diagnostics.captureErrors.length && (!error || !hostSmoke)) {
-      try { ownerClosure = await retainOwnerClosure(run, evidenceRoot, admission, diagnostics.journals); }
+      try {
+        const retained = await retainOwnerClosure(run, evidenceRoot, admission, diagnostics.journals);
+        ownerClosure = retained.reference;
+        ownerJournals = Object.values(retained.journals);
+      }
       catch (cause) { error ??= cause; }
     }
     const unavailablePhase = error?.code === 'qualification-unavailable' && cleanup.confirmedClosed;
@@ -345,7 +349,8 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
     const receiptRef = await describeQualificationEvidence(evidenceRoot, receiptFile, { singleLink: true });
     evidence.push(receiptRef);
     await writeJSON(join(evidenceRoot, 'phase.json'), { schemaVersion: 1, scope: hostSmoke ? 'host-smoke' : 'guest-exact-candidate', hostSentinel,
-      runId: run.runId, resultCode: error ? 1 : 0, cleanup, evidence,
+      runId: run.runId, resultCode: error ? 1 : 0, cleanup,
+      evidence: !hostSmoke && ownerClosure ? [...evidence, ownerClosure, ...ownerJournals] : evidence,
       ...(disposableWorkspace && { disposableWorkspace }), ...(error && { failure: error.message }) });
     if (!hostSmoke) {
       run.assertOwner();
@@ -504,7 +509,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       const launcher = join(delivery.root, launcherRole.path);
       const shared = { run: owned, scope: commands, location, env, evidenceRoot, mode: scenario.mode, source: inventory.source,
         target: inventory.target, signal: clock.signal, launcher, interactiveBudgetMs, installOllama: spec.installOllama === true };
-      const ide = desktop && await desktop.createExactDesktopDriver({ run: owned, commands, inventory, scenario, native, phaseRoot,
+      const ide = desktop && await desktop.createExactDesktopDriver({ run: owned, commands, inventory, scenario, native, phaseRoot, hostSmoke,
         location, env, evidenceRoot, interactiveBudgetMs, installOllama: shared.installOllama });
       const transitionBefore = runtimeTransition(inventory, 'predecessor', scenario.mode);
       const transitionAfter = runtimeTransition(inventory, 'successor', scenario.mode);

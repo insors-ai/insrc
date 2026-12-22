@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "status": "published",
+  "branch": "v2",
+  "remote": "git@github.com:insors-ai/insrc.git",
+  "pushedCommit": "39b5810dc988ec1fc288e5d34956e56b9660619a",
+  "pushSucceededAt": "2026-12-22T09:59:51.119705+00:00",
+  "observedPushAcknowledgement": "dfc439a5d..39b5810dc HEAD -> v2",
+  "commitUrl": "https://github.com/insors-ai/insrc/commit/39b5810dc988ec1fc288e5d34956e56b9660619a",
+  "candidateHash": "cce6bda927c8190c439e2a7cb31fe81086c4a81d38fa8873d714ca9e9a49a893",
+  "registeredValidation": "T19-REGISTERED-VALIDATION.json",
+  "qualifiedSourceHash": "7387836d1afb7213486bfcfe2c6e8d8f45428c35227466370a4f8b0ef7913376",
+  "scope": "Related implementation, lifecycle, test, design companion and qualification/handoff records. Seven preserved unrelated dirty product inputs remain uncommitted and are retained in the private verified full-source snapshot; publication does not claim a clean checkout.",
+  "trackerAttachments": "Deferred under user-authorized ISSUE-467db7a3ef5e87a1 workaround; no fake tracker URLs or parent DEF.",
+  "humanBuildApproval": false,
+  "productionInstallOrMigration": false
+}

@@ -162,8 +162,8 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
   if (!retired) await recordQualificationRetirement(marker);
 }
 
-/** Run one target/mode/surface phase. An interrupted owner blocks later phases until reconciled. */
-export async function runRetainedQualificationPhase(config, phaseId, supervisor) {
+/** Reconcile prior phases before starting the next phase or its supervisor. */
+export async function preflightRetainedQualificationPhase(config, phaseId) {
   if (!validId(config.cycle) || !validId(config.target) || !validId(phaseId) || !Array.isArray(config.phases)
     || config.phases.some(phase => !validId(phase.id)) || new Set(config.phases.map(phase => phase.id)).size !== config.phases.length) {
     throw new Error('Invalid qualification cycle identity');
@@ -178,10 +178,6 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
   await mkdir(cycle, { recursive: true, mode: 0o700 });
   if (await realpath(cycle) !== cycle) throw new Error('Aliased qualification journal');
   const configSha256 = createHash('sha256').update(JSON.stringify(config)).digest('hex');
-  const journal = join(cycle, `${phaseId}.start.json`);
-  const outcome = join(cycle, `${phaseId}.outcome.json`);
-  const key = { target: config.target, mode: phase.mode, surface: phase.surface, id: phaseId };
-  const start = { schemaVersion: 1, ...key, configSha256, startedAt: new Date().toISOString(), kind: phase.kind };
   for (const earlier of config.phases.slice(0, config.phases.indexOf(phase))) {
     const record = await readOptional(join(cycle, `${earlier.id}.outcome.json`));
     if (record?.configSha256 !== configSha256 || !['confirmed', 'not-run'].includes(record.closure)) {
@@ -191,6 +187,16 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
       await verifyAndRetirePhase(root, cycle, config.phases, earlier, record);
     }
   }
+  return { root, cycle, phase, configSha256 };
+}
+
+/** Run one target/mode/surface phase. An interrupted owner blocks later phases until reconciled. */
+export async function runRetainedQualificationPhase(config, phaseId, supervisor) {
+  const { root, cycle, phase, configSha256 } = await preflightRetainedQualificationPhase(config, phaseId);
+  const journal = join(cycle, `${phaseId}.start.json`);
+  const outcome = join(cycle, `${phaseId}.outcome.json`);
+  const key = { target: config.target, mode: phase.mode, surface: phase.surface, id: phaseId };
+  const start = { schemaVersion: 1, ...key, configSha256, startedAt: new Date().toISOString(), kind: phase.kind };
   const prior = await readOptional(outcome);
   if (prior) {
     if (prior.configSha256 !== configSha256 || prior.closure === 'uncertain') throw new Error('Prior phase is changed or needs owned recovery');
@@ -227,7 +233,10 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
   }
   const final = { ...start, ...result, finishedAt: new Date().toISOString() };
   await writeOnce(outcome, final);
-  if (final.closure === 'confirmed') await verifyAndRetirePhase(root, cycle, config.phases, phase, final);
+  if (final.closure === 'confirmed') {
+    try { await verifyAndRetirePhase(root, cycle, config.phases, phase, final); }
+    catch (error) { throw Object.assign(error, { retirementPending: true }); }
+  }
   return final;
 }
 
@@ -247,6 +256,6 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
     process.exitCode = outcome.status === 'failed' ? 1 : 0;
   } catch (error) {
     process.stderr.write(`${error.message}\n`);
-    process.exitCode = 1;
+    process.exitCode = error.retirementPending ? 2 : 1;
   }
 }

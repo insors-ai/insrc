@@ -12,7 +12,7 @@ import { promisify } from 'node:util';
 import { buildJetBrainsQualificationDriver } from '../installer-exact-desktop.mjs';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
 import { captureQualificationWorkspace } from '../installer-qualification-workspace.mjs';
-import { runRetainedQualificationPhase, verifyPhaseClosure } from '../run-installer-qualification-cycle.mjs';
+import { preflightRetainedQualificationPhase, runRetainedQualificationPhase, verifyPhaseClosure } from '../run-installer-qualification-cycle.mjs';
 
 async function fixture(t: TestContext) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'insrc-cycle-')));
@@ -64,9 +64,9 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
 });
 
 async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false,
-  sharedScratch = false, nested = false, mismatchedEnvironment = false }:
+  sharedScratch = false, nested = false, mismatchedEnvironment = false, nextCandidate = false }:
   { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean | 'symlink' | 'chained';
-    nested?: boolean; mismatchedEnvironment?: boolean } = {}) {
+    nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
   const phaseRoot = nested ? join(root, 'nested') : root;
@@ -94,6 +94,13 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     installation: { home, endpoint: join(home, 'daemon.sock') }, ...(kind === 'candidate' && { inventory: { target: platform, candidateSha256 } }) };
   const phase = { id: 'native', mode: 'bundle', surface: 'manual', kind, spec };
   const config = { root, cycle, target, phases: [phase, phases[1]!] };
+  const nextEvidence = join(root, 'next-evidence');
+  if (nextCandidate) {
+    await mkdir(nextEvidence);
+    const nextHome = join(root, 'next-workspace', 'home');
+    config.phases[1] = { ...phase, id: 'next-native', spec: { ...spec, evidenceRoot: nextEvidence,
+      installation: { home: nextHome, endpoint: join(nextHome, 'daemon.sock') } } };
+  }
   const runId = randomUUID();
   const coordinator = join(checkout, '.insrc/tmp/test-harness/runs', runId);
   const laterScratch = join(workspace, 'later-scratch');
@@ -184,7 +191,7 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
       bound: await describeQualificationEvidence(coordinator, 'exact-phase-bound.json', { singleLink: true }) }));
   }
   return { config, root, workspace, candidateRoot, result, outcome, outcomePath, runId, scratch, checkout,
-    released, closes, rawDisposals, laterScratch, coordinator, evidenceRoot };
+    released, closes, rawDisposals, laterScratch, coordinator, evidenceRoot, nextEvidence };
 }
 
 const native = { skip: process.platform === 'win32' };
@@ -238,6 +245,25 @@ test('native supervisor replays a completed phase without reopening its original
   });
   assert.deepEqual(await readdir(fx.workspace), []);
   assert.equal(await readFile(start, 'utf8'), 'original supervisor admission');
+});
+
+test('a blocked retirement leaves the next phase supervisor eligible for retry', native, async t => {
+  const fx = await completedWorkspace(t, { nextCandidate: true });
+  const plan = join(fx.root, 'plan.json');
+  await writeFile(plan, JSON.stringify(fx.config));
+  const generated = join(fx.workspace, 'generated');
+  await writeFile(generated, 'disposable');
+  const actors = join(fx.coordinator, 'actors');
+  await rmdir(actors);
+  const supervisor = fileURLToPath(new URL('../supervise-exact-installer-qualification.mjs', import.meta.url));
+  await assert.rejects(promisify(execFile)(process.execPath, [supervisor, plan, 'next-native'], { timeout: 10_000 }),
+    /actor journal is missing/);
+  assert.deepEqual(await readdir(fx.nextEvidence), []);
+  assert.equal(await readFile(generated, 'utf8'), 'disposable');
+  await mkdir(actors);
+  await preflightRetainedQualificationPhase(fx.config, 'next-native');
+  assert.deepEqual(await readdir(fx.workspace), []);
+  assert.deepEqual(await readdir(fx.nextEvidence), []);
 });
 
 test('native retirement preserves a workspace with unconfirmed owners, changed evidence or a replaced directory', native, async t => {
@@ -368,6 +394,46 @@ test('directory-handle disposal cannot delete a replacement at the original path
     finally { child.stdin.destroy(); }
     assert.deepEqual(await readdir(pinned), []);
     assert.equal(await readFile(join(path, 'replacement'), 'utf8'), 'preserved');
+  } finally { await handle.close(); }
+});
+
+test('workspace disposal leaves a foreign-owned leaf intact', native, async t => {
+  const { root } = await fixture(t);
+  const leaf = join(root, 'foreign');
+  await writeFile(leaf, 'preserved');
+  const helper = fileURLToPath(new URL('../installer-qualification-empty-workspace.py', import.meta.url));
+  const script = `
+import os
+import runpy
+import sys
+from unittest.mock import patch
+
+empty = runpy.run_path(sys.argv[1])["empty"]
+workspace = os.fstat(3)
+original_stat = os.stat
+
+def stat_with_foreign_owner(path, **kwargs):
+    entry = original_stat(path, **kwargs)
+    if path != "foreign" or kwargs.get("dir_fd") != 3:
+        return entry
+    values = list(entry)
+    values[4] = workspace.st_uid + 1
+    return os.stat_result(values)
+
+with patch("os.stat", side_effect=stat_with_foreign_owner):
+    try:
+        empty(3, workspace.st_dev, workspace.st_uid)
+    except RuntimeError as error:
+        assert str(error) == "Foreign entry in qualification workspace: foreign"
+    else:
+        raise AssertionError("Disposal accepted a foreign-owned file")
+`;
+  const handle = await open(root, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
+  try {
+    const child = spawn('/usr/bin/python3', ['-c', script, helper], { stdio: ['pipe', 'ignore', 'inherit', handle.fd] });
+    try { assert.deepEqual(await once(child, 'close'), [0, null]); }
+    finally { child.stdin.destroy(); }
+    assert.equal(await readFile(leaf, 'utf8'), 'preserved');
   } finally { await handle.close(); }
 });
 

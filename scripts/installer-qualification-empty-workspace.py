@@ -26,6 +26,8 @@ def empty(fd, device, owner):
         owner_alive()
         try:
             original = os.stat(name, dir_fd=fd, follow_symlinks=False)
+            if original.st_uid != owner or original.st_dev != device:
+                raise RuntimeError("Foreign entry in qualification workspace: " + name)
             if stat.S_ISDIR(original.st_mode):
                 child = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
                 try:
@@ -38,6 +40,8 @@ def empty(fd, device, owner):
                 finally:
                     os.close(child)
             else:
+                if identity(original) != identity(os.stat(name, dir_fd=fd, follow_symlinks=False)):
+                    raise RuntimeError("Qualification entry changed")
                 os.unlink(name, dir_fd=fd)
         except FileNotFoundError:
             # A simultaneous replay may already have removed this entry.
@@ -46,9 +50,10 @@ def empty(fd, device, owner):
         raise RuntimeError("Qualification workspace is not empty")
 
 
-if sys.argv[1:] == ["--check-empty"]:
-    if os.listdir(3):
-        raise RuntimeError("Retired qualification workspace is not empty")
-else:
-    workspace = os.fstat(3)
-    empty(3, workspace.st_dev, workspace.st_uid)
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--check-empty"]:
+        if os.listdir(3):
+            raise RuntimeError("Retired qualification workspace is not empty")
+    else:
+        workspace = os.fstat(3)
+        empty(3, workspace.st_dev, workspace.st_uid)

@@ -18,11 +18,12 @@ async function supervise(planPath, phaseId) {
   }
   const root = await realpath(row.spec.evidenceRoot);
   const outcomePath = join(await realpath(config.root), config.cycle, config.target, phaseId + '.outcome.json');
+  const { preflightRetainedQualificationPhase, runRetainedQualificationPhase } = await import('./run-installer-qualification-cycle.mjs');
   if (existsSync(outcomePath)) {
-    const { runRetainedQualificationPhase } = await import('./run-installer-qualification-cycle.mjs');
     const outcome = await runRetainedQualificationPhase(config, phaseId);
     return { kind: 'installer-exact-guest-supervisor', phaseId, status: outcome.status, closure: outcome.closure, replayed: true };
   }
+  await preflightRetainedQualificationPhase(config, phaseId);
   const slowGuest = row.spec.expectedEnvironment.virtualization === 'utm' || row.spec.expectedEnvironment.profile === 'slow-vm';
   const profile = slowGuest ? 'slow-vm' : 'normal';
   const supervisorMs = slowGuest ? SLOW_GUEST_PHASE_MS : 240 * minute;
@@ -68,7 +69,8 @@ async function supervise(planPath, phaseId) {
     const summary = { ...record, remainingMs, finishedAt: new Date().toISOString(),
       elapsedMs: Math.round(performance.now() - began), code, signal, launchError, cancelled, expired,
       closure: !expired && outcome?.closure === 'confirmed' ? 'confirmed' : outcome?.closure === 'not-run' && !expired ? 'not-run' : 'uncertain',
-      status: outcome?.status === 'passed' && code !== 0 ? 'failed' : outcome?.status ?? 'missing' };
+      status: code === 2 || outcome?.status === 'passed' && code !== 0 ? 'failed' : outcome?.status ?? 'missing',
+      ...(code === 2 && { retirementPending: true }) };
     await writeFile(join(root, 'supervisor-outcome.json'), JSON.stringify(summary) + '\n', { flag: 'wx', mode: 0o600 });
     return summary;
   } finally { await log.close(); }
@@ -82,7 +84,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
       const result = await supervise(plan, phaseId);
       process.stdout.write(JSON.stringify(result) + '\n');
       if (result.status !== 'passed') process.exitCode = 1;
-      if (result.closure === 'uncertain') break;
+      if (result.closure === 'uncertain' || result.retirementPending) break;
     }
   } catch (error) {
     process.stderr.write(error.message + '\n');

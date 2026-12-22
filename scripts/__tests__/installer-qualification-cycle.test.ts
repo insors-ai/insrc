@@ -9,7 +9,9 @@ import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../../out/installer/runtime-policy.js';
 import { buildJetBrainsQualificationDriver } from '../installer-exact-desktop.mjs';
+import { createCandidateInventory } from '../installer-qualification-candidate.mjs';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
 import { captureQualificationWorkspace, snapshotQualificationWorkspace } from '../installer-qualification-workspace.mjs';
 import { runRetainedQualificationPhase, verifyPhaseClosure } from '../run-installer-qualification-cycle.mjs';
@@ -69,9 +71,11 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
 });
 
 async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false,
-  sharedScratch = false, nested = false, mismatchedEnvironment = false, nextCandidate = false, nativeEvidence = true }:
+  sharedScratch = false, nested = false, mismatchedEnvironment = false, nextCandidate = false, nativeEvidence = true,
+  incompleteConsumption = false, incompleteProbe = false }:
   { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean | 'symlink' | 'chained';
-    nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean; nativeEvidence?: boolean } = {}) {
+    nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean; nativeEvidence?: boolean;
+    incompleteConsumption?: boolean; incompleteProbe?: boolean } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
   const phaseRoot = nested ? join(root, 'nested') : root;
@@ -89,14 +93,32 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     await mkdir(inside);
     await symlink(inside, candidateRoot);
   } else await mkdir(candidateRoot);
-  const candidateSha256 = 'b'.repeat(64);
   const platform = { os: 'darwin', arch: 'arm64', baseline: 'macos' };
+  const runtime = { nodeVersion: runtimePolicy.nodeVersion, npmVersion: runtimePolicy.npmVersion, abi: '127' };
+  const profile = runtimeProfile(platform);
+  const artifact = (path: string) => ({ path, bytes: 1, sha256: createHash('sha256').update(path).digest('hex') });
+  const artifacts = {
+    predecessorBundle: artifact('before.zip'), successorBundle: artifact('after.zip'),
+    predecessorManifest: artifact('before.json'), successorManifest: artifact('after.json'),
+    launcher: artifact('install.sh'), bootstrap: artifact('bootstrap.mjs'), nativeBinding: artifact('control.node'),
+    runtimeArchive: { path: 'runtime.tar.gz', bytes: profile.archiveBytes, sha256: privateRuntimeIdentity(platform).sha256 },
+    runtimeExecutable: { path: 'node', bytes: 1, sha256: profile.nodeSha256 },
+    vscode: artifact('extension.vsix'), jetbrains: artifact('idea.zip'),
+  };
+  const inventory = createCandidateInventory({
+    schemaVersion: 1, kind: 'installer-qualification-candidate', target: platform, runtime, artifacts,
+    source: { repository: 'https://example.invalid/qualification.git', branch: 'installer' },
+    predecessor: { releaseId: 'before', sourceCommit: 'a'.repeat(40) },
+    successor: { releaseId: 'after', sourceCommit: 'b'.repeat(40) },
+    ide: { vscode: { successor: '2.0' }, jetbrains: { successor: '2.0' } },
+  });
+  const { candidateSha256 } = inventory;
   const scenario = { id: 'native-control', mode: 'bundle', surface: 'manual' };
   const environment = { platform: 'darwin', osVersion: '27', kernelVersion: '27', baseline: 'macos',
     processArchitecture: 'arm64', kernelArchitecture: 'arm64', virtualization: 'utm', translation: 'native', filesystem: 'APFS', profile: 'slow-vm' };
   const spec = { root: phaseRoot, checkout, evidenceRoot, candidateRoot, scratchRoot, protectedInstallation, scenario,
     expectedEnvironment: mismatchedEnvironment ? { ...environment, virtualization: 'orbstack' } : environment,
-    installation: { home, endpoint: join(home, 'daemon.sock') }, ...(kind === 'candidate' && { inventory: { target: platform, candidateSha256 } }) };
+    installation: { home, endpoint: join(home, 'daemon.sock') }, ...(kind === 'candidate' && { inventory }) };
   const phase = { id: 'native', mode: 'bundle', surface: 'manual', kind, spec };
   const config = { root, cycle, target, phases: [phase, phases[1]!] };
   const nextEvidence = join(root, 'next-evidence');
@@ -138,11 +160,12 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   let disposableWorkspace;
   if (kind === 'candidate') {
     disposableWorkspace = await captureQualificationWorkspace(workspace);
-    const runtime = join(workspace, 'runtime');
-    await mkdir(runtime);
-    await writeFile(join(runtime, 'generated'), 'private copy');
-    await chmod(runtime, 0o500);
+    const generatedRuntime = join(workspace, 'runtime');
+    await mkdir(generatedRuntime);
+    await writeFile(join(generatedRuntime, 'generated'), 'private copy');
+    await chmod(generatedRuntime, 0o500);
     await writeFile(join(workspace, 'generated'), 'disposable');
+    await link(join(workspace, 'generated'), join(workspace, 'generated-link'));
     await writeFile(join(workspace, 'already-deleted'), 'disposable');
     await symlink(candidateRoot, join(workspace, 'candidate-link'));
     if (sharedScratch === true) await writeFile(join(laterScratch, 'shared-test-input'), 'used by a later phase');
@@ -164,7 +187,8 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     const identity = { phaseRunId: admission.runId, candidateSha256, actorNonce: owner.actorNonce, scenario: admission.scenario };
     const journalEntries = [
       ['admissions', 'child-admissions.jsonl', child],
-      ['closes', 'child-results.jsonl', { ...child, closedAt: '2026-12-22T05:01:00.000Z', timedOut: false, launchError: null }],
+      ['closes', 'child-results.jsonl', { ...child, closedAt: '2026-12-22T05:01:00.000Z', timedOut: false, launchError: null,
+        ...(!incompleteProbe && { log: join(evidenceRoot, 'native-control.inspect.log'), code: 0, signal: null }) }],
       ['disposals', 'child-disposals.jsonl', { ...child, state: 'closed' }],
     ] as const;
     const journals = {}, snapshots = [];
@@ -188,10 +212,15 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
       scenario: admission.scenario, owner, confirmedClosed: true, closureMode: 'owned-groups',
       cancellationErrors: [], evidenceErrors: [], journals,
     }));
+    const consumed = incompleteConsumption ? {} : Object.fromEntries(
+      (['runtimeArchive', 'runtimeExecutable', 'nativeBinding'] as const).map(role => {
+        const { bytes, sha256 } = artifacts[role];
+        return [role, { bytes, sha256 }];
+      }));
     await writeFile(join(evidenceRoot, 'exact-receipt.json'), JSON.stringify({
       ...admission, schemaVersion: 1, kind: 'installer-exact-candidate-phase',
-      runtime: { nodeVersion: '22.22.1', npmVersion: '10.9.4', abi: '127' }, finishedAt: '2026-12-22T05:02:00.000Z',
-      outcome: 'passed', cleanup: 'confirmed', hostSentinel, consumed: {}, transition: null, evidence,
+      runtime, finishedAt: '2026-12-22T05:02:00.000Z',
+      outcome: 'passed', cleanup: 'confirmed', hostSentinel, consumed, transition: null, evidence,
       ownerClosure: await describeQualificationEvidence(evidenceRoot, closureName),
     }));
     receipt = await describeQualificationEvidence(evidenceRoot, 'exact-receipt.json');
@@ -400,10 +429,16 @@ test('exact retirement refuses changed owner journals and a candidate alias insi
   assert.ok((await stat(alias.workspace)).isDirectory());
 });
 
-test('a passed native control receipt without its raw probe evidence cannot authorize cleanup', native, async t => {
-  const fx = await completedWorkspace(t, { nativeEvidence: false });
-  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /Missing exact native control probe output/);
-  assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+test('a passed native control receipt needs its raw probe, matching child exit and candidate consumption', native, async t => {
+  for (const [options, reason] of [
+    [{ nativeEvidence: false }, /Missing exact native control probe output/],
+    [{ incompleteProbe: true }, /no successful retained child result/],
+    [{ incompleteConsumption: true }, /missing or unregistered artifact consumption/],
+  ] as const) {
+    const fx = await completedWorkspace(t, options);
+    await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), reason);
+    assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+  }
 });
 
 test('retirement preserves a workspace if its original journal changed or a later phase uses its scratch path', native, async t => {

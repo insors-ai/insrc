@@ -131,12 +131,14 @@ def empty(fd, device, owner, snapshot, check_only=False):
                 raise RuntimeError("Retired qualification workspace is not empty")
             return
         inventory = snapshot["entries"]
-        names = workspace_names(fd)
-        for _ in inspect(fd, device, owner, inventory, names=names):
-            pass
         for _ in inspect(stage, device, owner, inventory, moved=True):
             pass
         for _ in inspect(stage, device, owner, inventory, remove=True, moved=True):
+            pass
+        # A staged hard link can change ctime for its public siblings. Once it
+        # is removed, the smaller link count identifies that expected change.
+        names = workspace_names(fd)
+        for _ in inspect(fd, device, owner, inventory, names=names):
             pass
         for name in names:
             owner_alive()

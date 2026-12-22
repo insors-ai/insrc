@@ -294,6 +294,28 @@ function observedRelease(inventory, role, mode) {
   return { releaseId, sourceCommit: release.sourceCommit };
 }
 
+function verifyExactConsumption(input, inventory) {
+  const required = expectedConsumedRoles(inventory, input.scenario);
+  if (required.length !== Object.keys(input.consumed).length || required.some(role => !Object.hasOwn(input.consumed, role))) {
+    throw new Error('Exact candidate phase has missing or unregistered artifact consumption');
+  }
+  for (const [role, consumed] of Object.entries(input.consumed)) {
+    const artifact = inventory.artifacts[role];
+    if (!artifact || artifact.sha256 !== consumed.sha256 || artifact.bytes !== consumed.bytes) {
+      throw new Error(`Exact candidate phase consumed a different artifact: ${role}`);
+    }
+  }
+  if (input.scenario.id === 'install-upgrade') {
+    const transition = input.transition;
+    if (!transition || !['predecessor', 'successor'].every(role =>
+      isDeepStrictEqual(transition[role], observedRelease(inventory, role, input.scenario.mode)))) {
+      throw new Error('Exact candidate phase did not observe the selected release transition');
+    }
+  } else if (input.transition !== null) {
+    throw new Error('Unexpected release transition on native control scope');
+  }
+}
+
 function instant(value) {
   if (typeof value !== 'string') return NaN;
   const parsed = new Date(value);
@@ -358,6 +380,12 @@ async function verifyOwnerClosure(root, receipt, { allowFailedWork = false, coor
       },
     });
     if (original && original.length !== index) throw new Error(`Original owner ${kind} journal has unmatched evidence`);
+    if (original && kind === 'closes' && receipt.scenario.id === 'native-control' && receipt.outcome === 'passed') {
+      const probes = original.filter(item => item.log === join(root, 'native-control.inspect.log'));
+      if (probes.length !== 1 || probes[0].code !== 0 || probes[0].signal !== null || probes[0].timedOut || probes[0].launchError !== null) {
+        throw new Error('Native control output has no successful retained child result');
+      }
+    }
     reconciled.set(kind, ids);
   }
   const admitted = reconciled.get('admissions');
@@ -367,7 +395,7 @@ async function verifyOwnerClosure(root, receipt, { allowFailedWork = false, coor
 }
 
 /** Verify the retained receipt and the exact journals that authorize disposal. */
-export async function verifyExactCandidateRetirement(root, receiptReference, expected, candidateSha256, phase, workspace, snapshots) {
+export async function verifyExactCandidateRetirement(root, receiptReference, expected, sealedCandidate, phase, workspace, snapshots) {
   let receipt;
   await verifyFile(root, receiptReference, 'exact retirement receipt', {
     maximumBytes: BUNDLE_LIMITS.descriptorBytes,
@@ -375,14 +403,19 @@ export async function verifyExactCandidateRetirement(root, receiptReference, exp
   });
   checkSchema(validReceipt, receipt, 'exact candidate phase receipt');
   checkSchema(validAdmission, expected, 'exact candidate phase admission');
+  const inventory = readCandidateInventory(sealedCandidate);
   const observed = Object.fromEntries(Object.keys(admission).map(key => [key, receipt[key]]));
-  if (!isDeepStrictEqual(observed, expected) || receipt.candidateSha256 !== candidateSha256
+  if (!isDeepStrictEqual(observed, expected) || receipt.candidateSha256 !== inventory.candidateSha256
+    || !isDeepStrictEqual(receipt.target, inventory.target) || !isDeepStrictEqual(receipt.runtime, inventory.runtime)
     || receipt.owner.coordinatorRunId !== phase.runId || receipt.cleanup !== 'confirmed' || !receipt.ownerClosure
     || !isDeepStrictEqual(receipt.hostSentinel, phase.hostSentinel) || receipt.protectedHostSha256 !== phase.hostSentinel.before
     || (receipt.outcome === 'passed') !== (phase.resultCode === 0)) {
     throw new Error('Exact retirement receipt does not match the admitted phase and positive closure');
   }
-  await verifyOwnerClosure(root, receipt, { allowFailedWork: true, coordinator: { workspace, snapshots, evidence: phase.evidence } });
+  if (receipt.outcome === 'passed') verifyExactConsumption(receipt, inventory);
+  await verifyOwnerClosure(root, receipt, {
+    allowFailedWork: receipt.outcome !== 'passed', coordinator: { workspace, snapshots, evidence: phase.evidence },
+  });
   return receipt;
 }
 
@@ -405,25 +438,7 @@ export async function verifyExactCandidatePhase(root, input, expected, sealedCan
   if (input.outcome !== 'passed' || input.cleanup !== 'confirmed' || input.hostSentinel.before !== expected.protectedHostSha256
     || input.hostSentinel.after !== expected.protectedHostSha256
     || !input.ownerClosure || !input.evidence.length) throw new Error('Exact candidate phase lacks a successful closed result and unchanged host sentinel');
-  const required = expectedConsumedRoles(inventory, input.scenario);
-  if (required.length !== Object.keys(input.consumed).length || required.some(role => !Object.hasOwn(input.consumed, role))) {
-    throw new Error('Exact candidate phase has missing or unregistered artifact consumption');
-  }
-  for (const [role, consumed] of Object.entries(input.consumed)) {
-    const artifact = inventory.artifacts[role];
-    if (!artifact || artifact.sha256 !== consumed.sha256 || artifact.bytes !== consumed.bytes) {
-      throw new Error(`Exact candidate phase consumed a different artifact: ${role}`);
-    }
-  }
-  if (input.scenario.id === 'install-upgrade') {
-    const transition = input.transition;
-    if (!transition || !['predecessor', 'successor'].every(role =>
-      isDeepStrictEqual(transition[role], observedRelease(inventory, role, input.scenario.mode)))) {
-      throw new Error('Exact candidate phase did not observe the selected release transition');
-    }
-  } else if (input.transition !== null) {
-    throw new Error('Unexpected release transition on native control scope');
-  }
+  verifyExactConsumption(input, inventory);
   await verifyOwnerClosure(root, input);
   for (const reference of input.evidence) {
     await verifyFile(root, reference, reference.path);

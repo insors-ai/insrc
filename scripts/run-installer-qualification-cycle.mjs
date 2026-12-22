@@ -117,7 +117,7 @@ async function verifyRetirementOwner(row, report, phase, retiring) {
   const receipt = report.evidence.find(item => item.path === 'exact-receipt.json');
   if (!receipt || !isDeepStrictEqual(bound.receipt, receipt)) throw new Error('Exact retirement receipt is missing or unbound');
   const { verifyExactCandidateRetirement } = await import('./installer-qualification-candidate.mjs');
-  const verified = await verifyExactCandidateRetirement(evidenceRoot, receipt, coordinatorAdmission, spec.inventory.candidateSha256,
+  const verified = await verifyExactCandidateRetirement(evidenceRoot, receipt, coordinatorAdmission, spec.inventory,
     report, workspace, diagnostics.snapshots);
   if (verified.outcome === 'passed') await verifyRawNativeEvidence(evidenceRoot, verified);
   if (prepared.runtimeVersion !== 'v' + verified.runtime.nodeVersion || !(Date.parse(verified.finishedAt) <= Date.parse(released.releasedAt))) {

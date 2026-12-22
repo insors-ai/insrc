@@ -76,12 +76,12 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
 async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false,
   sharedScratch = false, nested = false, mismatchedEnvironment = false, nextCandidate = false, nativeEvidence = true,
   incompleteConsumption = false, incompleteProbe = false, unboundLog = false, unclosedTransport = false, legacy = false,
-  laterCandidateArtifact = '', launchFailure, uncertainOllama = false }:
+  laterCandidateArtifact = '', launchFailure, uncertainOllama = false, reportScope }:
   { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean | 'symlink' | 'chained';
     nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean; nativeEvidence?: boolean;
     incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean; unclosedTransport?: boolean; legacy?: boolean;
     laterCandidateArtifact?: 'artifact' | 'metadata'; launchFailure?: 'failed' | 'unavailable' | 'inconsistent';
-    uncertainOllama?: boolean } = {}) {
+    uncertainOllama?: boolean; reportScope?: string } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const status = launchFailure === 'inconsistent' ? 'failed' : launchFailure ?? 'passed';
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
@@ -251,7 +251,7 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     receipt = await describeQualificationEvidence(evidenceRoot, 'exact-receipt.json');
     evidence.push(receipt);
   }
-  const report = { scope: kind === 'candidate' ? 'guest-exact-candidate' : 'guest-fixture', runId,
+  const report = { scope: reportScope ?? (kind === 'candidate' ? 'guest-exact-candidate' : 'guest-fixture'), runId,
     resultCode: status === 'passed' ? 0 : 1, cleanup, daemonLaunchAttempted: false,
     ...(kind === 'candidate' && !legacy && { disposableWorkspace, retainedCycle: cycleStart }),
     hostSentinel, evidence: [...(unboundLog ? evidence.filter(item => item.path !== 'native-control.inspect.log') : evidence), ...ownerEvidence] };
@@ -574,6 +574,14 @@ test('an older exact guest phase cannot advance with unverified files in its wor
   await chmod(join(fx.workspace, 'runtime'), 0o700);
   await rm(fx.workspace, { recursive: true });
   assert.equal((await runRetainedQualificationPhase(fx.config, 'windows')).status, 'deferred');
+});
+
+test('a native row cannot replay or advance with retained fixture evidence', native, async t => {
+  const fx = await completedWorkspace(t, { legacy: true, reportScope: 'guest-fixture' });
+  for (const phase of ['native', 'windows']) {
+    await assert.rejects(runRetainedQualificationPhase(fx.config, phase), /does not prove exact native closure/);
+  }
+  assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
 });
 
 test('exact retirement refuses changed owner journals and a candidate alias inside the phase workspace', native, async t => {

@@ -179,6 +179,9 @@ async function prepareRetirement(root, cycle, phases, row, record, report, phase
   const spec = row.spec;
   if (!isDeepStrictEqual(record.phaseEvidence, phase)) throw new Error('Retained phase report changed: ' + row.id);
   const workspace = report.disposableWorkspace;
+  if (row.kind === 'candidate' && spec.inventory && report.scope !== 'guest-exact-candidate') {
+    throw new Error('Retained qualification report does not prove exact native closure: ' + row.id);
+  }
   // An older exact phase has no deletion inventory. Proceed only after its
   // workspace is already empty or removed through controlled manual cleanup.
   if (workspace === undefined) {

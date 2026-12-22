@@ -814,6 +814,7 @@ test('the guest JetBrains driver uses a disposable project including Gradle and 
   await writeFile(originalJar, 'existing checkout driver');
   await mkdir(join(checkout, 'gradle'));
   await mkdir(join(checkout, 'src'));
+  await mkdir(join(checkout, 'scripts'));
   await mkdir(join(root, 'test-fixtures'));
   for (const path of ['gradlew', 'gradle.properties', 'settings.gradle.kts', 'build.gradle.kts']) {
     await writeFile(join(checkout, path), 'fixture');

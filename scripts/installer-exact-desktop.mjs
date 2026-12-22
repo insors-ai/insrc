@@ -185,10 +185,12 @@ export async function buildJetBrainsQualificationDriver({ run, commands, native,
     // Copy the small driver project sources only. Kotlin and IntelliJ create
     // local state relative to the Gradle project even when its output is redirected.
     await mkdir(checkout, { mode: 0o700 });
-    for (const path of ['gradlew', 'gradle', 'gradle.properties', 'settings.gradle.kts', 'build.gradle.kts', 'src']) {
+    for (const path of ['gradlew', 'gradle', 'gradle.properties', 'settings.gradle.kts', 'build.gradle.kts', 'src', 'scripts']) {
       await cp(join(source, path), join(checkout, path), { recursive: true, errorOnExist: true, force: false });
     }
-    await symlink(join(run.root, 'test-fixtures'), join(sidecar, 'test-fixtures'), 'dir');
+    for (const path of ['test-fixtures', 'scripts', 'src', 'node_modules', 'vscode-plugin']) {
+      await symlink(join(run.root, path), join(sidecar, path), 'dir');
+    }
   }
   args.push('installerHostDriverJar');
   await execute(run, commands, join(checkout, 'gradlew'), args, env, checkout, join(evidenceRoot, 'jetbrains-driver.log'), run.budgets.buildMs);

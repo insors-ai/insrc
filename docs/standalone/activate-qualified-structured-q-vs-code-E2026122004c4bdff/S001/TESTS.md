@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 59 pass, 0 fail, 0 skipped, 0 not found; 6 reported by the builder and not run by the gate.
+**Totals:** 59 pass, 0 fail, 0 skipped, 0 not found; 9 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -433,3 +433,21 @@ Reported by the builder, not run by the gate: **pass**. Evidence: Fresh canonica
 **smoke: VSIX product manifest and candidate authority cannot activate production**
 
 Reported by the builder, not run by the gate: **pass**. Evidence: Same fresh canonical437795de, actual newlybuilt source-boundVSIX. Full sources passed to candidate trial (not a single policy file), installed manifest included, zero production qualifications/approvalReads/humanApproval, private candidate only. Fixed installer packaging emits deterministic regular USTAR members, timestamp/permission changes reproduce exactbytes, content mutation changesarchive and verificationrefuses. Threeactual packaging regressions passed, fresh host+webview typechecks/packagebundle passed. Fullsourcehash33806f589d02faedab654c80342ad380c3867ac7ef5a0956564f94e0216edeb4. Evidence docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T18-INSTALLED-EVIDENCE.json. Laterfullsource/payload/generator changes require repackage+requalification.
+
+## t19
+
+Run at 2026-12-22T09:51:16.319Z on commit `819c4184d`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 3 reported by the builder and not run by the gate.
+
+the gate ran no test: every named test of this Task was reported by the builder
+
+**smoke: Final affected S001-S004 and rollout case inventory has no unaccepted missing fail skip or cancel**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T19-REQUIRED-CASE-INVENTORY.json; T19-OFFLINE-RESULTS.json: 123 files, 1544 assertions pass, zero fail/cancel, all 171 required exact titles pass; three unrelated official-archive fixture skips are explicitly outside required inventory. T19-NATIVE-RESULTS.json: current CodeNode24, 6 callbacks/24 scenarios/93 actual calls, all complete/owned closure. T19-INSTALLED-RESULTS.json: two cases pass. T19-SELF-REVIEW.md and T19-UPSTREAM-INTEGRITY.json; accepted existing ER visual failure is narrowly recorded in T19-ER-CONTRAST-OVERRIDE.json at the user's explicit direction.
+
+**smoke: Final payload evidence and source freeze agree and invalidate on later product changes**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T19-RELEASE-CANDIDATE.json; T19-CANDIDATE-VERIFICATION.json; T19-RELEASE-PROOF-INDEX.json. Full source hash 7387836d1afb7213486bfcfe2c6e8d8f45428c35227466370a4f8b0ef7913376; full payload 9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d, including actual installed .vsixmanifest. Exact fresh VSIX e4a4bc113c524f27f09c2746b2474f0db8d00709ce5f25ad610eb9578807fbe6. Existing factory and verifier independently rehashed product, installed payload and all seven private copied proofs; native version/closure/config and full source/payload checks agree. Candidate proof root .insrc/qa-release-evidence/cce6bda927c8190c439e2a7cb31fe81086c4a81d38fa8873d714ca9e9a49a893. Later drift invalidates affected qualification.
+
+**smoke: Postapproval overlay install offline handoff and readback gates are explicit and unexecuted before approval**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T19-ROLLOUT-RUNBOOK.md; T19-SELF-REVIEW.md; T19-CANDIDATE-VERIFICATION.json. No human BUILD approval or production approval overlay/install/migration/readback performed. Exact current BUILD/candidate read via workflow.releaseApproval is required after authorized daemon code sync; deterministic two-envelope overlay preserves every product byte. Real operator offline census includes all user Code/Claude/Codex/Vibe sessions, including this chat; namespace tests never substitute for it. Exact installed helper/runtime/IDs, forward recovery, retained originals and postinstall counts/hashes/holds/no-dispatch/UX/native readback are required. Push/tracker status remains truthful under the existing workaround.

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "status": "passed-in-persisted-registered-record",
+  "mcpResponse": "tools/call timed out after 300 seconds; no duplicate validation launched",
+  "persistedOutcome": {
+    "artifactId": "TASK-04c4bdff636fc8b9-s1-t19",
+    "entry": {
+      "id": "00mxyj3xx0001-2a48e38a-7e4e-46ff-a730-f7ce2e34680f",
+      "actor": {
+        "id": "insrc:build",
+        "kind": "system",
+        "properties": {}
+      },
+      "timestamp": "2026-12-22T09:56:13.812Z",
+      "operation": "update",
+      "outcome": {
+        "result": "pass",
+        "summary": "Retained execution evidence and independently verified manifests support qualification; the approval, install, migration and production readback gates remain enforced.",
+        "data": {
+          "kind": "build-round",
+          "round": {
+            "testsPassed": true,
+            "typecheckClean": true
+          }
+        }
+      }
+    }
+  },
+  "testedCommit": "819c4184d",
+  "allTasksPassed": 19,
+  "candidateHash": "cce6bda927c8190c439e2a7cb31fe81086c4a81d38fa8873d714ca9e9a49a893",
+  "buildRevision": 36,
+  "buildContentHash": "45ba9cbf65934b5dd8334e7942fdbf4f58b362e0fcff9eb294c7c68b31f6cede",
+  "humanBuildApproval": false,
+  "erContrastIssueApprovedAndDeferred": true,
+  "acceptedException": "T19-ER-CONTRAST-OVERRIDE.json"
+}

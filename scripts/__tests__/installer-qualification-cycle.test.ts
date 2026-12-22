@@ -73,10 +73,10 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
 
 async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false,
   sharedScratch = false, nested = false, mismatchedEnvironment = false, nextCandidate = false, nativeEvidence = true,
-  incompleteConsumption = false, incompleteProbe = false, unboundLog = false, unclosedTransport = false }:
+  incompleteConsumption = false, incompleteProbe = false, unboundLog = false, unclosedTransport = false, legacy = false }:
   { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean | 'symlink' | 'chained';
     nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean; nativeEvidence?: boolean;
-    incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean; unclosedTransport?: boolean } = {}) {
+    incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean; unclosedTransport?: boolean; legacy?: boolean } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
   const phaseRoot = nested ? join(root, 'nested') : root;
@@ -234,7 +234,7 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     evidence.push(receipt);
   }
   const report = { scope: kind === 'candidate' ? 'guest-exact-candidate' : 'guest-fixture', runId, resultCode: 0, cleanup, daemonLaunchAttempted: false,
-    ...(kind === 'candidate' && { disposableWorkspace, retainedCycle: cycleStart }),
+    ...(kind === 'candidate' && !legacy && { disposableWorkspace, retainedCycle: cycleStart }),
     hostSentinel, evidence: [...(unboundLog ? evidence.filter(item => item.path !== 'native-control.inspect.log') : evidence), ...ownerEvidence] };
   await writeFile(join(evidenceRoot, 'phase.json'), JSON.stringify(report));
   const outcomePath = join(journal, 'native.outcome.json');
@@ -435,6 +435,15 @@ test('legacy fixture outcomes leave the borrowed installation and scratch roots 
   assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
   assert.ok((await stat(fx.workspace)).isDirectory());
   assert.equal(await readFile(join(fx.scratch, 'temporary'), 'utf8'), 'fixture output');
+});
+
+test('an older exact guest phase cannot advance with unverified files in its workspace', native, async t => {
+  const fx = await completedWorkspace(t, { legacy: true });
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /requires manual reclamation before replay/);
+  assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+  await chmod(join(fx.workspace, 'runtime'), 0o700);
+  await rm(fx.workspace, { recursive: true });
+  assert.equal((await runRetainedQualificationPhase(fx.config, 'windows')).status, 'deferred');
 });
 
 test('exact retirement refuses changed owner journals and a candidate alias inside the phase workspace', native, async t => {
@@ -643,15 +652,16 @@ with patch("os.stat", side_effect=stat_with_foreign_owner):
   } finally { await handle.close(); }
 });
 
-test('cleanup stops before changing a nested directory moved after opening', native, async t => {
-  const { root } = await fixture(t);
-  const workspace = join(root, 'workspace');
-  const displaced = join(root, 'displaced');
-  await mkdir(join(workspace, 'nested'), { recursive: true });
-  await writeFile(join(workspace, 'nested', 'generated'), 'preserved');
-  const inventory = await snapshotQualificationWorkspace(await captureQualificationWorkspace(workspace), root);
-  const helper = fileURLToPath(new URL('../installer-qualification-empty-workspace.py', import.meta.url));
-  const script = `
+test('cleanup stops before using staging or a nested directory moved after opening', native, async t => {
+  for (const moved of ['nested', '.insrc-retirement']) {
+    const { root } = await fixture(t);
+    const workspace = join(root, 'workspace');
+    const displaced = join(root, 'displaced');
+    await mkdir(join(workspace, 'nested'), { recursive: true });
+    await writeFile(join(workspace, 'nested', 'generated'), 'preserved');
+    const inventory = await snapshotQualificationWorkspace(await captureQualificationWorkspace(workspace), root);
+    const helper = fileURLToPath(new URL('../installer-qualification-empty-workspace.py', import.meta.url));
+    const script = `
 import json
 import os
 import runpy
@@ -668,9 +678,9 @@ opens = 0
 def move_on_open(path, flags, **kwargs):
     global opens
     handle = original_open(path, flags, **kwargs)
-    if path == "nested" and kwargs.get("dir_fd") == 3:
+    if path == sys.argv[4] and kwargs.get("dir_fd") == 3:
         opens += 1
-        if opens == 2:  # The verification-only pass has already finished.
+        if opens == (2 if path == "nested" else 1):
             os.rename(path, sys.argv[3], src_dir_fd=3)
             os.mkdir(path, 0o700, dir_fd=3)
     return handle
@@ -679,19 +689,21 @@ with patch("os.open", side_effect=move_on_open):
     try:
         module["empty"](3, workspace.st_dev, workspace.st_uid, snapshot)
     except RuntimeError as error:
-        assert "subdirectory moved from its admitted path" in str(error)
+        assert "moved" in str(error)
     else:
         raise AssertionError("Disposal accepted a moved subdirectory")
 `;
-  const handle = await open(workspace, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
-  try {
-    const child = spawn('/usr/bin/python3', ['-c', script, helper, join(root, inventory.path), displaced],
-      { stdio: ['pipe', 'ignore', 'inherit', handle.fd] });
-    try { assert.deepEqual(await once(child, 'close'), [0, null]); }
-    finally { child.stdin.destroy(); }
-    assert.equal(await readFile(join(displaced, 'generated'), 'utf8'), 'preserved');
-    assert.deepEqual(await readdir(join(workspace, 'nested')), []);
-  } finally { await handle.close(); }
+    const handle = await open(workspace, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
+    try {
+      const child = spawn('/usr/bin/python3', ['-c', script, helper, join(root, inventory.path), displaced, moved],
+        { stdio: ['pipe', 'ignore', 'inherit', handle.fd] });
+      try { assert.deepEqual(await once(child, 'close'), [0, null]); }
+      finally { child.stdin.destroy(); }
+      const nested = moved === 'nested' ? displaced : join(workspace, 'nested');
+      assert.equal(await readFile(join(nested, 'generated'), 'utf8'), 'preserved');
+      assert.deepEqual(await readdir(join(workspace, moved)), []);
+    } finally { await handle.close(); }
+  }
 });
 
 test('nested staging preserves replacements at the source and refuses to overwrite the destination', native, async t => {

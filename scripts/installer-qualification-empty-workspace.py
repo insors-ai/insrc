@@ -161,6 +161,11 @@ def empty(fd, device, owner, snapshot, check_only=False, guard=lambda: None):
         info = os.fstat(stage)
         if identity(info) != snapshot["staging"] or info.st_mode & 0o077:
             raise RuntimeError("Qualification retirement staging directory changed")
+        def guard_stage():
+            guard()
+            if identity(owned_entry(fd, STAGING, device, owner)) != identity(os.fstat(stage)):
+                raise RuntimeError("Qualification retirement staging directory moved")
+        guard_stage()
         if check_only:
             if workspace_names(fd) or os.listdir(stage):
                 raise RuntimeError("Retired qualification workspace is not empty")
@@ -176,13 +181,14 @@ def empty(fd, device, owner, snapshot, check_only=False, guard=lambda: None):
                 verify_entry(owned_entry(stage, name, device, owner), inventory[path], path, moved=True)
             for name in pending:
                 path = recorded[name]
-                remove_staged(stage, name, device, owner, path, inventory[path], guard=guard)
+                remove_staged(stage, name, device, owner, path, inventory[path], guard=guard_stage)
         # Finish staged hard links before verifying their public siblings.
         names = workspace_names(fd)
         for _ in inspect(fd, device, owner, inventory, names=names):
             pass
-        for _ in inspect(fd, device, owner, inventory, names=names, stage=stage, guard=guard):
+        for _ in inspect(fd, device, owner, inventory, names=names, stage=stage, guard=guard_stage):
             pass
+        guard_stage()
         if workspace_names(fd) or os.listdir(stage):
             raise RuntimeError("Qualification workspace is not empty")
         os.fsync(stage)

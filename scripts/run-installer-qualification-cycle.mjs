@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
-import { link, lstat, mkdir, open, readFile, readlink, realpath, unlink, writeFile } from 'node:fs/promises';
+import { link, lstat, mkdir, open, readFile, readlink, readdir, realpath, unlink, writeFile } from 'node:fs/promises';
 import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -176,8 +176,21 @@ async function prepareRetirement(root, cycle, phases, row, record, report, phase
   const spec = row.spec;
   if (!isDeepStrictEqual(record.phaseEvidence, phase)) throw new Error('Retained phase report changed: ' + row.id);
   const workspace = report.disposableWorkspace;
-  // Fixture and older reports lack the exact daemon and transport evidence.
-  if (workspace === undefined) return;
+  // An older exact phase has no deletion inventory. Proceed only after its
+  // workspace is already empty or removed through controlled manual cleanup.
+  if (workspace === undefined) {
+    if (row.kind === 'candidate' && report.scope === 'guest-exact-candidate') {
+      const legacy = dirname(spec.installation.home);
+      if (legacy === root || !contains(root, legacy) || dirname(legacy) !== await realpath(spec.root)) {
+        throw new Error('Legacy qualification workspace is outside its phase');
+      }
+      const entry = await lstat(legacy).catch(error => { if (error.code !== 'ENOENT') throw error; });
+      if (entry && (!entry.isDirectory() || await realpath(legacy) !== legacy || (await readdir(legacy)).length)) {
+        throw new Error('Legacy native qualification requires manual reclamation before replay: ' + legacy);
+      }
+    }
+    return;
+  }
   const target = spec.inventory?.target;
   if (row.kind !== 'candidate' || !target || record.target !== target.os + '-' + target.arch || report.scope !== 'guest-exact-candidate'
     || !/^[a-f0-9-]{36}$/.test(report.runId ?? '') || !workspace || typeof workspace.path !== 'string') {

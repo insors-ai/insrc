@@ -1,5 +1,7 @@
 /** Private retained-service protocol. None of these types are daemon IPC. */
 import { Ajv } from 'ajv';
+import type { BigIntStats } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { canonicalJson, digest } from './release-descriptor.js';
 import { devObjectSchema as object, devHashSchema as hash, parseDevRecord } from './dev.js';
 import { installerSchemas } from './schemas.js';
@@ -23,6 +25,16 @@ export interface OllamaServiceFact {
 export interface OllamaServiceDiagnostic {
   schemaVersion: 1; admissionSha256: string; stage: 'pre-spawn' | 'supervisor'; code: string; message: string;
 }
+interface ServiceLogIdentity {
+  device: string; inode: string; created: string; bytes: string; modified: string; changed: string;
+}
+export interface OllamaServiceLogs {
+  active: ServiceLogIdentity;
+  rotated?: ServiceLogIdentity | undefined;
+}
+interface ServiceLogReceipt {
+  schemaVersion: 1; admissionSha256: string; logs: OllamaServiceLogs;
+}
 export const SERVICE_FRAME_LIMIT = 1024 * 1024;
 const ajv = new Ajv({ strict: true, coerceTypes: false, useDefaults: false, removeAdditional: false });
 const admissionSchema = object({ schemaVersion: { const: 1 }, kind: { const: 'user-session-ollama' }, identitySha256: hash, policySha256: hash,
@@ -35,6 +47,30 @@ const factValidator = ajv.compile<OllamaServiceFact>(object({ schemaVersion: { c
   code: { type: ['integer', 'null'] }, signal: { type: ['string', 'null'], maxLength: 32 } }, ['schemaVersion', 'admissionSha256', 'state', 'endpointOwnership']));
 const diagnosticValidator = ajv.compile<OllamaServiceDiagnostic>(object({ schemaVersion: { const: 1 }, admissionSha256: hash,
   stage: { enum: ['pre-spawn', 'supervisor'] }, code: { type: 'string', minLength: 1, maxLength: 128 }, message: { type: 'string', minLength: 1, maxLength: 2048 } }));
+const decimal = { type: 'string', pattern: '^\\d{1,32}$' };
+const logIdentitySchema = object({ device: decimal, inode: decimal, created: decimal, bytes: decimal, modified: decimal, changed: decimal });
+const logReceiptValidator = ajv.compile<ServiceLogReceipt>(object({ schemaVersion: { const: 1 }, admissionSha256: hash,
+  logs: object({ active: logIdentitySchema, rotated: logIdentitySchema }, ['active']) }));
+
+/** Keep the receipt outside the log and attempt directories for existing readers. */
+export function serviceLogPaths(directory: string, admission: OllamaServiceAdmission) {
+  const name = `ollama-${admission.nonce}.log`;
+  const active = join(directory, name);
+  return { active, rotated: active + '.1', receipt: join(dirname(directory), name + '.ownership.json') };
+}
+export function serviceLogIdentity(stat: BigIntStats): ServiceLogIdentity {
+  if (!stat.isFile() || stat.nlink !== 1n) throw dependencyUncertain('Service log is not an owned regular file');
+  return { device: String(stat.dev), inode: String(stat.ino), created: String(stat.birthtimeNs), bytes: String(stat.size),
+    modified: String(stat.mtimeNs), changed: String(stat.ctimeNs) };
+}
+export function serviceLogReceipt(admission: OllamaServiceAdmission, logs: OllamaServiceLogs): ServiceLogReceipt {
+  return parseServiceLogReceipt(admission, { schemaVersion: 1, admissionSha256: digest(canonicalJson(admission)), logs });
+}
+export function parseServiceLogReceipt(admission: OllamaServiceAdmission, input: unknown): ServiceLogReceipt {
+  const value = parseDevRecord(logReceiptValidator, input);
+  if (value.admissionSha256 !== digest(canonicalJson(admission))) throw dependencyUncertain('Service log receipt belongs to another admission');
+  return value;
+}
 export function servicePaths(record: string) {
   const base = record.replace(/\.json$/, '');
   return { admission: `${base}.service.json`, frame: `${base}.service-input.json`, lock: `${base}.service.lock`,

@@ -10,7 +10,7 @@ import { test, type TestContext } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../../out/installer/runtime-policy.js';
-import { serviceAdmission, serviceFact } from '../../out/installer/ollama-service-records.js';
+import { serviceAdmission, serviceFact, serviceLogIdentity, serviceLogPaths, serviceLogReceipt } from '../../out/installer/ollama-service-records.js';
 import { canonicalJson, digest } from '../../out/installer/release-descriptor.js';
 import { createOllamaOffer, dependencyAttemptPaths, ollamaPolicySha256, ollamaPayloadRelativePath } from '../../out/installer/ollama-policy.js';
 import type { OllamaPolicy } from '../../out/installer/ollama-policy.js';
@@ -238,6 +238,8 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
           }
           if (ollamaService === 'worker-logged') {
             journals['.service-launch.json'] = serviceFact(service, 'launch-admitted');
+            journals['.service-running.json'] = serviceFact(service, 'spawned');
+            journals['.service-exit.json'] = serviceFact(service, 'closed', { code: 0, signal: null });
             await writeFile(join(home, policy.logsRelativePath, 'ollama-' + service.nonce + '.log'), 'phase log', { mode: 0o600 });
           }
         }
@@ -665,6 +667,34 @@ test('retirement preserves a new Ollama log whose identity is not bound to the w
   assert.equal(await readFile(path, 'utf8'), 'worker continuation');
   assert.equal((await stat(path + '.1')).size, 1024 * 1024);
   assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+});
+
+test('retirement reclaims rotated Ollama logs only when they match the closed worker receipt', native, async t => {
+  for (const replace of [false, true]) {
+    const fx = await completedWorkspace(t, { ollamaService: 'worker-logged' });
+    const home = join(fx.workspace, 'home');
+    const admission = JSON.parse(await readFile(join(home, 'deps/ollama/.attempts/install', 'a'.repeat(32) + '.service.json'), 'utf8'));
+    const paths = serviceLogPaths(join(home, 'deps/ollama/logs/server'), admission);
+    await rename(paths.active, paths.rotated);
+    await writeFile(paths.active, 'worker continuation', { mode: 0o600 });
+    const receipt = serviceLogReceipt(admission, {
+      active: serviceLogIdentity(await stat(paths.active, { bigint: true })),
+      rotated: serviceLogIdentity(await stat(paths.rotated, { bigint: true })),
+    });
+    await writeFile(paths.receipt, canonicalJson(receipt), { mode: 0o600 });
+    if (replace) {
+      await rename(paths.active, join(fx.root, 'original-worker-log'));
+      await writeFile(paths.active, 'worker continuation', { mode: 0o600 });
+      await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), error =>
+        error instanceof Error && error.cause instanceof Error && /log differs from its worker receipt/.test(error.cause.message));
+      assert.equal(await readFile(paths.active, 'utf8'), 'worker continuation');
+      assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+    } else {
+      assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
+      await assertWorkspaceRetired(fx.workspace);
+      assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
+    }
+  }
 });
 
 test('a passed upgrade cannot retire with a contradictory never-opened broker', native, async t => {

@@ -1,7 +1,7 @@
 /** Intentionally retained user-session supervisor. No manager/controller imports. */
 import { spawn } from 'node:child_process';
 import type { ChildProcess, SpawnOptions } from 'node:child_process';
-import { constants, existsSync, fsyncSync, lstatSync, openSync, renameSync, unlinkSync, writeSync } from 'node:fs';
+import { constants, existsSync, fstatSync, fsyncSync, lstatSync, openSync, unlinkSync, writeSync } from 'node:fs';
 import { dirname, delimiter, join } from 'node:path';
 import type { InstallationLocation, Target } from './contracts.js';
 import { canonicalJson, digest } from './release-descriptor.js';
@@ -10,8 +10,9 @@ import { dependencyPath, dependencyUncertain, parseOllamaInventory, parseOllamaR
 import { controlBinding } from './native.js';
 import { closeOwnedDescriptor } from './owned-file.js';
 import { flushDirectory } from './durability.js';
-import { parseServiceFrame, serviceDiagnostic, serviceFact, serviceJson, servicePaths, SERVICE_FRAME_LIMIT } from './ollama-service-records.js';
-import type { OllamaServiceFrame } from './ollama-service-records.js';
+import { parseServiceFrame, serviceDiagnostic, serviceFact, serviceJson, serviceLogIdentity, serviceLogPaths, serviceLogReceipt,
+  servicePaths, SERVICE_FRAME_LIMIT } from './ollama-service-records.js';
+import type { OllamaServiceFrame, OllamaServiceLogs } from './ollama-service-records.js';
 import { verifyOllamaExecutable } from './ollama-layout.js';
 import { ollamaCloseUncertain, retainUncertainOllamaHandle } from './ollama-cleanup.js';
 import { resolveControlRuntime } from './runtime-binding.js';
@@ -22,28 +23,53 @@ const LOG_BYTES = 1024 * 1024;
 /** Two owned 1 MiB files. Never truncate an unknown predecessor or follow links. */
 class ServiceLog {
   #fd: number; #bytes = 0; #broken = false;
-  readonly active: string; readonly rotated: string;
-  constructor(directory: string, nonce: string) {
-    this.active = join(directory, `ollama-${nonce}.log`); this.rotated = `${this.active}.1`;
-    if (existsSync(this.active) || existsSync(this.rotated)) throw dependencyUncertain('Service logs already exist for this admission');
-    this.#fd = openSync(this.active, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
+  #rotated: OllamaServiceLogs['rotated'];
+  constructor(readonly paths: ReturnType<typeof serviceLogPaths>, private readonly lock: object) {
+    if (Object.values(paths).some(existsSync)) throw dependencyUncertain('Service logs already exist for this admission');
+    this.#fd = openSync(paths.active, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
+  }
+  #sealActive(): OllamaServiceLogs['active'] {
+    const fd = this.#fd;
+    this.#fd = -1;
+    try { fsyncSync(fd); return serviceLogIdentity(fstatSync(fd, { bigint: true })); }
+    finally { closeOwnedDescriptor(fd); }
+  }
+  #rotate(): void {
+    const { active, rotated } = this.paths;
+    const previous = this.#sealActive();
+    if (canonicalJson(serviceLogIdentity(lstatSync(active, { bigint: true }))) !== canonicalJson(previous)) {
+      throw dependencyUncertain('Active service log changed before rotation');
+    }
+    if (this.#rotated) {
+      if (canonicalJson(serviceLogIdentity(lstatSync(rotated, { bigint: true }))) !== canonicalJson(this.#rotated)) {
+        throw dependencyUncertain('Rotated service log changed before replacement');
+      }
+      unlinkSync(rotated);
+    } else if (existsSync(rotated)) throw dependencyUncertain('Unexpected rotated service log');
+    controlBinding().publishDirectory(this.lock, active, rotated);
+    const moved = serviceLogIdentity(lstatSync(rotated, { bigint: true }));
+    if (canonicalJson({ ...moved, changed: previous.changed }) !== canonicalJson(previous)) {
+      throw dependencyUncertain('Service log changed during rotation');
+    }
+    this.#rotated = moved;
+    flushDirectory(dirname(active));
+    this.#fd = openSync(active, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
+    this.#bytes = 0;
   }
   write(chunk: Buffer): void {
     if (this.#broken) return;
     let offset = 0;
     while (offset < chunk.length) {
-      if (this.#bytes === LOG_BYTES) {
-        fsyncSync(this.#fd); closeOwnedDescriptor(this.#fd); this.#fd = -1;
-        if (existsSync(this.rotated)) { const info = lstatSync(this.rotated); if (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1) throw dependencyUncertain('Unsafe rotated service log'); unlinkSync(this.rotated); }
-        renameSync(this.active, this.rotated); flushDirectory(dirname(this.active));
-        this.#fd = openSync(this.active, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600); this.#bytes = 0;
-      }
+      if (this.#bytes === LOG_BYTES) this.#rotate();
       const count = Math.min(65536, chunk.length - offset, LOG_BYTES - this.#bytes), written = writeSync(this.#fd, chunk, offset, count);
       if (!written) throw dependencyUncertain('Short private service log write'); offset += written; this.#bytes += written;
     }
   }
   discard(): void { this.#broken = true; }
-  close(): void { if (this.#fd >= 0) { const fd = this.#fd; this.#fd = -1; try { fsyncSync(fd); } finally { closeOwnedDescriptor(fd); } } }
+  close(): OllamaServiceLogs | undefined {
+    if (this.#fd < 0) return;
+    return { active: this.#sealActive(), ...(this.#rotated && { rotated: this.#rotated }) };
+  }
 }
 
 /** Child-only environment; support files and scratch data share the policy-bound
@@ -81,6 +107,12 @@ export async function executeOllamaServiceWorker(location: InstallationLocation,
   const admission = serviceJson(await readDependencyRecord(location, paths.admission));
   if (canonicalJson(admission) !== canonicalJson(frame.admission)) throw dependencyUncertain('Service input differs from durable admission');
   const handle = controlBinding().acquire(paths.lock); let log: ServiceLog | undefined, keepHandle = false, ownsPreSpawn = false, spawnAttempted = false;
+  const closeLog = () => {
+    const owned = log;
+    log = undefined;
+    const logs = owned?.close();
+    if (owned && logs) writeDependencyRecord(location, handle, owned.paths.receipt, serviceLogReceipt(frame.admission, logs));
+  };
   try {
     if (existsSync(paths.launch) || existsSync(paths.exit)) throw dependencyUncertain('A service launch cannot be replayed');
     ownsPreSpawn = true;
@@ -94,7 +126,7 @@ export async function executeOllamaServiceWorker(location: InstallationLocation,
     const cli = lstatSync(executable);
     if (!cli.isFile() || cli.isSymbolicLink() || cli.nlink !== 1 || (process.platform === 'win32' && !controlBinding().safePath(executable, false, false))) throw dependencyUncertain('Service CLI is not a contained regular file');
     await verifyOllamaExecutable(executable, frame.policy);
-    log = new ServiceLog(dependencyPath(location, frame.policy.logsRelativePath), frame.admission.nonce);
+    log = new ServiceLog(serviceLogPaths(dependencyPath(location, frame.policy.logsRelativePath), frame.admission), handle);
     writeDependencyRecord(location, handle, paths.launch, serviceFact(frame.admission, 'launch-admitted'));
     let child: ChildProcess;
     try { spawnAttempted = true; child = (options.launch ?? ((command, args, settings) => spawn(command, args, settings)))(executable, ['serve'], {
@@ -115,7 +147,7 @@ export async function executeOllamaServiceWorker(location: InstallationLocation,
       child.on('error', cause => { spawnFailure ??= cause; });
       child.once('close', (code, signal) => {
         try {
-          log!.close(); log = undefined;
+          closeLog();
           writeDependencyRecord(location, handle, paths.exit, serviceFact(frame.admission, spawned ? 'closed' : 'not-started', { code, signal }));
           if (spawnFailure && !existsSync(paths.diagnostic)) writeDependencyRecord(location, handle, paths.diagnostic, serviceDiagnostic(frame.admission, spawned ? 'supervisor' : 'pre-spawn', spawnFailure));
           if (recordingFailure || loggingFailure) reject(dependencyUncertain('Service exited after bounded evidence/log failure', recordingFailure ?? loggingFailure)); else resolve();
@@ -134,7 +166,7 @@ export async function executeOllamaServiceWorker(location: InstallationLocation,
     }
     throw cause;
   } finally {
-    try { log?.close(); }
+    try { closeLog(); }
     catch (cause) { if (ollamaCloseUncertain(cause)) { keepHandle = true; retainUncertainOllamaHandle(handle); } throw cause; }
     finally { if (!keepHandle) controlBinding().close(handle); }
   }

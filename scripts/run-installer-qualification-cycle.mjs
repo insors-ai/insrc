@@ -360,6 +360,13 @@ async function verifyOllamaAttemptProof(location, { preparation, service }) {
     throw new Error('Qualification Ollama service has no closed worker lock evidence');
   }
   await verifyQualificationOllamaFacts(service.admission, service.facts);
+  if (service.logReceipt !== undefined) await verifyOllamaLogReceipt(service);
+}
+
+async function verifyOllamaLogReceipt(service) {
+  const { parseServiceLogReceipt } = await import('../out/installer/ollama-service-records.js');
+  if (!service.facts.exit || !service.workerLock) throw new Error('Qualification Ollama log receipt has no closed worker');
+  return parseServiceLogReceipt(service.admission, service.logReceipt);
 }
 
 async function inspectOllamaExits(location, workspacePath, recorded) {
@@ -367,7 +374,7 @@ async function inspectOllamaExits(location, workspacePath, recorded) {
   const { checkDependencyParents, closurePath, dependencyLockIdentity, dependencyPath, readDependencyRecord, DEPENDENCY_RECORD_LIMIT } =
     await import('../out/installer/ollama-records.js');
   const { cleanupPath, disposedPath } = await import('../out/installer/ollama-cleanup.js');
-  const { serviceJson, servicePaths, SERVICE_FRAME_LIMIT } =
+  const { serviceJson, serviceLogIdentity, serviceLogPaths, servicePaths, SERVICE_FRAME_LIMIT } =
     await import('../out/installer/ollama-service-records.js');
   const { controlBinding } = await import('../out/installer/native.js');
   const inventoried = file => recorded[relative(workspacePath, file)]?.[0];
@@ -449,11 +456,36 @@ async function inspectOllamaExits(location, workspacePath, recorded) {
     const lock = await lstat(service.lock).catch(error => { if (error.code !== 'ENOENT') throw error; });
     proof.service = { frame, admission, facts: serviceFacts, ...(lock && { workerLock: verifyUnlocked(service.lock) }) };
     await verifyOllamaAttemptProof(location, proof);
-    // Refresh only the exact log inode at its original inventoried pathname.
-    // The worker does not record the identity of a new log after rotation.
-    if (serviceFacts.launch) {
-      const log = join(dependencyPath(location, frame.policy.logsRelativePath), 'ollama-' + admission.nonce + '.log');
-      for (const path of [log, log + '.1']) {
+    const logs = serviceLogPaths(dependencyPath(location, frame.policy.logsRelativePath), admission);
+    if (await lstat(logs.receipt).catch(error => { if (error.code !== 'ENOENT') throw error; })) {
+      checkDependencyParents(location, logs.receipt);
+      await describeQualificationEvidence(location.home, relative(location.home, logs.receipt), {
+        singleLink: true,
+        inspect: { maximumBytes: DEPENDENCY_RECORD_LIMIT, read(bytes) { proof.service.logReceipt = serviceJson(bytes); } },
+        retainIdentity(observed) {
+          const identity = qualificationOllamaFileIdentity(observed);
+          const original = inventoried(logs.receipt);
+          if (original && !sameFile(original, identity)) throw new Error('Recorded qualification Ollama log receipt was replaced');
+          if (!original) proof.updates.set(logs.receipt, identity);
+        },
+      });
+    }
+    if (proof.service.logReceipt !== undefined) {
+      const receipt = await verifyOllamaLogReceipt(proof.service);
+      for (const role of ['active', 'rotated']) {
+        const path = logs[role];
+        const expected = receipt.logs[role];
+        const info = await lstat(path, { bigint: true }).catch(error => { if (error.code !== 'ENOENT') throw error; });
+        if (!expected && !info) continue;
+        if (!expected || !info || !isDeepStrictEqual(serviceLogIdentity(info), expected)) {
+          throw new Error('Qualification Ollama log differs from its worker receipt: ' + role);
+        }
+        checkDependencyParents(location, path);
+        proof.updates.set(path, qualificationOllamaFileIdentity(info));
+      }
+    } else if (serviceFacts.launch) {
+      // An older worker can only refresh the file already inventoried at this path.
+      for (const path of [logs.active, logs.rotated]) {
         const info = await lstat(path, { bigint: true }).catch(error => { if (error.code !== 'ENOENT') throw error; });
         if (!info) continue;
         checkDependencyParents(location, path);

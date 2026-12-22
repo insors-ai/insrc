@@ -178,12 +178,16 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
     signal?.removeEventListener('abort', stop);
     closePromise = (async () => {
       const pending = [...inFlight];
+      const socketCloses = retainClosure
+        ? Promise.all([...sockets].map(socket => new Promise(resolve => socket.once('close', resolve))))
+        : undefined;
       const closed = server.listening ? new Promise((resolve, reject) => {
         server.close(error => error ? reject(error) : resolve());
       }) : Promise.resolve();
       stop();
       try {
         await closed;
+        if (socketCloses) await socketCloses;
         const transfers = await Promise.allSettled(pending);
         if (transfers.some(transfer => transfer.status === 'rejected')) throw new Error('A private delivery transfer had to be interrupted');
       } finally { binding.close(handle); }

@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import type { ChildProcess } from 'node:child_process';
-import { copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { privateRuntimeTest } from './_private-runtime-test.js';
 import { ollamaFixture } from './_ollama-fixture.js';
 import { prepareOllama } from '../ollama-prepare.js';
 import { startOllamaService } from '../ollama-service.js';
-import { servicePaths } from '../ollama-service-records.js';
+import { parseServiceLogReceipt, serviceLogIdentity, serviceLogPaths, servicePaths } from '../ollama-service-records.js';
 import { dependencyPort } from '../dependencies.js';
 import { createDependencyOperationContext } from '../dependency-context.js';
 import { createRun } from '../../../scripts/test-harness/context.mjs';
@@ -23,6 +23,7 @@ writeFileSync(join(state,'arguments.json'),JSON.stringify({script:process.argv[1
 credential:['ANTHROPIC_API_KEY','OPENAI_API_KEY','MISTRAL_API_KEY'].some(k=>process.env[k]!==undefined),nodeOptions:process.env.NODE_OPTIONS!==undefined,nodePath:process.env.NODE_PATH!==undefined,
 home:process.env.HOME,models:process.env.OLLAMA_MODELS,endpoint:process.env.OLLAMA_HOST}));
 const url=new URL('http://'+process.env.OLLAMA_HOST),server=createServer((req,res)=>res.end('{"version":"0.0.1-fixture"}'));
+process.stdout.write(Buffer.alloc(1024 * 1024 + 32, 46));
 server.listen(Number(url.port),url.hostname.replace(/^\\[|\\]$/g,''));
 const timer=setInterval(()=>{if(!existsSync(join(state,'stop')))return;clearInterval(timer);server.closeAllConnections();server.close();},20);
 `);
@@ -52,8 +53,15 @@ privateRuntimeTest(import.meta.url, 'production-worker-dispatch-argv-path-and-sa
     assert.equal(args.home, dirname(prepared.offer.modelsDirectory)); assert.equal(args.models, prepared.offer.modelsDirectory); assert.equal(args.endpoint, new URL(f.endpoint).host);
     assert.equal((await dependencyPort(f.target, f.location, f.options).inspect(f.location)).ollama, 'ready');
     const closed = once(workers[0]!, 'close'); writeFileSync(join(state, 'stop'), 'close owned native fixture'); assert.deepEqual(await closed, [0, null]);
-    const exit = JSON.parse(readFileSync(servicePaths(join(f.home, prepared.identity.recordRelativePath)).exit, 'utf8'));
+    const service = servicePaths(join(f.home, prepared.identity.recordRelativePath));
+    const exit = JSON.parse(readFileSync(service.exit, 'utf8'));
     assert.equal(exit.state, 'closed'); assert.equal(exit.code, 0); assert.equal(exit.signal, null);
+    const admission = JSON.parse(readFileSync(service.admission, 'utf8'));
+    const logs = serviceLogPaths(prepared.offer.logsDirectory, admission);
+    const receipt = parseServiceLogReceipt(admission, JSON.parse(readFileSync(logs.receipt, 'utf8')));
+    assert.deepEqual(readdirSync(prepared.offer.logsDirectory).sort(), [basename(logs.active), basename(logs.rotated)]);
+    assert.deepEqual(receipt.logs, { active: serviceLogIdentity(lstatSync(logs.active, { bigint: true })),
+      rotated: serviceLogIdentity(lstatSync(logs.rotated, { bigint: true })) });
   } finally {
     keys.forEach((key, i) => { if (saved[i] === undefined) delete process.env[key]; else process.env[key] = saved[i]; });
     if (state && existsSync(state)) writeFileSync(join(state, 'stop'), 'close owned fixture');

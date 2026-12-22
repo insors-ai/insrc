@@ -97,8 +97,10 @@ export class LifecycleService {
 		let standing: { lifecycle: Lifecycle; entry: ChangeLogEntry } | undefined;
 		let written: Lifecycle | undefined;
 
-		// Checked by the store before the callback below judges the head, and again against the bytes it replaces.
+		// Checked by the store against the bytes it replaces. For the ending and resuming operations it is also checked before
+		// the callback below judges the head, so a head that moved on reads as head-changed; 'correct' keeps its own order.
 		const bound = HEAD_BOUND.includes(op) ? detail.expectedHeadHash : undefined;
+		const early = bound !== undefined && op !== 'correct' ? { expectedHeadHash: bound } : {};
 		const { entry } = await store.updateAndLog(id, by, async current => {
 			const { changeLog, ...head } = current;
 
@@ -225,7 +227,7 @@ export class LifecycleService {
 					...(bound !== undefined ? { expectedHeadHash: bound } : {}),
 				},
 			};
-		}, bound !== undefined ? { expectedHeadHash: bound } : {});
+		}, early);
 
 		if (standing !== undefined) return { ...standing, recorded: false };
 		if (entry !== undefined && written !== undefined) {

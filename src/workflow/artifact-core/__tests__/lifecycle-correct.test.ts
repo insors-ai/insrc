@@ -290,6 +290,16 @@ describe('withdraw, supersede and resume bind to the head bytes the caller was s
 				assert.equal((await logOf(k, ISSUE)).length, logBefore, `${op}: nothing logged`);
 			}
 
+			const deferredIssue = `ISSUE-${'d'.repeat(16)}`;
+			await k.store.write(artifact(deferredIssue), alice);
+			await svc.apply(deferredIssue, 'approve', alice, { defer: { reason: 'not now' } });
+			const deferredBefore = bytesOf(k, deferredIssue);
+			const deferredLog = (await logOf(k, deferredIssue)).length;
+			await assert.rejects(svc.apply(deferredIssue, 'resume', bob, { expectedHeadHash: stale }),
+				(e: unknown) => e instanceof LifecycleConflictError && e.reason === 'head-changed-after-stage');
+			assert.equal(bytesOf(k, deferredIssue), deferredBefore, 'resume: nothing written');
+			assert.equal((await logOf(k, deferredIssue)).length, deferredLog, 'resume: nothing logged');
+
 			const ended = await svc.apply(ISSUE, 'withdraw', bob, { reason: 'fixed elsewhere', expectedHeadHash: headHashOf(bytesOf(k, ISSUE)) });
 			assert.equal(ended.lifecycle.status, 'withdrawn');
 			assert.deepEqual(ended.entry.outcome, { result: 'withdrawn', summary: 'fixed elsewhere' });

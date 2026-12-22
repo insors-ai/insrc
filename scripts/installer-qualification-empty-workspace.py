@@ -1,4 +1,9 @@
-"""Empty the workspace directory handle inherited from the qualification owner."""
+"""Empty the workspace directory handle inherited from the qualification owner.
+
+The VM's qualification account has exclusive control of this workspace and
+its private staging directory through retirement. The workspace lock
+serializes cleanup helpers within that account.
+"""
 
 import ctypes
 import fcntl

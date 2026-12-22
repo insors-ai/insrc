@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a305e393-1f2c-456a-b7e2-da97efe0ce82",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-22T18:23:24.845Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Pending list digests and deferred entries; insrc_present headDigests",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "64d921e8e0f4e4392716c3fe5aa489ebe1df1a131605d3f991a1731275b24198",
+        "at": "2026-12-22T18:23:24.845Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T18:23:24.846Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Pending list digests and deferred entries; insrc_present headDigests",
+    "summary": "workflow.pending entries gain optional headHash (journal headHashOf of the head JSON read) and list approved ISSUEs whose approval carries a deferral with deferred: true. handleInsrcPresent returns a headDigests map for names presented through the pending list, alongside the existing correctionDigests.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Each pending entry carries the headHash of its head file",
+      "A deferred approved ISSUE appears with deferred: true; an approved ISSUE without deferral does not",
+      "insrc_present returns headDigests for pending and deferred names and omits the map when no entry carries a digest; presented/notPending/correctionDigests unchanged"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "pending list: entries carry headHash; deferred approved ISSUE listed with deferred:true; undeferred approved ISSUE absent"
+      },
+      {
+        "level": "unit",
+        "name": "present-dispatch.test.ts: headDigests present for pending and deferred entries, absent when the daemon sends no headHash"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

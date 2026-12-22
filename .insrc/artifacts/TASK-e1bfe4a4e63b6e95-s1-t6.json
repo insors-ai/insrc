@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-69ddac18-5352-4817-b176-7ef4db841b32",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-22T18:23:24.859Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s1",
+    "envelope": {
+      "description": "MCP tools insrc_workflow_end and insrc_workflow_resume; defer on approve; description rewrite",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "a667561370eab72564664d4745cb66fdf2b8d31ee4e5911bf7955cba99e1b739",
+        "at": "2026-12-22T18:23:24.859Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T18:23:24.861Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "MCP tools insrc_workflow_end and insrc_workflow_resume; defer on approve; description rewrite",
+    "summary": "Register insrc_workflow_end and insrc_workflow_resume in src/mcp/server.ts with daemon-stream forwarders (unaryRpc 'workflow.end' / 'workflow.resumeDeferred'), repo fallback and refusal before any daemon call when expectedHeadHash is missing. Add the optional defer argument to insrc_workflow_approve. Rewrite the insrc_workflow_step description so it names only insrc_present, insrc_workflow_approve, insrc_workflow_end, insrc_workflow_resume and insrc_guide. Regenerate tool-surface.golden.json.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Both tools forward to the daemon and relay results and refusals unchanged",
+      "Calls without expectedHeadHash are refused before any daemon call",
+      "insrc_workflow_approve forwards defer; defer with epicHash is refused in dispatch",
+      "No registered tool description contains `insrc workflow approve`, `insrc workflow amend` or `insrc workflow chain`; the golden surface matches"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "workflow-end-dispatch.test.ts: argument validation, repo fallback, forwarding and error text for insrc_workflow_end, insrc_workflow_resume and approve's defer"
+      },
+      {
+        "level": "integration",
+        "name": "tool-surface golden / present-steering.test.ts: new tools and defer present; no description names `insrc workflow approve`, `amend` or `chain`"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

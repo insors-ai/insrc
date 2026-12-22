@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-b550d2c5-44e6-4b3b-9de2-0d2c1d235619",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-22T18:23:24.848Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Approve with defer and the bugfix-deferred follow-on",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "1036ea163e97c6fc54c7c704067f72577b212fd8a42db0ce734d4829ecafe94e",
+        "at": "2026-12-22T18:23:24.848Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T18:23:24.850Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Approve with defer and the bugfix-deferred follow-on",
+    "summary": "insrc_workflow_approve's daemon handler accepts an optional defer reason for a single ISSUE artifactPath and passes it through approveWorkflowTarget to the 'approve' operation; it refuses defer with epicHash, on a non-ISSUE, or when blank. advanceApprovedBugfixes returns { kind: 'bugfix-deferred', ok: true, note } for a deferred ISSUE and does not locate, stamp or advance it; the approve pipeline still runs.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Approving an ISSUE with defer approves it, records the deferral and returns one 'bugfix-deferred' follow-on with no nextCall",
+      "defer with epicHash, on a non-ISSUE, or blank returns the named error and approves nothing",
+      "Approval without defer runs the same follow-on as before"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "bugfix-mount.test.ts: deferred ISSUE yields one 'bugfix-deferred' outcome and no advance spy call; undeferred ISSUE unchanged"
+      },
+      {
+        "level": "unit",
+        "name": "workflow-approve-pipeline.test.ts: defer rejected with epicHash, on a non-ISSUE and when blank; accepted defer records outcome { result: 'deferred' }"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

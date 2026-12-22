@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-e50b05a0-e22b-4a57-8cb7-42b53a568eeb",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-22T18:23:24.851Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s1",
+    "envelope": {
+      "description": "workflow.end daemon handler and wiring",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "af3f4f3833a5aa0392fa6aa4082a255f430edab3e59758cf1c000e98877f58ef",
+        "at": "2026-12-22T18:23:24.851Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T18:23:24.853Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "workflow.end daemon handler and wiring",
+    "summary": "New src/daemon/workflow-end.ts with handleWorkflowEnd: validation (invalid-request), confirmation-required, endable-status check (draft, pending-review, rejected), replacement check, withdraw/supersede apply with expectedHeadHash, and head-changed mapping with currentHeadHash; ArtifactNotFoundError and integrity conflicts folded into error strings as workflow.correct does. Register workflow.end in handler-runtime.ts, add a modifying audit row (repoParam repo, pathParams artifactPath) in repo-call-audit.ts and a session routing row in threads/method-class.ts.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "invalid-request, confirmation-required, not-endable, replacement-not-found, head-changed, ArtifactNotFoundError and integrity refusals each return their structured error and leave head and log unchanged",
+      "Withdraw sets status withdrawn with the reason in the change log; supersede adds the supersedes reference; neither runs any approve follow-on",
+      "A retry after a successful end is refused not-endable without a second log entry",
+      "workflow.end is registered, audited as modifying and routed as a session method"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "workflow-end.test.ts: handleWorkflowEnd withdraw/supersede success and every refusal, head and log byte-identical on refusal"
+      },
+      {
+        "level": "integration",
+        "name": "workflow.end registered, audited as modifying with pathParams artifactPath and routed as a session method"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

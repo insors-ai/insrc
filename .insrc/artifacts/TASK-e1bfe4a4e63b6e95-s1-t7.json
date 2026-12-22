@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-173ab06c-8846-4a2b-a0ad-2e3fd22f189e",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-22T18:23:24.864Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Smoke: defer and resume on a temp repo; close the four records",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s1-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "de990350d0da09da68c6e1a63af06c251fd7e21cdb4c026352c94f9f10bb783c",
+        "at": "2026-12-22T18:23:24.864Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T18:23:24.867Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Smoke: defer and resume on a temp repo; close the four records",
+    "summary": "Rebuild and restart the daemon and MCP server. On a temporary registered repo, approve a throwaway ISSUE with defer (no nextCall, listed as deferred) and resume it (nextCall returned). Then, one at a time and each after insrc_present and the user's explicit in-chat yes, supersede ISSUE-eec7696bfe221265 by ISSUE-516707441b5dc636 and withdraw ISSUE-9bf89afcc1bf58b1, ISSUE-7fa297efd4bd1c59 and ISSUE-467db7a3ef5e87a1 naming the fix that resolved each. Record the read-back as reported evidence, not an automated test.",
+    "size": "S",
+    "order": 7,
+    "acceptanceChecks": [
+      "The temp-repo ISSUE is listed as deferred after approval and returns a nextCall on resume",
+      "Each of the four records reads back withdrawn or superseded with the expected reason or reference",
+      "Each record was ended only after insrc_present reported it presented and the user gave an explicit in-chat yes naming it"
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "Temp-repo ISSUE approved with defer then resumed through the live MCP tools"
+      },
+      {
+        "level": "smoke",
+        "name": "Four ISSUE records ended after the user's confirmations and read back"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

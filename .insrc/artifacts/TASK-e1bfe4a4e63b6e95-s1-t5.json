@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a78f46e6-c1ab-4a66-b85d-ba267d99e3cc",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-22T18:23:24.855Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s1",
+    "envelope": {
+      "description": "workflow.resumeDeferred daemon handler and wiring",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "025b69e3cc8199d2015f111ccc8424d340d93eb6582d14cb03315342dec8968d",
+        "at": "2026-12-22T18:23:24.855Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T18:23:24.857Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "workflow.resumeDeferred daemon handler and wiring",
+    "summary": "In src/daemon/workflow-end.ts add handleWorkflowResumeDeferred: not-deferred check (kind ISSUE, status approved, deferral present), the 'resume' apply bound to expectedHeadHash, then advanceBugfixAfterIssue with its outcome and nextCall returned and failures reported in followOn without restoring the deferral. Register workflow.resumeDeferred with its audit and routing rows.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Resume clears the deferral once and returns the nextCall approval would have produced",
+      "A second resume, or a resume of a non-deferred record, is refused not-deferred with no write",
+      "confirmation-required and head-changed refusals behave as for workflow.end",
+      "An advance failure after the deferral is cleared is reported in followOn and the deferral stays cleared",
+      "workflow.resumeDeferred is registered, audited as modifying and routed as a session method"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "workflow-end.test.ts: handleWorkflowResumeDeferred resume success with nextCall, not-deferred, confirmation-required, head-changed and advance-failure paths"
+      },
+      {
+        "level": "integration",
+        "name": "workflow.resumeDeferred registered, audited as modifying with pathParams artifactPath and routed as a session method"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

@@ -1,10 +1,12 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
-import { join, relative, resolve } from 'node:path';
+import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
+import { retireQualificationWorkspace } from './installer-qualification-workspace.mjs';
 import { runInstallerFixturePhase, runInstallerQualificationPhase } from './run-installer-qualification.mjs';
+import { actorsClosed } from './test-harness/process.mjs';
 
 const id = /^[a-z0-9][a-z0-9-]{0,95}$/;
 const validId = value => typeof value === 'string' && id.test(value);
@@ -16,7 +18,7 @@ async function readOptional(path) {
 }
 
 async function writeOnce(path, value) {
-  await writeFile(path, JSON.stringify(value, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+  await writeFile(path, JSON.stringify(value, null, 2) + '\n', { flag: 'wx', mode: 0o600, flush: true });
 }
 
 export async function verifyPhaseClosure(evidenceRoot) {
@@ -32,6 +34,79 @@ export async function verifyPhaseClosure(evidenceRoot) {
     }
   }
   return { report, phase: await describeQualificationEvidence(evidenceRoot, 'phase.json') };
+}
+
+function contains(root, path) {
+  const suffix = relative(root, path);
+  return suffix !== '..' && !suffix.startsWith('../') && !isAbsolute(suffix);
+}
+
+async function directoryMarker(path) {
+  try {
+    if (!(await lstat(path)).isDirectory() || await realpath(path) !== path) throw new Error('Invalid retirement marker: ' + path);
+    return true;
+  } catch (error) { if (error.code === 'ENOENT') return false; throw error; }
+}
+
+async function verifyRetirementOwner(spec, exact, report, phase) {
+  const checkout = await realpath(spec.checkout);
+  const harness = join(checkout, '.insrc/tmp/test-harness');
+  const active = await lstat(join(harness, 'active')).catch(error => { if (error.code !== 'ENOENT') throw error; });
+  const workspace = join(harness, 'runs', report.runId);
+  if (active || !actorsClosed({ workspace })) throw new Error('Qualification checkout still has an active owner');
+  if (!exact) return;
+  if (await realpath(workspace) !== workspace) throw new Error('Aliased qualification coordinator journal');
+  const released = await readOptional(join(workspace, 'exact-phase-released.json'));
+  const bound = await readOptional(join(workspace, 'exact-phase-bound.json'));
+  const evidenceRoot = await realpath(spec.evidenceRoot);
+  if (!report.cleanup.actorClosed || !report.cleanup.daemonClosed || !report.cleanup.transportClosed
+    || released?.kind !== 'installer-exact-released-coordinator' || released.runId !== report.runId
+    || released.actorsRemaining !== 0 || bound?.kind !== 'installer-exact-owned-phase' || bound.evidenceRoot !== evidenceRoot
+    || !isDeepStrictEqual(bound.report, phase)
+    || !isDeepStrictEqual(released.bound, await describeQualificationEvidence(workspace, 'exact-phase-bound.json', { singleLink: true }))) {
+    throw new Error('Exact phase has unresolved workspace owners');
+  }
+}
+
+async function verifyAndRetirePhase(root, cycle, row, record) {
+  const spec = row.spec;
+  const { phase, report } = await verifyPhaseClosure(spec.evidenceRoot);
+  if (!isDeepStrictEqual(record.phaseEvidence, phase)) throw new Error('Retained phase report changed: ' + row.id);
+  const workspaces = report.disposableWorkspaces;
+  // Older reports never captured an owned directory identity.
+  if (workspaces === undefined) return;
+  const exact = row.kind === 'candidate' && spec.inventory && report.scope === 'guest-exact-candidate';
+  const fixture = row.kind === 'fixture' && report.scope === 'guest-fixture';
+  if ((!exact && !fixture) || !/^[a-f0-9-]{36}$/.test(report.runId ?? '') || !Array.isArray(workspaces)
+    || workspaces.length === 0 || workspaces.length > (exact ? 1 : 2)) {
+    throw new Error('Invalid disposable qualification workspace evidence');
+  }
+  const marker = join(cycle, row.id + '.retired-' + phase.sha256);
+  if (await directoryMarker(marker)) return;
+  await verifyRetirementOwner(spec, exact, report, phase);
+
+  const home = spec.installation.home;
+  const scratch = fixture ? await realpath(spec.scratchRoot ?? spec.root) : undefined;
+  const retained = [cycle, await realpath(spec.checkout), await realpath(spec.evidenceRoot), spec.candidateRoot,
+    spec.protectedInstallation.home, spec.protectedInstallation.endpoint].filter(Boolean);
+  const roles = new Set();
+  for (const workspace of workspaces) {
+    const { path, role } = workspace;
+    if (typeof path !== 'string' || path !== resolve(path) || path === root || !contains(root, path)) {
+      throw new Error('Disposable qualification workspace is outside its phase');
+    }
+    const expected = exact
+      ? role === 'exact' && path === dirname(home) && dirname(path) === root && basename(home) === 'home'
+      : (role === 'fixture-home' && path === home)
+        || (role === 'fixture-scratch' && dirname(path) === scratch && /^q-[a-zA-Z0-9]{6}$/.test(basename(path)));
+    if (!expected || roles.has(role) || retained.some(other => contains(path, other) || contains(other, path))) {
+      throw new Error('Disposable qualification workspace overlaps retained state or is outside its phase');
+    }
+    roles.add(role);
+  }
+  for (const workspace of workspaces) await retireQualificationWorkspace(workspace, report.runId);
+  try { await mkdir(marker, { mode: 0o700 }); }
+  catch (error) { if (error.code !== 'EEXIST' || !await directoryMarker(marker)) throw error; }
 }
 
 /** Run one target/mode/surface phase. An interrupted owner blocks later phases until reconciled. */
@@ -60,16 +135,14 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
       throw new Error(`Previous qualification phase has no proven closure: ${earlier.id}`);
     }
     if (record.closure === 'confirmed') {
-      const { phase: verified } = await verifyPhaseClosure(earlier.spec.evidenceRoot);
-      if (!isDeepStrictEqual(record.phaseEvidence, verified)) throw new Error(`Previous phase evidence changed: ${earlier.id}`);
+      await verifyAndRetirePhase(root, cycle, earlier, record);
     }
   }
   const prior = await readOptional(outcome);
   if (prior) {
     if (prior.configSha256 !== configSha256 || prior.closure === 'uncertain') throw new Error('Prior phase is changed or needs owned recovery');
     if (prior.closure === 'confirmed') {
-      const { phase: verified } = await verifyPhaseClosure(phase.spec.evidenceRoot);
-      if (!isDeepStrictEqual(prior.phaseEvidence, verified)) throw new Error('Retained phase report changed');
+      await verifyAndRetirePhase(root, cycle, phase, prior);
     }
     return prior;
   }
@@ -101,6 +174,7 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
   }
   const final = { ...start, ...result, finishedAt: new Date().toISOString() };
   await writeOnce(outcome, final);
+  if (final.closure === 'confirmed') await verifyAndRetirePhase(root, cycle, phase, final);
   return final;
 }
 

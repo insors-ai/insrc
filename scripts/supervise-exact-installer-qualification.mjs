@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { open, readFile, realpath, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +18,11 @@ async function supervise(planPath, phaseId) {
   }
   const root = await realpath(row.spec.evidenceRoot);
   const outcomePath = join(await realpath(config.root), config.cycle, config.target, phaseId + '.outcome.json');
+  if (existsSync(outcomePath)) {
+    const { runRetainedQualificationPhase } = await import('./run-installer-qualification-cycle.mjs');
+    const outcome = await runRetainedQualificationPhase(config, phaseId);
+    return { kind: 'installer-exact-guest-supervisor', phaseId, status: outcome.status, closure: outcome.closure, replayed: true };
+  }
   const slowGuest = row.spec.expectedEnvironment.virtualization === 'utm' || row.spec.expectedEnvironment.profile === 'slow-vm';
   const profile = slowGuest ? 'slow-vm' : 'normal';
   const supervisorMs = slowGuest ? SLOW_GUEST_PHASE_MS : 240 * minute;
@@ -62,7 +68,7 @@ async function supervise(planPath, phaseId) {
     const summary = { ...record, remainingMs, finishedAt: new Date().toISOString(),
       elapsedMs: Math.round(performance.now() - began), code, signal, launchError, cancelled, expired,
       closure: !expired && outcome?.closure === 'confirmed' ? 'confirmed' : outcome?.closure === 'not-run' && !expired ? 'not-run' : 'uncertain',
-      status: outcome?.status ?? 'missing' };
+      status: outcome?.status === 'passed' && code !== 0 ? 'failed' : outcome?.status ?? 'missing' };
     await writeFile(join(root, 'supervisor-outcome.json'), JSON.stringify(summary) + '\n', { flag: 'wx', mode: 0o600 });
     return summary;
   } finally { await log.close(); }

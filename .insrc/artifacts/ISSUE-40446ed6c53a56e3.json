@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1797917599298-yrysap",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-22T05:33:57.219Z",
+    "epicCreatedAt": "2026-12-22T05:33:57.219Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 37920,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "40446ed6c53a56e3",
+    "epicSlug": "reclaim-disposable-installer-qualification-files-after",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "d2c12547c7f4761e322d8b44636be08080977ab2606d072d122850b0e8fbb192",
+        "at": "2026-12-22T05:33:57.233Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T05:57:53.616Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "40446ed6c53a56e3",
+      "slug": "EPIC-40446ed6c53a56e3"
+    }
+  },
+  "body": {
+    "title": "Reclaim disposable installer qualification files after verified closure",
+    "reproduction": "Run the serial S8 native installer qualification on macOS UTM with the frozen candidate. Native control, manual dev, and manual bundle all finish with positive closure. The two manual phases alone retain about 7.2 GiB of generated installation data. The following VS Code dev phase stops at roughly 12 GiB free against its 15 GiB reserve. Test the same phase boundary on Linux OrbStack because both use the retained cycle runner and share the external drive.",
+    "rootCause": "The native phase places installation, scratch, and runtime files in a dedicated phase directory separate from its evidence. The retained cycle verifies the phase report and ownership closure, writes the outcome, and advances or replays the result while keeping the disposable directory. The original runtime can also contain owner-read-only directories, so simple recursive removal can fail after partial progress.",
+    "fixIntent": "Reclaim generated build, installation, and test files owned by each completed native qualification phase after positive process, daemon, and transport closure and independently verified audit evidence. Keep the candidate, shared fixtures, and retained outcomes usable for replay. Fail closed when ownership, scope, or evidence cannot be proven. Resume interrupted retirement without rerunning a completed phase or moving the free-space threshold."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "scripts/run-installer-qualification-cycle.mjs:22-105"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "scripts/run-exact-installer-qualification.mjs:427-474"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "scripts/run-exact-installer-qualification.mjs:300-365"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "scripts/__tests__/installer-qualification-cycle.test.ts"
+    },
+    {
+      "id": "c5",
+      "kind": "stakeholder",
+      "ref": "The cleanup should remove build and test files once work is done"
+    }
+  ]
+}

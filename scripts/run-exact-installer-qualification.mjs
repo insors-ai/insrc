@@ -17,6 +17,7 @@ import { withQualificationDeadline } from './qualification-containment.mjs';
 import { preflightInstallerQualification, snapshotQualificationHost } from './installer-qualification-preflight.mjs';
 import { verifiedCandidateContent, verifyCandidateInventory, verifyExactCandidatePhase } from './installer-qualification-candidate.mjs';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
+import { captureQualificationWorkspace } from './installer-qualification-workspace.mjs';
 import { qualificationDeliveryLifetime } from './installer-private-delivery.mjs';
 
 const command = promisify(execFile);
@@ -298,7 +299,8 @@ async function retainOwnerClosure(run, root, admission, retained) {
 /** Finish the same retained evidence boundary for a passed or failed native phase.
  * Uncertain files are preserved as snapshots, never as positive closure. */
 export async function finalizeExactQualificationPhase({ run, evidenceRoot, protectedInstallation, admission, inventory, observed,
-  evidence = [], error, daemonClosed, actorClosed, transportClosed, cancellationErrors, evidenceErrors, hostSmoke = false }) {
+  evidence = [], error, daemonClosed, actorClosed, transportClosed, cancellationErrors, evidenceErrors, hostSmoke = false,
+  disposableWorkspace }) {
   const cleanup = { confirmedClosed: daemonClosed && actorClosed && transportClosed && !cancellationErrors.length && !evidenceErrors.length,
     closureMode: 'owned-groups', actorClosed, daemonClosed, transportClosed, cancellationErrors, evidenceErrors };
   let result, ownerClosure = null, bound;
@@ -340,7 +342,8 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
     const receiptRef = await describeQualificationEvidence(evidenceRoot, receiptFile, { singleLink: true });
     evidence.push(receiptRef);
     await writeJSON(join(evidenceRoot, 'phase.json'), { schemaVersion: 1, scope: hostSmoke ? 'host-smoke' : 'guest-exact-candidate', hostSentinel,
-      runId: run.runId, resultCode: error ? 1 : 0, cleanup, evidence, ...(error && { failure: error.message }) });
+      runId: run.runId, resultCode: error ? 1 : 0, cleanup, evidence,
+      ...(disposableWorkspace && { disposableWorkspaces: [disposableWorkspace] }), ...(error && { failure: error.message }) });
     if (!hostSmoke) {
       run.assertOwner();
       bound = {
@@ -351,7 +354,7 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
       await writeJSON(join(run.workspace, 'exact-phase-bound.json'), bound);
     }
   } finally { run.release({ confirmedClosed: cleanup.confirmedClosed }); }
-  if (bound && !error) {
+  if (bound && cleanup.confirmedClosed) {
     if (!actorsClosed(run)) throw new Error('Qualification actors appeared after the coordinator drained');
     await writeJSON(join(run.workspace, 'exact-phase-released.json'), {
       schemaVersion: 1, kind: 'installer-exact-released-coordinator',
@@ -453,7 +456,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
   };
   const evidence = [], observed = { exits: {}, terminals: {} };
   const transport = qualificationDeliveryLifetime();
-  let error, daemonClosed = true, actorClosed = false;
+  let error, disposableWorkspace, daemonClosed = true, actorClosed = false;
   try {
     await writeJSON(join(evidenceRoot, 'exact-phase-start.json'), admission);
     if (!hostSmoke) {
@@ -462,6 +465,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       await writeJSON(join(run.workspace, 'exact-phase-coordinator.json'), run.record);
     }
     await mkdir(phaseRoot, { mode: 0o700 });
+    if (!hostSmoke) disposableWorkspace = await captureQualificationWorkspace(phaseRoot, 'exact');
     const timingLog = 'exact-timing.json';
     await writeJSON(join(evidenceRoot, timingLog), {
       policy, coordinator: run.budgets, interactiveBudgetMs, supervisor: proof.timing ?? null, filesystem: environment.filesystem, scratch,
@@ -587,5 +591,5 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
   }
   return finalizeExactQualificationPhase({ run, evidenceRoot, protectedInstallation: spec.protectedInstallation, admission,
     inventory, observed, evidence, error, daemonClosed, actorClosed, transportClosed: transport.confirmedClosed,
-    cancellationErrors: commands.cancellationErrors, evidenceErrors: commands.evidenceErrors, hostSmoke });
+    cancellationErrors: commands.cancellationErrors, evidenceErrors: commands.evidenceErrors, hostSmoke, disposableWorkspace });
 }

@@ -1,7 +1,7 @@
 import '../src/installer/qualification-time-budgets.mjs';
 import { execFile } from 'node:child_process';
 import { constants, existsSync } from 'node:fs';
-import { copyFile, readFile, realpath, statfs, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, realpath, statfs, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { machine, release } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -14,6 +14,7 @@ import { withRun } from './test-harness/process.mjs';
 import { parseArgs, runHarness } from './test-harness/run.mjs';
 import { withQualificationDeadline } from './qualification-containment.mjs';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
+import { captureQualificationWorkspace } from './installer-qualification-workspace.mjs';
 import { lifecycleQualificationArgs, planLifecycleQualification } from './installer-qualification-lifecycle.mjs';
 import { preflightInstallerQualification, snapshotQualificationHost } from './installer-qualification-preflight.mjs';
 
@@ -108,8 +109,8 @@ async function runPhase(spec, fixture) {
   const selection = parseArgs(checkout, lifecycle ? [...args, ...lifecycleQualificationArgs(lifecycle)] : args);
   const activeLease = join(checkout, '.insrc/tmp/test-harness/active');
   if (existsSync(activeLease)) throw new Error('Qualification checkout already has a retained coordinator');
-  const lifecycleLogs = new Set();
-  let hostBefore, proof, run, status;
+  const lifecycleLogs = new Set(), disposableWorkspaces = [];
+  let hostBefore, proof, run, status, scratch;
   try {
     const expectedRuntime = fixture ? spec.fixtureRuntime : expectedCandidate?.runtime;
     const privateRuntime = spec.files?.privateRuntime;
@@ -147,19 +148,33 @@ async function runPhase(spec, fixture) {
     if (proof.timing && selection.budgets.runMs + selection.budgets.cleanupMs + 8 * 60_000 > proof.timing.remainingMs) {
       throw new Error('Qualification work and cleanup do not fit the remaining supervisor allowance');
     }
+    scratch = proof.scratchDirectory;
     const owned = createRun(checkout, { selectedFiles: selection.files, budgets: selection.budgets });
     run = { ...owned, environment: () => {
       const environment = owned.environment();
       delete environment.INSRC_INSTALLATION_ID;
       delete environment.INSRC_QUALIFICATION_HOST_MODE;
-      return { ...environment, INSRC_BUILD_CONFIRM_CLOSURE: '1', INSRC_HOME: proof.home, TMPDIR: proof.scratchDirectory,
+      return { ...environment, INSRC_BUILD_CONFIRM_CLOSURE: '1', INSRC_HOME: proof.home, TMPDIR: scratch,
         ...(spec.mode ? { INSRC_QUALIFICATION_HOST_MODE: spec.mode } : {}) };
     } };
     status = await withQualificationDeadline(clock => withRun(run, async scope => {
       clock.attach(scope);
       clock.check();
-      try { return await runHarness(checkout, selection, { ownedRun: run, ownedScope: scope }); }
-      finally { clock.finishWork(); }
+      try {
+        if (fixture && ['utm', 'orbstack'].includes(environment.virtualization)) {
+          scratch = await mkdtemp(join(scratch, 'q-'));
+          disposableWorkspaces.push(await captureQualificationWorkspace(scratch, 'fixture-scratch'));
+          let createdHome = true;
+          try {
+            await mkdir(proof.home, { mode: 0o700 });
+          } catch (error) {
+            if (error.code !== 'EEXIST' && error.code !== 'ENOENT') throw error;
+            createdHome = false;
+          }
+          if (createdHome) disposableWorkspaces.push(await captureQualificationWorkspace(proof.home, 'fixture-home'));
+        }
+        return await runHarness(checkout, selection, { ownedRun: run, ownedScope: scope });
+      } finally { clock.finishWork(); }
     }), { budgetMs: selection.budgets.runMs });
     if (lifecycle && status.results.length) {
       const { parseTapRun, resultOfTitle } = await import(pathToFileURL(join(checkout, 'out/daemon/steps/build-step/tap-results.js')).href);
@@ -204,6 +219,7 @@ async function runPhase(spec, fixture) {
       const report = { schemaVersion: 1, scope, admission: proof, candidate: expectedCandidate, hostSentinel: { before: hostBefore, after: hostAfter },
         elapsedMs: Math.round(performance.now() - startedAt),
         ...(fixture && { fixtureSource: spec.fixtureSource, executableSha256: spec.executableSha256 }),
+        ...(disposableWorkspaces.length && { disposableWorkspaces }),
         runId: run?.runId, copyFrom: run?.workspace, resultCode: status?.code ?? 1, cleanup, evidence,
         ...(lifecycle && { lifecycleFixtures: lifecycle }) };
       await writeFile(join(proof.evidenceDirectory, 'phase.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });

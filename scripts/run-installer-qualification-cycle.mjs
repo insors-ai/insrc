@@ -221,6 +221,13 @@ async function prepareRetirement(root, cycle, phases, row, record, report, phase
 
 async function verifyAndRetirePhase(root, cycle, phases, row, record) {
   const { phase, report } = await verifyPhaseClosure(row.spec.evidenceRoot);
+  if (report.disposableWorkspace !== undefined) {
+    const { readPromotionRecord } = await import('./installer-promotion-evidence.mjs');
+    const { value: start } = await readPromotionRecord(cycle, row.id + '.start.json');
+    if (!isDeepStrictEqual(start, report.retainedCycle)) {
+      throw new Error('Retained qualification cycle admission changed: ' + row.id);
+    }
+  }
   const retirement = await prepareRetirement(root, cycle, phases, row, record, report, phase);
   if (!retirement) return;
   const { workspace, marker, retired, inventory, receipt } = retirement;

@@ -74,12 +74,13 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
 async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false,
   sharedScratch = false, nested = false, mismatchedEnvironment = false, nextCandidate = false, nativeEvidence = true,
   incompleteConsumption = false, incompleteProbe = false, unboundLog = false, unclosedTransport = false, legacy = false,
-  laterCandidateArtifact = '' }:
+  laterCandidateArtifact = '', launchFailure }:
   { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean | 'symlink' | 'chained';
     nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean; nativeEvidence?: boolean;
     incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean; unclosedTransport?: boolean; legacy?: boolean;
-    laterCandidateArtifact?: 'artifact' | 'metadata' } = {}) {
+    laterCandidateArtifact?: 'artifact' | 'metadata'; launchFailure?: 'failed' | 'unavailable' | 'inconsistent' } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
+  const status = launchFailure === 'inconsistent' ? 'failed' : launchFailure ?? 'passed';
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
   const phaseRoot = nested ? join(root, 'nested') : root;
   const workspace = join(phaseRoot, 'workspace'), candidateRoot = join(root, 'sealed');
@@ -116,13 +117,15 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     ide: { vscode: { successor: '2.0' }, jetbrains: { successor: '2.0' } },
   });
   const { candidateSha256 } = inventory;
-  const scenario = { id: 'native-control', mode: 'bundle', surface: 'manual' };
+  const scenario = launchFailure
+    ? { id: 'install-upgrade', mode: 'bundle', surface: 'jetbrains' }
+    : { id: 'native-control', mode: 'bundle', surface: 'manual' };
   const environment = { platform: 'darwin', osVersion: '27', kernelVersion: '27', baseline: 'macos',
     processArchitecture: 'arm64', kernelArchitecture: 'arm64', virtualization: 'utm', translation: 'native', filesystem: 'APFS', profile: 'slow-vm' };
   const spec = { root: phaseRoot, checkout, evidenceRoot, candidateRoot, scratchRoot, protectedInstallation, scenario,
     expectedEnvironment: mismatchedEnvironment ? { ...environment, virtualization: 'orbstack' } : environment,
     installation: { home, endpoint: join(home, 'daemon.sock') }, ...(kind === 'candidate' && { inventory }) };
-  const phase = { id: 'native', mode: 'bundle', surface: 'manual', kind, spec };
+  const phase = { id: 'native', mode: scenario.mode, surface: scenario.surface, kind, spec };
   const config = { root, cycle, target, phases: [phase, phases[1]!] };
   const nextEvidence = join(root, 'next-evidence');
   if (nextCandidate) {
@@ -181,7 +184,7 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     await symlink(candidateRoot, join(workspace, 'candidate-link'));
     if (sharedScratch === true) await writeFile(join(laterScratch, 'shared-test-input'), 'used by a later phase');
     evidence.push(await snapshotQualificationWorkspace(disposableWorkspace, evidenceRoot));
-    if (nativeEvidence) {
+    if (nativeEvidence && !launchFailure) {
       const nativeOutput = 'native-control.inspect.log';
       await writeFile(join(evidenceRoot, nativeOutput), [
         'TAP version 13',
@@ -199,8 +202,9 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     const journalEntries = [
       ['admissions', 'child-admissions.jsonl', child],
       ['closes', 'child-results.jsonl', { ...child, closedAt: '2026-12-22T05:01:00.000Z', timedOut: false, launchError: null,
-        ...(!incompleteProbe && { log: join(evidenceRoot, 'native-control.inspect.log'), code: 0, signal: null }) }],
-      ['disposals', 'child-disposals.jsonl', { ...child, state: 'closed' }],
+        ...(!incompleteProbe && { log: join(evidenceRoot, 'native-control.inspect.log'), code: 0, signal: null }),
+        ...(launchFailure && launchFailure !== 'inconsistent' && { launchError: 'spawn graphics probe ENOENT', code: -2, signal: null }) }],
+      ['disposals', 'child-disposals.jsonl', { ...child, state: launchFailure ? 'not-started' : 'closed' }],
     ] as const;
     const journals: Record<string, Awaited<ReturnType<typeof describeQualificationEvidence>>> = {}, snapshots = [];
     for (const [role, name, entry] of journalEntries) {
@@ -233,18 +237,19 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     await writeFile(join(evidenceRoot, 'exact-receipt.json'), JSON.stringify({
       ...admission, schemaVersion: 1, kind: 'installer-exact-candidate-phase',
       runtime, finishedAt: '2026-12-22T05:02:00.000Z',
-      outcome: 'passed', cleanup: 'confirmed', hostSentinel, consumed, transition: null, evidence,
+      outcome: status, cleanup: 'confirmed', hostSentinel, consumed, transition: null, evidence,
       ownerClosure,
     }));
     receipt = await describeQualificationEvidence(evidenceRoot, 'exact-receipt.json');
     evidence.push(receipt);
   }
-  const report = { scope: kind === 'candidate' ? 'guest-exact-candidate' : 'guest-fixture', runId, resultCode: 0, cleanup, daemonLaunchAttempted: false,
+  const report = { scope: kind === 'candidate' ? 'guest-exact-candidate' : 'guest-fixture', runId,
+    resultCode: status === 'passed' ? 0 : 1, cleanup, daemonLaunchAttempted: false,
     ...(kind === 'candidate' && !legacy && { disposableWorkspace, retainedCycle: cycleStart }),
     hostSentinel, evidence: [...(unboundLog ? evidence.filter(item => item.path !== 'native-control.inspect.log') : evidence), ...ownerEvidence] };
   await writeFile(join(evidenceRoot, 'phase.json'), JSON.stringify(report));
   const outcomePath = join(journal, 'native.outcome.json');
-  const outcome = { ...cycleStart, status: 'passed', closure: 'confirmed', reportScope: report.scope,
+  const outcome = { ...cycleStart, status, closure: 'confirmed', reportScope: report.scope,
     phaseEvidence: await describeQualificationEvidence(evidenceRoot, 'phase.json'), finishedAt: '2026-12-22T05:02:00.000Z' };
   await writeFile(outcomePath, JSON.stringify(outcome));
   const released = join(coordinator, 'exact-phase-released.json');
@@ -428,6 +433,32 @@ test('native retirement preserves a workspace with unconfirmed owners, changed e
   assert.ok((await stat(fx.workspace)).isDirectory());
 });
 
+test('an existing outcome requires the original cycle start before retirement or advancement', native, async t => {
+  const fx = await completedWorkspace(t);
+  const path = join(fx.root, fx.config.cycle, fx.config.target, 'native.start.json');
+  const original = await readFile(path);
+  await rm(path);
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /native\.start\.json/);
+  await writeFile(path, JSON.stringify({ ...JSON.parse(original.toString('utf8')), id: 'other' }));
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /cycle admission changed/);
+  assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+  await writeFile(path, original);
+  assert.equal((await runRetainedQualificationPhase(fx.config, 'windows')).status, 'deferred');
+  await assertWorkspaceRetired(fx.workspace);
+});
+
+test('retirement accepts a positively closed failed spawn only with matching launch evidence', native, async t => {
+  for (const launchFailure of ['failed', 'unavailable'] as const) {
+    const fx = await completedWorkspace(t, { launchFailure });
+    assert.equal((await runRetainedQualificationPhase(fx.config, 'native')).status, launchFailure);
+    await assertWorkspaceRetired(fx.workspace);
+    assert.equal((await runRetainedQualificationPhase(fx.config, 'windows')).status, 'deferred');
+  }
+  const fx = await completedWorkspace(t, { launchFailure: 'inconsistent' });
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /missing a matching launch failure/);
+  assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+});
+
 test('native retirement waits for the coordinator lease and rejects incomplete diagnostics', native, async t => {
   const fx = await completedWorkspace(t, { captureErrors: ['child-disposals.jsonl could not be retained'] });
   const active = join(fx.checkout, '.insrc/tmp/test-harness/active');
@@ -527,6 +558,10 @@ test('manual upgrade cleanup requires actual exit receipts for both observed dae
   };
   await retain('selected-upgrade.exit.json', shutdown('selected-upgrade', 'before-instance'));
   await retain('final-stop.exit.json', shutdown('final-stop', 'after-instance'));
+  const uncheckedIntent = { ...receipt, evidence: receipt.evidence.map(reference =>
+    reference.path === 'after.upgrade-intent.json' ? { ...reference, sha256: '0'.repeat(64) } : reference) };
+  await verifyRawNativeEvidence(root, uncheckedIntent);
+  await assert.rejects(verifyRawNativeEvidence(root, uncheckedIntent, { verifyShutdown: true }), /Missing exact accepted upgrade intent/);
   await verifyRawNativeEvidence(root, receipt, { verifyShutdown: true });
   await verifyFailedScenarioShutdown(root, receipt, receipt.transition, true);
   await verifyFailedScenarioShutdown(root, { evidence: [] }, receipt.transition, false);

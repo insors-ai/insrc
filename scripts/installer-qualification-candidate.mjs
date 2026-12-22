@@ -339,6 +339,8 @@ async function verifyOwnerClosure(root, receipt, { allowFailedWork = false, coor
   checkRelativePaths([receipt.ownerClosure, ...Object.values(closure.journals), ...receipt.evidence]);
   const started = instant(receipt.startedAt), finished = instant(receipt.finishedAt);
   const reconciled = new Map();
+  const failedLaunches = new Set();
+  const neverStarted = new Set();
   for (const [kind, reference] of Object.entries(closure.journals)) {
     const ids = new Set();
     let original, index = 0;
@@ -367,8 +369,9 @@ async function verifyOwnerClosure(root, receipt, { allowFailedWork = false, coor
           const validClose = kind !== 'closes' || (started <= closed && closed <= finished
             && typeof item.timedOut === 'boolean' && (item.launchError === null || typeof item.launchError === 'string')
             && (allowFailedWork || !item.timedOut && item.launchError === null));
+          const notStarted = allowFailedWork && item.state === 'not-started';
           if (!/^[a-f0-9-]{36}$/.test(item.childId)
-            || ids.has(item.childId) || (kind === 'disposals' && item.state !== 'closed') || !validClose) {
+            || ids.has(item.childId) || (kind === 'disposals' && item.state !== 'closed' && !notStarted) || !validClose) {
             throw new Error(`Exact candidate owner ${kind} journal has invalid child evidence`);
           }
           if (original && !isDeepStrictEqual(item, { ...original[index++], phaseRunId: receipt.runId,
@@ -376,6 +379,11 @@ async function verifyOwnerClosure(root, receipt, { allowFailedWork = false, coor
             throw new Error(`Bound owner ${kind} journal differs from the admitted coordinator`);
           }
           ids.add(item.childId);
+          if (kind === 'closes' && item.launchError && (item.code === null || Number.isInteger(item.code) && item.code < 0)
+            && item.signal === null && !item.timedOut) {
+            failedLaunches.add(item.childId);
+          }
+          if (kind === 'disposals' && notStarted) neverStarted.add(item.childId);
         }
       },
     });
@@ -391,6 +399,9 @@ async function verifyOwnerClosure(root, receipt, { allowFailedWork = false, coor
   const admitted = reconciled.get('admissions');
   if (!admitted.size || !isDeepStrictEqual(admitted, reconciled.get('closes')) || !isDeepStrictEqual(admitted, reconciled.get('disposals'))) {
     throw new Error('Exact candidate owner closure is missing matched child evidence');
+  }
+  if ([...neverStarted].some(childId => !failedLaunches.has(childId))) {
+    throw new Error('Exact candidate owner disposal is missing a matching launch failure');
   }
 }
 

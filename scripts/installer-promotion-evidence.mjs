@@ -81,14 +81,16 @@ export async function verifyRawNativeEvidence(root, receipt, { verifyShutdown = 
       file.path.endsWith('.exit.json') && !file.path.includes('/') && file.path !== 'final-stop.exit.json')) {
     throw new Error('Missing exact installed or graceful exit observations');
   }
-  const intent = await verifyUpgradeIntent(root, receipt, receipt.transition);
+  const intent = await verifyUpgradeIntent(root, receipt, receipt.transition, { verifyReference: verifyShutdown });
   if (verifyShutdown) await verifyScenarioShutdown(root, receipt, receipt.transition, intent);
 }
 
-async function verifyUpgradeIntent(root, receipt, transition) {
+async function verifyUpgradeIntent(root, receipt, transition, { verifyReference }) {
   const intentName = transition.successor.releaseId + '.upgrade-intent.json';
+  const expected = receipt.evidence.find(item => item.path === intentName);
+  if (!expected) throw new Error('Missing exact accepted upgrade intent');
   const { value, reference } = await readPromotionRecord(root, intentName);
-  if (!receipt.evidence.some(item => isDeepStrictEqual(item, reference))) throw new Error('Missing exact accepted upgrade intent');
+  if (verifyReference && !isDeepStrictEqual(expected, reference)) throw new Error('Missing exact accepted upgrade intent');
   const intent = parseManagerRequest(value.intent);
   if (intent.action !== 'upgrade' || value.result?.operationId !== intent.operationId || value.result.phase !== 'ready'
     || value.result.errorCode || value.result.predecessorId !== transition.predecessor.releaseId
@@ -109,7 +111,7 @@ export async function verifyFailedScenarioShutdown(root, receipt, transition, at
   const hasDaemonEvidence = receipt.evidence.some(item => /(?:\.inspect\.log|\.exit\.json|\.upgrade-intent\.json|\.terminal\.log)$/.test(item.path));
   if (attempted === false && !hasDaemonEvidence) return;
   if (attempted !== true && !hasDaemonEvidence) throw new Error('Failed qualification has no retained daemon launch decision');
-  const intent = await verifyUpgradeIntent(root, receipt, transition);
+  const intent = await verifyUpgradeIntent(root, receipt, transition, { verifyReference: true });
   await verifyScenarioShutdown(root, receipt, transition, intent);
 }
 

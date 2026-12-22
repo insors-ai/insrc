@@ -20,7 +20,7 @@ export async function readPromotionRecord(root, name) {
   return { value, reference };
 }
 
-async function verifyRawNativeEvidence(root, receipt) {
+export async function verifyRawNativeEvidence(root, receipt) {
   const scenario = receipt.scenario;
   const contains = name => receipt.evidence.some(reference => reference.path === name);
   if (scenario.id === 'native-control') {

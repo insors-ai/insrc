@@ -121,7 +121,7 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   const closes = join(evidenceRoot, 'exact-child-results.jsonl');
   const rawDisposals = join(coordinator, 'child-disposals.jsonl');
   if (kind === 'candidate') {
-    await mkdir(coordinator, { recursive: true });
+    await mkdir(join(coordinator, 'actors'), { recursive: true });
     await mkdir(join(evidenceRoot, 'diagnostics'));
     const child = { runId, childId: randomUUID() };
     const identity = { phaseRunId: admission.runId, candidateSha256, actorNonce: owner.actorNonce, scenario: admission.scenario };
@@ -221,7 +221,7 @@ test('retained native outcomes resume interrupted retirement without running the
   await rename(fx.workspace, join(fx.root, 'retired-anchor'));
   await mkdir(fx.workspace);
   await writeFile(join(fx.workspace, 'replacement'), 'new owner');
-  assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /workspace changed/);
   assert.equal(await readFile(join(fx.workspace, 'replacement'), 'utf8'), 'new owner');
 });
 
@@ -369,6 +369,21 @@ test('directory-handle disposal cannot delete a replacement at the original path
     assert.deepEqual(await readdir(pinned), []);
     assert.equal(await readFile(join(path, 'replacement'), 'utf8'), 'preserved');
   } finally { await handle.close(); }
+});
+
+test('retirement rejects missing actor records and a marker for a workspace that still contains generated files', native, async t => {
+  const fx = await completedWorkspace(t);
+  const actors = join(fx.coordinator, 'actors');
+  await rmdir(actors);
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /actor journal is missing/);
+  await mkdir(actors);
+
+  const marker = join(fx.root, fx.config.cycle, fx.config.target, 'native.retired-' + fx.outcome.phaseEvidence.sha256);
+  await mkdir(marker);
+  const generated = join(fx.workspace, 'still-here');
+  await writeFile(generated, 'generated file');
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /workspace is not empty/);
+  assert.equal(await readFile(generated, 'utf8'), 'generated file');
 });
 
 

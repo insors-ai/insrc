@@ -3,6 +3,7 @@
 import os
 import select
 import stat
+import sys
 
 
 def owner_alive():
@@ -45,5 +46,9 @@ def empty(fd, device, owner):
         raise RuntimeError("Qualification workspace is not empty")
 
 
-workspace = os.fstat(3)
-empty(3, workspace.st_dev, workspace.st_uid)
+if sys.argv[1:] == ["--check-empty"]:
+    if os.listdir(3):
+        raise RuntimeError("Retired qualification workspace is not empty")
+else:
+    workspace = os.fstat(3)
+    empty(3, workspace.st_dev, workspace.st_uid)

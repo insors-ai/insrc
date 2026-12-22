@@ -36,8 +36,9 @@ export async function captureQualificationWorkspace(path) {
 
 const emptyWorkspace = fileURLToPath(new URL('./installer-qualification-empty-workspace.py', import.meta.url));
 
-async function emptyOwnedDirectory(handle) {
-  const child = spawn('/usr/bin/python3', [emptyWorkspace], { stdio: ['pipe', 'ignore', 'pipe', handle.fd] });
+async function emptyOwnedDirectory(handle, checkOnly) {
+  const args = checkOnly ? [emptyWorkspace, '--check-empty'] : [emptyWorkspace];
+  const child = spawn('/usr/bin/python3', args, { stdio: ['pipe', 'ignore', 'pipe', handle.fd] });
   let error = '';
   child.stderr.setEncoding('utf8');
   child.stderr.on('data', value => { if (error.length < 4096) error += value.slice(0, 4096 - error.length); });
@@ -48,7 +49,7 @@ async function emptyOwnedDirectory(handle) {
 }
 
 /** Empty the captured directory in place. Keep its empty inode as the retirement anchor. */
-export async function retireQualificationWorkspace(workspace) {
+export async function retireQualificationWorkspace(workspace, { checkOnly = false } = {}) {
   const { path } = workspace;
   const parent = dirname(path);
   const owner = BigInt(process.getuid());
@@ -73,7 +74,7 @@ export async function retireQualificationWorkspace(workspace) {
     if (!ownsDirectory(stat, owner) || String(stat.uid) !== workspace.uid || String(stat.dev) !== workspace.device
       || String(stat.ino) !== workspace.inode || String(stat.birthtimeNs) !== workspace.created
       || !sameDirectory(stat, await statIfPresent(path))) throw changed(path);
-    await emptyOwnedDirectory(handle);
+    await emptyOwnedDirectory(handle, checkOnly);
     if (!sameDirectory(stat, await statIfPresent(path))) throw changed(path);
   } finally { await handle.close(); }
 }

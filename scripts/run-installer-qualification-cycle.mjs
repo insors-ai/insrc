@@ -73,8 +73,12 @@ async function verifyRetirementOwner(row, report, phase, retiring) {
   const harness = join(checkout, '.insrc/tmp/test-harness');
   const active = await lstat(join(harness, 'active')).catch(error => { if (error.code !== 'ENOENT') throw error; });
   const workspace = join(harness, 'runs', report.runId);
-  if ((retiring && active) || !actorsClosed({ workspace })) throw new Error('Qualification checkout still has an active owner');
+  if (retiring && active) throw new Error('Qualification checkout still has an active owner');
   if (await realpath(workspace) !== workspace) throw new Error('Aliased qualification coordinator journal');
+  const actors = join(workspace, 'actors');
+  if (!await qualificationRetirementMarker(actors) || !actorsClosed({ workspace })) {
+    throw new Error('Exact retirement actor journal is missing or still open');
+  }
   const evidenceRoot = await realpath(spec.evidenceRoot);
   const { readPromotionRecord } = await import('./installer-promotion-evidence.mjs');
   const [{ value: released }, { value: bound, reference: boundReference }, { value: prepared },
@@ -143,7 +147,6 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
   const marker = join(cycle, row.id + '.retired-' + phase.sha256);
   const retired = await qualificationRetirementMarker(marker);
   await verifyRetirementOwner(row, report, phase, !retired);
-  if (retired) return;
 
   const home = spec.installation.home;
   const { path } = workspace;
@@ -155,8 +158,8 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
       throw new Error('Disposable qualification workspace overlaps retained state: ' + other);
     }
   }
-  await retireQualificationWorkspace(workspace);
-  await recordQualificationRetirement(marker);
+  await retireQualificationWorkspace(workspace, { checkOnly: retired });
+  if (!retired) await recordQualificationRetirement(marker);
 }
 
 /** Run one target/mode/surface phase. An interrupted owner blocks later phases until reconciled. */

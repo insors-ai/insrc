@@ -1,5 +1,6 @@
 """Empty the workspace directory handle inherited from the qualification owner."""
 
+import fcntl
 import hashlib
 import json
 import os
@@ -11,6 +12,18 @@ import sys
 def owner_alive():
     if select.select([0], [], [], 0)[0]:
         raise RuntimeError("Qualification retirement coordinator exited")
+
+
+def lock_workspace(fd):
+    # A killed helper releases the advisory lock without leaving stale lock files.
+    while True:
+        owner_alive()
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            if select.select([0], [], [], 0.05)[0]:
+                raise RuntimeError("Qualification retirement coordinator exited")
 
 
 def identity(entry):
@@ -86,6 +99,7 @@ def empty(fd, device, owner, inventory):
 
 if __name__ == "__main__":
     mode = sys.argv[1]
+    lock_workspace(3)
     workspace = os.fstat(3)
     if mode == "--check-empty":
         if os.listdir(3):

@@ -161,7 +161,7 @@ def staging_snapshot(fd, device, owner):
     return {"staging": key, "entries": dict(inspect(fd, device, owner, None, names=workspace_names(fd)))}
 
 
-def ollama_snapshot(fd, device, owner, paths):
+def ollama_snapshot(fd, device, owner, records):
     def lookup(parent, parts):
         name, *tail = parts
         entry = owned_entry(parent, name, device, owner)
@@ -177,11 +177,15 @@ def ollama_snapshot(fd, device, owner, paths):
         finally:
             os.close(child)
     updates = {}
-    for path in paths:
+    for record in records:
+        path, observed = json.loads(record)
         parts = path.split("/")
         if not path.startswith(OLLAMA_ROOT + "/") or any(part in ("", ".", "..") for part in parts):
             raise RuntimeError("Qualification dependency record is outside its private namespace")
-        updates[path] = lookup(fd, parts)
+        key, metadata = lookup(fd, parts)
+        if list(map(str, key[:3] + metadata)) != observed:
+            raise RuntimeError("Qualification dependency file changed after verification: " + path)
+        updates[path] = [key, metadata]
     return updates
 
 

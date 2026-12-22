@@ -21,7 +21,7 @@ import { unavailableExactIdeMedia } from '../run-exact-installer-qualification.m
 import { runInstallerQualificationPhase } from '../run-installer-qualification.mjs';
 import { createCandidateInventory } from '../installer-qualification-candidate.mjs';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
-import { captureQualificationWorkspace, retireQualificationWorkspace, snapshotQualificationOllama,
+import { captureQualificationWorkspace, qualificationOllamaFileIdentity, retireQualificationWorkspace, snapshotQualificationOllama,
   snapshotQualificationWorkspace } from '../installer-qualification-workspace.mjs';
 import { runRetainedQualificationPhase, verifyPhaseClosure, verifyQualificationOllamaFacts } from '../run-installer-qualification-cycle.mjs';
 
@@ -597,14 +597,38 @@ test('the dependency inventory extension authorizes only the specified late reco
   const workspace = await captureQualificationWorkspace(path);
   const inventory = await snapshotQualificationWorkspace(workspace, root);
   const record = join(dependencies, 'attempt.service-exit.json');
-  await writeFile(record, 'verified exit fixture');
+  await writeFile(record, 'verified exit fixture', { mode: 0o600 });
   const sibling = join(dependencies, 'unrelated');
   await writeFile(sibling, 'preserve this');
-  const snapshot = await snapshotQualificationOllama(workspace, root, 'late.json', ['home/deps/ollama/attempt.service-exit.json']);
+  const relativeRecord = 'home/deps/ollama/attempt.service-exit.json';
+  const verified = new Map<string, string[]>();
+  async function verifyRecord() {
+    await describeQualificationEvidence(path, relativeRecord, {
+      inspect: { read(bytes) { assert.equal(bytes.toString(), 'verified exit fixture'); } },
+      retainIdentity(stat) { verified.set(relativeRecord, qualificationOllamaFileIdentity(stat)); },
+    });
+  }
+  await verifyRecord();
+  const original = join(root, 'original-exit');
+  await rename(record, original);
+  await writeFile(record, 'different file', { mode: 0o600 });
+  await assert.rejects(snapshotQualificationOllama(workspace, root, 'replacement.json', verified), /file changed after verification/);
+  assert.equal(await readFile(record, 'utf8'), 'different file');
+  await rename(original, record);
+  await verifyRecord();
+  const snapshot = await snapshotQualificationOllama(workspace, root, 'late.json', verified);
   const inputs = { evidenceRoot: root, inventory, overlay: { ...snapshot, path: join(root, snapshot.path) } };
   await assert.rejects(retireQualificationWorkspace(workspace, inputs), /Unrecorded or changed entry/);
   assert.equal(await readFile(sibling, 'utf8'), 'preserve this');
   await rm(sibling);
+  await rename(record, original);
+  await writeFile(record, 'different file', { mode: 0o600 });
+  await assert.rejects(retireQualificationWorkspace(workspace, inputs), /Unrecorded or changed entry/);
+  assert.equal(await readFile(record, 'utf8'), 'different file');
+  await rename(original, record);
+  await verifyRecord();
+  const refreshed = await snapshotQualificationOllama(workspace, root, 'retried.json', verified);
+  inputs.overlay = { ...refreshed, path: join(root, refreshed.path) };
   await retireQualificationWorkspace(workspace, inputs);
   await assertWorkspaceRetired(path);
 });

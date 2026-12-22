@@ -83,8 +83,16 @@ export async function snapshotQualificationWorkspace(workspace, evidenceRoot) {
   return snapshotInventory(workspace, evidenceRoot, 'exact-disposable-workspace.json', ['--snapshot']);
 }
 
-export async function snapshotQualificationOllama(workspace, evidenceRoot, name, paths) {
-  return snapshotInventory(workspace, evidenceRoot, name, ['--snapshot-ollama', ...paths]);
+export function qualificationOllamaFileIdentity(stat) {
+  if (!stat.isFile() || stat.nlink !== 1n || stat.uid !== BigInt(process.getuid()) || (stat.mode & 0o077n)) {
+    throw new Error('Qualification Ollama evidence is not a private regular file');
+  }
+  return [stat.dev, stat.ino, stat.uid, stat.mode, stat.size, stat.mtimeNs, stat.ctimeNs, stat.nlink].map(String);
+}
+
+export async function snapshotQualificationOllama(workspace, evidenceRoot, name, verifiedFiles) {
+  return snapshotInventory(workspace, evidenceRoot, name,
+    ['--snapshot-ollama', ...Array.from(verifiedFiles, entry => JSON.stringify(entry))]);
 }
 
 async function snapshotInventory(workspace, evidenceRoot, name, args) {

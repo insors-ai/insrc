@@ -445,6 +445,10 @@ test('retirement preserves phase files when detached Ollama closure cannot be pr
   const fx = await completedWorkspace(t, { uncertainOllama: true });
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /no verified Ollama closure/);
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /no verified Ollama closure/);
+  await rm(join(fx.workspace, 'home', 'deps', 'ollama'), { recursive: true });
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), {
+    cause: { message: 'Recorded qualification Ollama evidence is missing or aliased: home/deps/ollama' },
+  });
   assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
 });
 

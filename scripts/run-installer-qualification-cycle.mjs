@@ -220,7 +220,7 @@ async function prepareRetirement(root, cycle, phases, row, record, report, phase
   return { workspace, marker, retired, inventory, receipt };
 }
 
-async function verifyOllamaRetirement(row, cycle, workspace, receipt, phaseSha256, retired) {
+async function verifyOllamaRetirement(row, cycle, workspace, receipt, phaseSha256, inventory, retired) {
   const name = row.id + '.ollama-closed-' + phaseSha256 + '.json';
   const path = join(cycle, name);
   const { readPromotionRecord } = await import('./installer-promotion-evidence.mjs');
@@ -245,6 +245,22 @@ async function verifyOllamaRetirement(row, cycle, workspace, receipt, phaseSha25
   if (retired) throw new Error('Retired qualification has no saved Ollama closure');
   const home = row.spec.installation.home;
   const root = join(home, 'deps', 'ollama');
+  let recorded;
+  const reference = await describeQualificationEvidence(row.spec.evidenceRoot, inventory.path, {
+    singleLink: true,
+    inspect: { read(bytes) { recorded = Object.keys(JSON.parse(bytes).entries); } },
+  });
+  if (!isDeepStrictEqual(reference, inventory)) throw new Error('Qualification workspace inventory changed before checking Ollama closure');
+  const relativeRoot = relative(workspace.path, root);
+  const attemptsPath = relativeRoot + '/.attempts';
+  for (const path of recorded) {
+    if (path !== relativeRoot && path !== attemptsPath && !path.startsWith(attemptsPath + '/')) continue;
+    const expected = join(workspace.path, path);
+    const entry = await lstat(expected).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    if (!entry || entry.isSymbolicLink() || await realpath(expected) !== expected) {
+      throw new Error('Recorded qualification Ollama evidence is missing or aliased: ' + path);
+    }
+  }
   const info = await lstat(root).catch(error => { if (error.code !== 'ENOENT') throw error; });
   const facts = [];
   if (info) {
@@ -345,7 +361,7 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
     || !report.retainedCycle || Object.entries(report.retainedCycle).some(([key, value]) => record[key] !== value)) {
     throw new Error('Retained qualification outcome conflicts with verified phase evidence: ' + row.id);
   }
-  try { await verifyOllamaRetirement(row, cycle, workspace, receipt, phase.sha256, retired); }
+  try { await verifyOllamaRetirement(row, cycle, workspace, receipt, phase.sha256, inventory, retired); }
   catch (cause) { throw new Error('Qualification workspace has no verified Ollama closure: ' + row.id, { cause }); }
   if (!retired) {
     await syncPath(cycle, true);

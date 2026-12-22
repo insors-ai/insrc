@@ -173,10 +173,12 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   const rawDisposals = join(coordinator, 'child-disposals.jsonl');
   let disposableWorkspace, ownerEvidence: Awaited<ReturnType<typeof describeQualificationEvidence>>[] = [];
   if (kind === 'candidate') {
-    const transport = 'exact-transport-closure.json';
-    await writeFile(join(evidenceRoot, transport), JSON.stringify({ schemaVersion: 1, owner,
-      state: unclosedTransport ? 'unknown' : 'not-opened' }));
-    evidence.push(await describeQualificationEvidence(evidenceRoot, transport));
+    if (!legacy) {
+      const transport = 'exact-transport-closure.json';
+      await writeFile(join(evidenceRoot, transport), JSON.stringify({ schemaVersion: 1, owner,
+        state: unclosedTransport ? 'unknown' : 'not-opened' }));
+      evidence.push(await describeQualificationEvidence(evidenceRoot, transport));
+    }
     disposableWorkspace = await captureQualificationWorkspace(workspace);
     const generatedRuntime = join(workspace, 'runtime');
     await mkdir(generatedRuntime);
@@ -666,6 +668,7 @@ test('manual upgrade cleanup requires actual exit receipts for both observed dae
   const installationId = 'qualification-exit-test';
   const target = { os: 'darwin', arch: 'arm64', baseline: 'macos' };
   const endpoint = { kind: 'unix', address: join(root, 'daemon.sock'), installationId };
+  const installation = { installationId, daemonEndpoint: endpoint };
   const evidence = new Map();
   const receipt = {
     scenario: { id: 'install-upgrade', mode: 'bundle', surface: 'manual' },
@@ -702,22 +705,28 @@ test('manual upgrade cleanup requires actual exit receipts for both observed dae
   const uncheckedIntent = { ...receipt, evidence: receipt.evidence.map(reference =>
     reference.path === 'after.upgrade-intent.json' ? { ...reference, sha256: '0'.repeat(64) } : reference) };
   await verifyRawNativeEvidence(root, uncheckedIntent);
-  await assert.rejects(verifyRawNativeEvidence(root, uncheckedIntent, { verifyShutdown: true }), /Missing exact accepted upgrade intent/);
-  await verifyRawNativeEvidence(root, receipt, { verifyShutdown: true });
-  await verifyFailedScenarioShutdown(root, receipt, receipt.transition, true);
-  await verifyFailedScenarioShutdown(root, { evidence: [] }, receipt.transition, false);
-  await assert.rejects(verifyFailedScenarioShutdown(root, { evidence: [] }, receipt.transition, undefined), /no retained daemon launch decision/);
+  await assert.rejects(verifyRawNativeEvidence(root, uncheckedIntent, { verifyShutdown: true, installation }), /Missing exact accepted upgrade intent/);
+  await verifyRawNativeEvidence(root, receipt, { verifyShutdown: true, installation });
+  await assert.rejects(verifyRawNativeEvidence(root, receipt, {
+    verifyShutdown: true, installation: { ...installation, installationId: 'other-installation' },
+  }), /differs from the admitted installation/);
+  await assert.rejects(verifyRawNativeEvidence(root, receipt, {
+    verifyShutdown: true, installation: { ...installation, daemonEndpoint: { ...endpoint, address: join(root, 'other.sock') } },
+  }), /has no exact daemon observation/);
+  await verifyFailedScenarioShutdown(root, receipt, receipt.transition, true, installation);
+  await verifyFailedScenarioShutdown(root, { evidence: [] }, receipt.transition, false, installation);
+  await assert.rejects(verifyFailedScenarioShutdown(root, { evidence: [] }, receipt.transition, undefined, installation), /no retained daemon launch decision/);
   await retain('final-stop.exit.json', shutdown('final-stop', 'after-instance', false));
-  await assert.rejects(verifyRawNativeEvidence(root, receipt, { verifyShutdown: true }), /does not confirm exact daemon closure: final-stop/);
-  await assert.rejects(verifyFailedScenarioShutdown(root, receipt, receipt.transition, true), /does not confirm exact daemon closure: final-stop/);
-  await assert.rejects(verifyFailedScenarioShutdown(root, receipt, receipt.transition, false), /does not confirm exact daemon closure: final-stop/);
+  await assert.rejects(verifyRawNativeEvidence(root, receipt, { verifyShutdown: true, installation }), /does not confirm exact daemon closure: final-stop/);
+  await assert.rejects(verifyFailedScenarioShutdown(root, receipt, receipt.transition, true, installation), /does not confirm exact daemon closure: final-stop/);
+  await assert.rejects(verifyFailedScenarioShutdown(root, receipt, receipt.transition, false, installation), /does not confirm exact daemon closure: final-stop/);
   await retain('final-stop.exit.json', shutdown('final-stop', 'after-instance'));
   await retain('selected-upgrade.exit.json', shutdown('selected-upgrade', 'after-instance'));
-  await assert.rejects(verifyRawNativeEvidence(root, receipt, { verifyShutdown: true }), /does not confirm exact daemon closure: selected-upgrade/);
+  await assert.rejects(verifyRawNativeEvidence(root, receipt, { verifyShutdown: true, installation }), /does not confirm exact daemon closure: selected-upgrade/);
   const changed = shutdown('selected-upgrade', 'before-instance');
   changed.identity.inode = '4';
   await retain('selected-upgrade.exit.json', changed);
-  await assert.rejects(verifyRawNativeEvidence(root, receipt, { verifyShutdown: true }), /does not confirm exact daemon closure: selected-upgrade/);
+  await assert.rejects(verifyRawNativeEvidence(root, receipt, { verifyShutdown: true, installation }), /does not confirm exact daemon closure: selected-upgrade/);
 });
 
 test('retirement preserves a workspace if its original journal changed or a later phase uses its scratch path', native, async t => {

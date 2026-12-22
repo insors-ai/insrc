@@ -90,7 +90,7 @@ async function retainedPathUsesWorkspace(workspace, path) {
   return false;
 }
 
-async function verifyRetirementOwner(row, report, phase, retiring, cycleRoot) {
+async function verifyRetirementOwner(row, report, phase, retiring, cycleRoot, { legacy = false } = {}) {
   const spec = row.spec;
   const checkout = await realpath(spec.checkout);
   const harness = join(checkout, '.insrc/tmp/test-harness');
@@ -139,23 +139,29 @@ async function verifyRetirementOwner(row, report, phase, retiring, cycleRoot) {
   }
   const receipt = report.evidence.find(item => item.path === 'exact-receipt.json');
   if (!receipt || !isDeepStrictEqual(bound.receipt, receipt)) throw new Error('Exact retirement receipt is missing or unbound');
-  const { value: transport, reference: transportReference } = await readPromotionRecord(evidenceRoot, 'exact-transport-closure.json');
-  const expectedTransport = transport.state === 'not-opened' && report.daemonLaunchAttempted === false
-    && (coordinatorAdmission.scenario.id === 'native-control' || report.resultCode !== 0)
-    ? { state: 'not-opened' }
-    : { state: 'closed', endpoint: join(dirname(spec.installation.home), 'qualification.sock'), listening: false,
-      sockets: 0, transfers: 0, endpointPresent: false, ownerLockReleased: true };
-  if (!isDeepStrictEqual(transport, { schemaVersion: 1, owner: coordinatorAdmission.owner, ...expectedTransport })) {
-    throw new Error('Exact phase has no verified private transport closure');
-  }
   const { verifyExactCandidateRetirement } = await import('./installer-qualification-candidate.mjs');
+  let transportReference;
+  if (!legacy) {
+    const { value: transport, reference } = await readPromotionRecord(evidenceRoot, 'exact-transport-closure.json');
+    transportReference = reference;
+    const expectedTransport = transport.state === 'not-opened' && report.daemonLaunchAttempted === false
+      && (coordinatorAdmission.scenario.id === 'native-control' || report.resultCode !== 0)
+      ? { state: 'not-opened' }
+      : { state: 'closed', endpoint: join(dirname(spec.installation.home), 'qualification.sock'), listening: false,
+        sockets: 0, transfers: 0, endpointPresent: false, ownerLockReleased: true };
+    if (!isDeepStrictEqual(transport, { schemaVersion: 1, owner: coordinatorAdmission.owner, ...expectedTransport })) {
+      throw new Error('Exact phase has no verified private transport closure');
+    }
+  }
   const { receipt: verified, expectedTransition } = await verifyExactCandidateRetirement(evidenceRoot, receipt, coordinatorAdmission, spec.inventory,
     report, workspace, diagnostics.snapshots);
-  if (!verified.evidence.some(item => isDeepStrictEqual(item, transportReference))) {
+  if (!legacy && !verified.evidence.some(item => isDeepStrictEqual(item, transportReference))) {
     throw new Error('Exact phase has no verified private transport closure');
   }
-  if (verified.outcome === 'passed') await verifyRawNativeEvidence(evidenceRoot, verified, { verifyShutdown: true });
-  else await verifyFailedScenarioShutdown(evidenceRoot, verified, expectedTransition, report.daemonLaunchAttempted);
+  const installationId = 'qualification-' + coordinatorAdmission.runId.slice(0, 8);
+  const installation = { installationId, daemonEndpoint: { kind: 'unix', address: join(spec.installation.home, 'daemon.sock'), installationId } };
+  if (verified.outcome === 'passed') await verifyRawNativeEvidence(evidenceRoot, verified, { verifyShutdown: !legacy, installation });
+  else if (!legacy) await verifyFailedScenarioShutdown(evidenceRoot, verified, expectedTransition, report.daemonLaunchAttempted, installation);
   if (prepared.runtimeVersion !== 'v' + verified.runtime.nodeVersion || !(Date.parse(verified.finishedAt) <= Date.parse(released.releasedAt))) {
     throw new Error('Exact retirement coordinator runtime or release timing changed');
   }
@@ -197,7 +203,7 @@ async function prepareRetirement(root, cycle, phases, row, record, report, phase
       if (entry && (!entry.isDirectory() || await realpath(legacy) !== legacy || (await readdir(legacy)).length)) {
         throw new Error('Legacy native qualification requires manual reclamation before replay: ' + legacy);
       }
-      await verifyRetirementOwner(row, report, phase, false, root);
+      await verifyRetirementOwner(row, report, phase, false, root, { legacy: true });
     }
     return;
   }

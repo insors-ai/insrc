@@ -1,378 +1,160 @@
 {
-  "version": 1,
+  "version": 2,
   "task": "s1/t18",
-  "canonicalRun": "d9395991-ad49-4ecd-9926-79bc8ecaf7b0",
+  "canonicalRun": "437795de-daee-4b7f-8d4a-f78b1f155b4d",
   "tests": {
-    "pass": 2,
+    "pass": 5,
     "fail": 0,
     "skip": 0,
     "cancel": 0
   },
-  "typechecks": {
-    "backend": "passed Node22.22.1 tsc --noEmit",
-    "extension": "passed Node22.22.1 tsc -p tsconfig.json --noEmit"
-  },
-  "scope": "Actual installed extension UI restoration and candidate/production separation; zero vendor model turns inside Code. Native provider outcomes remain T17 Node22 evidence.",
-  "code": {
-    "passed": true,
-    "phase": "first",
-    "vscode": "1.151.1",
-    "node": "24.22.3",
-    "electron": "43.8.13",
-    "platform": "linux",
-    "arch": "x64",
-    "codeExecutable": "/usr/share/code/code",
-    "codeExecutableSha256": "1211cf04b2b83bd76856e971817272d6a2da79458b8eb6702261762e656b2bae",
-    "installedPath": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/installed-host-ydFRuc/extensions/insors.insrc-vscode-0.5.24",
-    "productionActivation": false,
-    "checks": {
-      "actualInstalledExtensionActivated": true,
-      "publishedGenerationRestored": true,
-      "canonicalQaDraftRestored": true,
-      "unknownLegacyDraftMetadataRetained": true,
-      "attachmentsVisible": true,
-      "attachmentAliasBytesVerified": true,
-      "sourceBytesUnchanged": true,
-      "attemptedRowHeld": true,
-      "explicitSkipPersisted": true,
-      "cancelledResendHasNoSend": true,
-      "independentManualHeadRetained": true,
-      "newProviderCalls": 0,
-      "installedAuthoringDisabled": true,
-      "icons": [
-        {
-          "label": "Resume selected queued messages in a new chat",
-          "title": "Resume selected queued messages in a new chat",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Skip selected queued messages",
-          "title": "Skip selected queued messages",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Refresh upgrade status",
-          "title": "Refresh upgrade status",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Continue in an independent new chat",
-          "title": "Continue in an independent new chat",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Copy selected recovery text",
-          "title": "Copy selected recovery text",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Copy approved offline maintenance or forward-resume command",
-          "title": "Copy approved offline maintenance or forward-resume command",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Open recovered chat",
-          "title": "Open recovered chat",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Copy recovery message 7",
-          "title": "Copy recovery message 7",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Skip held message 7",
-          "title": "Skip held message 7",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Review resend of uncertain message 7",
-          "title": "Review resend of uncertain message 7",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Copy retained source item 2708bc5dfeefa0448a979a590814e047c6a17615888a2b5585427dd2815fa8ac",
-          "title": "Copy retained source item 2708bc5dfeefa0448a979a590814e047c6a17615888a2b5585427dd2815fa8ac",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Export retained source item 2708bc5dfeefa0448a979a590814e047c6a17615888a2b5585427dd2815fa8ac",
-          "title": "Export retained source item 2708bc5dfeefa0448a979a590814e047c6a17615888a2b5585427dd2815fa8ac",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Copy retained source item 3eacedae12faf889d2d4d4a17712c3670eb25fa11aa25e53d4e8b2591de07ee5",
-          "title": "Copy retained source item 3eacedae12faf889d2d4d4a17712c3670eb25fa11aa25e53d4e8b2591de07ee5",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Export retained source item 3eacedae12faf889d2d4d4a17712c3670eb25fa11aa25e53d4e8b2591de07ee5",
-          "title": "Export retained source item 3eacedae12faf889d2d4d4a17712c3670eb25fa11aa25e53d4e8b2591de07ee5",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Copy retained source item 4b1b38cd686ef4e6db183f51b00093c9b8f040496eae342826619c689851a7ab",
-          "title": "Copy retained source item 4b1b38cd686ef4e6db183f51b00093c9b8f040496eae342826619c689851a7ab",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Export retained source item 4b1b38cd686ef4e6db183f51b00093c9b8f040496eae342826619c689851a7ab",
-          "title": "Export retained source item 4b1b38cd686ef4e6db183f51b00093c9b8f040496eae342826619c689851a7ab",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Copy retained source item 5b2da79ae135a68919591a6fc55cc7670983053e7d05091d29cfe8f2ec5f4369",
-          "title": "Copy retained source item 5b2da79ae135a68919591a6fc55cc7670983053e7d05091d29cfe8f2ec5f4369",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Export retained source item 5b2da79ae135a68919591a6fc55cc7670983053e7d05091d29cfe8f2ec5f4369",
-          "title": "Export retained source item 5b2da79ae135a68919591a6fc55cc7670983053e7d05091d29cfe8f2ec5f4369",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Copy retained source item 8ff91929a12b77d9a7b5a8c17b3c05ac2dcdf0485907792792e82eee7dff49fa",
-          "title": "Copy retained source item 8ff91929a12b77d9a7b5a8c17b3c05ac2dcdf0485907792792e82eee7dff49fa",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Export retained source item 8ff91929a12b77d9a7b5a8c17b3c05ac2dcdf0485907792792e82eee7dff49fa",
-          "title": "Export retained source item 8ff91929a12b77d9a7b5a8c17b3c05ac2dcdf0485907792792e82eee7dff49fa",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Copy retained source item b60ced34e8ec307712926592b9cc99d0b482faad1459e86304e352d34597d5ba",
-          "title": "Copy retained source item b60ced34e8ec307712926592b9cc99d0b482faad1459e86304e352d34597d5ba",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Export retained source item b60ced34e8ec307712926592b9cc99d0b482faad1459e86304e352d34597d5ba",
-          "title": "Export retained source item b60ced34e8ec307712926592b9cc99d0b482faad1459e86304e352d34597d5ba",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Copy retained source item bcb1bb107dd0a0fcf465843ad73250faab8de86f453f2c8750de26a4e26a1144",
-          "title": "Copy retained source item bcb1bb107dd0a0fcf465843ad73250faab8de86f453f2c8750de26a4e26a1144",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Export retained source item bcb1bb107dd0a0fcf465843ad73250faab8de86f453f2c8750de26a4e26a1144",
-          "title": "Export retained source item bcb1bb107dd0a0fcf465843ad73250faab8de86f453f2c8750de26a4e26a1144",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Copy retained source item d9875744296768345b2266d2fa87827d62533802719a809a7d476a3a2e672702",
-          "title": "Copy retained source item d9875744296768345b2266d2fa87827d62533802719a809a7d476a3a2e672702",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Export retained source item d9875744296768345b2266d2fa87827d62533802719a809a7d476a3a2e672702",
-          "title": "Export retained source item d9875744296768345b2266d2fa87827d62533802719a809a7d476a3a2e672702",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Copy retained source item f510ba5e9cd6950ac3875a12554f73d6c1f068742f83d19d7f27d88e09701653",
-          "title": "Copy retained source item f510ba5e9cd6950ac3875a12554f73d6c1f068742f83d19d7f27d88e09701653",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        },
-        {
-          "label": "Export retained source item f510ba5e9cd6950ac3875a12554f73d6c1f068742f83d19d7f27d88e09701653",
-          "title": "Export retained source item f510ba5e9cd6950ac3875a12554f73d6c1f068742f83d19d7f27d88e09701653",
-          "text": "",
-          "color": "rgb(204, 204, 204)",
-          "stroke": "rgb(204, 204, 204)"
-        }
-      ]
-    },
-    "nativeTuples": [
-      {
-        "provider": "claude",
-        "binaryPath": "/home/subho/.local/share/claude/versions/2.1.353",
-        "artifactHashes": {
-          "launcher": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399",
-          "executable": "6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399"
-        },
-        "version": "2.1.353 (Claude Code)",
-        "runConfig": {
-          "model": "claude-sonnet-5-5",
-          "effort": "high"
-        }
-      },
-      {
-        "provider": "codex",
-        "binaryPath": "/home/subho/.nvm/versions/node/v24.21.0/lib/node_modules/@openai/codex/bin/codex.js",
-        "artifactHashes": {
-          "launcher": "2df5872e22d0da48d1a4bcc4791ce30ae7e00f9b9214b2dd261ba6d9baae590b",
-          "executable": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c",
-          "interpreted-package": "c6225cf114b5496448cb03a72d9fdd693993db564cddb6d754c8d057b81786ec"
-        },
-        "version": "codex-cli 0.174.0",
-        "runConfig": {
-          "model": "gpt-6.1-sol",
-          "effort": "high"
-        }
-      },
-      {
-        "provider": "vibe",
-        "binaryPath": "/home/subho/.local/share/uv/tools/mistral-vibe/bin/vibe",
-        "artifactHashes": {
-          "launcher": "7902ab1fe39ad5e5ec91c32afef183c9fb255ceb26325061f24e8de1affe26c5",
-          "executable": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
-          "interpreted-package": "77867e53a4aec8d52d5029c6af2b4240bb3ca4573bad7739755682705e1bc566",
-          "python-stdlib": "76f6e2d83255390c1f10d36937a159f2270955a00b014457e514d481eada477c",
-          "python-sitecustomize": "43d81125d92376b1a69d53a71126a041cc9a18d8080e92dea0a2ae23be138b1e",
-          "python-shared-library": "982cb3768d1d8b00126255ee2785bccf8360c68b197fb3dec95858ab56195f87"
-        },
-        "version": "vibe 3.2.2",
-        "runConfig": {
-          "model": "zai-glm-5-3",
-          "effort": "high"
-        }
-      }
-    ],
-    "heads": [
-      {
-        "id": "chat",
-        "mode": "manual"
-      },
-      {
-        "id": "s",
-        "draft": "unsent",
-        "mode": "manual"
-      },
-      {
-        "id": "recovery-94849cef-ded2-406d-a021-70e71fc27c28",
-        "mode": "manual"
-      }
-    ]
-  },
-  "vsixSha256": "cd4fdc61c61ce3fa09006595dbd79105950ec640c34d2012b6f41589cfd72a35",
-  "installedPayloadHash": "e7f74b0c7605bdf425a1437270ea194bbbecc5dfb78ff027cbfcb7440664cfc9",
+  "packageRoot": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/t18-bound-package-l1vwqn45",
+  "vsixSha256": "ca5c82d7bddce466db064fca753db403382fd44d02432205362ed69808be9499",
+  "installedPayloadHash": "9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d",
+  "sourceHash": "33806f589d02faedab654c80342ad380c3867ac7ef5a0956564f94e0216edeb4",
+  "sourceFiles": 4258,
   "installedPayloadFiles": 128,
+  "scope": "Actual installed extension UI restoration and candidate/production separation; zero vendor model turns inside Code. T19 must qualify native CodeNode24 outcomes.",
   "files": [
     {
-      "path": "evidence/T18/installed-53ba96b9-9e16-441a-a7fd-cd45b69d584b/first.json",
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/first.json",
       "bytes": 11442,
-      "sha256": "2ca2edccaa8fca7b6cda456a47c60cef1910c9af96ce3635d19d33f6a24776b9"
+      "sha256": "ca9134af573b175956eb48fa043479cd37360347f0190a5e38dd0f8c479339a9"
     },
     {
-      "path": "evidence/T18/installed-53ba96b9-9e16-441a-a7fd-cd45b69d584b/first.png",
-      "bytes": 221211,
-      "sha256": "44e9c77bb3f28386290ca95be82f0789d09cb2e8098c57f7e03e16829605c968"
-    },
-    {
-      "path": "evidence/T18/installed-53ba96b9-9e16-441a-a7fd-cd45b69d584b/installed.json",
-      "bytes": 56596,
-      "sha256": "dd6b9a6873c3c4d9f945b079b4614fee532067a0453b4deb01235dff200b1dd5"
-    },
-    {
-      "path": "evidence/T18/installed-53ba96b9-9e16-441a-a7fd-cd45b69d584b/restart.json",
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/restart.json",
       "bytes": 11276,
-      "sha256": "3c59027f751c4dbef60f43c84e322b267779c31f7dae50dd9ef72ffb949cd6f8"
+      "sha256": "b09d84e9e3fd43bf883cb06192664e52682fc8deb78f5dabd8ed4c7d1506d52c"
     },
     {
-      "path": "evidence/T18/installed-53ba96b9-9e16-441a-a7fd-cd45b69d584b/restart.png",
-      "bytes": 209934,
-      "sha256": "6736459b80d76d1261245a4e0f5afd2c30e7fedc7797b24ae728948555f0703a"
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/first.png",
+      "bytes": 221168,
+      "sha256": "aa940b63035716709259878318a7020824414b11f9904bfa8b87ad750d520189"
     },
     {
-      "path": "evidence/T18/boundary-7f815450-d68f-4724-b654-5982c1a0a835/boundary.json",
-      "bytes": 537,
-      "sha256": "d60d93d3e020cf68d54b01d9b2cf55669741ab8e8dfd87ff8fc9f6acc16dead8"
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/restart.png",
+      "bytes": 209943,
+      "sha256": "4c761c97c46acb8e50c5649ec1500c0125b5ce3f3cb7abd8b93f19da141742be"
     },
     {
-      "path": "evidence/T18/outer-021478bc-3b94-4803-98d8-0cb91924762c.json",
-      "bytes": 1231,
-      "sha256": "004bdd646a08b50b17fde2c02beb5fb5c500ab733c54d168baffaba800520e49"
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/installed.json.gz",
+      "bytes": 465221,
+      "sha256": "96260cae7a9ddf5a4f640a6aae14337350c164e55eb90a62a693ff7a722fe7ec"
     },
     {
-      "path": "evidence/T18/outer-b57bd7f4-2328-4e92-88e4-8000ff7df32c.json",
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/boundary.json.gz",
+      "bytes": 226718,
+      "sha256": "7c945bfded536d51016a09a249808a57a4135e6d28a380e5832cefda3b9ede71"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/outer-48c4fc66-f245-43ca-88e7-9a06805a4376.json",
       "bytes": 490,
-      "sha256": "e931a924e43c17f3b2c30554d91bdff508f9cbebc0ebf3d6f664d96788ad8165"
+      "sha256": "d6c649869cf46b9fe38d5bab05f20b06a27e8760b574360ce70c6f88b22c4cb2"
     },
     {
-      "path": "evidence/T18/coordinator-d9395991-ad49-4ecd-9926-79bc8ecaf7b0/0-vscode-plugin_src_chat___tests___qa-installed-host.test.ts.log",
-      "bytes": 783,
-      "sha256": "32432b6bdb7b7bf9bef1cb8cff1d9cbe6e544414890b5ca5f15e4b3e214c4f14"
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/closure-namespace-owner-3Qgibt.json",
+      "bytes": 80,
+      "sha256": "764105cf85c9beefa4cddb8c2de8adf143ab1d373e46b914a855fd2b947f7643"
     },
     {
-      "path": "evidence/T18/coordinator-d9395991-ad49-4ecd-9926-79bc8ecaf7b0/child-results.jsonl",
-      "bytes": 3351,
-      "sha256": "d999b9da4190bc29cf221256ca474e5ef65f4281692e16d8b46452a95ec6b1c7"
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/outer-26814d3b-73d7-4365-bb40-a412edf80857.json",
+      "bytes": 1290,
+      "sha256": "1dea59b76363e6117ba92590f8df2d64ed1c913347edb5bab615c519c6e204c4"
     },
     {
-      "path": "evidence/T18/coordinator-d9395991-ad49-4ecd-9926-79bc8ecaf7b0/cleanup.json",
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/closure-namespace-owner-DItN34.json",
+      "bytes": 459,
+      "sha256": "5621eaf1fa9bf1ed5636c0c04a45f0f39102a48a321fc11a7c3b2218022879ec"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/child-8d88a64e-1eb2-41d1-befe-b7a77af1089c.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/child-2f05d44a-658c-4b7e-90f5-13435b7a77d7.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/child-7db15ab3-034d-49d6-8788-a604f6e1a99f.log.gz",
+      "bytes": 66,
+      "sha256": "5aa5b39b3eb8c95295c16f5901e2050be9cc470f12b79cf66d29ab119e5e3296"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/child-ab20be26-a32a-43d4-bb85-1b596d70e158.log.gz",
+      "bytes": 78,
+      "sha256": "169605a30474873a6ff4816da6404657305e27364635cb6168e4ca9654746c21"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/child-530945dc-406d-4a9b-a84c-191a7b6c8711.log.gz",
+      "bytes": 84,
+      "sha256": "d23021ee4d7002c5252eead6f8fe4d4bced868d9359c83b5f67bbc4f053381b5"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/child-70d4e93e-0b5b-4027-9b44-a426e43ff923.log.gz",
+      "bytes": 428,
+      "sha256": "de804afafca583fb229b82107a9d0b611aa1b32f7cb503838c9fe37426de742b"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/child-4387792d-5bf5-43f9-bbe1-b7445b22a0c6.log.gz",
+      "bytes": 248,
+      "sha256": "abeee7e8e602e1b47ee6e534db9dbba0519c3be0b758e76c83c6fcd113769835"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/cleanup.json",
       "bytes": 131,
       "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
     },
     {
-      "path": "evidence/T18/coordinator-d9395991-ad49-4ecd-9926-79bc8ecaf7b0/results.json",
-      "bytes": 1374,
-      "sha256": "8cd7de43c3bdc614182ff5ad526dfe60d3ca99030441eb839f6bc65566ec852e"
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/0-scripts___tests___node-runtime-packaging.test.ts.log.gz",
+      "bytes": 359,
+      "sha256": "ff82ddb4b11381e0778e1ce91c24cc5a2344b74646a0aecb85532f0b1216d5b3"
     },
     {
-      "path": "evidence/T18/closure-namespace-owner-2YIf4w.json",
-      "bytes": 430,
-      "sha256": "8f95feaa96e9649acd8583ca12ceaa64d323b932ac3904d8378c79bdf683141d"
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/1-vscode-plugin_src_chat___tests___qa-installed-host.test.ts.log.gz",
+      "bytes": 388,
+      "sha256": "9f0111c1db899e9e6841c06c7e9a7370951504f8c26cf597197cd5eec79bc7ca"
     },
     {
-      "path": "evidence/T18/closure-namespace-owner-iguKw3.json",
-      "bytes": 80,
-      "sha256": "764105cf85c9beefa4cddb8c2de8adf143ab1d373e46b914a855fd2b947f7643"
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/child-ef3afa91-91cf-4a5b-8653-bf0f0ba56ef8.log.gz",
+      "bytes": 101,
+      "sha256": "f95c23cf6a9a2b0f5095161d1af2de7e94367c88c1e6b39d8bb6e6c000a6505a"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/child-results.jsonl",
+      "bytes": 3359,
+      "sha256": "fb3538d3297482f636fcf3491e252aeb45be6dbdab8045f28f68252a6c4dcb08"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/child-ad02a87a-a3f8-493c-9432-195d1ed86bd0.log.gz",
+      "bytes": 20,
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/results.json",
+      "bytes": 2169,
+      "sha256": "321a43fa5f2078db938a00c0ad15a4bd21e688bc304ce61ba7507c7c3810d861"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/sources-before.json.gz",
+      "bytes": 223429,
+      "sha256": "7a954bd74fa0b32d52faf0d37b8b91b9feb0f67e7059c200f6ebec4ba28c3000"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/sources-after.json.gz",
+      "bytes": 223429,
+      "sha256": "7a954bd74fa0b32d52faf0d37b8b91b9feb0f67e7059c200f6ebec4ba28c3000"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/package-binding.json.gz",
+      "bytes": 226542,
+      "sha256": "20d7472ac6c46537f7d6d028c8b8ffb382ea7fa73a0c60f6f935c8ef697a69d5"
+    },
+    {
+      "path": "evidence/T18/bound-437795de-daee-4b7f-8d4a-f78b1f155b4d/package.log.gz",
+      "bytes": 661,
+      "sha256": "0b9f370b9335e090ae03d4004a85d184555f4848bae9bc2ad4446844630ac093"
     }
   ]
 }

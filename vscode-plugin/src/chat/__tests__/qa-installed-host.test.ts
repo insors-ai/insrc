@@ -13,13 +13,13 @@ import { runNativeQualificationFile } from './qa-native-qualification-harness.js
 import { qaOutcomeFixture } from './qa-outcome-fixture.js';
 import { qaNativeTemp } from './qa-native-temp.js';
 import { readQaVerifiedGeneration } from '../qa-generation-selection.js';
-import { qaReleasePayload, qaReleaseSources } from '../qa-release-files.js';
+import { qaReleasePayload, qaReleaseProductSources } from '../qa-release-files.js';
 import { qaMetadataHash } from '../qa-origin-binding.js';
 import { openQaCandidatePolicy, openQaInstalledPolicy } from '../qa-release-policy.js';
 import { qaCandidateTrialAllows, readQaCandidateDomain } from '../qa-candidate-domain.js';
 
 const native = process.env['INSRC_QA_CUTOVER_NAMESPACE'] === '1';
-const enabled = process.env['INSRC_NATIVE_VSCODE_TESTS'] === '1' && !!process.env['INSRC_QA_INSTALLED_VSIX'];
+const enabled = process.env['INSRC_NATIVE_VSCODE_TESTS'] === '1' && !!process.env['INSRC_QA_INSTALLED_VSIX'] && !!process.env['INSRC_QA_INSTALLED_BINDING'];
 const cases = [
   ['Isolated real installed Code candidate restores migrated chats and explicit holds through restart', 'native migrated host restart'],
   ['VSIX product manifest and candidate authority cannot activate production', 'native installed payload boundary'],
@@ -37,6 +37,7 @@ if (!native) {
   });
 } else {
   async function prepare() {
+    const sources = await qaReleaseProductSources(process.cwd());
     const root = qaNativeTemp('installed-host-');
     const qaDraft = 'Canonical Q&A draft retained through installed restart 日本語';
     const f = await qaOutcomeFixture({ migrated: true, resolve: false, request: { version: 1, id: 'InstalledDraft', title: 'Persisted questions', questions: [{ id: 'note', type: 'text', title: 'Saved answer', prompt: 'Retain this draft', required: false }] }, draftAnswers: [{ questionId: 'note', value: { type: 'text', text: qaDraft } }] });
@@ -47,6 +48,10 @@ if (!native) {
     await writeFile(join(data, 'User/settings.json'), JSON.stringify({ 'insrc.chat.enabled': true, 'chat.disableAIFeatures': true, 'security.workspace.trust.enabled': false, 'workbench.startupEditor': 'none', 'update.mode': 'none', 'extensions.autoUpdate': false, 'telemetry.telemetryLevel': 'off', 'workbench.colorTheme': 'Default Dark Modern' }));
     const env = { ...process.env, HOME: home }; delete env['VSCODE_IPC_HOOK_CLI']; delete env['ELECTRON_RUN_AS_NODE'];
     const vsix = process.env['INSRC_QA_INSTALLED_VSIX']!;
+    const packageBinding = JSON.parse(await readFile(process.env['INSRC_QA_INSTALLED_BINDING']!, 'utf8'));
+    assert.equal(packageBinding.complete, true);
+    assert.equal(packageBinding.vsixSha256, sha(readFileSync(vsix)), 'use the exact artifact built from the frozen sources');
+    assert.equal(qaMetadataHash(packageBinding.sources), qaMetadataHash(sources), 'packaging inputs must still equal the complete current source/generator inventory');
     const install = await runInProcessGroup('/usr/bin/code', ['--user-data-dir=' + data, '--extensions-dir=' + extensions, '--install-extension', vsix], { cwd: root, env, timeoutMs: 60_000 });
     assert.equal(install.exitCode, 0, install.stderr); assert.equal(install.timedOut, false);
     const dirs = (await readdir(extensions, { withFileTypes: true })).filter(d => d.isDirectory()); assert.equal(dirs.length, 1);
@@ -57,7 +62,11 @@ if (!native) {
       generationId: readQaVerifiedGeneration(f.generation).generationId, queueIdentity: { dev: lstatSync(f.path).dev, ino: lstatSync(f.path).ino }, sourceHead: f.source.head,
       initialQueueMessages: Number(f.raw.prepare('SELECT COUNT(*) n FROM messages').get()?.['n']),
       sourceHeadSha256: sha(readFileSync(f.source.head)), originalAttachmentSha256: sha(readFileSync(f.source.asset)), vsix, vsixSha256: sha(readFileSync(vsix)), payloadHash: qaMetadataHash(payload), qaDraft, qaChatTitle: chat.title,
+      sources, sourceHash: qaMetadataHash(sources), packageBinding,
       nativeTuples: JSON.parse(await readFile('docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T17-NATIVE-EVIDENCE.json', 'utf8')).tuples };
+    for (const file of payload) if (file.path.startsWith('assets/')) {
+      assert.equal(sha(await readFile(join(installed, file.path))), sha(await readFile(join(process.cwd(), 'vscode-plugin', file.path))), 'packaged generated asset must match current generator output: ' + file.path);
+    }
     await writeFile(join(root, 'plan.json'), JSON.stringify(plan, null, 2) + '\n', { mode: 0o600 });
     return { root, f, data, extensions, home, env, installed, payload, plan };
   }
@@ -80,6 +89,7 @@ if (!native) {
         assert.equal(result.timedOut, false, JSON.stringify(record)); assert.equal(result.exitCode, 0, JSON.stringify(record) + result.stderr.slice(-2000)); assert.equal(record.passed, true, JSON.stringify(record)); observations.push(record);
         assert.equal(qaMetadataHash(await qaReleasePayload(p.installed)), p.plan.payloadHash, 'installed bytes stay fixed through both real hosts');
         assert.equal(sha(readFileSync(p.f.source.head)), p.plan.sourceHeadSha256);
+        assert.equal(qaMetadataHash(await qaReleaseProductSources(process.cwd())), p.plan.sourceHash, 'any product/source/generator drift invalidates installed qualification');
       }
       const e = join(evidenceRoot, 'installed-' + randomUUID()); await mkdir(e, { recursive: true });
       for (const phase of ['first', 'restart']) for (const suffix of ['.json', '.png']) await cp(join(p.root, phase + suffix), join(e, phase + suffix));
@@ -93,12 +103,13 @@ if (!native) {
       const recorded = JSON.parse(await readFile('docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T17-NATIVE-EVIDENCE.json', 'utf8'));
       const tuple = recorded.tuples.claude.find((t: { permissionMode: string }) => t.permissionMode === 'auto'); assert.ok(tuple);
       const version = JSON.parse(readFileSync('/usr/share/code/resources/app/package.json', 'utf8')).version;
-      candidate = await openQaCandidatePolicy(p.f.domain, p.f.source.stage.generation, { version: 1, kind: 'candidate-trial', sources: await qaReleaseSources(process.cwd(), ['vscode-plugin/src/chat/qa-release-policy.ts']), payload: await qaReleasePayload(roots.payloadRoot), runtimes: [{ tuple, environment: { platform: process.platform, arch: process.arch, node: process.versions.node, vscode: version } }] }, version);
+      candidate = await openQaCandidatePolicy(p.f.domain, p.f.source.stage.generation, { version: 1, kind: 'candidate-trial', sources: p.plan.sources, payload: await qaReleasePayload(roots.payloadRoot), runtimes: [{ tuple, environment: { platform: process.platform, arch: process.arch, node: process.versions.node, vscode: version } }] }, version);
       assert.equal(candidate.kind, 'candidate'); assert.equal(candidate.policy.enabled(), true); assert.deepEqual(candidate.policy.qualifications(), []); assert.equal(qaCandidateTrialAllows(candidate.policy, p.f.legacy, tuple), true);
       let approvalReads = 0; const production = await openQaInstalledPolicy({ extensionRoot: p.installed, extensionMode: 1, vscodeVersion: version, generation: p.f.generation, readApproval: async () => { approvalReads++; throw Error('No production approval supplied'); } });
       try { assert.equal(production.kind, 'disabled'); assert.equal(production.policy.enabled(), false); assert.deepEqual(production.policy.qualifications(), []); assert.equal(approvalReads, 0); }
       finally { production.dispose(); await production.settled(); }
-      const dir = join(evidenceRoot, 'boundary-' + randomUUID()); await mkdir(dir, { recursive: true }); await writeFile(join(dir, 'boundary.json'), JSON.stringify({ installedRoot: p.installed, payloadHash: p.plan.payloadHash, vsixSha256: p.plan.vsixSha256, installedManifestIncluded: true, candidateEnabledOnlyInFreshPrivateGeneration: true, candidateProductionQualifications: [], installedProductionDisabled: true, humanApprovalSupplied: false, approvalReads }, null, 2) + '\n');
+      assert.equal(qaMetadataHash(await qaReleaseProductSources(process.cwd())), p.plan.sourceHash);
+      const dir = join(evidenceRoot, 'boundary-' + randomUUID()); await mkdir(dir, { recursive: true }); await writeFile(join(dir, 'boundary.json'), JSON.stringify({ installedRoot: p.installed, payloadHash: p.plan.payloadHash, sourceHash: p.plan.sourceHash, sources: p.plan.sources, vsixSha256: p.plan.vsixSha256, installedManifestIncluded: true, candidateEnabledOnlyInFreshPrivateGeneration: true, candidateProductionQualifications: [], installedProductionDisabled: true, humanApprovalSupplied: false, approvalReads }, null, 2) + '\n');
     } finally { candidate?.dispose(); await candidate?.settled(); p.f.close(); }
   });
 }

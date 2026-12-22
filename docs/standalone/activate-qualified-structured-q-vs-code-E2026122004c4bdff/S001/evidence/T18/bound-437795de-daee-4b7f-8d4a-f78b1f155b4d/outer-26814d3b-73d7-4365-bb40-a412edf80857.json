@@ -1,0 +1,71 @@
+{
+  "title": "Isolated real installed Code candidate restores migrated chats and explicit holds through restart",
+  "closure": {
+    "namespaceInitPid": 1,
+    "rootExitCode": 0,
+    "adopted": [
+      {
+        "pid": 423,
+        "exitCode": 0
+      },
+      {
+        "pid": 140,
+        "exitCode": -15
+      },
+      {
+        "pid": 112,
+        "exitCode": 0
+      },
+      {
+        "pid": 532,
+        "exitCode": 0
+      },
+      {
+        "pid": 111,
+        "exitCode": 0
+      },
+      {
+        "pid": 168,
+        "exitCode": 0
+      },
+      {
+        "pid": 974,
+        "exitCode": 0
+      },
+      {
+        "pid": 693,
+        "exitCode": -15
+      },
+      {
+        "pid": 665,
+        "exitCode": 0
+      },
+      {
+        "pid": 1090,
+        "exitCode": 0
+      },
+      {
+        "pid": 664,
+        "exitCode": 0
+      },
+      {
+        "pid": 721,
+        "exitCode": 0
+      },
+      {
+        "pid": 74,
+        "exitCode": 0
+      }
+    ],
+    "waitpidECHILD": true
+  },
+  "ownerReport": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/namespace-owner-DItN34/closure.json",
+  "budgets": {
+    "observerMs": 600000,
+    "closureMs": 15000,
+    "fileMs": 1800000,
+    "runMs": 5400000,
+    "effectiveFileMs": 1800000,
+    "remainingRunMs": 5399997
+  }
+}

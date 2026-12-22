@@ -1,0 +1,67 @@
+{
+  "runId": "437795de-daee-4b7f-8d4a-f78b1f155b4d",
+  "runtime": {
+    "executable": "/home/subho/.nvm/versions/node/v22.22.1/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1200000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "scripts/__tests__/node-runtime-packaging.test.ts",
+    "vscode-plugin/src/chat/__tests__/qa-installed-host.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [],
+  "liveTests": "1",
+  "results": [
+    {
+      "file": "scripts/__tests__/node-runtime-packaging.test.ts",
+      "childId": "b63f79db-da29-4a1e-b000-531fc4d3b83a",
+      "log": ".insrc/tmp/test-harness/runs/437795de-daee-4b7f-8d4a-f78b1f155b4d/0-scripts___tests___node-runtime-packaging.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/437795de-daee-4b7f-8d4a-f78b1f155b4d/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "vscode-plugin/src/chat/__tests__/qa-installed-host.test.ts",
+      "childId": "6ff24652-ce3b-4b1b-9945-0ddd0efbeb48",
+      "log": ".insrc/tmp/test-harness/runs/437795de-daee-4b7f-8d4a-f78b1f155b4d/1-vscode-plugin_src_chat___tests___qa-installed-host.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/437795de-daee-4b7f-8d4a-f78b1f155b4d/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/437795de-daee-4b7f-8d4a-f78b1f155b4d/cleanup.json",
+  "incomplete": false
+}

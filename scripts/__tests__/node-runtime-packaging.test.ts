@@ -1,15 +1,28 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync, utimesSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { NODE_RUNTIME_ASSETS, assertPackagedRuntimeAssets, assertPackagedSourceBootstrap, packageNodeRuntimeInstaller } from '../node-runtime-assets.mjs';
+import { NODE_RUNTIME_ASSETS, assertPackagedRuntimeAssets, assertPackagedSourceBootstrap, packageNodeRuntimeInstaller, copyNodeRuntimeAssets } from '../node-runtime-assets.mjs';
 import { composeMcpEntry } from '../../vscode-plugin/src/hosts/mcp-writer.js';
 import { archive, nativeOptions, ownedSourceFixture } from './helpers/owned-source-fixture.js';
 
 const source=readFileSync(resolve('scripts/insrc-daemon-install.sh'),'utf8');
+test('bootstrap packaging is byte-identical across staging metadata changes and binds every member',()=>{
+ const root=mkdtempSync(join(tmpdir(),'insrc-deterministic-bootstrap-'));
+ try{
+  copyNodeRuntimeAssets(resolve('.'),root);
+  const original=packageNodeRuntimeInstaller(source);
+  for(const name of NODE_RUNTIME_ASSETS){utimesSync(join(root,name),1234,5678);chmodSync(join(root,name),0o600);}
+  assert.equal(packageNodeRuntimeInstaller(source,root),original);
+  assertPackagedRuntimeAssets(original,root);
+  const changed=join(root,'scripts/source-selection-env.sh');writeFileSync(changed,readFileSync(changed,'utf8')+'\n# changed input\n');
+  assert.notEqual(packageNodeRuntimeInstaller(source,root),original);
+  assert.throws(()=>assertPackagedRuntimeAssets(original,root),/embedded runtime asset drift/);
+ }finally{rmSync(root,{recursive:true,force:true});}
+});
 test('qualified IDE payload refuses development installers without release authority',()=>{
  assert.throws(()=>assertPackagedSourceBootstrap(packageNodeRuntimeInstaller(source)),/authenticated release bootstrap/);
  const bogus=source.replace("INSRC_RELEASE_BOOTSTRAP_B64=''",`INSRC_RELEASE_BOOTSTRAP_B64='${Buffer.from('missing public authority').toString('base64')}'`);

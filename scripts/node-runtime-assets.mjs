@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { NODE_RUNTIME_POLICY, readNodeRuntimePolicy, renderNodeRuntimeShell } from './node-runtime-policy.mjs';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 export const NODE_RUNTIME_ASSETS = Object.freeze([
  'scripts/provision-node-runtime.sh', 'scripts/node-runtime-archive.sh',
@@ -30,7 +31,22 @@ export function packageNodeRuntimeInstaller(source, assetRoot = root) {
  const stage=mkdtempSync(join(tmpdir(),'insrc-bootstrap-assets-'));
  try {
   copyNodeRuntimeAssets(assetRoot,stage);
-  const archive=execFileSync('/usr/bin/tar',['--no-xattrs','-czf','-','-C',stage,...NODE_RUNTIME_ASSETS],{maxBuffer:1024*1024,env:{...process.env,COPYFILE_DISABLE:'1'}});
+  // Fixed, regular-file USTAR members avoid platform tar metadata, staging
+  // timestamps, owner names and xattrs. All assets are read/sourced or invoked
+  // through bash/node; none needs an executable bit in this bootstrap archive.
+  const parts=[];
+  for(const name of NODE_RUNTIME_ASSETS){
+   const data=readFileSync(join(stage,name));
+   if(Buffer.byteLength(name)>100||data.length>1024*1024)throw new Error('runtime bootstrap member exceeds bound');
+   const header=Buffer.alloc(512);
+   header.write(name,0,100);header.write('0000644\0',100);header.write('0000000\0',108);header.write('0000000\0',116);
+   header.write(data.length.toString(8).padStart(11,'0')+'\0',124);header.write('00000000000\0',136);
+   header.fill(32,148,156);header.write('0',156);header.write('ustar\0',257);header.write('00',263);
+   header.write(header.reduce((sum,byte)=>sum+byte,0).toString(8).padStart(6,'0')+'\0 ',148);
+   parts.push(header,data,Buffer.alloc((512-data.length%512)%512));
+  }
+  const archive=gzipSync(Buffer.concat([...parts,Buffer.alloc(1024)]),{level:9});
+  if(archive.length>1024*1024)throw new Error('runtime bootstrap archive exceeds bound');
   const marker=/^INSRC_NODE_BOOTSTRAP_B64='[^']*'$/m, digest=/^INSRC_NODE_BOOTSTRAP_SHA256='[^']*'$/m;
   if(!marker.test(source)||!digest.test(source))throw new Error('installer runtime bootstrap markers missing');
   return source.replace(marker,`INSRC_NODE_BOOTSTRAP_B64='${archive.toString('base64')}'`)

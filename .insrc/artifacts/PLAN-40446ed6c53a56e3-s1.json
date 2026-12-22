@@ -1,0 +1,198 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1797961137451-b1aw91",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-22T17:40:19.309Z",
+    "epicCreatedAt": "2026-12-22T05:33:57.219Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 81600,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "40446ed6c53a56e3",
+    "epicSlug": "reclaim-disposable-installer-qualification-files-after",
+    "storyId": "s1",
+    "lldRunId": "wf-1797959940103-q7c6j8",
+    "lldEffectiveHash": "9b90ce77b4bd664ab2ee0520d3d925f3a69e2ea088fced4e51e2b114eb63bb8a",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "19cad3ca5ac6368f7d3149bf404c908ad78e215b1bcc0772177eb7e9085f1e8d",
+        "at": "2026-12-22T17:40:19.394Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T17:41:24.288Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "8ab2e6e49ab88fdc1a65bb42e0021d0c07ab8791"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Replace staging-based deletion with resumable cleanup through the verified workspace and directory handles. Preserve the worker log receipt checks and the original phase audit records. Qualify the updated cleanup against a fresh sealed candidate on each guest, one at a time."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Retire verified workspaces without moving files",
+        "summary": "Build descriptor-relative deletion and retry around the original workspace and inventory. Use the existing worker receipt for late log identities, retain prior outcomes, and preserve any unresolved staging created by an older runner.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "A closed phase deletes only entries from its bound inventory and verified late Ollama records without moving single-link files into staging.",
+          "Retry after interrupted deletion verifies every remaining entry, preserves a modified file and returns the original phase outcome.",
+          "An unresolved legacy staged file remains intact even if staging directory timestamps change.",
+          "The existing Ollama child exit and receipt behavior continues to accept the actual rotated logs and reject a replacement.",
+          "A replaced workspace, a moved nested directory, a mount or an overlap with borrowed inputs blocks cleanup before the affected files are removed."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "scripts/__tests__/installer-qualification-cycle.test.ts: interrupted retirement resumes in place and preserves modified remaining files and unresolved legacy staging"
+          },
+          {
+            "level": "integration",
+            "name": "scripts/__tests__/installer-qualification-cycle.test.ts: completed native phases retire read-only generated files before the next phase and preserve evidence"
+          },
+          {
+            "level": "integration",
+            "name": "scripts/__tests__/installer-qualification-cycle.test.ts: retirement reclaims rotated Ollama logs only when they match the closed worker receipt"
+          },
+          {
+            "level": "integration",
+            "name": "scripts/__tests__/installer-qualification-cycle.test.ts: native retirement preserves a workspace with unconfirmed owners, changed evidence or a replaced directory"
+          },
+          {
+            "level": "integration",
+            "name": "src/installer/__tests__/ollama-production-worker.test.ts: production-worker-dispatch-argv-path-and-sanitized-environment-with-seeded-sentinels"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Verify native cleanup from a fresh sealed candidate",
+        "summary": "Use existing candidate staging and guest runners to verify the live phase boundary with the exact updated source. Verify old retained outcomes separately. Run macOS UTM and Linux OrbStack serially on the shared USB disk, covering one supported native scenario per guest and preserving evidence for the full release gate.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Preflight and runner use the source and runtime that match the newly sealed candidate. Old outcomes can still replay with the original evidence.",
+          "Each guest positively closes its selected phase, retires the disposable workspace and retains the outcome and owner evidence.",
+          "The configured reserve is unchanged, and macOS and Linux do not run together on the shared USB disk.",
+          "Record exact candidate identity and before/after available space per guest. A preflight result or unavailable guest remains pending as live evidence. The full S8 matrix is a separate release-gate run."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "macOS UTM sealed-candidate native phase and post-close workspace retirement"
+          },
+          {
+            "level": "live",
+            "name": "Linux OrbStack sealed-candidate native phase and post-close workspace retirement"
+          },
+          {
+            "level": "integration",
+            "name": "scripts/__tests__/installer-qualification-cycle.test.ts: an older exact guest phase cannot advance with unverified files in its workspace"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "scripts/__tests__/installer-qualification-cycle.test.ts: Verify receipt-bound rotation, reject replacements and preserve legacy unverified logs.",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "src/installer/__tests__/ollama-production-worker.test.ts: Verify real worker rotation, existing two-log layout, and exit-before-receipt ordering.",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "scripts/__tests__/installer-qualification-cycle.test.ts: Resume from a partially emptied workspace, preserve a changed remaining entry and refuse an unresolved legacy stage.",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Run native phases serially on macOS UTM and Linux OrbStack with the shared USB disk. Record preserved evidence, reclaimed phase files, and the original reserve before advancing.",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "storiesCovered": [],
+      "findings": "This issue is standalone.",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 Contract details and frozen candidate admission"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 Data model changes for disposable phase inventory and log ownership"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 Error paths and test strategy"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 Migration and serial native qualification"
+    }
+  ]
+}

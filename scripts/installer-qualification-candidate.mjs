@@ -301,7 +301,9 @@ function instant(value) {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString() === canonical ? parsed.getTime() : NaN;
 }
 
-async function verifyOwnerClosure(root, receipt, { allowFailedWork = false } = {}) {
+const ownerJournalNames = { admissions: 'child-admissions.jsonl', closes: 'child-results.jsonl', disposals: 'child-disposals.jsonl' };
+
+async function verifyOwnerClosure(root, receipt, { allowFailedWork = false, coordinator } = {}) {
   let closure;
   await verifyFile(root, receipt.ownerClosure, 'owner closure', {
     maximumBytes: BUNDLE_LIMITS.descriptorBytes,
@@ -317,6 +319,20 @@ async function verifyOwnerClosure(root, receipt, { allowFailedWork = false } = {
   const reconciled = new Map();
   for (const [kind, reference] of Object.entries(closure.journals)) {
     const ids = new Set();
+    let original, index = 0;
+    if (coordinator) {
+      const name = ownerJournalNames[kind];
+      const snapshot = coordinator.snapshots?.find(item => item.name === name);
+      if (snapshot?.state !== 'snapshot' || snapshot.changedWhileReading !== false || snapshot.truncated !== false
+        || snapshot.reference?.path !== 'diagnostics/' + name
+        || !coordinator.evidence.some(item => isDeepStrictEqual(item, snapshot.reference))) {
+        throw new Error('Missing verified original coordinator journal: ' + name);
+      }
+      await verifyFile(coordinator.workspace, { ...snapshot.reference, path: name }, 'original coordinator ' + name, {
+        maximumBytes: BUNDLE_LIMITS.descriptorBytes,
+        read(data) { original = data.toString('utf8').trimEnd().split('\n').map(line => JSON.parse(line)); },
+      });
+    }
     await verifyFile(root, reference, `owner ${kind}`, {
       maximumBytes: BUNDLE_LIMITS.descriptorBytes,
       read(data) {
@@ -333,10 +349,15 @@ async function verifyOwnerClosure(root, receipt, { allowFailedWork = false } = {
             || ids.has(item.childId) || (kind === 'disposals' && item.state !== 'closed') || !validClose) {
             throw new Error(`Exact candidate owner ${kind} journal has invalid child evidence`);
           }
+          if (original && !isDeepStrictEqual(item, { ...original[index++], phaseRunId: receipt.runId,
+            candidateSha256: receipt.candidateSha256, actorNonce: receipt.owner.actorNonce, scenario: receipt.scenario })) {
+            throw new Error(`Bound owner ${kind} journal differs from the admitted coordinator`);
+          }
           ids.add(item.childId);
         }
       },
     });
+    if (original && original.length !== index) throw new Error(`Original owner ${kind} journal has unmatched evidence`);
     reconciled.set(kind, ids);
   }
   const admitted = reconciled.get('admissions');
@@ -346,7 +367,7 @@ async function verifyOwnerClosure(root, receipt, { allowFailedWork = false } = {
 }
 
 /** Verify the retained receipt and the exact journals that authorize disposal. */
-export async function verifyExactCandidateRetirement(root, receiptReference, expected, candidateSha256, phase) {
+export async function verifyExactCandidateRetirement(root, receiptReference, expected, candidateSha256, phase, workspace, snapshots) {
   let receipt;
   await verifyFile(root, receiptReference, 'exact retirement receipt', {
     maximumBytes: BUNDLE_LIMITS.descriptorBytes,
@@ -361,7 +382,7 @@ export async function verifyExactCandidateRetirement(root, receiptReference, exp
     || (receipt.outcome === 'passed') !== (phase.resultCode === 0)) {
     throw new Error('Exact retirement receipt does not match the admitted phase and positive closure');
   }
-  await verifyOwnerClosure(root, receipt, { allowFailedWork: true });
+  await verifyOwnerClosure(root, receipt, { allowFailedWork: true, coordinator: { workspace, snapshots, evidence: phase.evidence } });
 }
 
 /** Verify a successful exact receipt against the independent admission from an owned coordinator. */

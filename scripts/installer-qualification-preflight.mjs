@@ -15,12 +15,12 @@ async function statIfPresent(path) {
   catch (error) { if (error.code !== 'ENOENT') throw error; }
 }
 
-async function canonicalPath(path) {
+export async function canonicalQualificationPath(path) {
   if (!isAbsolute(path) || resolve(path) !== path) throw new Error(`Expected an absolute normalized qualification path: ${path}`);
   if (await statIfPresent(path)) return realpath(path);
   const parent = dirname(path);
   if (parent === path) throw new Error(`Qualification path root does not exist: ${path}`);
-  return join(await canonicalPath(parent), basename(path));
+  return join(await canonicalQualificationPath(parent), basename(path));
 }
 
 function isWithin(root, path) {
@@ -46,15 +46,15 @@ export async function preflightInstallerQualification({ root, installation, prot
   usbMacosTiming, slowGuestTiming, readVerifiedArtifacts, manual = false }) {
   if (previousActorsClosed !== true) throw new Error('Previous qualification fixture ownership is unresolved');
   const workspace = await realpath(root);
-  const protectedHome = await canonicalPath(protectedInstallation.home);
-  const protectedEndpoint = await canonicalPath(protectedInstallation.endpoint);
-  const defaultHome = await canonicalPath(join(homedir(), '.insrc'));
+  const protectedHome = await canonicalQualificationPath(protectedInstallation.home);
+  const protectedEndpoint = await canonicalQualificationPath(protectedInstallation.endpoint);
+  const defaultHome = await canonicalQualificationPath(join(homedir(), '.insrc'));
   if ([protectedHome, defaultHome].some(path => isWithin(path, workspace) || isWithin(workspace, path))
     || isWithin(workspace, protectedEndpoint)) {
     throw new Error('Qualification root overlaps the protected host installation');
   }
   const [home, evidenceDirectory, scratchDirectory] = await Promise.all([
-    canonicalPath(installation.home), realpath(evidenceRoot), realpath(scratchRoot),
+    canonicalQualificationPath(installation.home), realpath(evidenceRoot), realpath(scratchRoot),
   ]);
   if (!isWithin(workspace, home) || home === workspace
     || !isWithin(workspace, evidenceDirectory) || evidenceDirectory === workspace

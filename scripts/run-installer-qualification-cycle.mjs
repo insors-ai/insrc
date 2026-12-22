@@ -4,6 +4,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:pat
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
+import { canonicalQualificationPath } from './installer-qualification-preflight.mjs';
 import { qualificationRetirementMarker, recordQualificationRetirement, retireQualificationWorkspace } from './installer-qualification-workspace.mjs';
 import { runInstallerFixturePhase, runInstallerQualificationPhase } from './run-installer-qualification.mjs';
 import { actorsClosed } from './test-harness/process.mjs';
@@ -68,10 +69,18 @@ async function verifyRetirementOwner(spec, report, phase) {
   const receipt = report.evidence.find(item => item.path === 'exact-receipt.json');
   if (!receipt || !isDeepStrictEqual(bound.receipt, receipt)) throw new Error('Exact retirement receipt is missing or unbound');
   const { verifyExactCandidateRetirement } = await import('./installer-qualification-candidate.mjs');
-  await verifyExactCandidateRetirement(evidenceRoot, receipt, bound.admission, spec.inventory.candidateSha256, report);
+  await verifyExactCandidateRetirement(evidenceRoot, receipt, bound.admission, spec.inventory.candidateSha256, report, workspace, diagnostics.snapshots);
 }
 
-async function verifyAndRetirePhase(root, cycle, row, record) {
+function retainedPlanPaths(spec, ownPhase) {
+  if (!spec) return [];
+  return [spec.root, spec.checkout, spec.evidenceRoot, spec.candidateRoot, spec.scratchRoot,
+    spec.protectedInstallation?.home, spec.protectedInstallation?.endpoint, spec.ide?.executable, spec.ide?.home, spec.java?.executable,
+    ...Object.values(spec.files ?? {}).map(item => resolve(spec.root, item.path)),
+    ...(!ownPhase ? [spec.installation?.home, spec.installation?.endpoint] : [])].filter(Boolean);
+}
+
+async function verifyAndRetirePhase(root, cycle, phases, row, record) {
   const spec = row.spec;
   const { phase, report } = await verifyPhaseClosure(spec.evidenceRoot);
   if (!isDeepStrictEqual(record.phaseEvidence, phase)) throw new Error('Retained phase report changed: ' + row.id);
@@ -87,12 +96,14 @@ async function verifyAndRetirePhase(root, cycle, row, record) {
   await verifyRetirementOwner(spec, report, phase);
 
   const home = spec.installation.home;
-  const retained = [cycle, await realpath(spec.checkout), await realpath(spec.evidenceRoot), await realpath(spec.candidateRoot),
-    spec.protectedInstallation.home, spec.protectedInstallation.endpoint].filter(Boolean);
   const { path } = workspace;
   if (path !== dirname(home) || dirname(path) !== root
-    || basename(home) !== 'home' || retained.some(other => contains(path, other) || contains(other, path))) {
-    throw new Error('Disposable qualification workspace overlaps retained state or is outside its phase');
+    || basename(home) !== 'home') throw new Error('Disposable qualification workspace is outside its phase');
+  const retained = new Set([cycle, ...phases.flatMap(other => retainedPlanPaths(other.spec, other === row))]);
+  for (const other of retained) {
+    if (contains(path, await canonicalQualificationPath(other))) {
+      throw new Error('Disposable qualification workspace overlaps retained state: ' + other);
+    }
   }
   await retireQualificationWorkspace(workspace, report.runId, marker + '.emptied');
   await recordQualificationRetirement(marker);
@@ -124,14 +135,14 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
       throw new Error(`Previous qualification phase has no proven closure: ${earlier.id}`);
     }
     if (record.closure === 'confirmed') {
-      await verifyAndRetirePhase(root, cycle, earlier, record);
+      await verifyAndRetirePhase(root, cycle, config.phases, earlier, record);
     }
   }
   const prior = await readOptional(outcome);
   if (prior) {
     if (prior.configSha256 !== configSha256 || prior.closure === 'uncertain') throw new Error('Prior phase is changed or needs owned recovery');
     if (prior.closure === 'confirmed') {
-      await verifyAndRetirePhase(root, cycle, phase, prior);
+      await verifyAndRetirePhase(root, cycle, config.phases, phase, prior);
     }
     return prior;
   }
@@ -163,7 +174,7 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
   }
   const final = { ...start, ...result, finishedAt: new Date().toISOString() };
   await writeOnce(outcome, final);
-  if (final.closure === 'confirmed') await verifyAndRetirePhase(root, cycle, phase, final);
+  if (final.closure === 'confirmed') await verifyAndRetirePhase(root, cycle, config.phases, phase, final);
   return final;
 }
 

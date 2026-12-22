@@ -60,8 +60,8 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
   await assert.rejects(verifyPhaseClosure(root), /evidence changed/);
 });
 
-async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false }:
-  { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean } = {}) {
+async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false, sharedScratch = false }:
+  { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
   const workspace = join(root, 'workspace'), candidateRoot = join(root, 'sealed');
@@ -85,6 +85,13 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   const phase = { id: 'native', mode: 'bundle', surface: 'manual', kind, spec };
   const config = { root, cycle, target, phases: [phase, phases[1]!] };
   const runId = randomUUID();
+  const coordinator = join(checkout, '.insrc/tmp/test-harness/runs', runId);
+  const laterScratch = join(workspace, 'later-scratch');
+  if (sharedScratch) {
+    await mkdir(laterScratch);
+    config.phases.push({ id: 'later', mode: 'bundle', surface: 'manual', kind: 'fixture',
+      spec: { ...spec, scratchRoot: laterScratch, installation: { home: join(root, 'later-home'), endpoint: join(root, 'later-home/daemon.sock') } } });
+  }
   const result = join(evidenceRoot, 'terminal.log');
   await writeFile(result, 'retained result');
   const sentinel = 'a'.repeat(64);
@@ -102,23 +109,32 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   };
   let receipt;
   const closes = join(evidenceRoot, 'exact-child-results.jsonl');
+  const rawDisposals = join(coordinator, 'child-disposals.jsonl');
   if (kind === 'candidate') {
+    await mkdir(coordinator, { recursive: true });
+    await mkdir(join(evidenceRoot, 'diagnostics'));
+    const child = { runId, childId: randomUUID() };
+    const identity = { phaseRunId: admission.runId, candidateSha256, actorNonce: owner.actorNonce, scenario: admission.scenario };
+    const journalEntries = [
+      ['admissions', 'child-admissions.jsonl', child],
+      ['closes', 'child-results.jsonl', { ...child, closedAt: '2026-12-22T05:01:00.000Z', timedOut: false, launchError: null }],
+      ['disposals', 'child-disposals.jsonl', { ...child, state: 'closed' }],
+    ] as const;
+    const journals = {}, snapshots = [];
+    for (const [role, name, entry] of journalEntries) {
+      const raw = JSON.stringify(entry) + '\n';
+      await writeFile(join(coordinator, name), raw);
+      await writeFile(join(evidenceRoot, 'diagnostics', name), raw);
+      const reference = await describeQualificationEvidence(evidenceRoot, 'diagnostics/' + name);
+      evidence.push(reference);
+      snapshots.push({ name, state: 'snapshot', changedWhileReading: false, truncated: false, reference });
+      await writeFile(join(evidenceRoot, 'exact-' + name), JSON.stringify({ ...entry, ...identity }) + '\n');
+      Object.assign(journals, { [role]: await describeQualificationEvidence(evidenceRoot, 'exact-' + name) });
+    }
     await writeFile(join(evidenceRoot, 'exact-owner-evidence.json'), JSON.stringify({
-      kind: 'installer-exact-candidate-owner-evidence', owner, cleanup, captureErrors,
+      kind: 'installer-exact-candidate-owner-evidence', owner, cleanup, captureErrors, snapshots,
     }));
     evidence.push(await describeQualificationEvidence(evidenceRoot, 'exact-owner-evidence.json'));
-    const child = { runId, childId: randomUUID(), phaseRunId: admission.runId, candidateSha256,
-      actorNonce: owner.actorNonce, scenario: admission.scenario };
-    const journalEntries = [
-      ['admissions', 'exact-child-admissions.jsonl', child],
-      ['closes', 'exact-child-results.jsonl', { ...child, closedAt: '2026-12-22T05:01:00.000Z', timedOut: false, launchError: null }],
-      ['disposals', 'exact-child-disposals.jsonl', { ...child, state: 'closed' }],
-    ] as const;
-    const journals = {};
-    for (const [role, name, entry] of journalEntries) {
-      await writeFile(join(evidenceRoot, name), JSON.stringify(entry) + '\n');
-      Object.assign(journals, { [role]: await describeQualificationEvidence(evidenceRoot, name) });
-    }
     const closureName = 'exact-owner-closure.json';
     await writeFile(join(evidenceRoot, closureName), JSON.stringify({
       schemaVersion: 1, kind: 'installer-exact-candidate-closure', runId: admission.runId, candidateSha256,
@@ -142,17 +158,16 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   const outcome = { status: 'passed', closure: 'confirmed', configSha256: createHash('sha256').update(JSON.stringify(config)).digest('hex'),
     phaseEvidence: await describeQualificationEvidence(evidenceRoot, 'phase.json') };
   await writeFile(outcomePath, JSON.stringify(outcome));
-  const coordinator = join(checkout, '.insrc/tmp/test-harness/runs', runId);
   const released = join(coordinator, 'exact-phase-released.json');
   if (kind === 'candidate') {
-    await mkdir(coordinator, { recursive: true });
     await writeFile(join(coordinator, 'exact-phase-bound.json'), JSON.stringify({
       kind: 'installer-exact-owned-phase', evidenceRoot, report: outcome.phaseEvidence, receipt, admission,
     }));
     await writeFile(released, JSON.stringify({ kind: 'installer-exact-released-coordinator', runId, actorsRemaining: 0,
       bound: await describeQualificationEvidence(coordinator, 'exact-phase-bound.json', { singleLink: true }) }));
   }
-  return { config, root, workspace, candidateRoot, result, outcome, outcomePath, runId, scratch, checkout, released, closes };
+  return { config, root, workspace, candidateRoot, result, outcome, outcomePath, runId, scratch, checkout,
+    released, closes, rawDisposals, laterScratch };
 }
 
 const native = { skip: process.platform === 'win32' };
@@ -258,4 +273,17 @@ test('exact retirement refuses changed owner journals and a candidate alias insi
   await assert.rejects(runRetainedQualificationPhase(alias.config, 'native'), /overlaps retained state/);
   assert.ok((await stat(alias.candidateRoot)).isDirectory());
   assert.ok((await stat(alias.workspace)).isDirectory());
+});
+
+test('retirement preserves a workspace if its original journal changed or a later phase uses its scratch path', native, async t => {
+  const audit = await completedWorkspace(t);
+  await writeFile(audit.rawDisposals, JSON.stringify({ state: 'closed' }) + '\n');
+  await assert.rejects(runRetainedQualificationPhase(audit.config, 'native'), /original coordinator child-disposals/);
+  assert.ok((await stat(audit.workspace)).isDirectory());
+
+  const shared = await completedWorkspace(t, { sharedScratch: true });
+  const scratch = join(shared.laterScratch, 'shared-test-input');
+  await writeFile(scratch, 'used by a later phase');
+  await assert.rejects(runRetainedQualificationPhase(shared.config, 'native'), /overlaps retained state/);
+  assert.equal(await readFile(scratch, 'utf8'), 'used by a later phase');
 });

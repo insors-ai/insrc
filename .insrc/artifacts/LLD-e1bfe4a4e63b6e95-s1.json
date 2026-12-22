@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1797958524135-76n58t",
+    "runId": "wf-1797961325281-fvohin",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-22T17:01:38.644Z",
+    "createdAt": "2026-12-22T17:46:44.033Z",
     "attribution": {
       "outputs": [
         {
@@ -14,7 +14,7 @@
         }
       ]
     },
-    "elapsedMs": 370857,
+    "elapsedMs": 274180,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicCreatedAt": "2026-12-22T06:40:36.795Z",
@@ -22,16 +22,18 @@
     "epicSlug": "close-workflow-lifecycle-approval-gaps",
     "storyId": "s1",
     "hldBaseRunId": "wf-1797921684890-qs7qhd",
-    "hldEffectiveHash": "38e381b8f1e65191b6b45e50d16d07215c0c5af23bd9113125c08951fecbce90",
-    "hldAmendmentsApplied": [],
+    "hldEffectiveHash": "e4f124c0afa087975f2f36d520f4a61f7c490ae7aea68f224f27ce30aeda324e",
+    "hldAmendmentsApplied": [
+      "AMD-e1bfe4a4e63b6e95-1"
+    ],
     "storyTitle": "End a record as withdrawn or superseded, with the user's confirmation",
     "authoredBy": "controller",
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 2,
-        "contentHash": "61309cdeb1b056feb7c9f3da544830b4581ae3be5baa8a14b6c057a2c7dc2907",
-        "at": "2026-12-22T17:01:40.063Z",
+        "number": 3,
+        "contentHash": "f0742a9f37e7c5b08bfd81e7e95e8e610fe73a88e114aca57c7a54b35f5992be",
+        "at": "2026-12-22T17:46:45.599Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -40,26 +42,26 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 2,
+        "revision": 3,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-22T17:36:00.087Z"
+        "at": "2026-12-22T18:14:38.673Z"
       }
     },
-    "revision": 2,
     "envelope": {
       "description": "",
       "references": [],
       "attachments": []
-    }
+    },
+    "revision": 3
   },
   "body": {
     "summary": {
       "audience": "technical",
-      "prose": "Adds one human-gated MCP tool, insrc_workflow_end, that ends an open record as withdrawn (with a reason) or superseded (naming its replacement) through the existing withdraw and supersede lifecycle operations, bound to the head digest insrc_present now returns for every presented record. It also lets an ISSUE be approved but deferred: insrc_workflow_approve takes an optional defer reason, the approval records it, and the bugfix chain does not start until a confirmed insrc_workflow_resume call returns the chain's next step; deferred ISSUEs stay in the pending list so they are not forgotten. The insrc_workflow_step description stops naming CLI commands that no longer exist. Defer and resume go beyond the DEF's six s1 criteria; they were added at the user's direction on 2026-12-22 and are recorded through a proposed HLD amendment to sc2."
+      "prose": "Adds one human-gated MCP tool, insrc_workflow_end, that ends an open record as withdrawn (with a reason) or superseded (naming its replacement) through the existing withdraw and supersede lifecycle operations, bound to the head digest insrc_present now returns for every presented record. It also lets an ISSUE be approved but deferred: insrc_workflow_approve takes an optional defer reason, the approval records it, and the bugfix chain does not start until a confirmed insrc_workflow_resume call returns the chain's next step; deferred ISSUEs stay in the pending list so they are not forgotten. The insrc_workflow_step description stops naming CLI commands that no longer exist. Defer and resume go beyond the DEF's six s1 criteria; they were added at the user's direction on 2026-12-22 and are recorded on sc2 through the approved amendment AMD-e1bfe4a4e63b6e95-1."
     },
     "hldContextSlice": {
       "frameworkSummary": "Extend the existing lifecycle surfaces per story (alternative a1). Story s1 adds a human-gated record-ending tool and daemon call modelled on insrc_workflow_correct, and owns the confirmation-binding rule that later human-gated actions in s2 and s3 reuse. Story s2 extends the existing review-decision call with an optional override reason, widens the approval check-in to every file the approval changed, and adds a supported revision path. Story s3 drives the existing mark-stale and ack-stale operations from the points where amendments, build deviations and bugfix approvals complete. Story s4 makes repository registration detect the older format and run or offer the existing converter, extended for flat legacy amendments. Story s5 places a daemon-owned durable store behind the existing shared step-state interface, keeping tokens and the LRU and idle TTL rules.",
@@ -82,7 +84,7 @@
           "id": "sc2",
           "name": "End-record request and result",
           "purpose": "The daemon call behind the record-ending tool: withdraw with a reason or supersede with the replacing record, returning the record's new lifecycle state or a structured refusal.",
-          "interfaceSketch": "type EndRecordRequest = ConfirmationBinding & {\n  repo: string;\n} & (\n  | { op: 'withdraw'; reason: string }\n  | { op: 'supersede'; supersededBy: string; reason?: string | undefined }\n);\ninterface EndRecordResult {\n  artifactId: string;\n  status: 'withdrawn' | 'superseded';\n  supersededBy?: string | undefined;\n  revision: number;\n}\ntype EndRecordRefusal = ConfirmationRefusal\n  | { error: 'not-endable'; detail: string; currentStatus: string }\n  | { error: 'replacement-not-found'; detail: string };",
+          "interfaceSketch": "type EndRecordRequest = ConfirmationBinding & {\n  repo: string;\n} & (\n  | { op: 'withdraw'; reason: string }\n  | { op: 'supersede'; supersededBy: string; reason?: string | undefined }\n);\ninterface EndRecordResult {\n  artifactId: string;\n  status: 'withdrawn' | 'superseded';\n  supersededBy?: string | undefined;\n  revision: number;\n}\ntype EndRecordRefusal = ConfirmationRefusal\n  | { error: 'not-endable'; detail: string; currentStatus: string }\n  | { error: 'replacement-not-found'; detail: string };\n  // + type ResumeDeferredRequest = ConfirmationBinding & { repo: string };\ninterface ResumeDeferredResult { artifactId: string; revision: number; nextCall?: BugfixNextCall | undefined; followOn: FollowOnOutcome }\ntype ResumeDeferredRefusal = ConfirmationRefusal | { error: 'not-deferred'; detail: string; currentStatus: string } | { error: 'invalid-request'; detail: string };\n// and on approval: insrc_workflow_approve({ artifactPath, defer?: string }) records lifecycle.approval.deferral = { reason } for a single ISSUE;  // Resume the bugfix chain of an ISSUE that was approved with a deferral, on the user's confirmation bound to the presented head; the counterpart of approving with a defer reason. Added to s1 at the user's direction (2026-12-22), subsuming the gap behind ISSUE-7b2ae9c9532c9c36's hand-written DEFERRAL.md. (amend:AMD-e1bfe4a4e63b6e95-1)",
           "ownedByStory": "s1",
           "consumedByStories": [],
           "assumptions": [
@@ -148,37 +150,6 @@
     },
     "contractDetails": {
       "surfaceLevel": "public",
-      "hld": {
-        "amendmentProposal": {
-          "amendment": {
-            "type": "sharedContract.methodAdd",
-            "contractId": "sc2",
-            "method": {
-              "name": "resumeDeferred",
-              "signature": "type ResumeDeferredRequest = ConfirmationBinding & { repo: string };\ninterface ResumeDeferredResult { artifactId: string; revision: number; nextCall?: BugfixNextCall | undefined; followOn: FollowOnOutcome }\ntype ResumeDeferredRefusal = ConfirmationRefusal | { error: 'not-deferred'; detail: string; currentStatus: string } | { error: 'invalid-request'; detail: string };\n// and on approval: insrc_workflow_approve({ artifactPath, defer?: string }) records lifecycle.approval.deferral = { reason } for a single ISSUE",
-              "purpose": "Resume the bugfix chain of an ISSUE that was approved with a deferral, on the user's confirmation bound to the presented head; the counterpart of approving with a defer reason. Added to s1 at the user's direction (2026-12-22), subsuming the gap behind ISSUE-7b2ae9c9532c9c36's hand-written DEFERRAL.md."
-            }
-          },
-          "rationale": "The user directed that 'approve but defer' join s1. The approved DEF cannot be amended (no DEF amendment kind exists), so the scope addition is recorded on the HLD contract s1 owns. It reuses sc1's binding and the existing approval-detail pattern, adds no lifecycle status, and touches no other story's contract.",
-          "citations": [
-            {
-              "id": "c1",
-              "kind": "code",
-              "ref": "src/workflow/bugfix/mount.ts"
-            },
-            {
-              "id": "c2",
-              "kind": "code",
-              "ref": "src/workflow/artifact-core/lifecycle.ts"
-            },
-            {
-              "id": "c3",
-              "kind": "doc",
-              "ref": "docs/standalone/restore-readable-er-attribute-text-dark-E202612227b2ae9c9/DEFERRAL.md"
-            }
-          ]
-        }
-      },
       "api": [
         {
           "name": "ConfirmationBinding",
@@ -527,7 +498,7 @@
       {
         "contractId": "sc2",
         "role": "implements",
-        "howDetails": "insrc_workflow_end / workflow.end / handleWorkflowEnd implement EndRecordRequest, EndRecordResult and EndRecordRefusal, adding invalid-request. The proposed sharedContract.methodAdd adds resumeDeferred (insrc_workflow_resume / workflow.resumeDeferred) to sc2."
+        "howDetails": "insrc_workflow_end / workflow.end / handleWorkflowEnd implement EndRecordRequest, EndRecordResult and EndRecordRefusal, adding invalid-request. insrc_workflow_resume / workflow.resumeDeferred and the defer option on insrc_workflow_approve implement the resumeDeferred method added to sc2 by the approved AMD-e1bfe4a4e63b6e95-1."
       }
     ],
     "errorPaths": {
@@ -847,7 +818,7 @@
           "Puts a non-ending operation on the record-ending tool"
         ],
         "costEstimate": "L",
-        "reasonRejected": "Works but contradicts the HLD's no-new-status decision and widens sc2 with a non-ending op (ac4 and sc2 partial)."
+        "reasonRejected": "Works but contradicts the HLD's no-new-status decision and departs from the amended sc2 shape (ac4 and sc2 partial)."
       },
       {
         "id": "a3",
@@ -863,7 +834,7 @@
           "A meta-only write moves no revision, so sc1 binding cannot tell a deferred head from a resumed one"
         ],
         "costEstimate": "S",
-        "reasonRejected": "Smallest, but the deferral and resumption are not in history (against k4/k5's audit intent) and sc1 binding is weakened (sc1 partial)."
+        "reasonRejected": "Smallest, but the deferral and resumption are not in history (against k4/k5's audit intent), sc1 binding is weakened and it departs from the amended sc2 (sc1, sc2 partial)."
       }
     ],
     "chosenAlternative": "a1",
@@ -1031,31 +1002,30 @@
       "id": "c3",
       "kind": "analyze-bundle",
       "ref": "src/mcp/server.ts:1350-1426",
-      "quotedText": "handleInsrcPresent reads workflow.pending and returns digests only through the correction fallback (workflow.correctionPresentable)"
+      "quotedText": "handleInsrcPresent (src/mcp/server.ts:1350-1426) reads workflow.pending and returns digests only through the correction fallback (workflow.correctionPresentable)"
     },
     {
       "id": "c4",
       "kind": "analyze-bundle",
-      "ref": "src/workflow/artifact-core/lifecycle-service.ts:184-212",
-      "quotedText": "LifecycleService.apply records the withdraw reason in the change-log outcome and forwards expectedHeadHash to the store only for 'correct'"
+      "ref": "src/workflow/artifact-core/lifecycle-service.ts",
+      "quotedText": "LifecycleService.apply ... records the withdraw reason in the change-log outcome and forwards expectedHeadHash to the store only for 'correct'"
     },
     {
       "id": "c5",
       "kind": "analyze-bundle",
-      "ref": "src/workflow/artifact-core/lifecycle.ts:248-249",
-      "quotedText": "approveWorkflowTarget applies lifecycle 'approve' with detail {override:{reason}} ... stored as lifecycle.approval.override"
+      "ref": "src/workflow/gates.ts:779",
+      "quotedText": "approveWorkflowTarget applies lifecycle 'approve' with detail {override:{reason}} when overrideReview is given (src/workflow/gates.ts:779); lifecycle.ts:248-249 stores it as lifecycle.approval.override"
     },
     {
       "id": "c6",
       "kind": "doc",
-      "ref": "docs/standalone/restore-readable-er-attribute-text-dark-E202612227b2ae9c9/DEFERRAL.md",
-      "quotedText": "The user explicitly directed: 'approve the issue but don't fix it right now' ... Automatic bugfix routing on approval is not implementation authorization"
+      "ref": "docs/standalone/restore-readable-er-attribute-text-dark-E202612227b2ae9c9/DEFERRAL.md"
     },
     {
       "id": "c7",
-      "kind": "stakeholder",
-      "ref": "chat 2026-12-22",
-      "quotedText": "yes, update v2 and add defer to s1"
+      "kind": "doc",
+      "ref": ".insrc/artifacts/AMD-e1bfe4a4e63b6e95-1.json",
+      "quotedText": "sharedContract.methodAdd on sc2: resumeDeferred"
     }
   ]
 }

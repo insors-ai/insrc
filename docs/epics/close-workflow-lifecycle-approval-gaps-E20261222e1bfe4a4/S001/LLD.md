@@ -6,9 +6,9 @@
 
 **Epic:** `close-workflow-lifecycle-approval-gaps`
 **HLD base run:** `wf-1797921684890-qs7qhd`
-**HLD effective hash:** `38e381b8f1e6...`
+**HLD effective hash:** `e4f124c0afa0...`
 
-Adds one human-gated MCP tool, insrc_workflow_end, that ends an open record as withdrawn (with a reason) or superseded (naming its replacement) through the existing withdraw and supersede lifecycle operations, bound to the head digest insrc_present now returns for every presented record. It also lets an ISSUE be approved but deferred: insrc_workflow_approve takes an optional defer reason, the approval records it, and the bugfix chain does not start until a confirmed insrc_workflow_resume call returns the chain's next step; deferred ISSUEs stay in the pending list so they are not forgotten. The insrc_workflow_step description stops naming CLI commands that no longer exist. Defer and resume go beyond the DEF's six s1 criteria; they were added at the user's direction on 2026-12-22 and are recorded through a proposed HLD amendment to sc2.
+Adds one human-gated MCP tool, insrc_workflow_end, that ends an open record as withdrawn (with a reason) or superseded (naming its replacement) through the existing withdraw and supersede lifecycle operations, bound to the head digest insrc_present now returns for every presented record. It also lets an ISSUE be approved but deferred: insrc_workflow_approve takes an optional defer reason, the approval records it, and the bugfix chain does not start until a confirmed insrc_workflow_resume call returns the chain's next step; deferred ISSUEs stay in the pending list so they are not forgotten. The insrc_workflow_step description stops naming CLI commands that no longer exist. Defer and resume go beyond the DEF's six s1 criteria; they were added at the user's direction on 2026-12-22 and are recorded on sc2 through the approved amendment AMD-e1bfe4a4e63b6e95-1.
 
 ## Contents
 
@@ -263,7 +263,7 @@ No schema change. A withdrawn or superseded head keeps description, payload and 
 | Contract | Role | How |
 | :--- | :--- | :--- |
 | `sc1` | implements | Defines the binding as { artifactPath, expectedHeadHash } with the digest coming from insrc_present's headDigests (new, covering pending and deferred entries) or correctionDigests (existing), enforced by the store under the record's lock via LifecycleService.apply. Used by insrc_workflow_end and insrc_workflow_resume; s2 and s3 consume it unchanged. |
-| `sc2` | implements | insrc_workflow_end / workflow.end / handleWorkflowEnd implement EndRecordRequest, EndRecordResult and EndRecordRefusal, adding invalid-request. The proposed sharedContract.methodAdd adds resumeDeferred (insrc_workflow_resume / workflow.resumeDeferred) to sc2. |
+| `sc2` | implements | insrc_workflow_end / workflow.end / handleWorkflowEnd implement EndRecordRequest, EndRecordResult and EndRecordRefusal, adding invalid-request. insrc_workflow_resume / workflow.resumeDeferred and the defer option on insrc_workflow_approve implement the resumeDeferred method added to sc2 by the approved AMD-e1bfe4a4e63b6e95-1. |
 
 ## 6. Error paths
 
@@ -401,7 +401,7 @@ Approving with a defer reason moves the ISSUE to a new non-terminal status 'defe
 
 Add 'deferred' to NON_TERMINAL in src/workflow/artifact-core/lifecycle.ts with transitions approve-deferred (draft -> deferred) and resume (deferred -> approved). insrc_workflow_approve's defer reason selects the deferred transition; the follow-on seam does nothing for a deferred record because it is not approved. Resume goes through insrc_workflow_end with an op 'resume', bound by sc1. Ending tool as in a1.
 
-**Rejected because:** Works but contradicts the HLD's no-new-status decision and widens sc2 with a non-ending op (ac4 and sc2 partial).
+**Rejected because:** Works but contradicts the HLD's no-new-status decision and departs from the amended sc2 shape (ac4 and sc2 partial).
 
 ### 9.3 a3: Meta-only deferral flag
 
@@ -409,14 +409,14 @@ The approve handler writes meta.deferral beside the approval without touching th
 
 Approval is unchanged; when a defer reason is given, the daemon handler writes meta.deferral {reason, by, at} with a meta-only write (as gates.ts does for rangeBase) and the follow-on seam reads it to skip. Resume clears the field and runs the advance. Ending tool as in a1.
 
-**Rejected because:** Smallest, but the deferral and resumption are not in history (against k4/k5's audit intent) and sc1 binding is weakened (sc1 partial).
+**Rejected because:** Smallest, but the deferral and resumption are not in history (against k4/k5's audit intent), sc1 binding is weakened and it departs from the amended sc2 (sc1, sc2 partial).
 
 ## 10. References
 
 - **[[c1]]** `analyze-bundle` `src/daemon/workflow-correct.ts` — "insrc_workflow_correct is the template: MCP registration and dispatch in src/mcp/server.ts, unaryRpc('workflow.correct') in src/mcp/daemon-stream.ts, handler src/daemon/workflow-correct.ts ... audit r"
 - **[[c2]]** `analyze-bundle` `src/workflow/bugfix/mount.ts:102` — "approveFollowOn ... runs advanceApprovedBugfixes (src/workflow/bugfix/mount.ts:102) before the approve pipeline; for an approved ISSUE it calls advanceBugfixAfterIssue ... returns nextAfterIssue(stamp"
-- **[[c3]]** `analyze-bundle` `src/mcp/server.ts:1350-1426` — "handleInsrcPresent reads workflow.pending and returns digests only through the correction fallback (workflow.correctionPresentable)"
-- **[[c4]]** `analyze-bundle` `src/workflow/artifact-core/lifecycle-service.ts:184-212` — "LifecycleService.apply records the withdraw reason in the change-log outcome and forwards expectedHeadHash to the store only for 'correct'"
-- **[[c5]]** `analyze-bundle` `src/workflow/artifact-core/lifecycle.ts:248-249` — "approveWorkflowTarget applies lifecycle 'approve' with detail {override:{reason}} ... stored as lifecycle.approval.override"
-- **[[c6]]** `doc` `docs/standalone/restore-readable-er-attribute-text-dark-E202612227b2ae9c9/DEFERRAL.md` — "The user explicitly directed: 'approve the issue but don't fix it right now' ... Automatic bugfix routing on approval is not implementation authorization"
-- **[[c7]]** `stakeholder` `chat 2026-12-22` — "yes, update v2 and add defer to s1"
+- **[[c3]]** `analyze-bundle` `src/mcp/server.ts:1350-1426` — "handleInsrcPresent (src/mcp/server.ts:1350-1426) reads workflow.pending and returns digests only through the correction fallback (workflow.correctionPresentable)"
+- **[[c4]]** `analyze-bundle` `src/workflow/artifact-core/lifecycle-service.ts` — "LifecycleService.apply ... records the withdraw reason in the change-log outcome and forwards expectedHeadHash to the store only for 'correct'"
+- **[[c5]]** `analyze-bundle` `src/workflow/gates.ts:779` — "approveWorkflowTarget applies lifecycle 'approve' with detail {override:{reason}} when overrideReview is given (src/workflow/gates.ts:779); lifecycle.ts:248-249 stores it as lifecycle.approval.overrid"
+- **[[c6]]** `doc` `docs/standalone/restore-readable-er-attribute-text-dark-E202612227b2ae9c9/DEFERRAL.md`
+- **[[c7]]** `doc` `.insrc/artifacts/AMD-e1bfe4a4e63b6e95-1.json` — "sharedContract.methodAdd on sc2: resumeDeferred"

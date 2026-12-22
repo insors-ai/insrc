@@ -158,7 +158,7 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   let receipt;
   const closes = join(evidenceRoot, 'exact-child-results.jsonl');
   const rawDisposals = join(coordinator, 'child-disposals.jsonl');
-  let disposableWorkspace;
+  let disposableWorkspace, ownerEvidence: Awaited<ReturnType<typeof describeQualificationEvidence>>[] = [];
   if (kind === 'candidate') {
     disposableWorkspace = await captureQualificationWorkspace(workspace);
     const generatedRuntime = join(workspace, 'runtime');
@@ -192,7 +192,7 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
         ...(!incompleteProbe && { log: join(evidenceRoot, 'native-control.inspect.log'), code: 0, signal: null }) }],
       ['disposals', 'child-disposals.jsonl', { ...child, state: 'closed' }],
     ] as const;
-    const journals = {}, snapshots = [];
+    const journals: Record<string, Awaited<ReturnType<typeof describeQualificationEvidence>>> = {}, snapshots = [];
     for (const [role, name, entry] of journalEntries) {
       const raw = JSON.stringify(entry) + '\n';
       await writeFile(join(coordinator, name), raw);
@@ -213,6 +213,8 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
       scenario: admission.scenario, owner, confirmedClosed: true, closureMode: 'owned-groups',
       cancellationErrors: [], evidenceErrors: [], journals,
     }));
+    const ownerClosure = await describeQualificationEvidence(evidenceRoot, closureName);
+    ownerEvidence = [ownerClosure, ...Object.values(journals)];
     const consumed = incompleteConsumption ? {} : Object.fromEntries(
       (['runtimeArchive', 'runtimeExecutable', 'nativeBinding'] as const).map(role => {
         const { bytes, sha256 } = artifacts[role];
@@ -222,14 +224,14 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
       ...admission, schemaVersion: 1, kind: 'installer-exact-candidate-phase',
       runtime, finishedAt: '2026-12-22T05:02:00.000Z',
       outcome: 'passed', cleanup: 'confirmed', hostSentinel, consumed, transition: null, evidence,
-      ownerClosure: await describeQualificationEvidence(evidenceRoot, closureName),
+      ownerClosure,
     }));
     receipt = await describeQualificationEvidence(evidenceRoot, 'exact-receipt.json');
     evidence.push(receipt);
   }
   const report = { scope: kind === 'candidate' ? 'guest-exact-candidate' : 'guest-fixture', runId, resultCode: 0, cleanup,
     ...(kind === 'candidate' && { disposableWorkspace, retainedCycle: cycleStart }),
-    hostSentinel, evidence: unboundLog ? evidence.filter(item => item.path !== 'native-control.inspect.log') : evidence };
+    hostSentinel, evidence: [...(unboundLog ? evidence.filter(item => item.path !== 'native-control.inspect.log') : evidence), ...ownerEvidence] };
   await writeFile(join(evidenceRoot, 'phase.json'), JSON.stringify(report));
   const outcomePath = join(journal, 'native.outcome.json');
   const outcome = { ...cycleStart, status: 'passed', closure: 'confirmed', reportScope: report.scope,

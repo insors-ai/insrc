@@ -271,12 +271,12 @@ async function verifyOllamaRetirement(row, cycle, workspace, receipt, phaseSha25
   let recorded;
   const reference = await describeQualificationEvidence(row.spec.evidenceRoot, inventory.path, {
     singleLink: true,
-    inspect: { read(bytes) { recorded = Object.keys(JSON.parse(bytes).entries); } },
+    inspect: { read(bytes) { recorded = JSON.parse(bytes).entries; } },
   });
   if (!isDeepStrictEqual(reference, inventory)) throw new Error('Qualification workspace inventory changed before checking Ollama closure');
   const relativeRoot = relative(workspace.path, root);
   const attemptsPath = relativeRoot + '/.attempts';
-  for (const path of recorded) {
+  for (const path of Object.keys(recorded)) {
     if (path !== relativeRoot && path !== attemptsPath && !path.startsWith(attemptsPath + '/')) continue;
     const expected = join(workspace.path, path);
     const entry = await lstat(expected).catch(error => { if (error.code !== 'ENOENT') throw error; });
@@ -289,7 +289,7 @@ async function verifyOllamaRetirement(row, cycle, workspace, receipt, phaseSha25
   let overlay;
   if (info) {
     if (!info.isDirectory() || await realpath(root) !== root) throw new Error('Aliased qualification Ollama state');
-    facts.push(...await inspectOllamaExits(location()));
+    facts.push(...await inspectOllamaExits(location(), workspace.path, recorded));
     // Log writes and terminal facts can finish after the phase snapshot.
     // Refresh only paths derived from an independently verified service admission.
     const updates = new Map(facts.flatMap(fact => [...fact.updates].map(([path, identity]) => [relative(workspace.path, path), identity])));
@@ -362,7 +362,7 @@ async function verifyOllamaAttemptProof(location, { preparation, service }) {
   await verifyQualificationOllamaFacts(service.admission, service.facts);
 }
 
-async function inspectOllamaExits(location) {
+async function inspectOllamaExits(location, workspacePath, recorded) {
   const { closedOllamaAttempts } = await import('../out/installer/ollama-prepare.js');
   const { checkDependencyParents, closurePath, dependencyLockIdentity, dependencyPath, readDependencyRecord, DEPENDENCY_RECORD_LIMIT } =
     await import('../out/installer/ollama-records.js');
@@ -442,15 +442,19 @@ async function inspectOllamaExits(location) {
     const lock = await lstat(service.lock).catch(error => { if (error.code !== 'ENOENT') throw error; });
     proof.service = { frame, admission, facts: serviceFacts, ...(lock && { workerLock: verifyUnlocked(service.lock) }) };
     await verifyOllamaAttemptProof(location, proof);
-    // The worker opens its log before recording launch. Only that worker
-    // record proves it reached log creation.
+    // Refresh growth on the inventoried worker log inode. The launch record
+    // alone cannot attribute a new file at the old pathname to that worker.
     if (serviceFacts.launch) {
       const log = join(dependencyPath(location, frame.policy.logsRelativePath), 'ollama-' + admission.nonce + '.log');
       for (const path of [log, log + '.1']) {
         const info = await lstat(path, { bigint: true }).catch(error => { if (error.code !== 'ENOENT') throw error; });
         if (info) {
           checkDependencyParents(location, path);
-          proof.updates.set(path, qualificationOllamaFileIdentity(info));
+          const identity = qualificationOllamaFileIdentity(info);
+          const original = recorded[relative(workspacePath, path)]?.[0];
+          if (original?.slice(0, 3).every((value, index) => Number.isSafeInteger(value) && String(value) === identity[index])) {
+            proof.updates.set(path, identity);
+          }
         }
       }
     }

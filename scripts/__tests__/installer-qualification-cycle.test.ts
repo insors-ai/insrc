@@ -89,7 +89,8 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean; unclosedTransport?: boolean; legacy?: boolean;
     laterCandidateArtifact?: 'artifact' | 'metadata'; launchFailure?: 'failed' | 'unavailable' | 'inconsistent';
     uncertainOllama?: boolean | 'orphan-lock'; reportScope?: string; ollamaDirectory?: boolean; closedPreparation?: boolean;
-    installUpgrade?: boolean; direct?: boolean; ollamaService?: 'worker-closed' | 'worker-lock-missing' | 'manager-not-started' } = {}) {
+    installUpgrade?: boolean; direct?: boolean;
+    ollamaService?: 'worker-closed' | 'worker-lock-missing' | 'manager-not-started' | 'worker-logged' } = {}) {
   const { root, cycle: defaultCycle, target, phases } = await fixture(t);
   const status = launchFailure === 'inconsistent' ? 'failed' : launchFailure ?? 'passed';
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
@@ -232,7 +233,13 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
           await mkdir(join(home, policy.logsRelativePath), { mode: 0o700 });
           const suffix = ollamaService === 'manager-not-started' ? '.service-result.json' : '.service-exit.json';
           journals[suffix] = serviceFact(service, 'not-started');
-          if (ollamaService === 'worker-closed') await writeFile(join(directories.at(-1)!, nonce + '.service.lock'), '', { mode: 0o600 });
+          if (ollamaService === 'worker-closed' || ollamaService === 'worker-logged') {
+            await writeFile(join(directories.at(-1)!, nonce + '.service.lock'), '', { mode: 0o600 });
+          }
+          if (ollamaService === 'worker-logged') {
+            journals['.service-launch.json'] = serviceFact(service, 'launch-admitted');
+            await writeFile(join(home, policy.logsRelativePath, 'ollama-' + service.nonce + '.log'), 'phase log', { mode: 0o600 });
+          }
         }
         const binding = { schemaVersion: 1, identitySha256: digest(canonicalJson(identity)) };
         journals['.closed.json'] = { ...binding, closed: true,
@@ -401,6 +408,25 @@ test('interrupted retirement preserves a staged file edited with its original si
   await utimes(staged, timestamp, timestamp);
   await assert.rejects(retireQualificationWorkspace(workspace, { evidenceRoot: root, inventory }), /staging entry changed after its move/);
   assert.equal(await readFile(staged, 'utf8'), 'modified');
+});
+
+test('interrupted retirement preserves a changed hard link after its sibling was removed', native, async t => {
+  const { root } = await fixture(t);
+  const directory = join(root, 'workspace');
+  await mkdir(directory, { mode: 0o700 });
+  const path = join(directory, 'generated');
+  const sibling = join(directory, 'hard-link');
+  const timestamp = 1766381000;
+  await writeFile(path, 'original');
+  await utimes(path, timestamp, timestamp);
+  await link(path, sibling);
+  const workspace = await captureQualificationWorkspace(directory);
+  const inventory = await snapshotQualificationWorkspace(workspace, root);
+  await rm(sibling);
+  await writeFile(path, 'modified');
+  await utimes(path, timestamp, timestamp);
+  await assert.rejects(retireQualificationWorkspace(workspace, { evidenceRoot: root, inventory }), /hard link contents changed/);
+  assert.equal(await readFile(path, 'utf8'), 'modified');
 });
 
 test('retirement refuses same-user files added or replaced after the recorded phase closure', native, async t => {
@@ -600,6 +626,21 @@ test('retirement preserves a late service log when the Ollama supervisor never s
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /Unrecorded or changed entry/);
   assert.equal(await readFile(path, 'utf8'), 'unbound log');
   assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+});
+
+test('retirement refreshes only the original Ollama log after a worker launch', native, async t => {
+  const log = join('home/deps/ollama/logs/server', 'ollama-' + 'b'.repeat(64) + '.log');
+  const modified = await completedWorkspace(t, { ollamaService: 'worker-logged' });
+  await writeFile(join(modified.workspace, log), 'phase log with final output');
+  await runRetainedQualificationPhase(modified.config, 'native');
+  await assertWorkspaceRetired(modified.workspace);
+
+  const replaced = await completedWorkspace(t, { ollamaService: 'worker-logged' });
+  const path = join(replaced.workspace, log);
+  await rename(path, join(replaced.root, 'archived-log'));
+  await writeFile(path, 'different file', { mode: 0o600 });
+  await assert.rejects(runRetainedQualificationPhase(replaced.config, 'native'), /Unrecorded or changed entry/);
+  assert.equal(await readFile(path, 'utf8'), 'different file');
 });
 
 test('a passed upgrade cannot retire with a contradictory never-opened broker', native, async t => {

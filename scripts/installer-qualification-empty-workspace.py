@@ -71,7 +71,21 @@ def owned_entry(fd, name, device, owner):
     return entry
 
 
-def verify_entry(entry, recorded, path, moved=False):
+def hardlink_content(fd, name, entry):
+    with os.fdopen(os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd), "rb") as source:
+        before = os.fstat(source.fileno())
+        if not stat.S_ISREG(before.st_mode) or identity(before) != identity(entry) or leaf_metadata(before) != leaf_metadata(entry):
+            raise RuntimeError("Qualification hard link changed during verification: " + name)
+        digest = hashlib.sha256()
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            owner_alive()
+            digest.update(block)
+        if leaf_metadata(os.fstat(source.fileno())) != leaf_metadata(before):
+            raise RuntimeError("Qualification hard link changed during verification: " + name)
+        return digest.hexdigest()
+
+
+def verify_entry(entry, recorded, path, moved=False, fd=None, name=None):
     key = identity(entry)
     if not recorded or recorded[0] != key:
         raise RuntimeError("Unrecorded or changed entry in qualification workspace: " + path)
@@ -79,9 +93,11 @@ def verify_entry(entry, recorded, path, moved=False):
         metadata = leaf_metadata(entry)
         original = recorded[1]
         # Rename affects ctime, and removing a recorded hard link can affect its siblings.
-        if original != metadata and (original[:3] != metadata[:3] or metadata[4] > original[4]
-                                     or (not moved and metadata[4] == original[4])):
-            raise RuntimeError("Unrecorded or changed entry in qualification workspace: " + path)
+        if original != metadata:
+            if original[:3] != metadata[:3] or metadata[4] > original[4] or (not moved and metadata[4] == original[4]):
+                raise RuntimeError("Unrecorded or changed entry in qualification workspace: " + path)
+            if original[4] > 1 and (len(recorded) < 3 or hardlink_content(fd, name, entry) != recorded[2]):
+                raise RuntimeError("Qualification hard link contents changed: " + path)
 
 
 def workspace_names(fd):
@@ -96,7 +112,7 @@ def remove_staged(stage, name, device, owner, path, record, source=None, guard=l
     owner_alive()
     try:
         entry = owned_entry(stage, name, device, owner)
-        verify_entry(entry, record, path, moved=True)
+        verify_entry(entry, record, path, moved=True, fd=stage, name=name)
     except RuntimeError:
         if source is not None:
             source_fd, source_name = source
@@ -128,10 +144,12 @@ def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None
         directory = stat.S_ISDIR(entry.st_mode)
         record = [identity(entry), [] if directory else leaf_metadata(entry)]
         if inventory is None:
+            if stat.S_ISREG(entry.st_mode) and entry.st_nlink > 1:
+                record.append(hardlink_content(fd, name, entry))
             yield path, record
         else:
             record = inventory.get(path)
-            verify_entry(entry, record, path, moved=tuple(identity(entry)) in moved_inodes)
+            verify_entry(entry, record, path, moved=tuple(identity(entry)) in moved_inodes, fd=fd, name=name)
         if directory:
             child = os.open(name, DIRECTORY_FLAGS, dir_fd=fd)
             try:
@@ -235,7 +253,7 @@ def empty(fd, device, owner, snapshot, check_only=False, guard=lambda: None):
                 if path is None:
                     raise RuntimeError("Unrecorded qualification staging entry: " + name)
                 entry = owned_entry(stage, name, device, owner)
-                verify_entry(entry, inventory[path], path, moved=True)
+                verify_entry(entry, inventory[path], path, moved=True, fd=stage, name=name)
                 if entry.st_ctime_ns > staged_at:
                     raise RuntimeError("Qualification staging entry changed after its move: " + path)
                 moved_inodes.add(tuple(identity(entry)))

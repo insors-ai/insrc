@@ -73,10 +73,10 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
 
 async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false,
   sharedScratch = false, nested = false, mismatchedEnvironment = false, nextCandidate = false, nativeEvidence = true,
-  incompleteConsumption = false, incompleteProbe = false }:
+  incompleteConsumption = false, incompleteProbe = false, unboundLog = false }:
   { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean | 'symlink' | 'chained';
     nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean; nativeEvidence?: boolean;
-    incompleteConsumption?: boolean; incompleteProbe?: boolean } = {}) {
+    incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
   const phaseRoot = nested ? join(root, 'nested') : root;
@@ -229,7 +229,7 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   }
   const report = { scope: kind === 'candidate' ? 'guest-exact-candidate' : 'guest-fixture', runId, resultCode: 0, cleanup,
     ...(kind === 'candidate' && { disposableWorkspace, retainedCycle: cycleStart }),
-    hostSentinel, evidence };
+    hostSentinel, evidence: unboundLog ? evidence.filter(item => item.path !== 'native-control.inspect.log') : evidence };
   await writeFile(join(evidenceRoot, 'phase.json'), JSON.stringify(report));
   const outcomePath = join(journal, 'native.outcome.json');
   const outcome = { ...cycleStart, status: 'passed', closure: 'confirmed', reportScope: report.scope,
@@ -436,6 +436,7 @@ test('a passed native control receipt needs its raw probe, matching child exit a
     [{ nativeEvidence: false }, /Missing exact native control probe output/],
     [{ incompleteProbe: true }, /no successful retained child result/],
     [{ incompleteConsumption: true }, /missing or unregistered artifact consumption/],
+    [{ unboundLog: true }, /evidence is missing from the phase report/],
   ] as const) {
     const fx = await completedWorkspace(t, options);
     await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), reason);

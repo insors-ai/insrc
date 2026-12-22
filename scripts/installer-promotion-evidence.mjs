@@ -5,9 +5,9 @@ import { BUNDLE_LIMITS } from '../out/installer/release-descriptor.js';
 import { installationCoverage, qualificationScenario } from '../src/installer/qualification-scenarios.mjs';
 import { parseTapRun, resultOfTitle } from '../out/daemon/steps/build-step/tap-results.js';
 import { parseInstaller, parseManagerRequest } from '../out/installer/schemas.js';
-import { verifyShutdownExitEvidence } from '../out/installer/lifetime-receipts.js';
 import { describeQualificationEvidence, verifyPhaseClosure } from './installer-qualification-evidence.mjs';
 import { verifyExactCandidatePhase } from './installer-qualification-candidate.mjs';
+import { verifyRetainedShutdownExit } from './installer-qualification-terminal.mjs';
 
 const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 const phasesDir = '.insrc/tmp/test-harness/runs';
@@ -41,7 +41,7 @@ async function verifyRetainedDaemonExit(root, receipt, releaseId, operationId, i
   if (!receipt.evidence.some(item => isDeepStrictEqual(item, reference))) throw new Error('Invalid retained daemon exit receipt: ' + operationId);
   const request = { operationId, mode: 'graceful', expectedInstanceId: observation.daemon.instanceId,
     completionEndpoint: observation.daemon.endpoint.address };
-  try { verifyShutdownExitEvidence(value, request); }
+  try { verifyRetainedShutdownExit(value, request); }
   catch (cause) { throw new Error('Retained exit receipt does not confirm exact daemon closure: ' + operationId, { cause }); }
 }
 

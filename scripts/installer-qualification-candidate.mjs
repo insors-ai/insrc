@@ -412,6 +412,12 @@ export async function verifyExactCandidateRetirement(root, receiptReference, exp
     || (receipt.outcome === 'passed') !== (phase.resultCode === 0)) {
     throw new Error('Exact retirement receipt does not match the admitted phase and positive closure');
   }
+  const retained = new Map(phase.evidence.map(reference => [reference.path, reference]));
+  for (const reference of [...receipt.evidence, receipt.ownerClosure]) {
+    if (!isDeepStrictEqual(retained.get(reference.path), reference)) {
+      throw new Error('Exact retirement evidence is missing from the phase report: ' + reference.path);
+    }
+  }
   if (receipt.outcome === 'passed') verifyExactConsumption(receipt, inventory);
   await verifyOwnerClosure(root, receipt, {
     allowFailedWork: receipt.outcome !== 'passed', coordinator: { workspace, snapshots, evidence: phase.evidence },

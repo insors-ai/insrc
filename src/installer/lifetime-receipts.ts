@@ -37,14 +37,6 @@ function receiptSeal(value: unknown, stat: { dev: bigint; ino: bigint }, nonce: 
     .update(JSON.stringify([stat.dev.toString(), stat.ino.toString(), value])).digest();
 }
 
-function verifiedPayload(input: unknown, identity: { dev: bigint; ino: bigint }, nonce: string): unknown {
-  const frame = input as Record<string, unknown>;
-  if (!frame || Object.keys(frame).length !== 3 || frame['schemaVersion'] !== 1 || !Object.hasOwn(frame, 'receipt')
-    || typeof frame['seal'] !== 'string' || !/^[a-f0-9]{64}$/.test(frame['seal'])
-    || !timingSafeEqual(receiptSeal(frame['receipt'], identity, nonce), Buffer.from(frame['seal'], 'hex'))) throw uncertain();
-  return frame['receipt'];
-}
-
 function publish(location: InstallationLocation, path: string, value: object, nonce: string,
   point?: (point: ReceiptPublicationPoint) => void): void {
   const base = rootFor(location, path, true);
@@ -68,7 +60,7 @@ function publish(location: InstallationLocation, path: string, value: object, no
   point?.('directory-flushed');
 }
 
-function read(location: InstallationLocation, path: string, nonce: string, settle = true) {
+function read(location: InstallationLocation, path: string, nonce: string, settle = true): unknown {
   try {
     const base = rootFor(location, path, false);
     const before = lstatSync(path, { bigint: true });
@@ -85,12 +77,14 @@ function read(location: InstallationLocation, path: string, nonce: string, settl
       if (BigInt(n) !== before.size || after.dev !== before.dev || after.ino !== before.ino
         || after.size !== before.size || after.mode !== before.mode || after.nlink !== 1n
         || after.ctimeNs !== before.ctimeNs || after.mtimeNs !== before.mtimeNs) throw uncertain();
-      const frame: unknown = JSON.parse(bytes.subarray(0, n).toString('utf8'));
-      const receipt = verifiedPayload(frame, opened, nonce);
+      const frame = JSON.parse(bytes.subarray(0, n).toString('utf8')) as Record<string, unknown>;
+      if (!frame || Object.keys(frame).length !== 3 || frame['schemaVersion'] !== 1 || !Object.hasOwn(frame, 'receipt')
+        || typeof frame['seal'] !== 'string' || !/^[a-f0-9]{64}$/.test(frame['seal'])
+        || !timingSafeEqual(receiptSeal(frame['receipt'], opened, nonce), Buffer.from(frame['seal'], 'hex'))) throw uncertain();
       // Recovery can finish directory durability if the exact private,
       // single-link, file-flushed receipt survived a publication interruption.
       if (settle) flushParents(dirname(path), base);
-      return { receipt, frame, identity: { device: opened.dev.toString(), inode: opened.ino.toString(), completionNonce: nonce } };
+      return frame['receipt'];
     } finally { closeOwnedDescriptor(fd); }
   } catch (cause) { throw new InstallerError('lifetime-receipt-uncertain', 'Exact durable child exit evidence is unavailable', { cause }); }
 }
@@ -107,7 +101,7 @@ export function publishMigrationExit(location: InstallationLocation, input: Laun
 }
 
 export function readMigrationExit(location: InstallationLocation, expected: MigrationExitReceiptIdentity): MigrationExitReceipt {
-  return parseMigrationExitReceipt(read(location, migrationReceiptPath(location, expected), expected.completionNonce).receipt, expected);
+  return parseMigrationExitReceipt(read(location, migrationReceiptPath(location, expected), expected.completionNonce), expected);
 }
 
 function shutdownPath(location: InstallationLocation, request: ShutdownRequest): string {
@@ -121,22 +115,5 @@ export function publishShutdownExit(location: InstallationLocation, request: Shu
 }
 
 export function readShutdownExit(location: InstallationLocation, request: ShutdownRequest, options: { readOnly?: boolean } = {}): ShutdownCompletion {
-  return parseShutdownCompletion(read(location, shutdownPath(location, request), request.completionNonce, !options.readOnly).receipt, request);
-}
-
-/** Capture the verified frame from its original descriptor for qualification evidence. */
-export function captureShutdownExitEvidence(location: InstallationLocation, request: ShutdownRequest) {
-  const { receipt, frame, identity } = read(location, shutdownPath(location, request), request.completionNonce, false);
-  parseShutdownCompletion(receipt, request);
-  return { frame, identity };
-}
-
-/** Verify the archived frame against the original captured filesystem identity. */
-export function verifyShutdownExitEvidence(input: unknown, expected: Omit<ShutdownRequest, 'completionNonce'>): ShutdownCompletion {
-  const value = input as { frame?: unknown; identity?: { device?: string; inode?: string; completionNonce?: string } };
-  const { device, inode, completionNonce } = value?.identity ?? {};
-  if (typeof device !== 'string' || !/^\d+$/.test(device) || typeof inode !== 'string' || !/^\d+$/.test(inode)
-    || typeof completionNonce !== 'string' || !/^[a-f0-9]{64}$/.test(completionNonce)) throw uncertain();
-  const receipt = verifiedPayload(value.frame, { dev: BigInt(device), ino: BigInt(inode) }, completionNonce);
-  return parseShutdownCompletion(receipt, { ...expected, completionNonce });
+  return parseShutdownCompletion(read(location, shutdownPath(location, request), request.completionNonce, !options.readOnly), request);
 }

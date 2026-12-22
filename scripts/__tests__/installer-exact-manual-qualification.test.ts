@@ -8,16 +8,39 @@ import { test } from 'node:test';
 import { canonicalJson, digest } from '../../src/installer/release-descriptor.js';
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../../src/installer/runtime-policy.js';
 import { qualificationDeliveryFor, qualificationDeliveryHint, qualificationDeliverySocket } from '../../src/installer/qualification-delivery.js';
+import { publishShutdownExit } from '../../src/installer/lifetime-receipts.js';
+import type { ShutdownRequest } from '../../src/installer/peer-contracts.js';
+import { managerFixture } from '../../src/installer/__tests__/_manager-fixture.js';
 import type { QualificationDeliveryScope } from '../../src/installer/qualification-delivery.js';
 import { openInstallerPrivateDelivery, qualificationDeliveryLifetime } from '../installer-private-delivery.mjs';
 import { assessExactManualObservation, finalizeExactQualificationPhase } from '../run-exact-installer-qualification.mjs';
 import { createCandidateInventory, verifyExactCandidatePhase } from '../installer-qualification-candidate.mjs';
 import { snapshotQualificationHost } from '../installer-qualification-preflight.mjs';
-import { executeQualificationTerminal } from '../installer-qualification-terminal.mjs';
+import { executeQualificationTerminal, retainExactExit, verifyRetainedShutdownExit } from '../installer-qualification-terminal.mjs';
 import { assertPrivateQualificationTiming } from './fixtures/private-qualification-timing.js';
 import { createPrivateQualificationScratch } from './fixtures/private-qualification-scratch.js';
 import { createRun, recoverRun } from '../test-harness/context.mjs';
 import { actorsClosed, processScope, registerChild, withRun } from '../test-harness/process.mjs';
+
+test('qualification retains the verified original shutdown frame after runtime cleanup', async t => {
+  const f = await managerFixture();
+  t.after(() => f.cleanup());
+  const evidenceRoot = await mkdtemp(join(await realpath('/tmp'), 'iq-exit-evidence-'));
+  t.after(() => rm(evidenceRoot, { recursive: true, force: true }));
+  const request: ShutdownRequest = { operationId: 'stop', mode: 'graceful', expectedInstanceId: 'daemon-instance',
+    completionNonce: 'c'.repeat(64), completionEndpoint: f.location.daemonEndpoint.address };
+  const completion = { operationId: request.operationId, instanceId: request.expectedInstanceId,
+    completionNonce: request.completionNonce, resourceOwnershipReleased: true } as const;
+  publishShutdownExit(f.location, request, completion);
+  const path = join(f.home, 'install', 'shutdown-receipts', request.operationId, request.completionNonce + '.json');
+  const reference = await retainExactExit(f.location, request.operationId, request.expectedInstanceId, evidenceRoot);
+  const evidence = JSON.parse(await readFile(join(evidenceRoot, reference.path), 'utf8'));
+  assert.deepEqual(evidence.frame, JSON.parse(await readFile(path, 'utf8')));
+  await rm(path);
+  assert.deepEqual(verifyRetainedShutdownExit(evidence, request), completion);
+  evidence.identity.inode = '0';
+  assert.throws(() => verifyRetainedShutdownExit(evidence, request), /seal did not verify/);
+});
 
 test('manual qualification carries coordinator input into a native terminal and closes its owned group', {
   skip: !['darwin', 'linux'].includes(process.platform),

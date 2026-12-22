@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { copyFile, lstat, open, readFile, readdir, realpath, statfs, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -6,12 +7,14 @@ import { parseInstaller, parseManagerRequest, parseReleaseManifest } from '../ou
 import { parseDevReleaseReceipt } from '../out/installer/dev.js';
 import { parseQualificationReleaseContent, parseReleaseDescriptor } from '../out/installer/release-descriptor.js';
 import { managerInspectionFlag } from '../out/installer/manager-observation.js';
-import { captureShutdownExitEvidence } from '../out/installer/lifetime-receipts.js';
+import { readShutdownExit } from '../out/installer/lifetime-receipts.js';
+import { parseShutdownCompletion } from '../out/installer/lifecycle-evidence.js';
+import { MAX_CONTROL_BYTES } from '../out/installer/contracts.js';
 import { ControllerStore, inspectController, readPrivateOperationData, resolveInstalledReleaseDirectory } from '../out/installer/controller-store.js';
 import { readDevCutover, readDevPlacement } from '../out/installer/dev-cutover.js';
 import { devWorkerPaths, readVerifiedDevSourceResult } from '../out/installer/dev-worker.js';
 import { readBoundedFile } from '../out/installer/safe-zip.js';
-import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
+import { describeQualificationEvidence, sameQualificationFile } from './installer-qualification-evidence.mjs';
 
 const quote = value => "'" + value.replaceAll("'", "'\\''") + "'";
 function requireSuccess(result, role) {
@@ -196,13 +199,37 @@ export async function observeExactInstallation({ run, scope, location, mode, exp
   };
 }
 
+export function verifyRetainedShutdownExit({ frame, identity }, expected) {
+  const { device, inode, completionNonce } = identity ?? {};
+  if (!/^[0-9]+$/.test(device ?? '') || !/^[0-9]+$/.test(inode ?? '') || !/^[a-f0-9]{64}$/.test(completionNonce ?? '')
+    || frame?.schemaVersion !== 1 || Object.keys(frame).length !== 3 || !/^[a-f0-9]{64}$/.test(frame.seal ?? '')) {
+    throw new Error('Invalid retained shutdown frame');
+  }
+  const seal = createHmac('sha256', Buffer.from(completionNonce, 'hex'))
+    .update(JSON.stringify([device, inode, frame.receipt])).digest();
+  if (!timingSafeEqual(seal, Buffer.from(frame.seal, 'hex'))) throw new Error('Retained shutdown frame seal did not verify');
+  return parseShutdownCompletion(frame.receipt, { ...expected, completionNonce });
+}
+
 export async function retainExactExit(location, operationId, instanceId, evidenceRoot) {
   const directory = join(location.home, 'install', 'shutdown-receipts', operationId);
   const entries = await readdir(directory);
   if (entries.length !== 1 || !/^[a-f0-9]{64}\.json$/.test(entries[0])) throw new Error('Expected one durable shutdown receipt for the exact operation');
   const name = entries[0], completionNonce = name.slice(0, -5);
-  const verified = captureShutdownExitEvidence(location, { operationId, mode: 'graceful', expectedInstanceId: instanceId, completionNonce,
-    completionEndpoint: location.daemonEndpoint.address });
+  const filename = join(directory, name);
+  const original = await lstat(filename, { bigint: true });
+  const request = { operationId, mode: 'graceful', expectedInstanceId: instanceId, completionNonce,
+    completionEndpoint: location.daemonEndpoint.address };
+  readShutdownExit(location, request, { readOnly: true });
+  let frame, retainedIdentity;
+  await describeQualificationEvidence(location.home, relative(location.home, filename), {
+    singleLink: true,
+    inspect: { maximumBytes: MAX_CONTROL_BYTES, read(bytes) { frame = JSON.parse(bytes); } },
+    retainIdentity(identity) { retainedIdentity = identity; },
+  });
+  if (!sameQualificationFile(original, retainedIdentity)) throw new Error('Shutdown receipt changed before retention');
+  const verified = { frame, identity: { device: retainedIdentity.dev.toString(), inode: retainedIdentity.ino.toString(), completionNonce } };
+  verifyRetainedShutdownExit(verified, request);
   const copy = operationId + '.exit.json';
   await writeFile(join(evidenceRoot, copy), JSON.stringify(verified) + '\n', { flag: 'wx', mode: 0o600 });
   return describeQualificationEvidence(evidenceRoot, copy, { singleLink: true });

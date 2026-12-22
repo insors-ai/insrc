@@ -122,6 +122,8 @@ def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None
             destination = staging_name(path)
             stage_entry(fd, stage, name, destination)
             remove_staged(stage, destination, device, owner, path, record)
+    if stage is not None:
+        os.fsync(fd)
 
 
 def staging_snapshot(fd, device, owner):
@@ -160,6 +162,7 @@ def empty(fd, device, owner, snapshot, check_only=False):
             pass
         if workspace_names(fd) or os.listdir(stage):
             raise RuntimeError("Qualification workspace is not empty")
+        os.fsync(stage)
     finally:
         os.close(stage)
 

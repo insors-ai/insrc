@@ -340,8 +340,32 @@ async function inspectOllamaExits(installationId, home) {
   const { parseServiceDiagnostic, parseServiceFrame, serviceJson, servicePaths, SERVICE_FRAME_LIMIT } =
     await import('../out/installer/ollama-service-records.js');
   const { controlBinding } = await import('../out/installer/native.js');
+  function verifyUnlocked(file) {
+    const identity = dependencyLockIdentity(file);
+    const binding = controlBinding();
+    const held = binding.acquire(file);
+    try {
+      if (!isDeepStrictEqual(dependencyLockIdentity(file), identity)) throw new Error('Qualification Ollama lock changed');
+    } finally { binding.close(held); }
+  }
   const location = resolveInstallationLocation(installationId, { home });
   const attempts = await closedOllamaAttempts(location);
+  const attemptRoot = dependencyPath(location, 'deps/ollama/.attempts');
+  const expectedLocks = new Set(attempts.flatMap(attempt => {
+    const record = dependencyPath(location, attempt.identity.recordRelativePath);
+    return [record + '.lock', servicePaths(record).lock];
+  }));
+  const operations = await readdir(attemptRoot).catch(error => { if (error.code !== 'ENOENT') throw error; return []; });
+  for (const operation of operations) {
+    const directory = join(attemptRoot, operation);
+    for (const name of await readdir(directory)) {
+      if (name.endsWith('.lock')) {
+        const path = join(directory, name);
+        if (!expectedLocks.has(path)) throw new Error('Qualification Ollama lock has no matching attempt: ' + name);
+        verifyUnlocked(path);
+      }
+    }
+  }
   const facts = [];
   for (const attempt of attempts) {
     const record = dependencyPath(location, attempt.identity.recordRelativePath);
@@ -371,14 +395,8 @@ async function inspectOllamaExits(installationId, home) {
     }
     const state = await verifyQualificationOllamaFacts(admission, serviceFacts);
     const lock = await lstat(service.lock).catch(error => { if (error.code !== 'ENOENT') throw error; });
-    if (lock) {
-      const identity = dependencyLockIdentity(service.lock);
-      const binding = controlBinding();
-      const held = binding.acquire(service.lock);
-      try {
-        if (!isDeepStrictEqual(dependencyLockIdentity(service.lock), identity)) throw new Error('Qualification Ollama service lock changed');
-      } finally { binding.close(held); }
-    } else if (state === 'closed') throw new Error('Qualification Ollama service has no closed worker lock evidence');
+    if (lock) verifyUnlocked(service.lock);
+    else if (state === 'closed') throw new Error('Qualification Ollama service has no closed worker lock evidence');
     const updates = ['exit', 'result', 'logError', 'diagnostic'].filter(key => serviceFacts[key]).map(key => service[key]);
     const log = join(dependencyPath(location, frame.policy.logsRelativePath), 'ollama-' + admission.nonce + '.log');
     for (const path of [log, log + '.1']) {
@@ -559,6 +577,9 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
       const status = observed?.status === 'unavailable' ? 'unavailable' : failed || report.resultCode !== 0 ? 'failed' : 'passed';
       result = { status, closure: 'confirmed', phaseEvidence, reportScope: report.scope, ...(reason && { reason }) };
     } catch (error) {
+      // A retained exact start can be reconciled from the released report on
+      // retry. Publishing a terminal outcome here would hide that evidence.
+      if (exact) throw error;
       result = { status: 'failed', closure: 'uncertain', reason: [failed, error.message].filter(Boolean).join('. ') };
     }
   }

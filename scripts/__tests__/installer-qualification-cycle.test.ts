@@ -82,7 +82,7 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean; nativeEvidence?: boolean;
     incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean; unclosedTransport?: boolean; legacy?: boolean;
     laterCandidateArtifact?: 'artifact' | 'metadata'; launchFailure?: 'failed' | 'unavailable' | 'inconsistent';
-    uncertainOllama?: boolean; reportScope?: string; ollamaDirectory?: boolean; installUpgrade?: boolean } = {}) {
+    uncertainOllama?: boolean | 'orphan-lock'; reportScope?: string; ollamaDirectory?: boolean; installUpgrade?: boolean } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const status = launchFailure === 'inconsistent' ? 'failed' : launchFailure ?? 'passed';
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
@@ -190,9 +190,11 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     await symlink(candidateRoot, join(workspace, 'candidate-link'));
     if (ollamaDirectory) await mkdir(join(home, 'deps', 'ollama'), { recursive: true, mode: 0o700 });
     if (uncertainOllama) {
-      const attempt = join(home, 'deps', 'ollama', '.attempts', 'install');
-      await mkdir(attempt, { recursive: true, mode: 0o700 });
-      await writeFile(join(attempt, 'a'.repeat(32) + '.service.json'), '{}', { mode: 0o600 });
+      const directories = [home, join(home, 'deps'), join(home, 'deps/ollama'), join(home, 'deps/ollama/.attempts'),
+        join(home, 'deps/ollama/.attempts/install')];
+      for (const directory of directories) await mkdir(directory, { mode: 0o700 });
+      const suffix = uncertainOllama === 'orphan-lock' ? '.service.lock' : '.service.json';
+      await writeFile(join(directories.at(-1)!, 'a'.repeat(32) + suffix), '{}', { mode: 0o600 });
     }
     if (sharedScratch === true) await writeFile(join(laterScratch, 'shared-test-input'), 'used by a later phase');
     evidence.push(await snapshotQualificationWorkspace(disposableWorkspace, evidenceRoot));
@@ -368,6 +370,11 @@ test('later phases recover an interrupted outcome only with matching admission a
   await rm(fx.outcomePath);
   const startPath = join(fx.root, fx.config.cycle, fx.config.target, 'native.start.json');
   const start = JSON.parse(await readFile(startPath, 'utf8'));
+  const report = join(fx.evidenceRoot, 'phase.json');
+  await rename(report, report + '.saved');
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /no matching sentinel/);
+  await assert.rejects(stat(fx.outcomePath), { code: 'ENOENT' });
+  await rename(report + '.saved', report);
   await writeFile(startPath, JSON.stringify({ ...start, startedAt: '2026-12-22T04:59:00.000Z' }));
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /matching retained admission/);
   await writeFile(startPath, JSON.stringify(start));
@@ -470,6 +477,13 @@ test('retirement preserves phase files when detached Ollama closure cannot be pr
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), error =>
     error instanceof Error && error.cause instanceof Error
       && /^Recorded qualification Ollama evidence is missing or aliased: home\/deps\/ollama(?:\/|$)/.test(error.cause.message));
+  assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+});
+
+test('retirement refuses an Ollama lock that has no matching attempt record', native, async t => {
+  const fx = await completedWorkspace(t, { uncertainOllama: 'orphan-lock' });
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), error =>
+    error instanceof Error && error.cause instanceof Error && /lock has no matching attempt/.test(error.cause.message));
   assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
 });
 

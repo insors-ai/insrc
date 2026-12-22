@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1796568690674-blng54",
-    "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-06T14:59:10.026Z",
+    "runId": "wf-1797880208041-otkmcz",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-21T19:11:00.647Z",
     "epicCreatedAt": "2026-12-06T06:57:56.833Z",
     "attribution": {
       "outputs": [
@@ -15,7 +15,7 @@
         }
       ]
     },
-    "elapsedMs": 452613,
+    "elapsedMs": 47934,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "b96c401021db48d8",
@@ -25,11 +25,11 @@
     "lldEffectiveHash": "5a34b3c69ee48b00bd407cebca78a7ad3db2276125651e02e5eadcec8d785857",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
-        "number": 1,
-        "contentHash": "bd90972452c637d31062e57c90fd3270b6bad42e5e324e66256c79e492cca262",
-        "at": "2026-12-06T14:59:11.954Z",
+        "number": 2,
+        "contentHash": "3598550064236970d218bc6d84a14af0a538714ee9a90b6b91f3a3848cff942a",
+        "at": "2026-12-21T19:11:02.224Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -38,22 +38,22 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 1,
+        "revision": 2,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-06T16:48:01.761Z"
+        "at": "2026-12-21T19:11:55.843Z"
       }
     },
-    "revision": 1,
     "envelope": {
       "description": "",
       "references": [],
       "attachments": []
     },
-    "rangeBase": "b255b46b3c18b8c091c609661a90114b84b10172"
+    "revision": 2,
+    "rangeBase": "7d7c6a4e8683e969b1b4eabbcfd6c52b7f9f8a8d"
   },
   "body": {
     "summary": {
@@ -587,11 +587,11 @@
         ],
         "summary": "Build the exact S1 candidate with authenticated owned Node22.22.1/npm and pinned headers in a fresh WSL Linux-filesystem checkout, then execute the complete inventoried native fixture matrix against the same verified context. Retain partial S1 evidence and compatibility proof without claiming later full delivery.",
         "acceptanceChecks": [
-          "Match the t16 native profile and exact candidate source/tree/lock/archive/runtime/npm/native/helper/policy inventories; no existing installed x86 LanceDB build is accepted without verifying exact candidate resolution, bytes, linkage and proving operation.",
+          "Match the exact candidate source/tree/lock/archive/runtime/npm/native/helper/policy inventories on an authenticated and measured WSL profile. For sequence 27, accept Windows build 26300.10251 and the measured replacement WSL2 registration on the retained ext4 filesystem, as specified by approved LLD-26daea15e41531ca-s1. Preserve the original T16 profile as historical evidence. Verify resolved x86 LanceDB bytes, linkage and operation.",
           "Run every required native parser/storage/flock/helper/credential smoke with synthetic fixtures and isolated disposable Secret Service. Capture actual build inputs/logs, expected/observed outcomes and complete child/fixture/credential deletion evidence outside fixture storage.",
           "No required skip or unknown closure qualifies S1. Missing prerequisites/management access remains unavailable and blocks S1 completion; actual affected Linux/macOS evidence remains required under t15.",
-          "Publish only exact partial S1 evidence and measured assets/definitions; preserve product source/managed authority, historical T6 and T7 refusal. No S8 receipt, production activation or destructive cleanup; later final-candidate changes require affected reruns.",
-          "Maintain relevant structured S1 artifacts if implementation changes relationships, perform build validation and obtain separate human BUILD approval before completion."
+          "Publish exact partial S1 evidence and measured assets. Preserve product source, managed authority and historical T6/T7 refusal. S8 owns release qualification and activation. Qualification disposal is limited to the synthetic fixture. Separately authorized cleanup of closed VM caches is VM maintenance. Reuse existing verified receipts for sequence 27. A drive move alone requires no native reruns; later candidate changes require affected reruns.",
+          "Maintain relevant structured S1 artifacts when implementation changes relationships. Complete per-task technical build validation for all Story tasks, then present the cumulative BUILD for separate human approval. That approval is required for S1 completion."
         ],
         "tests": [
           {

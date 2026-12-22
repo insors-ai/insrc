@@ -1,0 +1,190 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 5,
+        "contentHash": "b2259e0275c6bbae76cc557a72e4618a8f4e52dbd31161b80bd29b5328d9f5bc",
+        "at": "2026-12-21T09:32:15.855Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 5,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T09:39:21.107Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-07c92447-be52-4e7c-97dd-47af78b70191",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-20T07:46:15.726Z",
+    "epicCreatedAt": "2026-12-20T07:02:22.580Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "7b5dedc8bfc78991",
+    "storyId": "s1",
+    "revision": 5,
+    "updatedAt": "2026-12-21T09:31:01.982Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "complete-wsl-native-qualification-within-signed"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      }
+    ],
+    "testRecord": {
+      "md": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/dec20-qualification-phase-timings.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/qualification-phase-timing.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/dec20-qualification-timing-raw.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-native-suite-entry.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "scripts/wsl-native-suite.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/dec20-qualification-attributed-raw.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/dec20-qualification-attributed-timings.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/qualification-performance-probe.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/qualification-performance-probe.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-qualification-projection.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/fixtures/wsl-qualification-trace.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/dec20-optimized-qualification-raw.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/dec20-optimized-qualification-timings.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/dec20-complete-case-execution-before-trust-expiry.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/dec20-complete-case-execution-raw.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/dec20-seq22-partial-export.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/dec21-complete-timed-matrix.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-21T09:31:01.982Z"
+      }
+    ],
+    "commit": "7ae50ffd3",
+    "summary": "The optimized candidate with the approved receipt fix passed all 70 native cases with zero skips under signed qualification sequence 25. Windows saved both verified exports and the final receipt with 9,607 ms remaining. Per-case closure, clean supervisor exit, and Linux fixture removal were verified."
+  },
+  "citations": []
+}

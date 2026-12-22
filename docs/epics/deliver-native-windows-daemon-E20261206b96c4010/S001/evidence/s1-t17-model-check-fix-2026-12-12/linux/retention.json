@@ -1,0 +1,74 @@
+{
+  "files": [
+    {
+      "name": "child-f63f85e5-484e-4fce-b18f-90856042c48c.log",
+      "size": 53,
+      "sha256": "7ebbbf3242f234306ce778974c908788c64d9b9c2883fb427f32a4bbb2a82e60"
+    },
+    {
+      "name": "child-results.jsonl",
+      "size": 3322,
+      "sha256": "db9fbbcaa2d5e3fe4bcefd7f1898d0a4a9b119d51882881bf82d1768799fa408"
+    },
+    {
+      "name": "child-bfdb76bd-aee7-449d-bd36-f2adbaea56bd.log",
+      "size": 212,
+      "sha256": "239c86d58682515145e5988f6f4d2b4a0ba9e67271f247188745344453ec6519"
+    },
+    {
+      "name": "child-b7ef9c81-050e-466a-a425-127f47bbeb03.log",
+      "size": 61,
+      "sha256": "d93ce75f8402fd649bff43fdd139d603b738d85457fce75d7e0606f8c675a022"
+    },
+    {
+      "name": "child-29d55c6a-4ee4-464f-9ee0-b210b591000e.log",
+      "size": 796,
+      "sha256": "061e29ccab6627b22be082c8327a037d56efbd7c9e04b6b70e45502112952968"
+    },
+    {
+      "name": "child-4d357535-7ecf-476f-984c-9aff324938c5.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "child-daadeaf9-86bd-4dd9-81cd-103847aeb800.log",
+      "size": 135,
+      "sha256": "8c67b965af8b980b03ab0f13043b97f681b98fba6e8808b7abd9f3a921f4a3ec"
+    },
+    {
+      "name": "child-2f6738b6-afba-48f4-935e-9ff2047b2ecb.log",
+      "size": 74,
+      "sha256": "203848b2676ca47e0f481d31b8cc257fa503f4e52b6a4a9daa342eb54a42c8f9"
+    },
+    {
+      "name": "results.json",
+      "size": 1394,
+      "sha256": "94b4a6189133cab278b26b870beb62aaf4da002033734b1b75f71fb8122eac43"
+    },
+    {
+      "name": "0-src_config___tests___check-model-definitions.test.ts.log",
+      "size": 797,
+      "sha256": "79c65ee05abb83f2ff86cd802953fa8effc0b65aa4982944b336193a475973f1"
+    },
+    {
+      "name": "prepared.json",
+      "size": 886,
+      "sha256": "8db9e7dc09ccc88c06445813d8e9f1eafa1edc460048c522cfe7ca094ef0934e"
+    },
+    {
+      "name": "cleanup.json",
+      "size": 131,
+      "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "name": "child-db76f269-0ae6-4877-89a1-7fc6810d39f0.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "child-ab4ac4ef-85d9-4616-bb1a-428fbeb97a09.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

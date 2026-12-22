@@ -17,7 +17,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,4 +65,32 @@ test('check-model-definitions.test.ts: the build gate exits non-zero naming the 
 	// Workspace builds may precede the backend compile. Preserve the gate's
 	// required ordering without freezing unrelated build preparation steps.
 	assert.ok(compile >= 0 && validate > compile && copy > validate);
+});
+
+test('check-model-definitions.test.ts: pre-admission validation ignores inherited logging modes without creating application state', () => {
+	const home = mkdtempSync(join(tmpdir(), 'check-model-defs-home-'));
+	const catalog = mkdtempSync(join(tmpdir(), 'check-model-defs-invalid-'));
+	try {
+		const bad = JSON.parse(readFileSync(SHIPPED, 'utf8')) as { families: Array<{ id: string; tierDefaults?: Record<string, { model: string }> }> };
+		bad.families.find(f => f.id === 'cli-codex')!.tierDefaults!['mid']!.model = 'not-a-codex-model';
+		writeFileSync(join(catalog, 'cloud-model-catalog.json'), JSON.stringify(bad));
+		for (const mode of [undefined, 'cli', 'daemon', 'mcp', 'probe-worker']) {
+			const env = { ...process.env, HOME: home, USERPROFILE: home,
+				WSL_DISTRO_NAME: 'Ubuntu-24.04', WSL_INTEROP: '/unavailable-for-build-check' };
+			if (mode === undefined) delete env.INSRC_MODE;
+			else env.INSRC_MODE = mode;
+			// On Linux these hints demand admission for PATHS, even off WSL. The
+			// real validator must still run, rather than failing in its logger.
+			const valid = runGate(undefined, env);
+			assert.equal(valid.status, 0, `${mode ?? 'default'}: ${valid.out}`);
+			assert.match(valid.out, /model definitions v\d+ valid/);
+			const invalid = runGate(catalog, env);
+			assert.equal(invalid.status, 1, `${mode ?? 'default'}: ${invalid.out}`);
+			assert.match(invalid.out, /tierDefaults\.mid\.model 'not-a-codex-model'/);
+			assert.deepEqual(readdirSync(home), [], 'build validation created application state');
+		}
+	} finally {
+		rmSync(catalog, { recursive: true, force: true });
+		rmSync(home, { recursive: true, force: true });
+	}
 });

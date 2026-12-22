@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "workflow": "define",
+    "runId": "store-62e4049f-7f6e-46a8-a1a4-c0b63896010d",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-21T09:30:17.163Z",
+    "epicCreatedAt": "2026-12-20T08:48:22.531Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c4c7855c8e94acc5",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "7f67311f00c6101c952763f219208b46e606b381c765f6354708dffd623980a3",
+        "at": "2026-12-21T09:30:17.163Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {},
+  "citations": []
+}

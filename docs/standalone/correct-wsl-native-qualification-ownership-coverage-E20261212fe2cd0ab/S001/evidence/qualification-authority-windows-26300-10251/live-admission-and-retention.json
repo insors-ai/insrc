@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "sourceCommit": "ae34e6c83b943884a0d1c5b9420aa366d788a84d",
+  "coldBuildJob": "d74555cd-482a-4077-8f5c-4b137f97f09e",
+  "candidateInventorySha256": "05c28e026b1b8939e1eafbe0cc74e9efc91e35cf1473543475f83c0ed9f875ac",
+  "profileRefusal": {
+    "job": "2da84e9f-835a-43d9-a4b2-04e4a74524ae",
+    "reason": "profile-unrecognized",
+    "previousBuild": "26300.9974",
+    "liveBuild": "26300.10251"
+  },
+  "refreshedBootstrap": {
+    "compileJob": "361e937d-360f-498a-95a2-bfdaa9872cb2",
+    "imageSha256": "71b7dd7637932723dc8e576cf145d3d89e8f8c91f722d79cb015f87abfe2ff9e",
+    "authenticatedArtifactDigest": "20ed2e67d3b5a3c6577c20525d75e41404b6a0896934d9dd29f98127ac24b843",
+    "manifestSha256": "c6fe823595fd86c7b3d635bd235bb81af04b82dbd00fae51422773acde78ebec",
+    "harnessFingerprint": "c6fe823595fd86c7b3d635bd235bb81af04b82dbd00fae51422773acde78ebec"
+  },
+  "liveObservation": {
+    "job": "87d9d4ac-1f0a-401f-bc30-19948ebc87aa",
+    "bootId": "1fbc0d6f-c4c2-44b4-a782-18207c60a520",
+    "hostBuild": "26300.10251"
+  },
+  "enrollment": {
+    "job": "54d66e24-22f0-4edf-b897-75257a68a722",
+    "installerSequence": 132,
+    "bindingSha256": "30238fa17ba20f8b05035c1f8e95c0fb0c7d767aa9f374e522a99a34898544be"
+  },
+  "qualificationAttempt": {
+    "job": "6a789eeb-e8bf-4721-8e91-90801ce49c80",
+    "issuedSequence": 12,
+    "priorObservedSequence": 11,
+    "current-trust.jsonSha256": "7326fb2a38530425c9a72c386adf45a846455c00ae4b7be3f9852d88405d2c34",
+    "request.jsonSha256": "55188c93984d35159e5eb9e00e57fa65d9064650a196acc6b60e5c67e1dcafb4",
+    "live-floor-observation.jsonSha256": "3159660479eaace223585e351de2c4412e546ebd24b435901249a674bd46fe55",
+    "observed.jsonSha256": "27b31f4e322f0e3daf96d15acebe60a815d5d025941bf34de27cc57dc53fdf04",
+    "enrolled.jsonSha256": "30238fa17ba20f8b05035c1f8e95c0fb0c7d767aa9f374e522a99a34898544be",
+    "bootstrap-policy.jsonSha256": "5469162a911fb60d72767090628ab8639d1e2976d127e55ae2469a7077cf6f34",
+    "offlineSignatureCheck": "Ed25519; canonical payload, root and role signatures, live floor, admitted binding and all observation fingerprints"
+  },
+  "qualificationOutcome": {
+    "inspectionJob": "e4f0aca3-3463-4acf-8700-1e6e7821ae13",
+    "authorityFloor": {
+      "installer": 132,
+      "production": 0,
+      "qualification": 12
+    },
+    "exportError": "Qualification export missing or oversized",
+    "runs": [
+      {
+        "name": "protected-native-be4a608d-e0fa-46fc-80a2-b0b76424b169",
+        "createdCases": 0,
+        "runPresent": true,
+        "settlementPendingRecorded": false,
+        "recent": [],
+        "disposition": {
+          "deletionConfirmed": false,
+          "removedEntries": 0,
+          "disposition": "retained",
+          "quarantineName": null,
+          "quarantineDirectory": "/var/tmp/insrc-qf-quarantine-mkuyb55h",
+          "run": "protected-native-be4a608d-e0fa-46fc-80a2-b0b76424b169"
+        },
+        "lastCase": null
+      }
+    ],
+    "postRunFloorJob": "52036dae-6e33-4389-9d65-d2264a73bd40",
+    "postRunFloorBootId": "99e473bb-09a2-47c0-8a2a-b00c144e8c65",
+    "consumedEnvelopeSha256": "c37c8ec95d2d73a42fd9ae06a6cb9172027b0fd7e95a3e54154bf3e9ebfe6b32"
+  }
+}

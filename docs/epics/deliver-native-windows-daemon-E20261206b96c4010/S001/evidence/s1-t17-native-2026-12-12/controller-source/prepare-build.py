@@ -1,0 +1,21 @@
+from pathlib import Path
+import json,hashlib,base64,subprocess,os
+p=Path('.insrc/tmp/t17-wsl');host=json.loads(Path('.insrc/tmp/t16-wsl/host-config.json').read_text());current=json.loads(Path('.insrc/tmp/t16-wsl/fixture-config.json').read_text());source=p/'source.bundle';sha=hashlib.sha256(source.read_bytes()).hexdigest();commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();assert subprocess.check_output(['git','status','--porcelain'],text=True)==''
+original=Path('/home/subho/work/dev/insors/insrc');assetsfile=original/'.insrc/tmp/t9-wsl/served-assets.json';assets=json.loads(assetsfile.read_text());parts=sorted(p.glob('source-*.part'));assert parts
+for part in parts:assets['t17-'+part.name]=str(part.resolve())
+assets['t17-source-head.bundle']=str((p/'source-head.bundle').resolve());assetsfile.write_text(json.dumps(assets));server=json.loads((original/'.insrc/tmp/t9-wsl/package-session.json').read_text())['url']
+winroot=host['assetRoot'];linuxroot='/mnt/'+winroot[0].lower()+winroot[2:].replace('\\','/');transfer=linuxroot+'/t17-source.bundle'
+config={'qualificationWork':current['roots']['fixture'].removesuffix('/fixture'),'monitor':linuxroot+'/wsl-linux-bootstrap.py','monitorSha256':'e3d792f8e3dd53d1b4cd8452591d3bf4ad6f01c42eadcdc1b1f5cca6c88c164d','parts':[{'path':linuxroot+'/t17-'+part.name,'sha256':hashlib.sha256(part.read_bytes()).hexdigest()} for part in parts],'baseSha256':sha,'delta':linuxroot+'/t17-source-head.bundle','deltaSha256':hashlib.sha256((p/'source-head.bundle').read_bytes()).hexdigest(),'sourceCommit':commit,'node':current['bootstrapRuntimeRoot']+'/bin/node','nodeSha256':'243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d','nodeArchive':current['cache']+'/node-v22.22.1-linux-x64.tar.gz'}
+(p/'build-config.json').write_text(json.dumps(config,indent=2));(p/'source-transfer.json').write_text(json.dumps({'version':1,'sourceCommit':commit,'gitTree':subprocess.check_output(['git','rev-parse','HEAD^{tree}'],text=True).strip(),'archiveSha256':sha,'archiveSize':source.stat().st_size,'driverSha256':hashlib.sha256(Path('scripts/__tests__/fixtures/wsl-native-candidate-driver.py').read_bytes()).hexdigest()},indent=2))
+code=Path('scripts/__tests__/fixtures/wsl-native-candidate-driver.py').read_bytes();command="import base64,hashlib;_b=base64.b64decode('"+base64.b64encode(code).decode()+"');assert hashlib.sha256(_b).hexdigest()=='"+hashlib.sha256(code).hexdigest()+"';exec(compile(_b,'<owned-native-candidate-build>','exec'))"
+args='--distribution Ubuntu-24.04 --user subhoghosh --exec /usr/bin/python3 -I -S -B -c "'+command+'"'
+q=lambda s:"'"+s.replace("'","''")+"'";b64=lambda b:base64.b64encode(b).decode()
+ps=Path('.insrc/tmp/t16-wsl/verify-runtime.ps1').read_text().split('$root=')[0]+"$root="+q(winroot)+"\n"
+transfers=[('t17-'+part.name,part) for part in parts]+[('t17-source-head.bundle',p/'source-head.bundle')]
+for name,path in transfers:
+ digest=hashlib.sha256(path.read_bytes()).hexdigest()
+ ps+="$web=New-Object Net.WebClient;$web.Proxy=$null;try{$web.DownloadFile("+q(server+'/assets/'+name)+",(Join-Path $root "+q(name)+"))}finally{$web.Dispose()}\nif((Hash (Join-Path $root "+q(name)+")) -cne "+q(digest)+"){throw 'fresh source transfer digest'}\n"
+ps+="$pins=@()\ntry{\n"
+for name,digest in [('bootstrap.exe',current['bootstrapSha256']),('wsl-linux-bootstrap.py',config['monitorSha256']),*[(name,hashlib.sha256(path.read_bytes()).hexdigest()) for name,path in transfers]]:ps+="$pin=[IO.File]::Open((Join-Path $root "+q(name)+"),[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read);$pins+=,$pin;if((Hash (Join-Path $root "+q(name)+")) -cne "+q(digest)+"){throw 'owned build source pin digest'}\n"
+ps+="$wsl=Join-Path ([Environment]::GetFolderPath('System')) 'wsl.exe'\n$build=Run $wsl "+q(args)+" ([Convert]::FromBase64String('"+b64(json.dumps(config,separators=(',',':')).encode())+"')) 5550000 'Restricted'\n$result=[ordered]@{kind='insrc-windows-readonly-inventory-v1';stage='t17-fresh-owned-candidate-build';sourceCommit="+q(commit)+";sourceBundleSha256="+q(sha)+";build=$build;windowsUtcMs=[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()}\n}finally{foreach($pin in $pins){$pin.Dispose()}}\n"
+(p/'build.ps1').write_text(ps);print('Prepared clean exact-source build',commit,'bundle bytes',source.stat().st_size,'SHA',sha)

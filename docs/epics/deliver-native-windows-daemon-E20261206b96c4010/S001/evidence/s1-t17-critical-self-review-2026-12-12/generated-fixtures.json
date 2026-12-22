@@ -1,0 +1,12 @@
+{
+  "expectedNativeSha256": "178f09c968d4794bb675152d25aa7ffaa718a9bb81250b2b2426ecb6d1d326f3",
+  "executedAlternateSha256": "7cba7f290887cb4c02954b924bdaa6a0e43c2fdafc446c08cf7d22428da69a35",
+  "initializerObservation": "BAD",
+  "sourceHashes": {
+    "GOOD.c": "5d457d8b84d7c1b87cf5736d5b67cb720e744b34b36b69ca58ea7b899ab258b0",
+    "BAD.c": "8015d32cab31abb694717e4f93ff6c8e820be0fdbe433a4d65b425ca4b215a08",
+    "load-boundary.mjs": "f98aa27038d200ee0c14a1580cd3a9a15821d396006858e2ae5421fe814b6b4b",
+    "launch.mjs": "b97795976b615152193ceee04b34442a60470320141ef5eac23e73a3fc615a28"
+  },
+  "binaryDisposition": "Both compiled addons remain in the ignored owned review workspace; hashes and exact source are retained here."
+}

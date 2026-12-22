@@ -1,0 +1,470 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1797086151142-597g25",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-12T14:37:41.098Z",
+    "epicCreatedAt": "2026-12-12T13:07:35.618Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 108792,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "fe2cd0ab52d3ed65",
+    "epicSlug": "correct-wsl-native-qualification-ownership-coverage",
+    "storyId": "s1",
+    "lldRunId": "wf-1797082197442-9htj5z",
+    "lldEffectiveHash": "e7b06ae2cd5cc3ccb7338c65dd225e9e8ac4c7598fe98a6aa556f46193f2f12b",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "fad2a818e6d525e041039497a238b962afb5e44456025a66a624999bfaedc562",
+        "at": "2026-12-12T14:37:41.381Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T15:06:01.403Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "5ee1ddbffc99c536a264068dd01ab40746f8f530"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "order": 1,
+        "title": "Verify WSL readiness and establish the trusted supervisor",
+        "size": "M",
+        "dependsOn": [],
+        "summary": "Prove fixed qualification-only bootstrap, protected storage and namespace capabilities on the selected Windows-hosted WSL distro. Bind the supervisor to this invocation and verify privilege drop and bounded shutdown.",
+        "acceptanceChecks": [
+          "Readiness records the actual distro, UID, ext4 binding and required kernel capability outcomes.",
+          "Failed prerequisites stop before native execution. Fixed helper bytes and the live control peer are authenticated."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "Selected WSL host readiness and enrolled-user privilege verification"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "order": 2,
+        "title": "Create and verify the protected execution view",
+        "size": "L",
+        "dependsOn": [
+          "t1"
+        ],
+        "summary": "Project independent candidate, official runtime, harness and declared platform baseline files into the closed read-only view. Record exact byte correspondence, link topology, safe metadata and protected identities.",
+        "acceptanceChecks": [
+          "The immutable copy matches the admitted logical inventory and revised harness fingerprint.",
+          "Cases receive only the protected view and owned noexec ext4 fixture. Source drift and unexplained images make the run unavailable.",
+          "Independent backing inodes have no writable alias or source hardlink. Verify protections from the enrolled execution identity."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Protected view byte correspondence, write rejection and dependency resolution"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "order": 3,
+        "title": "Integrate native actor and image accounting",
+        "size": "L",
+        "dependsOn": [
+          "t2"
+        ],
+        "summary": "Run the fixed case plan through the protected view as the enrolled user. Account for actual executable images across addons, shared libraries, helper processes and services, including short-lived actors, and prove process closure.",
+        "acceptanceChecks": [
+          "All expected protected identities correlate to their owned actors. Unknown identities or incomplete accounting fail qualification.",
+          "Every required case has an outcome, and kernel observations prove service and descendant closure."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Owned process image accounting and kernel closure"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "order": 4,
+        "title": "Verify credential overwrite and failure cleanup",
+        "size": "S",
+        "dependsOn": [
+          "t3"
+        ],
+        "summary": "Exercise a distinct second synthetic value on the same service and account, verify read-back, then delete and confirm absence within the isolated service session.",
+        "acceptanceChecks": [
+          "Real Secret Service evidence confirms creation, overwrite, read-back, deletion and absence.",
+          "Failed mutation paths attempt cleanup and accurately report its outcome. Evidence contains no secret values."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c4"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Isolated credential overwrite, absence verification and failure cleanup"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "order": 5,
+        "title": "Retain original fixture authority through export and disposal",
+        "size": "L",
+        "dependsOn": [
+          "t2",
+          "t3"
+        ],
+        "summary": "Keep the original parent and run handles live across actor closure, durable evidence export, original-run disposal and terminal settlement. Bind acknowledgements to the current run and exact evidence bytes.",
+        "acceptanceChecks": [
+          "Disposal follows actor closure, genuine context recheck and durable export acknowledgement.",
+          "Replacement, lost ownership or mismatched acknowledgement refuses disposal. Unrelated data stays intact and actual partial progress is reported.",
+          "Identity mismatch preserves unrelated data and yields no success receipt. Interruption records retained or partial disposition."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Original fixture identity, export acknowledgement and confined disposal"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "order": 6,
+        "title": "Validate the corrected harness and versioned evidence",
+        "size": "M",
+        "dependsOn": [
+          "t4",
+          "t5"
+        ],
+        "summary": "Verify defensive invariants through the owned coordinator, including protected-view identity, persistent execution accounting, live disposal confinement, export order and credential failure handling. Keep historical evidence readable under its original guarantees.",
+        "acceptanceChecks": [
+          "Defensive checks use owned fresh fixtures and require explicit refusal or preservation at the relevant boundary.",
+          "Existing qualification, inventory and evidence checks pass, with applicable Linux and macOS compatibility recorded."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "Qualification compatibility, historical evidence and diagram consistency"
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "order": 7,
+        "title": "Prepare the exact corrected WSL candidate and grant",
+        "size": "M",
+        "dependsOn": [
+          "t6"
+        ],
+        "summary": "Build the approved source cold on enrolled WSL ext4 with official pinned tooling. Freeze the harness and baseline, measure the candidate and issue fresh genuine qualification authority.",
+        "acceptanceChecks": [
+          "Record exact commit, cold build, runtime and inventory identities. Verify revised harness fingerprint, current binding and monotonic floors."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c5",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "Cold WSL build, inventory and genuine grant binding"
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "order": 8,
+        "title": "Run the complete WSL matrix and retain corrected evidence",
+        "size": "L",
+        "dependsOn": [
+          "t7"
+        ],
+        "summary": "Run all required native cases on the authenticated candidate. Retain pre-disposal and terminal exports, actual process and original fixture disposition, and the corrected qualification result.",
+        "acceptanceChecks": [
+          "Evidence binds the exact source, inventory, protected view, genuine grant and complete required case results.",
+          "Required native cases have zero skips. Both evidence exports and actual verified disposal and process closure are retained. Final BUILD approval follows complete story validation."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c5",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "Complete native matrix, durable exports and terminal closure"
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "audience": "technical",
+      "prose": "Build a protected execution view for the private WSL native qualification suite and retain the original fixture owner until evidence export and disposal settle. Verify credential overwrite in the isolated service. Rebuild the exact corrected source and run the complete native matrix on Windows-hosted WSL with genuine qualification authority."
+    },
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "Existing wsl-native-cases.test.ts genuine qualification checks and full required plan accounting",
+        "coveredByTaskIds": [
+          "t6",
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Versioned evidence: no v1 result upgrades, replayed/mismatched exports refuse, owner close/disposal sequence is once-only",
+        "coveredByTaskIds": [
+          "t5",
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "Source subject unchanged; revised real harness fingerprint and floors required",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "Admitted initializer/helper marker is observed and an alternate marker is never produced after forced original-source replace/restore or in-place writes",
+        "coveredByTaskIds": [
+          "t2",
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Tampering with the protected view as the enrolled UID fails, including pre-existing write FDs to original source and symlink/hardlink/ancestor aliases",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Relative dependency/ORIGIN resolution and internal library loads stay inside independently copied immutable material",
+        "coveredByTaskIds": [
+          "t2",
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Declared file-image accounting covers Node, Python and short-lived helper/shared-library children before they exit, including transient load/unload; unobserved descendants and unknown/deleted images refuse",
+        "coveredByTaskIds": [
+          "t3",
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Replace each ancestor, namespace or run entry at every protected handoff boundary; compare original held FD identity and preserve unrelated sibling contents",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Protected original host parent is inaccessible to case UID; cases inherit only namespace-local fixture FDs; cross-mount rename/hardlink transplant and proc/FD escape attempts cannot import an outside sibling",
+        "coveredByTaskIds": [
+          "t1",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Quarantine no-replace collision, source-entry swap, foreign mount, links, hardlink anomaly and original-context drift refuse before recursive erase",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Exporter loss before acknowledgement preserves fixtures; exact acknowledgement proceeds; wrong run/bytes/stage/replay and controller restart cannot authorize deletion",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Failure during disposal records partial progress, preserves unrelated data and never returns deletionConfirmed=true",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Actual keytar/Secret Service absent -> create A -> read A -> update same account to distinct B -> read B -> delete -> absent on the same private session",
+        "coveredByTaskIds": [
+          "t4",
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Failures before/after each mutating stage, including a write that persists then rejects, trigger cleanup obligation and cannot pass",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Update/delete/readback/service death yields accurate unconfirmed cleanup and kernel-proven closure or an unavailable result",
+        "coveredByTaskIds": [
+          "t3",
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Outputs and logs contain no generated secret, encoded value or secret-derived hash",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Actual privileged fixed setup/namespace readiness, non-root cases and original ext4 fixture device/UUID with separately recorded view mount IDs",
+        "coveredByTaskIds": [
+          "t1",
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Fresh cold official Node 22.22.1/npm/headers build, full candidate/dependency/native inventory and genuine current signed installer/qualification authority",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "Complete current native case plan, including addons, shared libraries, all fixed helper execution and real credential update",
+        "coveredByTaskIds": [
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Actual per-descendant executable-image observation; use an owned fixed Linux-x64 supervisor synchronized at exec/file-backed executable mapping/unmap/exit events and tracking all threads/children, not a final Node-only maps sample. Observer starts before application entry, records mapping identities from held objects, distinguishes Node anonymous JIT mappings, and refuses unknown/untraced mapping mechanisms. No generic attach-by-PID route; only spawned owned cases. Protected closed view is the preventive execution boundary while this observer supplies complete accounting.",
+        "coveredByTaskIds": [
+          "t3",
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Durable full pre-disposal evidence export, original-run disposal, terminal export, protected-view teardown and actual outer-controller wait/reap evidence",
+        "coveredByTaskIds": [
+          "t5",
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Build/typecheck and affected existing inventory/plan/admission tests on Linux",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "Source/build compatibility on macOS for shared script import/packaging paths; root WSL view/disposal has no Darwin fallback",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "Preserve shipped model-definition validator regression behavior and daemon/client IPC payloads",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "Inspect generated ownership diagram/source and required ordered-flow documentation against actual lifecycle changes",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone defect story",
+      "storiesCovered": [],
+      "findings": "Consumes existing parent S1 qualification admission, context, floors and role separation. Corrected evidence for S1/T17 requires a fresh run.",
+      "sources": [
+        "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/LLD.md"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/LLD.md:35"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/LLD.md:117"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/LLD.md:180"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/LLD.md:245"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/LLD.md:281"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/correct-wsl-native-qualification-ownership-coverage-E20261212fe2cd0ab/S001/LLD.md:300"
+    }
+  ]
+}

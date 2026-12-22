@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "scope": "complete main T16 native matrix; supplemental and registered validation pending",
+  "cases": 50,
+  "steps": 101,
+  "outcomes": {
+    "binding-withheld": 48,
+    "same-intent-reconciled": 36,
+    "retained-and-fenced": 11,
+    "enrolled": 6
+  },
+  "closedNativeWindowsCalls": 6523,
+  "missing": [],
+  "failures": [],
+  "skips": []
+}

@@ -1,0 +1,19 @@
+{
+  "selection": {
+    "profileId": {
+      "previous": "t17-d58848e5-070",
+      "current": "qf-36e3c266-bbd"
+    }
+  },
+  "observation": {
+    "bootId": {
+      "previous": "093c9526-cc7e-4a1e-9753-5e6334f8f3c7",
+      "current": "00f03541-5a10-42b2-9c70-4a91a781f460"
+    },
+    "hostBuild": {
+      "previous": "26300.9974",
+      "current": "26300.10251"
+    }
+  },
+  "filesystemUuidUnchanged": true
+}

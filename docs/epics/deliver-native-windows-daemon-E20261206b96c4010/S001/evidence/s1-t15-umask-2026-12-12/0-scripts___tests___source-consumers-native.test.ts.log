@@ -1,0 +1,36 @@
+TAP version 13
+# Subtest: Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup
+ok 1 - Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup
+  ---
+  duration_ms: 245874.397185
+  type: 'test'
+  ...
+# Native consumer receipts: /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-dnBBx3
+# Subtest: Native Linux MCP and daemon start resolve signed source selection and refuse malformed state
+ok 2 - Native Linux MCP and daemon start resolve signed source selection and refuse malformed state
+  ---
+  duration_ms: 107258.231053
+  type: 'test'
+  ...
+# Native launch receipts: /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-jb2RSW
+# Subtest: TUI and detached daemon update survive handoff and expose final outcome
+ok 3 - TUI and detached daemon update survive handoff and expose final outcome # SKIP
+  ---
+  duration_ms: 0.135871
+  type: 'test'
+  ...
+# Subtest: MCP/start resolve source selection and reject malformed state
+ok 4 - MCP/start resolve source selection and reject malformed state # SKIP
+  ---
+  duration_ms: 0.06621
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 353352.92416

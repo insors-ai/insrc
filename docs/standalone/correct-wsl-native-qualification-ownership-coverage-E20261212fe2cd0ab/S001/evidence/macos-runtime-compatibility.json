@@ -1,0 +1,13 @@
+{
+  "platform": "darwin-x64",
+  "sourceCommit": "1c04f20652b1b7272b4c875ca54187ec2d2fc963",
+  "nodeVersion": "22.22.1",
+  "buildExitCode": 0,
+  "coordinatorExitCode": 0,
+  "tests": [
+    "scripts/__tests__/node-runtime-packaging.test.ts: passed (.insrc/tmp/test-harness/runs/1694ee48-bc22-4cec-b225-5b0bf3de535e/0-scripts___tests___node-runtime-packaging.test.ts.log)",
+    "scripts/__tests__/native-direct-entry.test.ts: passed (.insrc/tmp/test-harness/runs/1694ee48-bc22-4cec-b225-5b0bf3de535e/0-scripts___tests___native-direct-entry.test.ts.log)",
+    "scripts/__tests__/node-runtime-policy.test.ts: passed (.insrc/tmp/test-harness/runs/1694ee48-bc22-4cec-b225-5b0bf3de535e/1-scripts___tests___node-runtime-policy.test.ts.log)",
+    "scripts/__tests__/node-runtime-store.test.ts: passed (.insrc/tmp/test-harness/runs/1694ee48-bc22-4cec-b225-5b0bf3de535e/2-scripts___tests___node-runtime-store.test.ts.log)"
+  ]
+}

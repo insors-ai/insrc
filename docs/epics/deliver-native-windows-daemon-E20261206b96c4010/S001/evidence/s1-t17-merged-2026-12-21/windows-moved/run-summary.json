@@ -1,0 +1,20 @@
+{
+  "stage": "protected-native-matrix",
+  "timing": {
+    "startUtcMs": 1797875924721,
+    "endUtcMs": 1797876186664,
+    "elapsedMs": 261943,
+    "windowsWriteOffsetsMs": {
+      "readiness": 3834,
+      "pre-disposal": 245563,
+      "terminal": 257317,
+      "controller-result": 261934
+    }
+  },
+  "control": {
+    "phase": "passed",
+    "caseCount": 70,
+    "deletionConfirmed": true
+  },
+  "supervisorClosed": true
+}

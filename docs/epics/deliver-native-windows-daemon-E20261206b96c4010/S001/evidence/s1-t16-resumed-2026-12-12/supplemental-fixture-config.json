@@ -1,0 +1,195 @@
+{
+  "bootstrapPolicy": {
+    "contextProbeSha256": "dae3dc677c076ee05ba4cf4355d18a0cf531effc7047a4fc89aefd0c43e113e9",
+    "domain": "wsl-s1-bootstrap-policy-v1",
+    "inputsDigest": "524f735e932a6db140a394d00f59afe21d6659cc99baaa49b1ff54cef7f8c4da",
+    "installerPublicKey": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA1jkmWhVsIFgL8CQqAG5E2YLM46LkO8kL0Zd1GuxIsMHFxMEW18yM2Kx2pdadrnK9k2XRoLlFkOS/XWmbuGiMONDWdwFTBLl3UfZlcnOAHyGsNeccDkNmbNKRSBLfflxaZXWg4qdqkY2VlF3kT07HtEBeYQshKShjkPiy4ilIS3U94VBaNJ052fF1clWeuoWGxablElF/MeoP2bnd10kKtgeloJ4iOn7VHATq3HcaO04ax787Wmm9fnvFphtJo+r6bOBQJc20QLd/ylXtqRkLwLpoP248H/f57eBRqSagtabM/64QnT0Hlr8xF1m2pQrcwHYLtfIyLYODFM0nEXKu1p6tm7x3NIEZf00wq+GkONMc1LxSGMmjiAjV0aJxe6BIUXdnGOdsKnxus+SMCR560EVcEhhqTYPREFzFFZtWD+siFKxPF6Mwd3yLy4dUiErGXhQwC7jCPi93nWOnreJK/3qhB22+9Tj5A5DdY5JCjEfpYT7hYfgdS3r8V6lkxT6jAgMBAAE=",
+    "lane": "source",
+    "linuxProfile": {
+      "distributionRelease": "ubuntu:24.04:Ubuntu 24.04.5 LTS",
+      "glibcVersion": "2.39",
+      "hostBuild": "26300.9974",
+      "kernelRelease": "6.18.58.1-microsoft-standard-WSL2",
+      "kernelVersion": "#1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026",
+      "profile": "s1-t9-packaged-development-only",
+      "wslExecutableVersion": "10.0.26100.8737 (WinBuild.160101.0800)",
+      "wslVersion": "3.0.5.0"
+    },
+    "nodeArchiveSha256": "07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e",
+    "rootPublicKey": "MCowBQYDK2VwAyEA/3u0tBLdWgqYY42io7u1muEfY/mq4QEoC08YgOe18eo=",
+    "sourceActorSha256": "22f229ac84c829921946211e53c7e23fbff8c2b9c11298e77d6bc074cdd4929d",
+    "version": 1
+  },
+  "selection": {
+    "distributionName": "Ubuntu-24.04",
+    "filesystemPolicy": "wsl-linux",
+    "generation": 1,
+    "linuxHome": "/home/subhoghosh",
+    "linuxUid": 1000,
+    "linuxUser": "subhoghosh",
+    "profileId": "t9-1db004952a5f",
+    "registrationIdentity": "wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000",
+    "version": 1,
+    "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+  },
+  "profilePrefix": "t16-ba77493805cb",
+  "bootstrapImage": "/mnt/c/Users/SubhoGhosh/AppData/Local/Temp/insrc-wsl-t15-8df25db766db411d8170a7b93f9fe81d/bootstrap.exe",
+  "bootstrapSha256": "62e4e974ef97ba49a6dc8d110ea6e3715f884d5252ef37592c163d418f3e9de3",
+  "profileImage": "/mnt/c/Users/SubhoGhosh/AppData/Local/Temp/insrc-wsl-t15-8df25db766db411d8170a7b93f9fe81d/t16-ba77493805cb.exe",
+  "profileImageSha256": "7fdeca643802b228354c9484513817c92796fc1b6539ea843d69603c0cd9e53e",
+  "bootstrapRuntimeRoot": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/runtime-state/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution",
+  "runtimeInventorySha256": "405b291f15aeb0ed69a81bc8dda5c69e48e1cf53ec0dd58e00f29d435f2621a5",
+  "cache": "/home/subhoghosh/.insrc-wsl-bootstrap-v1",
+  "namespaceRoot": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t16-sentinels-fee6b39a-f91b-45ff-b764-fd75d39a8070/cases",
+  "work": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t16-sentinels-fee6b39a-f91b-45ff-b764-fd75d39a8070",
+  "roots": {
+    "state": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/state",
+    "runtime": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/runtime-state/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution",
+    "source": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/source",
+    "build": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/build",
+    "fixture": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture"
+  },
+  "trustPath": "/mnt/c/Users/SubhoGhosh/AppData/Local/Temp/insrc-wsl-t15-8df25db766db411d8170a7b93f9fe81d/wsl-authority-trust.v1.json",
+  "cases": [
+    {
+      "id": "independent-profiles",
+      "intents": [
+        {
+          "label": "a1",
+          "enrollmentId": "176a6ea7-3108-4691-9210-824976f66425",
+          "profileSuffix": "history-a-v2",
+          "generation": 1
+        },
+        {
+          "label": "a2",
+          "enrollmentId": "0560e863-f721-4d90-a9ee-a418e8ccd607",
+          "profileSuffix": "history-a-v2",
+          "generation": 2
+        },
+        {
+          "label": "b1",
+          "enrollmentId": "3b494fd4-afb8-45bc-b967-9594e7017e35",
+          "profileSuffix": "history-b-v2",
+          "generation": 1
+        }
+      ],
+      "steps": [
+        {
+          "id": "a1",
+          "action": "enroll",
+          "intent": "a1"
+        },
+        {
+          "id": "a2",
+          "action": "enroll",
+          "intent": "a2"
+        },
+        {
+          "id": "b1",
+          "action": "enroll-shared",
+          "intent": "b1"
+        },
+        {
+          "id": "stale-a1",
+          "action": "stale",
+          "intent": "a1"
+        }
+      ]
+    },
+    {
+      "id": "sentinel-legacy",
+      "sentinel": "legacy",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "eafa5cde-d172-4e5c-9f4a-bbbf047d217e",
+          "profileSuffix": "sentinel-legacy-v2",
+          "generation": 1
+        }
+      ],
+      "steps": [
+        {
+          "id": "refuse",
+          "action": "sentinel",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "sentinel-empty-existing",
+      "sentinel": "empty-existing",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "9e62373a-c6a5-437d-859e-5849a1be4001",
+          "profileSuffix": "sentinel-empty-existing-v2",
+          "generation": 1
+        }
+      ],
+      "steps": [
+        {
+          "id": "refuse",
+          "action": "sentinel",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "sentinel-partial",
+      "sentinel": "partial",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "4fbb5ce8-47ab-4fce-9ad3-744601dbd83b",
+          "profileSuffix": "sentinel-partial-v2",
+          "generation": 1
+        }
+      ],
+      "steps": [
+        {
+          "id": "refuse",
+          "action": "sentinel",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "sentinel-denied",
+      "sentinel": "denied",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "8ec19b18-6485-4881-87ff-59346392968f",
+          "profileSuffix": "sentinel-denied-v2",
+          "generation": 1
+        }
+      ],
+      "steps": [
+        {
+          "id": "refuse",
+          "action": "sentinel",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "sentinel-missing-record",
+      "sentinel": "missing-record",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "dcd77182-a65c-41c6-8a54-2a8fc0c96755",
+          "profileSuffix": "sentinel-missing-record-v2",
+          "generation": 1
+        }
+      ],
+      "steps": [
+        {
+          "id": "refuse",
+          "action": "sentinel",
+          "intent": "first"
+        }
+      ]
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 /* Copyright (c) Procix Software India. Licensed under the MIT License. */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
@@ -10,12 +10,57 @@ import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 const {planWslNativeCases}=await import(new URL('../wsl-native-case-plan.mjs',import.meta.url).href);
 const {runWslNativeSuite,wslNativeExecutionSubject}=await import(new URL('../wsl-native-suite.mjs',import.meta.url).href);
+const {verifyWslCredentialOverwrite}=await import(new URL('../wsl-native-operations.mjs',import.meta.url).href);
 const {WslAdmissionVerifier,wslAuthoritySigningBytes}=await import(new URL('../../out/shared/wsl-runtime-admission.js',import.meta.url).href);
 const {WslAdmissionFloorStore}=await import(new URL('../../out/shared/wsl-floor-store.js',import.meta.url).href);
 const {fingerprintWslExecutionV1}=await import(new URL('../../out/shared/wsl-evidence.js',import.meta.url).href);
 const {canonicalJson}=await import(new URL('../../out/design/corpus/canonical.js',import.meta.url).href);
 const source='docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-t10-native-candidate-inventory-2026-12-08.json';
 const record=()=>JSON.parse(readFileSync(source,'utf8'));
+
+test('Credential qualification verifies overwrite and cleans up partial writes without exposing values',async()=>{
+ for(const outcome of ['success','create-rejected','overwrite-rejected','cleanup-unconfirmed',
+  'delete-rejected','readback-rejected','session-lost']){
+  let value:string|null=null;
+  let deletions=0,sessionChecks=0,reads=0;
+  const writes:string[]=[];
+  const keys=new Set<string>();
+  const sdk={
+   async getPassword(service:string,account:string){
+    keys.add(service+'/'+account);
+    if(++reads===3&&outcome==='readback-rejected')throw new Error(value??'');
+    return value;
+   },
+   async setPassword(service:string,account:string,secret:string){
+    keys.add(service+'/'+account);writes.push(secret);value=secret;
+    if((outcome==='create-rejected'&&writes.length===1)||
+       (['overwrite-rejected','cleanup-unconfirmed'].includes(outcome)&&writes.length===2))throw new Error(secret);
+   },
+   async deletePassword(service:string,account:string){
+    keys.add(service+'/'+account);
+    deletions++;
+    if(outcome==='cleanup-unconfirmed'||(outcome==='delete-rejected'&&deletions===1))throw new Error(value??'');
+    value=null;return true;
+   },
+  };
+  if(outcome==='success'){
+   assert.equal(await verifyWslCredentialOverwrite(sdk,async()=>{}),'synthetic-overwrite-and-deletion-confirmed');
+   assert.equal(writes.length,2);assert.notEqual(writes[0],writes[1]);
+  }else{
+   await assert.rejects(verifyWslCredentialOverwrite(sdk,async()=>{
+    if(++sessionChecks>=2&&outcome==='session-lost')throw new Error(value??'');
+   }),(error:Error)=>{
+    assert.match(error.message,['cleanup-unconfirmed','session-lost'].includes(outcome)?/cleanup unconfirmed$/:/cleanup confirmed$/);
+    assert.ok(writes.every(secret=>!error.message.includes(secret)));
+    return true;
+   });
+  }
+  assert.equal(keys.size,1);
+  if(!['cleanup-unconfirmed','session-lost'].includes(outcome))assert.equal(value,null);
+  if(outcome==='delete-rejected')assert.equal(deletions,2);
+  if(outcome==='session-lost'){assert.equal(deletions,0);assert.equal(writes.length,1);}
+ }
+});
 
 test('Native case policy accounts for every measured runtime artifact and all shipped grammar versions',()=>{
  const input=record(),plan=planWslNativeCases(input);
@@ -48,7 +93,7 @@ test('Native execution subject excludes case identities but binds code runtime c
 
 function authority(t:test.TestContext){
  const vectors=JSON.parse(readFileSync('src/assets/wsl/wsl-authority-v1.vectors.json','utf8'));
- const directory=mkdtempSync(join(tmpdir(),'insrc-native-suite-auth-'));chmodSync(directory,0o700);t.after(()=>rmSync(directory,{recursive:true,force:true}));
+ const directory=mkdtempSync(join(realpathSync(tmpdir()),'insrc-native-suite-auth-'));chmodSync(directory,0o700);t.after(()=>rmSync(directory,{recursive:true,force:true}));
  const floors=new WslAdmissionFloorStore(directory,'source',vectors.authorityId);floors.initializeNew();
  const data=record(),subject=wslNativeExecutionSubject(data,{archiveDigest:'a'.repeat(64),admissionPolicyDigest:vectors.policyDigest});
  const body=structuredClone(vectors.grants.qualification.body);body.payload.artifactFingerprint=fingerprintWslExecutionV1(subject).fingerprint;
@@ -81,6 +126,33 @@ test('Suite accounting refuses missing failed or unclosed cases without relabeli
  await assert.rejects(runWslNativeSuite({...auth,owner:{...owner,close:async()=>({actorsClosed:false,fixtureClosed:true})}}),/closure unavailable/);
 });
 
+test('Protected suite settles complete evidence only after native actor closure',async t=>{
+ const auth=authority(t),events:string[]=[];
+ const owner={
+  verifyHarness:async()=>{events.push('verify');},
+  open:async()=>({}),recheck:async()=>{},
+  run:async(definition:{id:string;operation:string})=>({id:definition.id,operation:definition.operation}),
+  close:async()=>{events.push('actors-closed');return {actorsClosed:true,fixtureClosed:true};},
+  settle:async(_scope:object,evidence:{version:number;phase:string;fixtureDisposition:string;results:unknown[];plan:{cases:unknown[]}})=>{
+   events.push('settle');
+   assert.equal(evidence.version,2);
+   assert.equal(evidence.phase,'pre-disposal');
+   assert.equal(evidence.fixtureDisposition,'retained-for-export');
+   assert.equal(evidence.results.length,evidence.plan.cases.length);
+   return {deletionConfirmed:true};
+  },
+ };
+ const passed=await runWslNativeSuite({...auth,owner});
+ assert.equal(passed.phase,'passed');
+ assert.equal(passed.fixtureDisposition,'verified-disposed');
+ assert.deepEqual(events,['verify','actors-closed','verify','settle']);
+ events.length=0;
+ const failed=await runWslNativeSuite({...auth,owner:{...owner,run:async()=>{throw new Error('case unavailable');}}});
+ assert.equal(failed.phase,'unavailable');
+ assert.equal(failed.fixtureDisposition,'retained-for-export');
+ assert.deepEqual(events,['verify','actors-closed','verify']);
+});
+
 test('Private native owner performs real parser and flock operations and proves exact child closure',{
  skip:process.platform!=='linux'||process.arch!=='x64',
 },t=>{
@@ -108,6 +180,64 @@ test('Private native owner performs real parser and flock operations and proves 
  }
 });
 
+test('Private Secret Service confirms real credential overwrite and service closure',{
+ skip:process.platform!=='linux'||process.arch!=='x64'||
+  ['/usr/bin/dbus-daemon','/usr/bin/dbus-send','/usr/bin/gnome-keyring-daemon'].some(path=>!existsSync(path)),
+},t=>{
+ const directory=mkdtempSync(join(tmpdir(),'insrc-native-secret-service-'));
+ chmodSync(directory,0o700);t.after(()=>rmSync(directory,{recursive:true,force:true}));
+ const digest=(path:string)=>createHash('sha256').update(readFileSync(path)).digest('hex');
+ const path='node_modules/keytar/build/Release/keytar.node';
+ const run=(base:string,packagePath:string,candidate=process.cwd())=>spawnSync('/usr/bin/python3',['-I','-S','-B','scripts/__tests__/fixtures/wsl-native-case-owner.py'],{
+  input:JSON.stringify({
+   node:process.execPath,candidate,directory:base,
+   definition:{id:'credential-overwrite',operation:'credential',package:packagePath},
+   nativePins:[{path,sha256:digest(join(candidate,path))}],
+   workerSha256:digest('scripts/__tests__/fixtures/wsl-native-case-worker.mjs'),
+  }),
+  env:{PATH:'/usr/bin:/bin'},encoding:'utf8',timeout:45000,maxBuffer:65536,
+ });
+ const child=run(directory,'node_modules/keytar');
+ assert.ifError(child.error);assert.equal(child.status,0,child.stdout+'\n'+child.stderr);
+ const receipt=JSON.parse(child.stdout);
+ assert.equal(receipt.observed.credential,'synthetic-overwrite-and-deletion-confirmed');
+ assert.equal(receipt.actorsClosed,true);assert.equal(receipt.kernelNoChildren,true);
+ assert.ok(!/synthetic-(?:create|update)-/.test(child.stdout+child.stderr));
+ const failed=mkdtempSync(join(directory,'failed-'));chmodSync(failed,0o700);
+ const failedChild=run(failed,'node_modules/insrc-missing-credential-fixture');
+ assert.ifError(failedChild.error);assert.equal(failedChild.status,2,failedChild.stderr);
+ const failure=JSON.parse(failedChild.stdout);
+ assert.equal(failure.credentialCleanup,'unconfirmed');
+ assert.equal(failure.actorsClosed,true);assert.equal(failure.kernelNoChildren,true);
+ assert.equal(failure.logs.find((actor:{name:string})=>actor.name==='operation').stderr,null);
+ const candidate=mkdtempSync(join(directory,'interruption-candidate-'));
+ const addon=join(candidate,path);
+ mkdirSync(join(addon,'..'),{recursive:true});
+ copyFileSync(path,addon);
+ writeFileSync(join(candidate,'package.json'),'{}');
+ writeFileSync(join(candidate,'credential-fault.cjs'),`
+  const sdk=require('./node_modules/keytar/build/Release/keytar.node');
+  module.exports={...sdk,async setPassword(service,account,value){
+   await sdk.setPassword(service,account,value);
+   process.stderr.write('Error: credential fixture failed at create; cleanup confirmed\\n'+value+'\\n');
+   process.exit(19);
+  },async deletePassword(service,account){
+   await sdk.deletePassword(service,account);
+   throw new Error('synthetic rejection after deletion');
+  }};
+ `);
+ const interrupted=mkdtempSync(join(directory,'interrupted-'));chmodSync(interrupted,0o700);
+ const interruptedChild=run(interrupted,'credential-fault.cjs',candidate);
+ assert.ifError(interruptedChild.error);assert.equal(interruptedChild.status,2,interruptedChild.stderr);
+ const stopped=JSON.parse(interruptedChild.stdout);
+ assert.equal(stopped.credentialCleanup,'confirmed',interruptedChild.stdout);
+ assert.equal(stopped.actorsClosed,true);assert.equal(stopped.kernelNoChildren,true);
+ assert.ok(stopped.logs.some((actor:{name:string})=>actor.name==='credential-recovery'));
+ assert.ok(stopped.logs.every((actor:{stdout:unknown;stderr:unknown;stdoutSha256:unknown;stderrSha256:unknown})=>
+  actor.stdout===null&&actor.stderr===null&&actor.stdoutSha256===null&&actor.stderrSha256===null));
+ assert.ok(!interruptedChild.stdout.includes('synthetic-create-'));
+});
+
 test('Changed native bytes are refused before dlopen and the private owner still proves closure',{
  skip:process.platform!=='linux'||process.arch!=='x64',
 },t=>{
@@ -129,7 +259,12 @@ test('Recorded WSL native suite binds genuine isolated authority every required 
  const proof=JSON.parse(readFileSync(join(directory,'s1-t11-native-development-2026-12-08.json'),'utf8'));
  const digest=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
  assert.equal(proof.qualification,false);
- for(const [path,expected] of Object.entries(proof.sourceHashes))assert.equal(digest(readFileSync(path)),expected,path);
+ for(const [path,expected] of Object.entries(proof.sourceHashes)){
+  const retained=['scripts/wsl-native-operations.mjs','scripts/__tests__/fixtures/wsl-native-case-owner.py','scripts/__tests__/fixtures/wsl-native-case-worker.mjs',
+   'scripts/__tests__/fixtures/wsl-native-suite-entry.mjs','scripts/wsl-native-suite.mjs','scripts/package-wsl-native-fixture.mjs'].includes(path)
+   ?join(directory,'s1-t11-frozen-source',path.split('/').at(-1)!):path;
+  assert.equal(digest(readFileSync(retained)),expected,retained);
+ }
  const bytes=readFileSync(join(directory,proof.resultFile));assert.equal(digest(bytes),proof.resultSha256);const actual=JSON.parse(bytes.toString());
  const inventoryBytes=readFileSync(join(directory,proof.inventoryFile));assert.equal(digest(inventoryBytes),proof.inventorySha256);const input=JSON.parse(inventoryBytes.toString());
  assert.equal(digest(readFileSync(join(directory,proof.driverFile))),proof.driverSha256);

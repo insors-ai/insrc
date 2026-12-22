@@ -1,0 +1,5 @@
+{
+  "originalSha256": "97b856a2872df2163d003e74559fa7e73af462cc31b22df94ef68fb387c594fc",
+  "privateOriginal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/t17-wsl/queue-worker.ps1",
+  "redaction": "Only the private test-control capability endpoint is omitted; fixed script hashes are retained."
+}

@@ -159,17 +159,23 @@ function candidatePackages(root,lock) {
 /** Candidate resolution never imports application/native package entrypoints.
  * Every actual native file gets a package owner or an explicit shipped-helper
  * classification. The returned measurement does not grant execution authority. */
-export function inventoryWslCandidate(candidate,{runtimeRoot,archiveSha256,tools=inventoryWslTools(),filesystem}={}) {
+function measureCandidate(candidate,{runtimeRoot,archiveSha256,tools=inventoryWslTools(),filesystem}={}) {
  const root=realpathSync(candidate);need(root===resolve(candidate),'noncanonical candidate');
  const lockBytes=readFileSync(join(root,'package-lock.json')),closure=candidatePackages(root,JSON.parse(lockBytes));
  const measured=tree(root,filesystem),owners=[...closure.packages].sort((a,b)=>b.realPath.length-a.realPath.length);
  const natives=measured.natives.map(({elf:isElf,...file})=>{
+  if(file.path.startsWith('docs/')){
+   return {...file,package:null,role:'retained-evidence',format:isElf?'elf':'non-elf',candidate:false,
+    compatible:false,needed:[],reason:'retained documentation artifact'};
+  }
   const owner=owners.find(p=>p.realPath && (file.path===p.realPath || file.path.startsWith(p.realPath+'/')));
   const foreign=/\.(?:dll|dylib|exe|a|wasm)$/i.test(file.path)||/(?:^|[/.-])(?:win32|darwin|android|freebsd)(?:[/.-]|$)/.test(file.path)||/(?:^|\/)linux-(?:arm|ia32|riscv|ppc|s390)[^/]*\//.test(file.path);
   const info=isElf?elf(join(root,file.path),tools,root):{format:'non-elf',candidate:!foreign,compatible:false,needed:[],reason:foreign?'foreign or non-ELF artifact; retained, never loaded by inventory':'unrecognized native bytes'};
   return {...file,package:owner?.path??null,role:owner?'dependency':'shipped-helper',...info};
  });
- for(const entry of measured.entries.filter(e=>/(?:^|\/)node_modules\/(?:@[^/]+\/)?[^/]+\/package\.json$/.test(e.path))){
+ // Retained qualification bundles under docs remain measured source bytes.
+ // Their frozen package metadata is not an installed runtime dependency.
+ for(const entry of measured.entries.filter(e=>!e.path.startsWith('docs/')&&/(?:^|\/)node_modules\/(?:@[^/]+\/)?[^/]+\/package\.json$/.test(e.path))){
   need(closure.packages.some(p=>entry.path===p.realPath+'/package.json' || entry.path===p.path+'/package.json'),'installed package absent from lock '+entry.path);
  }
  const parts={source:[],dependencies:[],build:[],helpers:[],protocol:[],schemas:[],clients:[],compiler:[]};
@@ -186,8 +192,8 @@ export function inventoryWslCandidate(candidate,{runtimeRoot,archiveSha256,tools
  const unavailable=tools.filter(t=>t.required && t.status!=='present').map(t=>'tool:'+t.name);
  if(!runtimeRoot)unavailable.push('owned-runtime:unavailable');
  for(const file of natives)if(file.candidate && !file.compatible)unavailable.push('native:'+file.path);
- let runtime=null;
- if(runtimeRoot){need(/^[a-f0-9]{64}$/.test(archiveSha256??''),'runtime archive digest');runtime={root:realpathSync(runtimeRoot),archiveSha256,inventorySha256:hash(runtimeInventory(runtimeRoot)),node:inventoryFile(join(runtimeRoot,'bin/node')),npm:inventoryFile(join(runtimeRoot,'lib/node_modules/npm/bin/npm-cli.js'))};delete runtime.node.magic;delete runtime.npm.magic;}
+ let runtime=null,runtimeRows=null;
+ if(runtimeRoot){need(/^[a-f0-9]{64}$/.test(archiveSha256??''),'runtime archive digest');runtimeRows=runtimeInventory(runtimeRoot);runtime={root:realpathSync(runtimeRoot),archiveSha256,inventorySha256:hash(runtimeRows),node:inventoryFile(join(runtimeRoot,'bin/node')),npm:inventoryFile(join(runtimeRoot,'lib/node_modules/npm/bin/npm-cli.js'))};delete runtime.node.magic;delete runtime.npm.magic;}
  if(runtime){runtime.node.elf=elf(join(runtime.root,'bin/node'),tools,root);if(!runtime.node.elf.compatible)unavailable.push('owned-runtime:ELF-unavailable');}
  const nativeSubject=natives.map(n=>({...n,linkedLibraries:n.linkedLibraries?.map(l=>({
   ...l,path:l.path && inside(root,l.path)?'<candidate>/'+relative(root,l.path):l.path,
@@ -196,8 +202,25 @@ export function inventoryWslCandidate(candidate,{runtimeRoot,archiveSha256,tools
  trees.tools=hash(JSON.stringify(tools));
  trees.node=runtime?hash(JSON.stringify({distribution:runtime.inventorySha256,node:runtime.node})):null;
  trees.npm=runtime?hash(runtimeInventory(join(runtime.root,'lib/node_modules/npm'))):null;
- return {version:1,domain:'wsl-s1-native-inventory-v1',qualification:false,status:unavailable.length?'unavailable':'measured',unavailable,
+ const inventory={version:1,domain:'wsl-s1-native-inventory-v1',qualification:false,status:unavailable.length?'unavailable':'measured',unavailable,
   filesystem:filesystem??null,lockSha256:hash(lockBytes),trees,treeEntries:measured.entries.length,treeBytes:measured.total,buildInputs:parts.compiler,packages:closure.packages,missingOptional:closure.missing,natives,tools,runtime};
+ return {inventory,candidateEntries:measured.entries,runtimeRows};
+}
+
+export function inventoryWslCandidate(candidate,options) {
+ return measureCandidate(candidate,options).inventory;
+}
+
+/** Return the logical rows from the same measurement that matched admission. */
+export function verifyWslCandidateProjection(expected,candidate,options) {
+ const measured=measureCandidate(candidate,options);
+ requireSameWslNativeInventory(expected,measured.inventory);
+ need(measured.inventory.status==='measured' && measured.runtimeRows!==null,
+  'projection requires a fully measured candidate and official runtime');
+ return {
+  candidateEntries:measured.candidateEntries,
+  runtimeEntries:JSON.parse(measured.runtimeRows),
+ };
 }
 
 /** A retained subject cannot silently omit a native file or resolution edge. */

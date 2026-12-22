@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: Native Linux and macOS direct CLI retain actual pipe TTY refusal without application imports
+ok 1 - Native Linux and macOS direct CLI retain actual pipe TTY refusal without application imports
+  ---
+  duration_ms: 4080.714237
+  type: 'test'
+  ...
+# Subtest: Native Linux and macOS actual MCP retain SDK stdio with private HOME no daemon and no store imports
+ok 2 - Native Linux and macOS actual MCP retain SDK stdio with private HOME no daemon and no store imports
+  ---
+  duration_ms: 5397.361449
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9802.26872

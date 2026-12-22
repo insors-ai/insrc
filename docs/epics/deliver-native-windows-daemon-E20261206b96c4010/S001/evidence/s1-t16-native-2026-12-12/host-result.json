@@ -1,0 +1,72 @@
+{
+  "dispatch": {
+    "jobId": "ce83579a-3f06-407a-8e72-2e0e5c602f3a",
+    "label": "t16-host-fixture",
+    "scriptSha256": "bb6cd10f883eec9f57f49a5c1dc4869b57865aa3aedd986cfb15f88b7d305f5d"
+  },
+  "run": {
+    "kind": "insrc-windows-readonly-inventory-v1",
+    "stage": "t16-native-host-fixture",
+    "image": "C:\\Users\\SubhoGhosh\\AppData\\Local\\Temp\\insrc-wsl-t15-8df25db766db411d8170a7b93f9fe81d\\t16-ba77493805cb.exe",
+    "imageSha256": "7fdeca643802b228354c9484513817c92796fc1b6539ea843d69603c0cd9e53e",
+    "compiler": {
+      "exitCode": 0,
+      "elapsedMs": 158,
+      "stdout": "",
+      "stderr": ""
+    },
+    "checks": [
+      {
+        "id": "healthy",
+        "result": {
+          "exitCode": 0,
+          "elapsedMs": 912,
+          "stdout": "{\"active\":null,\"domain\":\"wsl-host-profile-v1\",\"enrollmentId\":null,\"generation\":0,\"operation\":null,\"profileId\":\"t16-ba77493805cb-healthy\",\"recoveryRequired\":false,\"version\":1}\r\n",
+          "stderr": "insrc t16 host-job-closed true\r\n"
+        }
+      },
+      {
+        "id": "write-fault",
+        "result": {
+          "exitCode": 2,
+          "elapsedMs": 163,
+          "stdout": "{\"phase\":\"unavailable\",\"reason\":\"bootstrap-unavailable\",\"version\":1}\r\n",
+          "stderr": "insrc t16 fault-hit fault before-stream-write 0\r\ninsrc WSL bootstrap: IOException\r\ninsrc t16 host-job-closed true\r\n"
+        }
+      },
+      {
+        "id": "owned-timeout",
+        "result": {
+          "exitCode": 2,
+          "elapsedMs": 9059,
+          "stdout": "{\"phase\":\"unavailable\",\"reason\":\"timeout\",\"version\":1}\r\n",
+          "stderr": "insrc t16 host-job-closed true\r\ninsrc t16 fault-hit timeout before-command 0\r\n"
+        }
+      }
+    ],
+    "windowsUtcMs": 1797017430785,
+    "jobId": "ce83579a-3f06-407a-8e72-2e0e5c602f3a",
+    "executionPolicies": [
+      {
+        "scope": "MachinePolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "UserPolicy",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "Process",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "CurrentUser",
+        "policy": "Undefined"
+      },
+      {
+        "scope": "LocalMachine",
+        "policy": "Undefined"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "s1-t17-fresh-build-partial-evidence-v1",
+  "sourceCommit": "a2ffa94b9e1d56783408ee6681d2906f3aac93e6",
+  "nativeCount": 185,
+  "packageCount": 682,
+  "controllerRunId": "099920aa-92d1-458c-98e0-2050e43d6bee",
+  "buildRunId": "9964ae82-b7f2-4cae-a316-789cc9e247b1",
+  "actorsClosed": true,
+  "adoptedClosed": [
+    {
+      "pid": 1661,
+      "exitCode": 0
+    }
+  ],
+  "qualification": false,
+  "nativeSuite": "not yet executed",
+  "inventorySha256": "9d319ba0de5a25d6da0f7342749e5a08ce30e7b75705c25e68a1c4f490ecdde5",
+  "modelCheckFixSourceSha256": "ae9e4356b74328ae7c1a96956c431c81019a23a8c0af664e726b3dff694fb260"
+}

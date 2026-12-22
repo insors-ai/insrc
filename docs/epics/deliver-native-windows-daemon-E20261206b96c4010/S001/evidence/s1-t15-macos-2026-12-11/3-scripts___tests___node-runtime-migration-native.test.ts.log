@@ -1,0 +1,210 @@
+TAP version 13
+# Subtest: actual owned source staging retains legacy selection on native failure and binds only the ready candidate
+not ok 1 - actual owned source staging retains legacy selection on native failure and binds only the ready candidate
+  ---
+  duration_ms: 37225.277603
+  type: 'test'
+  location: '/Volumes/insrc-s1-t15/candidate/scripts/__tests__/node-runtime-migration-native.test.ts:1:464'
+  failureType: 'testCodeFailure'
+  error: |-
+    /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js:652
+            throw new Error(`Cannot find native binding. ` +
+                  ^
+    
+    Error: Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory.
+        at Object.<anonymous> (/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js:652:15)
+        at Module._compile (node:internal/modules/cjs/loader:1705:14)
+        at Object..js (node:internal/modules/cjs/loader:1838:10)
+        at Module.load (node:internal/modules/cjs/loader:1441:32)
+        at Function._load (node:internal/modules/cjs/loader:1263:12)
+        at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+        ... 2 lines matching cause stack trace ...
+        at require (node:internal/modules/helpers:147:16)
+        at Object.<anonymous> (/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/blob.js:11:18) {
+      [cause]: Error: Cannot find module '@lancedb/lancedb-darwin-x64'
+      Require stack:
+      - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js
+      - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/blob.js
+      - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/arrow.js
+      - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/connection.js
+      - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/index.js
+      - /Volumes/insrc-s1-t15/candidate/out/bin/insrc-runtime-smoke.js
+          at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+          ... 6 lines matching cause stack trace ...
+          at require (node:internal/modules/helpers:147:16)
+          at requireNative (/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js:220:33)
+          at Object.<anonymous> (/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js:606:17) {
+        code: 'MODULE_NOT_FOUND',
+        requireStack: [
+          '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js',
+          '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/blob.js',
+          '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/arrow.js',
+          '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/connection.js',
+          '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/index.js',
+          '/Volumes/insrc-s1-t15/candidate/out/bin/insrc-runtime-smoke.js'
+        ],
+        cause: Error: Cannot find module './lancedb.darwin-x64.node'
+        Require stack:
+        - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js
+        - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/blob.js
+        - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/arrow.js
+        - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/connection.js
+        - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/index.js
+        - /Volumes/insrc-s1-t15/candidate/out/bin/insrc-runtime-smoke.js
+            at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+            ... 6 lines matching cause stack trace ...
+            at require (node:internal/modules/helpers:147:16)
+            at requireNative (/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js:214:24)
+            at Object.<anonymous> (/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js:606:17) {
+          code: 'MODULE_NOT_FOUND',
+          requireStack: [
+            '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js',
+            '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/blob.js',
+            '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/arrow.js',
+            '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/connection.js',
+            '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/index.js',
+            '/Volumes/insrc-s1-t15/candidate/out/bin/insrc-runtime-smoke.js'
+          ],
+          cause: Error: Cannot find module '@lancedb/lancedb-darwin-universal'
+          Require stack:
+          - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js
+          - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/blob.js
+          - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/arrow.js
+          - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/connection.js
+          - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/index.js
+          - /Volumes/insrc-s1-t15/candidate/out/bin/insrc-runtime-smoke.js
+              at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+              ... 6 lines matching cause stack trace ...
+              at require (node:internal/modules/helpers:147:16)
+              at requireNative (/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js:202:29)
+              at Object.<anonymous> (/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js:606:17) {
+            code: 'MODULE_NOT_FOUND',
+            requireStack: [
+              '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js',
+              '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/blob.js',
+              '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/arrow.js',
+              '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/connection.js',
+              '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/index.js',
+              '/Volumes/insrc-s1-t15/candidate/out/bin/insrc-runtime-smoke.js'
+            ],
+            cause: Error: Cannot find module './lancedb.darwin-universal.node'
+            Require stack:
+            - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js
+            - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/blob.js
+            - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/arrow.js
+            - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/connection.js
+            - /Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/index.js
+            - /Volumes/insrc-s1-t15/candidate/out/bin/insrc-runtime-smoke.js
+                at Function._resolveFilename (node:internal/modules/cjs/loader:1383:15)
+                at defaultResolveImpl (node:internal/modules/cjs/loader:1025:19)
+                at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1030:22)
+                at Function._load (node:internal/modules/cjs/loader:1192:37)
+                at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+                at wrapModuleLoad (node:internal/modules/cjs/loader:237:24)
+                at Module.require (node:internal/modules/cjs/loader:1463:12)
+                at require (node:internal/modules/helpers:147:16)
+                at requireNative (/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js:196:20)
+                at Object.<anonymous> (/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js:606:17) {
+              code: 'MODULE_NOT_FOUND',
+              requireStack: [
+                '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js',
+                '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/blob.js',
+                '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/arrow.js',
+                '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/connection.js',
+                '/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/index.js',
+                '/Volumes/insrc-s1-t15/candidate/out/bin/insrc-runtime-smoke.js'
+              ]
+            }
+          }
+        }
+      }
+    }
+    
+    Node.js v22.22.1
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    Object.<anonymous> (/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/native.js:652:15)
+    Module._compile (node:internal/modules/cjs/loader:1705:14)
+    Object..js (node:internal/modules/cjs/loader:1838:10)
+    Module.load (node:internal/modules/cjs/loader:1441:32)
+    Function._load (node:internal/modules/cjs/loader:1263:12)
+    TracingChannel.traceSync (node:diagnostics_channel:328:14)
+    require (node:internal/modules/helpers:147:16)
+    Object.<anonymous> (/Volumes/insrc-s1-t15/candidate/node_modules/@lancedb/lancedb/dist/blob.js:11:18) {
+    TestContext.<anonymous> (/Volumes/insrc-s1-t15/candidate/scripts/__tests__/node-runtime-migration-native.test.ts:56:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: selected source shell and TUI updates refuse in-place mutation and retain the ready binding
+not ok 2 - selected source shell and TUI updates refuse in-place mutation and retain the ready binding
+  ---
+  duration_ms: 14062.831226
+  type: 'test'
+  location: '/Volumes/insrc-s1-t15/candidate/scripts/__tests__/node-runtime-migration-native.test.ts:24:835'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /requires staged migration/. Input:
+    
+    'Installed source updates cannot skip authentication, installation or build validation'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Installed source updates cannot skip authentication, installation or build validation'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/Volumes/insrc-s1-t15/candidate/scripts/__tests__/node-runtime-migration-native.test.ts:76:76)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: installer refuses an existing non-Darwin source tree before lockfile dependencies or database bytes can change
+not ok 3 - installer refuses an existing non-Darwin source tree before lockfile dependencies or database bytes can change
+  ---
+  duration_ms: 8956.859381
+  type: 'test'
+  location: '/Volumes/insrc-s1-t15/candidate/scripts/__tests__/node-runtime-migration-native.test.ts:24:2576'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /requires a staged update/. Input:
+    
+    '[FATAL] existing-target upgrades require the current authenticated release installer; the raw source template has no release signing authority 4\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    [FATAL] existing-target upgrades require the current authenticated release installer; the raw source template has no release signing authority 4
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/Volumes/insrc-s1-t15/candidate/scripts/__tests__/node-runtime-migration-native.test.ts:91:59)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60408.266737

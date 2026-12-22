@@ -1,0 +1,38 @@
+{
+  "trace1000Syscalls": {
+    "before": {
+      "runsMs": [
+        2174,
+        2176,
+        2183
+      ],
+      "medianMs": 2176
+    },
+    "after": {
+      "runsMs": [
+        48,
+        46,
+        54
+      ],
+      "medianMs": 48
+    }
+  },
+  "projectAndVerify5000Files": {
+    "before": {
+      "runsMs": [
+        704,
+        668,
+        669
+      ],
+      "medianMs": 669
+    },
+    "after": {
+      "runsMs": [
+        456,
+        459,
+        449
+      ],
+      "medianMs": 456
+    }
+  }
+}

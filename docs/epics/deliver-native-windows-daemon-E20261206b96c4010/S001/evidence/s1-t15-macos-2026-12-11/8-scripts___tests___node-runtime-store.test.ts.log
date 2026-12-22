@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: bootstraps without PATH Node and reuses a verified cache offline
+ok 1 - bootstraps without PATH Node and reuses a verified cache offline
+  ---
+  duration_ms: 413.028347
+  type: 'test'
+  ...
+# Subtest: rejects digest traversal links devices and runtime identity before publication
+ok 2 - rejects digest traversal links devices and runtime identity before publication
+  ---
+  duration_ms: 448.815575
+  type: 'test'
+  ...
+# Subtest: rejects cache corruption even when its cached inventory is rewritten
+ok 3 - rejects cache corruption even when its cached inventory is rewritten
+  ---
+  duration_ms: 363.049218
+  type: 'test'
+  ...
+# Subtest: serializes concurrent publication and removes only owned failed stages
+ok 4 - serializes concurrent publication and removes only owned failed stages
+  ---
+  duration_ms: 1211.601144
+  type: 'test'
+  ...
+# Subtest: publishes one canonical binding and refuses escaping or unqualified roots
+ok 5 - publishes one canonical binding and refuses escaping or unqualified roots
+  ---
+  duration_ms: 641.763862
+  type: 'test'
+  ...
+# Subtest: cleans an actually interrupted bootstrap and retries without publishing partial state
+ok 6 - cleans an actually interrupted bootstrap and retries without publishing partial state
+  ---
+  duration_ms: 2310.411988
+  type: 'test'
+  ...
+# Subtest: retries incomplete provisioning without selecting or deleting an unrelated stage
+ok 7 - retries incomplete provisioning without selecting or deleting an unrelated stage
+  ---
+  duration_ms: 267.31602
+  type: 'test'
+  ...
+# Subtest: binding interruption preserves the old record and selected runtime without deleting referenced objects
+ok 8 - binding interruption preserves the old record and selected runtime without deleting referenced objects
+  ---
+  duration_ms: 490.781457
+  type: 'test'
+  ...
+# Subtest: source binding consumption rejects changed metadata and escaping directories
+ok 9 - source binding consumption rejects changed metadata and escaping directories
+  ---
+  duration_ms: 524.82362
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6847.839997

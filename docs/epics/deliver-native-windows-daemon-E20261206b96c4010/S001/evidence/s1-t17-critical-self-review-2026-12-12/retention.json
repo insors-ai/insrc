@@ -1,0 +1,79 @@
+{
+  "files": [
+    {
+      "path": "cleanup-probe.py",
+      "size": 2929,
+      "sha256": "d064caca68e887fb816e1f8cdcd900add9e73ec019ba6dba5df3d622e0afd815"
+    },
+    {
+      "path": "fixture-source/BAD.c",
+      "size": 454,
+      "sha256": "8015d32cab31abb694717e4f93ff6c8e820be0fdbe433a4d65b425ca4b215a08"
+    },
+    {
+      "path": "fixture-source/GOOD.c",
+      "size": 454,
+      "sha256": "5d457d8b84d7c1b87cf5736d5b67cb720e744b34b36b69ca58ea7b899ab258b0"
+    },
+    {
+      "path": "fixture-source/launch.mjs",
+      "size": 1263,
+      "sha256": "b97795976b615152193ceee04b34442a60470320141ef5eac23e73a3fc615a28"
+    },
+    {
+      "path": "fixture-source/load-boundary.mjs",
+      "size": 1808,
+      "sha256": "f98aa27038d200ee0c14a1580cd3a9a15821d396006858e2ae5421fe814b6b4b"
+    },
+    {
+      "path": "generated-fixtures.json",
+      "size": 731,
+      "sha256": "c1b7576d39b26bc4fc07d854a83727935c2a6251193bfb9749c7bd10ed910b68"
+    },
+    {
+      "path": "probe-results.json",
+      "size": 1566,
+      "sha256": "df143014b80f702f1aad3bebd5cfd694f8ca741664f0ca3dbc2b995537663cb0"
+    },
+    {
+      "path": "run/child-4265d170-336c-4163-8f0f-5477206756c3.log",
+      "size": 412,
+      "sha256": "7dc73b6a001c04dabb59a7eb7d2f71e09edff9311ad89c1d814cd1ad9e397f11"
+    },
+    {
+      "path": "run/child-4efa49c3-c197-44b3-b7f2-fa46eb4cef9b.log",
+      "size": 1293,
+      "sha256": "efb78ebc38618130d56c1520680bf92d56450cb4fdd85f75f191e4af1c5865c5"
+    },
+    {
+      "path": "run/child-6cca9a81-948c-4f6d-815b-811ee9ae362b.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run/child-c2d3bd38-dcb6-4e07-a236-ffa214638aaf.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "run/child-results.jsonl",
+      "size": 1324,
+      "sha256": "a3440975e1b8166b64bd2aa00f0986489f937a4ed11de777f2bca8a43821ffa9"
+    },
+    {
+      "path": "run/cleanup.json",
+      "size": 131,
+      "sha256": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1"
+    },
+    {
+      "path": "run-probes.mjs",
+      "size": 4464,
+      "sha256": "52c06067e80397c64120c6dadd91a1f573c9d69e62408bf0d03e113e7c3a759d"
+    },
+    {
+      "path": "scope.json",
+      "size": 1100,
+      "sha256": "9730ef9d5cd0dec5b7fce5e357172991b49147e5ecec1d31f3066437a2d021ff"
+    }
+  ]
+}

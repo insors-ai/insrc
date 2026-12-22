@@ -1,0 +1,29 @@
+{
+  "coldSourceCommit": "f63828c8e30cbceb294efac6b012bc2b881073bc",
+  "harnessCommit": "e4749718c",
+  "harnessFingerprint": "9dd569646070d396e72877bdc9875610c2d3a18fca563ccb5cf1138018fb81c1",
+  "fixtureNamespaceDigest": "c08a7b6f0d918f70c21042f610eed54ac2c9f93ca6cd6b99f51c5a03df1af56a",
+  "binding": {
+    "distributionName": "Ubuntu-24.04",
+    "filesystemPolicy": "wsl-linux",
+    "generation": 1,
+    "installationId": "7a97a3a5-ba69-41e8-b45a-cfc6d94be2a7",
+    "linuxHome": "/home/subhoghosh",
+    "linuxUid": 1000,
+    "linuxUser": "subhoghosh",
+    "profileId": "qf-253ecf7a-f2f",
+    "registrationIdentity": "wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000",
+    "stateRoot": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/qf-253ecf7a-f2f6-456e-8630-4546e1c454d6/state/anchors/7a97a3a5-ba69-41e8-b45a-cfc6d94be2a7",
+    "version": 1,
+    "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+  },
+  "observationJob": "dcb6c528-f8bc-4f56-a192-9dde8b470143",
+  "enrollmentJob": "e5ee99fa-d05e-4776-ae5b-ede5cd7e540e",
+  "matrixJob": "70dc41d2-ae0e-4391-8e83-6dcb9a1f1f6b",
+  "enrollmentActorsClosed": true,
+  "installerSequence": 129,
+  "qualificationSequence": 8,
+  "qualificationTrustEpoch": 1797101348119,
+  "qualificationRequestSha256": "80bfebc2529906c14f23f0ea7a3c699d3d254c863598fd06057fbfd7f8aba9cd",
+  "casePlanCount": 70
+}

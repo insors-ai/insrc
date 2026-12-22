@@ -1,0 +1,13 @@
+{
+  "jobId": "58d78f83-ec92-4131-9166-98251ca9401f",
+  "observation": {
+    "readonlyView": true,
+    "fixtureWritable": true,
+    "fixtureNoexec": true,
+    "aliasWriteAttemptsRefused": 4,
+    "fixtureTransplantRefused": true,
+    "mountsClosed": true,
+    "hostRootAndDescriptorsClosed": true,
+    "fixtureFilesystem": "ext4   25ef17cb-dec0-4300-8963-3125d0105379"
+  }
+}

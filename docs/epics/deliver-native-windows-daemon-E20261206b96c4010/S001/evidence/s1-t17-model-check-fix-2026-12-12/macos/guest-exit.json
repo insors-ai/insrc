@@ -1,0 +1,13 @@
+{
+  "pid": 21449,
+  "sourceCommit": "0a0b953bbca397a9108ae550663ac56d9c3eca1e",
+  "bundleSha256": "81028c68a7074d9bfdb47fc3effd4e290bac74e2e24fdffaef658df91e96e88d",
+  "bundleBytes": 448753,
+  "fixture": "/Volumes/insrc-s1-t15/candidate",
+  "test": "src/config/__tests__/check-model-definitions.test.ts",
+  "exited": true,
+  "exitCode": 0,
+  "stdout": "\n> @insrc/backend@0.2.1 test\n> node scripts/test-harness/run.mjs --concurrency=1 src/config/__tests__/check-model-definitions.test.ts\n\nsrc/config/__tests__/check-model-definitions.test.ts: passed (.insrc/tmp/test-harness/runs/55542b9c-5b96-413f-af2b-605615c2b12a/0-src_config___tests___check-model-definitions.test.ts.log)\n",
+  "stderr": "From /Volumes/insrc-s1-t15/t17-model-check.bundle\n * branch              HEAD       -> FETCH_HEAD\nPrevious HEAD position was a6adfd1c test(build): close T15 native compatibility and source consumer fixture gaps\nHEAD is now at 0a0b953b docs(build): retain approved model-check fix admission\n",
+  "truncated": false
+}

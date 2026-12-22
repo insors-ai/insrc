@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "task": "b96c401021db48d8/s1/t15",
+  "qualification": false,
+  "status": "in-progress",
+  "candidate": "f8dce3ec487ed44e84e171d1e1a0e5284980690a",
+  "runId": "7bc1b3ce-db2a-4729-bb39-a363c5644e63",
+  "environment": {
+    "macOS": "15.8.3",
+    "build": "24H241",
+    "arch": "x86_64",
+    "uid": 501,
+    "user": "subho",
+    "node": "22.22.1",
+    "npm": "10.9.4"
+  },
+  "totals": {
+    "tests": 40,
+    "pass": 34,
+    "fail": 5,
+    "cancelled": 0,
+    "skipped": 1,
+    "todo": 0
+  },
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "retainedSha256": {
+    "child-results.jsonl": "7ece98136e276768f5b9597d9e4578ceafd25f3079938c5b7aa23060d28d046f",
+    "lance-linkage.txt": "712254d7b301b054ef8b47c6be9090536dd4131733d46deda8f2065fbba87901",
+    "0-scripts___tests___native-direct-entry.test.ts.log": "828dd8ebb992666d03d8234e00cb884632101bcb94cdbe2f774f55cc8f2a02fc",
+    "10-scripts___tests___source-upgrade-qualification-native.test.ts.log": "19849fb1b9e5052582bf352408f0f949f01fe3e58795897d9f7f40e213ef6047",
+    "8-scripts___tests___node-runtime-store.test.ts.log": "0a5641cef61642c33c80fc6d86107e75dc1723845d4e67e6d32c0fed80864747",
+    "1-scripts___tests___node-runtime-bootstrap-native.test.ts.log": "f90b9a2b25339ce3466c381a8e4685473f77d380cec3f71962ec165a9ce2e154",
+    "11-src_daemon___tests___managed-release-trust.test.ts.log": "80e9410527a22249bf084b5200bf8ebb8dd709026c88577a385c6a8793968c34",
+    "7-scripts___tests___node-runtime-shell-native.test.ts.log": "6f2e1821987d46d778f5ef61247e973b3e0a0d3f3d4a256cdea3f3f9a7659e4b",
+    "6-scripts___tests___node-runtime-python-native.test.ts.log": "497cb49307650a6bdfbbea03f241c5b6bad221b906240269241a3007887315e7",
+    "runtime-observation.json": "6c1a34336d9f726cfa01a5758221e413626a161947a22e187bc327bad7c4ed2a",
+    "lance-smoke.json": "2c67b4882854ff90e42f18f65cf6f252c9904ff7d0646ae5a3dca98772f36165",
+    "results.json": "04397a61ef83f8c0a0f105305c2d19125ba7dd4054868947eaa8c1fba3ff0dc3",
+    "2-scripts___tests___node-runtime-cli-native.test.ts.log": "3c6e23629f07376f8b7d4fc10ea0d71fd904516b1e6e72327f94d619543bf298",
+    "3-scripts___tests___node-runtime-migration-native.test.ts.log": "dcd80bddc247cb8e558540ffe7afd1b3c85d8bb258354f53c3c41b0017cba99e",
+    "prepared.json": "f56a93584a2549a564bc47fdb42ce98e86f734520e962f2c3727595a656c3986",
+    "9-scripts___tests___source-predecessor-native.test.ts.log": "30dc57bf01fade7642a14211c8fa167ce22d47738aa32da5a2208b0713a64a68",
+    "cleanup.json": "d9b25d8d3fb69acb2ec34031c35ed41408719689ddc53ffcdc137d84af8ad1b1",
+    "5-scripts___tests___node-runtime-policy.test.ts.log": "7e2b64de0cd531646e0faccf98e0e7b82977a43b3b6c8cad0f4179a40afaf874",
+    "lock-comparison.json": "da471c681c8b80b7a2f41375c1aa1563ab9959ef0a0b9c4db1c405ac2e0324fe",
+    "native-entry-bundle.json": "670d1304ab4924cfc256329315cbeafbf828d51f8c312f0e19b35d8fb8e28318",
+    "4-scripts___tests___node-runtime-packaging.test.ts.log": "9c7b579d35e11f57cd45106b7003e3b0232e8cb0caa86461718943cf2edbd6d6"
+  },
+  "subsequentLanceCorrection": {
+    "scope": "Copied the existing byte-verified v0.40.0 Intel binding into only the private candidate dependency resolver; installed/user binary and databases unchanged.",
+    "binarySha256": "ccda535e9054454a53bc63f546d4769e38b3e020142862746894c03284f18cde",
+    "loads": 5,
+    "operation": "write/vector-search/persisted-reopen/drop",
+    "fixtureDeleted": true,
+    "proof": "lance-smoke.json"
+  },
+  "targetedRecheck": {
+    "pid": 8601,
+    "status": "owned-running",
+    "files": [
+      "node-runtime-cli-native.test.ts",
+      "node-runtime-shell-native.test.ts",
+      "node-runtime-migration-native.test.ts"
+    ],
+    "assertionsAndTimeoutsUnchanged": true
+  },
+  "limits": [
+    "The broad run failed: 34 passed, five failed, one public Darwin-x64 policy skip. No broad-pass or public runtime promotion claim.",
+    "Two direct actual CLI/MCP entry cases passed; core native proof after binding correction is separate from broad-run results.",
+    "Fresh Windows bootstrap proof, T16/T17 and final BUILD approval remain required; Windows sign-in pending."
+  ]
+}

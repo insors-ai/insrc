@@ -27,6 +27,8 @@ const installerKey = typeof __INSRC_WSL_ENTRY_INSTALLER_PUBLIC_KEY__ === 'string
 const payloadDigest = typeof __INSRC_WSL_ENTRY_PAYLOAD_DIGEST__ === 'string' ? __INSRC_WSL_ENTRY_PAYLOAD_DIGEST__ : '';
 
 type ApplicationRequest = Extract<WslAdmissionRequest, { role: 'qualification' | 'production' }>;
+type RecoveryRequest = Extract<WslAdmissionRequest, { role: 'installer' }> & { readonly operation: 'recovery' };
+type EntryRequest = ApplicationRequest | RecoveryRequest;
 export interface WslEntryScope {
  readonly installations: readonly { readonly root: string; readonly runtime: string; readonly toolchain: OwnedToolchain }[];
  readonly stateRoot: string;
@@ -44,29 +46,40 @@ function nativeApplication(presence: ReturnType<typeof observeWslPresence>): boo
 /** In-process trusted owner composition. No wire boolean, environment variable
  * or serialized admission reference can create this lease. The fixed packaged
  * owner supplies actual live/artifact verification through the existing sc2
- * verifier. Installer grants are deliberately excluded. */
+ * verifier. Installer recovery is distinct from application admission. */
 export class WslEntryLease {
  private closed = false;
  private constructor(private readonly verifier: WslAdmissionVerifier,
-  private readonly request: ApplicationRequest, readonly scope: WslEntryScope,
+  private readonly request: EntryRequest, readonly scope: WslEntryScope,
   private readonly closeOwner: () => Promise<void>, private readonly bootId: string) {}
  static async open(verifier: WslAdmissionVerifier, request: ApplicationRequest,
   scope: WslEntryScope, closeOwner: () => Promise<void>): Promise<WslEntryLease> {
-  if (!(verifier instanceof WslAdmissionVerifier) || !['qualification','production'].includes(request.role)
+  if (!['qualification','production'].includes(request.role)) throw new Error('WSL application entry owner required');
+  return WslEntryLease.openOwned(verifier,request,scope,closeOwner);
+ }
+ static async openRecovery(verifier: WslAdmissionVerifier, request: RecoveryRequest,
+  scope: WslEntryScope, closeOwner: () => Promise<void>): Promise<WslEntryLease> {
+  if (request.role !== 'installer' || request.operation !== 'recovery') throw new Error('Independent WSL installer recovery authority required');
+  return WslEntryLease.openOwned(verifier,request,scope,closeOwner);
+ }
+ private static async openOwned(verifier: WslAdmissionVerifier, request: EntryRequest,
+  scope: WslEntryScope, closeOwner: () => Promise<void>): Promise<WslEntryLease> {
+  if (!(verifier instanceof WslAdmissionVerifier)
    || request.context.kind !== 'enrolled' || scope.stateRoot !== request.context.binding.stateRoot
+   || !isAbsolute(scope.stateRoot) || realpathSync(scope.stateRoot) !== scope.stateRoot
    || scope.installations.length === 0 || scope.installations.length > 16
    || new Set(scope.installations.map(value => value.root)).size !== scope.installations.length
    || scope.installations.some(value => !isAbsolute(value.root) || realpathSync(value.root) !== value.root
     || !isAbsolute(value.runtime) || !isAbsolute(value.toolchain.node) || !isAbsolute(value.toolchain.npm)
     || realpathSync(value.runtime) !== value.runtime || realpathSync(value.toolchain.node) !== value.toolchain.node || realpathSync(value.toolchain.npm) !== value.toolchain.npm
     || !value.toolchain.identity.startsWith('22.22.1:linux-x64:'))) throw new Error('WSL application entry owner required');
-  const retained: ApplicationRequest = structuredClone(request);
+  const retained: EntryRequest = structuredClone(request);
   const owned: WslEntryScope = Object.freeze({ installations: Object.freeze(scope.installations.map(value => Object.freeze({ ...value, toolchain: Object.freeze({ ...value.toolchain }) }))), stateRoot: scope.stateRoot });
   const decision = await verifier.verify(retained);
   const lease = new WslEntryLease(verifier, retained, owned, closeOwner, decision.bootId); admitted.add(lease); return lease;
  }
- get role(): 'qualification' | 'production' { return this.request.role; }
- get operation(): WslApplicationOperation { return this.request.operation; }
+ get role(): EntryRequest['role'] { return this.request.role; }
+ get operation(): EntryRequest['operation'] { return this.request.operation; }
  async recheck(root: string, stateRoot = this.scope.stateRoot): Promise<void> {
   if (!admitted.has(this) || this.closed || !this.scope.installations.some(value => value.root === realpathSync(root))
    || stateRoot !== this.scope.stateRoot) throw new Error('WSL entry context differs from its owned installation');
@@ -82,7 +95,7 @@ export class WslEntryLease {
   await this.recheck(root);
   return current.run(this, () => wslEntryPathContext.run(() => {
    if (!admitted.has(this) || this.closed) throw new Error('WSL entry paths outlived their owner');
-   return { stateRoot: this.scope.stateRoot, qualification: this.role === 'qualification' };
+   return { stateRoot: this.scope.stateRoot, qualification: this.role !== 'production' };
   }, action));
  }
  async close(): Promise<void> {
@@ -98,8 +111,33 @@ export async function requireWslEntry(installationRoot: string | undefined, stat
  if (nativeApplication(presence)) return undefined;
  const lease = current.getStore() ?? application;
  if (!lease || !admitted.has(lease)) throw new Error('WSL application entry is unqualified: authenticated enrolled owner required before fallback');
+ if (lease.role === 'installer') throw new Error('Installer recovery cannot admit application routing or execution');
  const root = installationRoot ?? lease.scope.installations[0]!.root;
  await lease.recheck(root, stateRoot); return lease.installation(root).toolchain;
+}
+
+/** Only the fixed recovery program can use its already verified bootstrap
+ * toolchain. Source signatures still authorize checkout/hooks. New candidate
+ * native probes use their own application admission in a separate entry. */
+export async function requireWslToolchain(installationRoot: string, stateRoot: string): Promise<OwnedToolchain | undefined> {
+ if (nativeApplication(observeWslPresence())) return undefined;
+ const lease = current.getStore();
+ if (!lease || lease.role !== 'installer') return requireWslEntry(installationRoot,stateRoot);
+ await lease.recheck(installationRoot,stateRoot);
+ return lease.installation(installationRoot).toolchain;
+}
+
+/** Bound metadata/temporary paths, never a source selector or store grant. */
+export async function requireWslRecoveryState(stateRoot: string | undefined, path?: string): Promise<void> {
+ if (nativeApplication(observeWslPresence())) return;
+ const lease = current.getStore();
+ if (!lease || lease.role !== 'installer' || !admitted.has(lease)) throw new Error('Independent WSL installer recovery authority required');
+ const boundState = stateRoot ?? lease.scope.stateRoot;
+ await lease.recheck(lease.scope.installations[0]!.root,boundState);
+ if (path !== undefined) {
+  const actual = realpathSync(path);
+  if (![boundState,...lease.scope.installations.map(value=>value.root)].some(root=>actual===root || actual.startsWith(root+'/'))) throw new Error('Recovery path is outside its bound namespace');
+ }
 }
 
 function regular(path: string, limit: number): Buffer {
@@ -116,7 +154,7 @@ function regular(path: string, limit: number): Buffer {
 
 /** Independent installer code authentication only. It cannot mint application
  * admission: the authenticated factory must still return a genuine sc2 lease. */
-export async function openInstalledWslEntry(root: string, operation: WslApplicationOperation): Promise<WslEntryLease> {
+async function openInstalledOwner(root: string, operation: WslApplicationOperation | 'recovery'): Promise<WslEntryLease> {
  if (!installerKey || !payloadDigest || realpathSync(root) !== root) throw new Error('Authenticated WSL installed owner is unavailable');
  const assets = join(root, 'out/wsl-owner'), wire = regular(join(assets, 'assets.v1.json'), 1024 * 1024);
  const key = createPublicKey({ key: Buffer.from(installerKey, 'base64'), format: 'der', type: 'spki' });
@@ -141,11 +179,27 @@ export async function openInstalledWslEntry(root: string, operation: WslApplicat
  if (!executable || createHash('sha256').update(regular(executable.path, 268435456)).digest('hex') !== executable.sha256) throw new Error('WSL entry requires its authenticated owned Node before loading the owner');
  const factory = await import(pathToFileURL(join(assets, 'factory.mjs')).href) as { open: (operation: string, root: string) => Promise<unknown> };
  const lease = await factory.open(operation, root);
- if (!(lease instanceof WslEntryLease) || !admitted.has(lease)) throw new Error('WSL entry factory did not return a genuine application owner');
+ if (!(lease instanceof WslEntryLease) || !admitted.has(lease)) throw new Error('WSL entry factory did not return a genuine owner');
  try {
   if (lease.operation !== operation) throw new Error('WSL entry owner returned a different application operation');
   await lease.recheck(root); return lease;
  } catch (error) { await lease.close(); throw error; }
+}
+
+export async function openInstalledWslEntry(root: string, operation: WslApplicationOperation): Promise<WslEntryLease> {
+ const lease = await openInstalledOwner(root,operation);
+ if (lease.role === 'installer') { await lease.close(); throw new Error('Installer recovery cannot admit application execution'); }
+ return lease;
+}
+
+export async function withInstalledWslRecovery<T>(root: string, action: () => Promise<T>): Promise<T> {
+ if (nativeApplication(observeWslPresence())) return action();
+ const lease = await openInstalledOwner(root,'recovery');
+ try {
+  if (lease.role !== 'installer' || lease.operation !== 'recovery') throw new Error('Independent WSL installer recovery authority required');
+  if (realpathSync(process.execPath) !== lease.installation(root).runtime) throw new Error('WSL recovery is running a different owned runtime');
+  return await lease.run(root,action);
+ } finally { await lease.close(); }
 }
 
 export async function withInstalledWslEntry<T>(root: string, operation: WslApplicationOperation, action: () => Promise<T>): Promise<T> {
@@ -198,5 +252,5 @@ export function wslEntryPaths(): { stateRoot: string; qualification: boolean } |
  if (nativeApplication(presence)) return undefined;
  const lease = current.getStore() ?? application;
  if (!lease || !admitted.has(lease)) throw new Error('WSL application paths require entry admission');
- return { stateRoot: lease.scope.stateRoot, qualification: lease.role === 'qualification' };
+ return { stateRoot: lease.scope.stateRoot, qualification: lease.role !== 'production' };
 }

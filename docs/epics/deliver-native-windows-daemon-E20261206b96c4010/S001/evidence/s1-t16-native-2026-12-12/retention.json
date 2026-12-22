@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "scope": "partial T16 native development evidence; no completed task or production support claim",
+  "currentSourceBase": "6e7c50773",
+  "retainedPasses": [
+    "fresh-empty/enroll",
+    "fresh-empty/retry",
+    "independent-profiles/a1",
+    "independent-profiles/a2"
+  ],
+  "installerMaximumSequence": 18,
+  "preflightBootId": "a464d1cc-8801-4aaa-bb2b-1b6b6ce4c7a5",
+  "nativeProfileImageSha256": "7fdeca643802b228354c9484513817c92796fc1b6539ea843d69603c0cd9e53e",
+  "unlaunchedConsoleJob": {
+    "jobId": "25f29c4b-7b73-4b4d-8024-59e2f06e16ac",
+    "label": "during-t16-negatives",
+    "scriptSha256": "2471b85cd9fb9a7e1d8a741ef5dfaeeadb02facc7634fb567f5d6b8ae845f366"
+  },
+  "next": "Unlock Windows session, start fixed current-user queue, finish actual native negatives/ACL/argv and all remaining enrollment cases; registered T16 validation; T17; full-story approval",
+  "files": {
+    "description-run.json": "362aea4abb0698339a78834bc0ba57a3b9b67d9244ae25c1b2c1098b796735cf",
+    "description.json": "0c81605fb07734f2e75adbe29dcdb2a0a59e6cc6e7b2105a3b556b8834322989",
+    "fixture-config.json": "6ebba566bf28010c1ab554531b8a53e948813008b29600b19ea95c90a3fb8e84",
+    "host-config.json": "5b65a7c1ec4f959a8c5a0697a89ff00de1eebd224dafc44fa2b2e0bee95e2940",
+    "host-result.json": "13d0390d2369325c766e53f9d461b6267c7a38b796f5c3bcb62fa065cf06a68b",
+    "host-seccomp-sanity.json": "9da0fa116f6d37b5f007715c2fff208200f85302cdb408fd207ebe058938c3b2",
+    "host-source-hashes.json": "8d64320550de0a393d7a9925d9dd141abb3d420918de491ca718a341d76c2b4f",
+    "initial-build-input-hashes.json": "2fb6745b0d66eab79896c48e69aa7d37e7357e6d340e4b02b7dc781b8967d26c",
+    "initial-enrollment-results/fresh-empty--enroll.json": "74de4a120077424a82f22a89695a178b48338404774e8286528e22dc73e83337",
+    "initial-enrollment-results/fresh-empty--retry.json": "7efb0821cf30edf0f8a8c6d19b69be4d85a52b4857106f416a55a57eac6f27fd",
+    "initial-enrollment-results/independent-profiles--a1.json": "6d9a2140b76d9d4c556031be585d76eac3ed73a74c60e7a3c789509cce1f4c8b",
+    "initial-enrollment-results/independent-profiles--a2.json": "a679394c34db59ef2e3b828bd32706b95ea13134ab50f2649616f54505c5150a",
+    "initial-harness-source/package-wsl-enrollment-fixture.mjs": "e100d1b2181114e284911b19c5e45d6c4c4fe4398dd1083be759935c1a25af06",
+    "initial-harness-source/wsl-enrollment-native-case-plan.mjs": "51321a766a609235d40a0a3cc65a0d95db35109230e020bb442915e04391bab1",
+    "initial-harness-source/wsl-enrollment-native-entry.mjs": "a0e8f1425351822d35fbbd9ad0e753c4444126458bbb125e7397295143f21d6e",
+    "initial-harness-source/wsl-enrollment-native-host.cs": "a018d83d0e99c4c510b0e3eb9ec030324b310336d965406bfd0c4e7cbeaa32d6",
+    "initial-harness.tar.gz": "8a995aab2c3373a75008a51ea06d6abe88df56644da25156035c25db8996dd82",
+    "preflight-result.json": "d0fe90e39d51736eb69e1d05c94c285f2eb0f5dbebe8ee9fbce23287f419a9b4",
+    "prepared-public.json": "0a4187cad9de17cfa8153b46eb543a812220fa7a3a24adee014778ee71e570e7",
+    "queue-fixed-hashes.json": "89d5094700c3df68f5137b08242981e95aae3113c516866671ad1ff4999ba905",
+    "runtime-verify-result.json": "65577842dc071572821230702e31fcf0a1de5d1abbefbf48c7658aad92933bf2"
+  },
+  "hostOnlySanity": "Real source actor passes normally and returns3 with pidfd_open denied only in its owned child; not Windows/WSL qualification"
+}

@@ -1,0 +1,221 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 5,
+        "contentHash": "5eff3e81a8e8ad0dcde8db68816d2938f94c503213196933066779a19bc6aa03",
+        "at": "2026-12-21T09:31:02.055Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "7b5dedc8bfc78991",
+    "storyId": "s1",
+    "createdAt": "2026-12-20T07:46:15.726Z",
+    "updatedAt": "2026-12-21T09:31:01.982Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-20T07:02:22.580Z",
+    "epicSlug": "complete-wsl-native-qualification-within-signed",
+    "revision": 5
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "3ec454d75",
+        "ranAt": "2026-12-20T08:00:53.666Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Qualification phase timings and bottleneck evidence",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/dec20-qualification-attributed-timings.json and adjacent raw relay output. 153861 ms protected scope, 35986 ms initial verification, 10 distinct cases totaling 71600 ms, failed final verification timed separately at 18 ms, settlement explicitly unreached. Source 579857553; real signed Windows/WSL diagnostic run."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      },
+      {
+        "taskId": "t2",
+        "commit": "33a3fa5aa",
+        "ranAt": "2026-12-20T08:21:59.514Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Protected qualification checks and performance comparison",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/wsl-qualification-projection.test.ts",
+                "title": "Qualification projection uses fresh verified backing files and refuses changed source",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-qualification-images.test.ts",
+                "title": "Owned trace observes an executable before a short-lived child exits",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/wsl-qualification-disposal.test.ts",
+                "title": "Qualification channel binds kernel peer identity and enforces the settlement order",
+                "result": "pass"
+              },
+              {
+                "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+                "title": "WSL authority refuses stale unavailable malformed or equivocal signed metadata without fallback",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/wsl-qualification-disposal.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 528,
+            "titles": [
+              {
+                "title": "Live fixture disposal requires the original identity and exact export acknowledgement",
+                "result": "pass"
+              },
+              {
+                "title": "Qualification channel binds kernel peer identity and enforces the settlement order",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "scripts/__tests__/wsl-qualification-images.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 364,
+            "titles": [
+              {
+                "title": "Executable image observations bind actual mapping identities to retained material",
+                "result": "pass"
+              },
+              {
+                "title": "Owned trace observes an executable before a short-lived child exits",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "scripts/__tests__/wsl-qualification-projection.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 340,
+            "titles": [
+              {
+                "title": "Qualification projection uses fresh verified backing files and refuses changed source",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/shared/__tests__/wsl-runtime-admission.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 574,
+            "titles": [
+              {
+                "title": "WSL independent OpenSSL fixtures verify exact signing domains and frozen subjects",
+                "result": "pass"
+              },
+              {
+                "title": "WSL installer requires no daemon or selected payload and admits fixed controls only",
+                "result": "pass"
+              },
+              {
+                "title": "WSL qualification and production admit full isolated or production entry families with unchanged measured policy",
+                "result": "pass"
+              },
+              {
+                "title": "WSL qualification signatures and evidence never promote production or cross authority lanes",
+                "result": "pass"
+              },
+              {
+                "title": "WSL admission refuses changed registration UID home generation boot mount runtime and fixture identity",
+                "result": "pass"
+              },
+              {
+                "title": "WSL floors durably retain minimum sequences and revocations even when requests fail",
+                "result": "pass"
+              },
+              {
+                "title": "WSL role high-water marks allow exact retry but reject rollback and same-sequence equivocation",
+                "result": "pass"
+              },
+              {
+                "title": "WSL authority refuses stale unavailable malformed or equivocal signed metadata without fallback",
+                "result": "pass"
+              },
+              {
+                "title": "WSL floor publication interrupts fence subsequent admission instead of guessing a committed outcome",
+                "result": "pass"
+              },
+              {
+                "title": "WSL floor ownership refuses missing unsafe or redirected state and serializes concurrent admissions",
+                "result": "pass"
+              },
+              {
+                "title": "WSL rechecks current authority before committing a grant and retains a newly observed revocation",
+                "result": "pass"
+              },
+              {
+                "title": "WSL pins dependency ports and the authorized operation before any awaited observation",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "7ae50ffd3",
+        "ranAt": "2026-12-21T09:31:01.982Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Complete timed Windows and WSL native matrix",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/complete-wsl-native-qualification-within-signed-E202612207b5dedc8/S001/evidence/dec21-complete-timed-matrix.md links the exact raw signed run, Windows timing, complete 70-case export and Linux disposition."
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      }
+    ]
+  },
+  "citations": []
+}

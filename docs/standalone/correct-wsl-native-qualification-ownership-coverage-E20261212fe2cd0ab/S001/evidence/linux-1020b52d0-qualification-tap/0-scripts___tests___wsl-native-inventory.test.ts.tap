@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: Native inventory follows candidate lock/resolver closure and detects an omitted native binary
+ok 1 - Native inventory follows candidate lock/resolver closure and detects an omitted native binary
+  ---
+  duration_ms: 12.991578
+  type: 'test'
+  ...
+# Subtest: Retained documentation package metadata is measured as source outside the installed closure
+ok 2 - Retained documentation package metadata is measured as source outside the installed closure
+  ---
+  duration_ms: 5.695223
+  type: 'test'
+  ...
+# Subtest: Candidate inventory refuses missing required packages unlocked resolution and escaping links
+ok 3 - Candidate inventory refuses missing required packages unlocked resolution and escaping links
+  ---
+  duration_ms: 2.251354
+  type: 'test'
+  ...
+# Subtest: Lock packages whose names match Node built-ins retain their package dependency edges
+ok 4 - Lock packages whose names match Node built-ins retain their package dependency edges
+  ---
+  duration_ms: 1.901215
+  type: 'test'
+  ...
+# Subtest: Candidate hardlinks retain exact internal topology and reject external or omitted links
+ok 5 - Candidate hardlinks retain exact internal topology and reject external or omitted links
+  ---
+  duration_ms: 2.933156
+  type: 'test'
+  ...
+# Subtest: CLI and Ollama inventory measures presence without invoking tools or reading credentials
+ok 6 - CLI and Ollama inventory measures presence without invoking tools or reading credentials
+  ---
+  duration_ms: 2.857996
+  type: 'test'
+  ...
+# Subtest: Fresh candidate preparation refuses invalid context before checkout package hooks or build effects
+ok 7 - Fresh candidate preparation refuses invalid context before checkout package hooks or build effects
+  ---
+  duration_ms: 44.385595
+  type: 'test'
+  ...
+# Subtest: Owned npm accepts distinct private empty user and global configs without inherited settings
+ok 8 - Owned npm accepts distinct private empty user and global configs without inherited settings
+  ---
+  duration_ms: 60.604169
+  type: 'test'
+  ...
+# Subtest: Native ELF inventory records actual architecture and linked library bytes without executing the candidate
+ok 9 - Native ELF inventory records actual architecture and linked library bytes without executing the candidate
+  ---
+  duration_ms: 287.226453
+  type: 'test'
+  ...
+# Subtest: Relocatable compiler output is retained as build input rather than a runtime load target
+ok 10 - Relocatable compiler output is retained as build input rather than a runtime load target
+  ---
+  duration_ms: 294.099807
+  type: 'test'
+  ...
+# Subtest: Build owner records naturally exited adopted helpers and refuses failed or surviving descendants
+ok 11 - Build owner records naturally exited adopted helpers and refuses failed or surviving descendants
+  ---
+  duration_ms: 5109.956037
+  type: 'test'
+  ...
+# Subtest: Recorded WSL candidate preparation matches pinned source runtime inventory and actual closure
+ok 12 - Recorded WSL candidate preparation matches pinned source runtime inventory and actual closure
+  ---
+  duration_ms: 2.734296
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5990.721814

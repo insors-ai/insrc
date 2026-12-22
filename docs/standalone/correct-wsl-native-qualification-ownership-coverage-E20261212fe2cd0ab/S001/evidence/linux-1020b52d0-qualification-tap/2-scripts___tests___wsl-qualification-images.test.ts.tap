@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: Executable image observations bind actual mapping identities to retained material
+ok 1 - Executable image observations bind actual mapping identities to retained material
+  ---
+  duration_ms: 43.819303
+  type: 'test'
+  ...
+# Subtest: Owned trace observes an executable before a short-lived child exits
+ok 2 - Owned trace observes an executable before a short-lived child exits
+  ---
+  duration_ms: 52.232501
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 242.729217

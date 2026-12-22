@@ -9,24 +9,29 @@ import test from 'node:test';
 
 import { nativeOptions, ownedSourceFixture } from './helpers/owned-source-fixture.js';
 
-test('shell fresh install update and restart preflight use official owned Node despite ambient Node and npm', nativeOptions, () => {
+const shellCommandTimeoutMs = 300_000;
+// A VM can spend the command budget several times in a single test.
+const shellTestOptions = { ...nativeOptions, timeout: 45 * 60_000 };
+
+test('shell fresh install and restart preflight retain official Node while unauthenticated updates preserve installed bytes', shellTestOptions, () => {
 	const f = ownedSourceFixture();
 	try {
 		const installed = join(f.root, 'installed with spaces');
 		const installation = join(f.root, 'developer checkout');
-		const install = spawnSync('/bin/bash', [join(f.scripts, 'insrc-daemon-install.sh'), '--target', installed, '--repo', f.seed, '--branch', 'main', '--no-start', '--embedder', 'onnx', '-y'], { env: f.env, encoding: 'utf8', timeout: 60000 });
+		const install = spawnSync('/bin/bash', [join(f.scripts, 'insrc-daemon-install.sh'), '--target', installed, '--repo', f.seed, '--branch', 'main', '--no-start', '--embedder', 'onnx', '-y'], { env: f.env, encoding: 'utf8', timeout: shellCommandTimeoutMs });
 		assert.equal(install.status, 0, install.stdout + install.stderr);
         const oldMarker=join(installed,'node_modules/.insrc-install-ok');const markerBefore=readFileSync(oldMarker,'utf8');
-        const refused=spawnSync('/bin/bash',[join(installed,'scripts/daemon-ctl.sh'),'update','--skip-sync'],{env:{...f.env,INSRC_DAEMON_ROOT:installed},encoding:'utf8',timeout:30000});
-        assert.equal(refused.status,4,refused.stdout+refused.stderr);assert.match(refused.stdout,/staged migration/);assert.equal(readFileSync(oldMarker,'utf8'),markerBefore);
+        const refused=spawnSync('/bin/bash',[join(installed,'scripts/daemon-ctl.sh'),'update','--skip-sync'],{env:{...f.env,INSRC_DAEMON_ROOT:installed},encoding:'utf8',timeout: shellCommandTimeoutMs});
+        assert.equal(refused.status,4,refused.stdout+refused.stderr);assert.match(refused.stdout,process.platform==='darwin'?/staged migration/:/requires the current authenticated release installer/);assert.equal(readFileSync(oldMarker,'utf8'),markerBefore);
         const clone=spawnSync('/usr/bin/git',['clone','-q','--',f.seed,installation],{encoding:'utf8'});assert.equal(clone.status,0,clone.stderr);
         const build=spawnSync(join(f.distribution,'bin/node'),[join(f.distribution,'lib/node_modules/npm/bin/npm-cli.js'),'run','build'],{cwd:installation,env:Object.fromEntries(Object.entries({...f.env,PATH:join(f.distribution,'bin')+':/usr/bin:/bin'}).filter(([key])=>key!=='NODE_OPTIONS'&&key!=='NODE_PATH')),encoding:'utf8'});assert.equal(build.status,0,build.stderr);
 
 		const run = (command: string, extraEnv: Record<string, string> = {}, ...flags: string[]) => spawnSync('/bin/bash', [join(installation, 'scripts/daemon-ctl.sh'), command, '--skip-sync', ...flags], {
-			env: { ...f.env, INSRC_DAEMON_ROOT: installation, ...extraEnv }, encoding: 'utf8', timeout: 30000,
+			env: { ...f.env, INSRC_DAEMON_ROOT: installation, ...extraEnv }, encoding: 'utf8', timeout: shellCommandTimeoutMs,
 		});
 		mkdirSync(join(installation,'node_modules'),{recursive:true});
 		const marker = join(installation, 'node_modules/.insrc-install-ok');
+        if(process.platform==='darwin'){
 		writeFileSync(marker, 'old-lock-only-marker\n');
 		const update = run('update'); assert.equal(update.status, 0, update.stdout + update.stderr);
 		assert.match(readFileSync(marker, 'utf8'), /^v2:[a-f0-9]+:22\.22\.1:/);
@@ -36,14 +41,25 @@ test('shell fresh install update and restart preflight use official owned Node d
 		rmSync(join(f.root, 'ambient/node')); rmSync(join(f.root, 'ambient/npm'));
 		writeFileSync(marker, 'force-owned-install-without-node\n');
 		const absent = run('update', {}, '--skip-build'); assert.equal(absent.status, 0, absent.stdout + absent.stderr);
+        }else{
+        // Raw source updates now require the independently authenticated release
+        // installer. They must not run npm against an unselected checkout.
+        writeFileSync(marker, 'retained-lock-marker\n');
+        const update = run('update');
+        assert.equal(update.status, 4, update.stdout + update.stderr);
+        assert.match(update.stdout,process.platform==='darwin'?/staged migration/:/requires the current authenticated release installer/);
+        assert.equal(readFileSync(marker,'utf8'),'retained-lock-marker\n');
+        }
 		const pid = join(f.home, '.insrc/daemon.pid'); writeFileSync(pid, 'retain-incumbent');
 		const restart = run('restart', { INSRC_TEST_BUILD_FAIL: '1' }, '--skip-install');
 		assert.equal(restart.status, 4, restart.stdout + restart.stderr);
 		assert.equal(readFileSync(pid, 'utf8'), 'retain-incumbent', 'failed preparation never reaches stop');
+        if(process.platform==='darwin'){
 		const external = run('update', { INSRC_NODE_BIN: process.execPath }, '--skip-install', '--skip-build');
 		assert.equal(external.status, 2); assert.match(external.stderr, /External INSRC_NODE_BIN/);
 		const matching = run('update', { INSRC_NODE_BIN: join(f.distribution, 'bin/node') }, '--skip-install', '--skip-build');
 		assert.equal(matching.status, 0, matching.stdout + matching.stderr);
+        }
 		assert.ok(!existsSync(f.fakeTrace));
 		assert.ok(f.records().some(record => record.phase === 'preinstall'));
 		assert.ok(f.records().some(record => record.phase === 'build'));
@@ -54,7 +70,7 @@ test('shell fresh install update and restart preflight use official owned Node d
 	} finally { f.clean(); }
 });
 
-test('shell legacy upgrade bridge uses the same official Node and npm before managed delegation', { ...nativeOptions, skip: nativeOptions.skip || process.platform !== 'darwin' }, () => {
+test('shell legacy upgrade bridge uses the same official Node and npm before managed delegation', { ...shellTestOptions, skip: nativeOptions.skip || process.platform !== 'darwin' }, () => {
 	for (const ambient of ['absent', '20', '26'] as const) {
 	const f = ownedSourceFixture(ambient);
 	try {
@@ -65,7 +81,7 @@ test('shell legacy upgrade bridge uses the same official Node and npm before man
 		const verifier = `import fs from 'node:fs'; const [operation,bridge,state,repo]=process.argv.slice(2); if(operation!=='authorize')process.exit(91); fs.cpSync(repo,bridge+'/checkout',{recursive:true});`;
 		const script = join(f.scripts, 'insrc-daemon-install.sh');
 		writeFileSync(script, readFileSync(script, 'utf8').replace("INSRC_RELEASE_BOOTSTRAP_B64=''", `INSRC_RELEASE_BOOTSTRAP_B64='${Buffer.from(verifier).toString('base64')}'`));
-		const result = spawnSync('/bin/bash', [script, '--target', installation, '--repo', f.seed, '--branch', 'main', '-y'], { env: f.env, encoding: 'utf8', timeout: 60000 });
+		const result = spawnSync('/bin/bash', [script, '--target', installation, '--repo', f.seed, '--branch', 'main', '-y'], { env: f.env, encoding: 'utf8', timeout: shellCommandTimeoutMs });
 		assert.equal(result.status, 0, result.stdout + result.stderr);
 		assert.equal(readFileSync(join(installation, 'incumbent'), 'utf8'), 'retained executable');
 		assert.ok(f.records().some(record => record.phase === 'prepare-legacy-upgrade'));
@@ -75,12 +91,12 @@ test('shell legacy upgrade bridge uses the same official Node and npm before man
 	}
 });
 
-test('fresh installer uses official Node with absent Node and ambient Node20 or Node26', nativeOptions, () => {
+test('fresh installer uses official Node with absent Node and ambient Node20 or Node26', shellTestOptions, () => {
 	for (const ambient of ['absent', '20', '26'] as const) {
 		const f = ownedSourceFixture(ambient);
 		try {
 			const installation = join(f.root, 'fresh installation');
-			const result = spawnSync('/bin/bash', [join(f.scripts, 'insrc-daemon-install.sh'), '--target', installation, '--repo', f.seed, '--branch', 'main', '--no-start', '--embedder', 'onnx', '-y'], { env: f.env, encoding: 'utf8', timeout: 60000 });
+			const result = spawnSync('/bin/bash', [join(f.scripts, 'insrc-daemon-install.sh'), '--target', installation, '--repo', f.seed, '--branch', 'main', '--no-start', '--embedder', 'onnx', '-y'], { env: f.env, encoding: 'utf8', timeout: shellCommandTimeoutMs });
 			assert.equal(result.status, 0, `${ambient}: ${result.stdout}${result.stderr}`);
 			assert.ok(!existsSync(f.fakeTrace));
 			for (const record of f.records()) { assert.equal(record.version, '22.22.1'); assert.equal(record.exe, join(f.distribution, 'bin/node')); }
@@ -88,7 +104,7 @@ test('fresh installer uses official Node with absent Node and ambient Node20 or 
 	}
 });
 
-test('successful restart retains actual official helper and daemon child identity across the runtime matrix', nativeOptions, async () => {
+test('successful restart retains actual official helper and daemon child identity across the runtime matrix', shellTestOptions, async () => {
 	for (const ambient of ['absent', '20', '26'] as const) {
 		const f = ownedSourceFixture(ambient), installation = f.seed;
 		mkdirSync(join(installation, 'out/bin'), { recursive: true }); mkdirSync(join(installation, 'out/daemon'), { recursive: true });
@@ -115,7 +131,9 @@ setTimeout(exit,15000);
 		const closed = new Promise<void>(resolve => child.once('close', () => resolve()));
 		let data = '';
 		const ready = new Promise<any>((resolve, reject) => {
-			const timer = setTimeout(() => reject(new Error(`daemon descriptor handshake timed out: ${output}`)), 10000);
+			// Includes authenticated runtime preflight before the fixture daemon
+			// starts; identity/closure, rather than startup latency, is this case's gate.
+			const timer = setTimeout(() => reject(new Error(`daemon descriptor handshake timed out: ${output}`)), shellCommandTimeoutMs);
 			child.stdio[3]!.on('data', chunk => { data += chunk; if (data.includes('\n')) { clearTimeout(timer); resolve(JSON.parse(data.split('\n')[0]!)); } });
 		});
 		const shutdown = async () => {

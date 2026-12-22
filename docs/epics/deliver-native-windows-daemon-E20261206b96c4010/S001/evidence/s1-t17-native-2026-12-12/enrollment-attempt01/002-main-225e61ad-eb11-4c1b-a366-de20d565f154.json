@@ -1,0 +1,37 @@
+{
+  "kind": "insrc-windows-readonly-inventory-v1",
+  "stage": "t17-queue-main",
+  "execution": {
+    "exitCode": 1,
+    "elapsedMs": 21801,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"<fixed-t17-native-owner>\", line 47, in <module>\n  File \"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/native-941fd4bc-f3eb-417e-b231-9fce7c27664a/candidate/scripts/__tests__/fixtures/wsl-native-candidate-driver.py\", line 43, in build_owner\n    require(child.wait()==0,'build child failed: '+output[1].decode(errors='replace'))\n  File \"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/native-941fd4bc-f3eb-417e-b231-9fce7c27664a/candidate/scripts/__tests__/fixtures/wsl-native-candidate-driver.py\", line 10, in require\n    if not value: raise RuntimeError(reason)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: build child failed: file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:10338\n      throw new WslEnrollmentTransactionError(intent2.enrollmentId, current, possiblyWritten, error);\n            ^\n\nWslEnrollmentTransactionError: WSL enrollment d58848e5-0704-4dfe-b218-d15976feb57a requires reconciliation at host-prepare\n    at enrollWslSelection (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:10338:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:11631:21 {\n  enrollmentId: 'd58848e5-0704-4dfe-b218-d15976feb57a',\n  stage: 'host-prepare',\n  possiblyWritten: true,\n  [cause]: WslAdmissionError: WSL admission refused: floor\n      at refuse3 (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9154:9)\n      at WslAdmissionVerifier.observeTrust (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9253:14)\n      at file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9351:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n      at async WslAdmissionFloorStore.exclusive (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9100:22)\n      at async WslAdmissionVerifier.verify (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9291:14)\n      at async Object.authorize (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:11632:7)\n      at async check (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:10252:7)\n      at async step (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:10257:7)\n      at async enrollWslSelection (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:10321:7) {\n    reason: 'floor'\n  }\n}\n\nNode.js v22.22.1\n\n"
+  },
+  "windowsUtcMs": 1797069528211,
+  "jobId": "225e61ad-eb11-4c1b-a366-de20d565f154",
+  "queueOrdinal": 2,
+  "fixedKind": "main",
+  "fixedScriptSha256": "f4bc4956f55158f85f364b879004619cadbc8028b489d03572201e61ee605e82",
+  "executionPolicies": [
+    {
+      "scope": "MachinePolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "UserPolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "Process",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "CurrentUser",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "LocalMachine",
+      "policy": "Undefined"
+    }
+  ]
+}

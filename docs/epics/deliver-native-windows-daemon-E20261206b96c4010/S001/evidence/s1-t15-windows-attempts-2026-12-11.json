@@ -1,0 +1,272 @@
+{
+  "qualification": false,
+  "scope": "fresh S1 bootstrap-only test package; no application or production authority",
+  "attempts": [
+    {
+      "dispatch": {
+        "jobId": "ca90c792-749e-42d3-83ff-b83ce6be9ca5",
+        "label": "t15-compile",
+        "scriptSha256": "1fc73eec2a82d3385fa2034f159b2a7333e4d78a311c931f6d44fe3fea3a80cb"
+      },
+      "run": {
+        "kind": "insrc-windows-readonly-inventory-v1",
+        "stage": "t15-packaged-compile",
+        "windowsRoot": "C:\\Users\\SubhoGhosh\\AppData\\Local\\Temp\\insrc-wsl-t15-8df25db766db411d8170a7b93f9fe81d",
+        "bootstrapSha256": "62e4e974ef97ba49a6dc8d110ea6e3715f884d5252ef37592c163d418f3e9de3",
+        "compilerOutput": "",
+        "received": [
+          {
+            "name": "observer.exe",
+            "sha256": "86283803346e889a952e7d5a35dbf8fde1e97f07d7107a12956c7875583617e6"
+          },
+          {
+            "name": "context-probe.exe",
+            "sha256": "dae3dc677c076ee05ba4cf4355d18a0cf531effc7047a4fc89aefd0c43e113e9"
+          },
+          {
+            "name": "wsl-environment.ps1",
+            "sha256": "adf4304b9fc779bfa4a49ce0a5ea2e72bf91d0e9b28b7430057f22eb19df2435"
+          },
+          {
+            "name": "wsl-environment-entry.ps1",
+            "sha256": "a71f239ea7eadc04116e2e7360ba76a856b8dea9ebbd61e0a046ceb0ebf0a087"
+          },
+          {
+            "name": "wsl-environment-probe.sh",
+            "sha256": "95bbd32201594439966138f637ef93f23b0185b4b1ee839d96d8a3e60c4d8484"
+          },
+          {
+            "name": "bootstrap.inventory.v1",
+            "sha256": "baf149c216d7f1ff275efefe575d1b369b20dc0b597122fbc97105083391ff6f"
+          },
+          {
+            "name": "bootstrap.inventory.v1.sig",
+            "sha256": "ec3f8f4a858734c546cb50121ee51269695686dddbc210f0d9439682b8862faf"
+          },
+          {
+            "name": "wsl-linux-bootstrap.py",
+            "sha256": "e3d792f8e3dd53d1b4cd8452591d3bf4ad6f01c42eadcdc1b1f5cca6c88c164d"
+          },
+          {
+            "name": "wsl-linux-bootstrap.tar.gz",
+            "sha256": "cdd5ad2730c4369cf4c521787521e722cf22226d55079f359e5bcc687b66de6a"
+          },
+          {
+            "name": "node-v22.22.1-linux-x64.tar.gz",
+            "sha256": "07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e"
+          },
+          {
+            "name": "wsl-linux-files.v1.json",
+            "sha256": "712ba9fc22ed1cb422725f92b76a98891ee965607feeb48a3d745c71f8b7c181"
+          },
+          {
+            "name": "bootstrap.environment.inventory.v1",
+            "sha256": "1db004952a5f709de7b185be5ffd7a37805e9bb46a2d65eb503cfbf3dddbf7ca"
+          },
+          {
+            "name": "bootstrap.environment.inventory.v1.sig",
+            "sha256": "f8d9b9bddcf5add23fea5fe83a7cca60b30bff075374115c682f3069a33c7f30"
+          },
+          {
+            "name": "bootstrap.prepared.cs",
+            "sha256": "f015c400427b8aad016436b31421b9794274809329901f14386340fc9d251b50"
+          },
+          {
+            "name": "profile-store.cs",
+            "sha256": "d932b0e1a7a62b1f8247b5917b7c2ef5e1528e932646d69d2fdf5bf37cfa2dd2"
+          }
+        ],
+        "windowsUtcMs": 1797023425084,
+        "hostNodePresent": false,
+        "privateProfileRoot": "C:\\Users\\SubhoGhosh\\AppData\\Local\\Temp\\insrc-wsl-t15-8df25db766db411d8170a7b93f9fe81d\\packaged-profiles",
+        "jobId": "ca90c792-749e-42d3-83ff-b83ce6be9ca5",
+        "executionPolicies": [
+          {
+            "scope": "MachinePolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "UserPolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "Process",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "CurrentUser",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "LocalMachine",
+            "policy": "Undefined"
+          }
+        ]
+      }
+    },
+    {
+      "dispatch": {
+        "jobId": "9508c694-69fd-4745-bdc3-c82f5c5a40c4",
+        "label": "t15-enroll",
+        "scriptSha256": "96e94550ef76a9eb1ac2bb416033790cb8e7a0126403c5b55e2b92c694b27a48"
+      },
+      "run": {
+        "kind": "insrc-windows-readonly-inventory-v1",
+        "stage": "t15-enrollment",
+        "operation": {
+          "exitCode": 2,
+          "elapsedMs": 22468,
+          "stdout": "{\"actorsClosed\":true,\"domain\":\"wsl-s1-result-v1\",\"enrollmentId\":\"4d6da8d9-bceb-48aa-acad-ff023d5e2ee5\",\"operation\":\"enroll\",\"phase\":\"unavailable\",\"profileId\":\"t9-1db004952a5f\",\"value\":{\"reason\":\"admission-trust\",\"recovery\":\"retain-and-inspect\"},\"version\":1}\r\n",
+          "stderr": "insrc S1 stage: linux-started 632ms\r\ninsrc Linux diagnostic-base64 dwBzAGwAOgAgAE4AZQBzAHQAZQBkACAAdgBpAHIAdAB1AGEAbABpAHoAYQB0AGkAbwBuACAAaQBzACAAbgBvAHQAIABzAHUAcABwAG8AcgB0AGUAZAAgAG8AbgAgAHQAaABpAHMAIABtAGEAYwBoAGkAbgBlAC4ADQAKAA==\r\ninsrc S1 stage: script-delivered 5954ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNvbnRleHQtY2hlY2tlZCAxbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGFzc2V0cy1jaGVja2VkIDE0NTBtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNhY2hlLXBpbm5lZCAxNDU2bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxNjk1bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCAxMTU4Nm1zCg==\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IG93bmVyLXN0YXJ0aW5nIDExNjQwbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxMjVtcwo=\r\ninsrc S1 owner: artifact 18936ms\r\ninsrc S1 replied: artifact 19056ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA1NjNtcwo=\r\ninsrc S1 owner: observe 19373ms\r\ninsrc S1 replied: observe 21219ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IG9ic2VydmVkIDI0MjZtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGZsb29ycy1waW5uZWQgMjYwOW1zCg==\r\ninsrc S1 owner: trust 21421ms\r\ninsrc S1 replied: trust 21538ms\r\ninsrc S1 owner: done 21541ms\r\n"
+        },
+        "windowsUtcMs": 1797023580179,
+        "jobId": "9508c694-69fd-4745-bdc3-c82f5c5a40c4",
+        "executionPolicies": [
+          {
+            "scope": "MachinePolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "UserPolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "Process",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "CurrentUser",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "LocalMachine",
+            "policy": "Undefined"
+          }
+        ]
+      }
+    },
+    {
+      "dispatch": {
+        "jobId": "de7d46eb-c021-47a9-8388-20cb477b7ecc",
+        "label": "t15-clock",
+        "scriptSha256": "a3a2bd4fdb7e4868639555189034c54b8e508fe2e4873bcd39a5a3fac7fc3f1f"
+      },
+      "run": {
+        "kind": "insrc-windows-readonly-inventory-v1",
+        "stage": "t15-clock-observation",
+        "clock": {
+          "exitCode": 0,
+          "elapsedMs": 4918,
+          "stdout": "1797011161835\n",
+          "stderr": "w\u0000s\u0000l\u0000:\u0000 \u0000N\u0000e\u0000s\u0000t\u0000e\u0000d\u0000 \u0000v\u0000i\u0000r\u0000t\u0000u\u0000a\u0000l\u0000i\u0000z\u0000a\u0000t\u0000i\u0000o\u0000n\u0000 \u0000i\u0000s\u0000 \u0000n\u0000o\u0000t\u0000 \u0000s\u0000u\u0000p\u0000p\u0000o\u0000r\u0000t\u0000e\u0000d\u0000 \u0000o\u0000n\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000m\u0000a\u0000c\u0000h\u0000i\u0000n\u0000e\u0000.\u0000\r\u0000\n\u0000"
+        },
+        "windowsUtcMs": 1797011161851,
+        "jobId": "de7d46eb-c021-47a9-8388-20cb477b7ecc",
+        "executionPolicies": [
+          {
+            "scope": "MachinePolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "UserPolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "Process",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "CurrentUser",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "LocalMachine",
+            "policy": "Undefined"
+          }
+        ]
+      }
+    },
+    {
+      "dispatch": {
+        "jobId": "212b3495-6d42-47c6-afaf-3ea46a1310c4",
+        "label": "t15-enroll-retry",
+        "scriptSha256": "4fc5a96286f925a5d8202750c2b680045a9ec1e6790c8be41b251fef113b9eb0"
+      },
+      "run": {
+        "kind": "insrc-windows-readonly-inventory-v1",
+        "stage": "t15-enrollment",
+        "operation": {
+          "exitCode": 2,
+          "elapsedMs": 114060,
+          "stdout": "{\"phase\":\"unavailable\",\"reason\":\"timeout\",\"version\":1}\r\n",
+          "stderr": "insrc S1 stage: linux-started 168ms\r\ninsrc S1 stage: script-delivered 2302ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNvbnRleHQtY2hlY2tlZCA0bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGFzc2V0cy1jaGVja2VkIDEyNDRtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNhY2hlLXBpbm5lZCAxMjQ3bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxMjc4bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA5OTI1bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IG93bmVyLXN0YXJ0aW5nIDk5Mzdtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxMjBtcwo=\r\ninsrc S1 owner: artifact 12992ms\r\ninsrc S1 replied: artifact 13107ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA2Mzhtcwo=\r\ninsrc S1 owner: observe 13509ms\r\ninsrc S1 replied: observe 14283ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IG9ic2VydmVkIDE0Mjdtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGZsb29ycy1waW5uZWQgMTQzN21zCg==\r\ninsrc S1 owner: trust 14310ms\r\ninsrc S1 replied: trust 14422ms\r\ninsrc S1 owner: observe 14443ms\r\ninsrc S1 replied: observe 15088ms\r\ninsrc S1 owner: artifact 15103ms\r\ninsrc S1 replied: artifact 15217ms\r\ninsrc S1 owner: observe 15546ms\r\ninsrc S1 replied: observe 16254ms\r\ninsrc S1 owner: trust 16258ms\r\ninsrc S1 replied: trust 16369ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGFkbWl0dGVkIDM4MTRtcwo=\r\ninsrc S1 owner: trust 16687ms\r\ninsrc S1 replied: trust 16799ms\r\n"
+        },
+        "windowsUtcMs": 1797011316459,
+        "jobId": "212b3495-6d42-47c6-afaf-3ea46a1310c4",
+        "executionPolicies": [
+          {
+            "scope": "MachinePolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "UserPolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "Process",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "CurrentUser",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "LocalMachine",
+            "policy": "Undefined"
+          }
+        ]
+      }
+    },
+    {
+      "dispatch": {
+        "jobId": "63e3b438-8d80-4c2a-992b-bc8478e6cb28",
+        "label": "t15-enroll-reconcile",
+        "scriptSha256": "315721f91fc71fb8c3684d47bb0ca4141ba2a5d92b29c875f961a306a50219d5"
+      },
+      "run": {
+        "kind": "insrc-windows-readonly-inventory-v1",
+        "stage": "t15-enrollment",
+        "operation": {
+          "exitCode": 0,
+          "elapsedMs": 97801,
+          "stdout": "{\"actorsClosed\":true,\"domain\":\"wsl-s1-result-v1\",\"enrollmentId\":\"4d6da8d9-bceb-48aa-acad-ff023d5e2ee5\",\"operation\":\"enroll\",\"phase\":\"completed\",\"profileId\":\"t9-1db004952a5f\",\"value\":{\"distributionName\":\"Ubuntu-24.04\",\"filesystemPolicy\":\"wsl-linux\",\"generation\":1,\"installationId\":\"8869daa3-6f80-4630-91e4-d341046df62f\",\"linuxHome\":\"/home/subhoghosh\",\"linuxUid\":1000,\"linuxUser\":\"subhoghosh\",\"profileId\":\"t9-1db004952a5f\",\"registrationIdentity\":\"wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000\",\"stateRoot\":\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/state/anchors/8869daa3-6f80-4630-91e4-d341046df62f\",\"version\":1,\"windowsOwnerSid\":\"S-1-12-1-3302533383-1171789821-879116178-1803696224\"},\"version\":1}\r\n",
+          "stderr": "insrc S1 stage: linux-started 154ms\r\ninsrc Linux diagnostic-base64 dwBzAGwAOgAgAE4AZQBzAHQAZQBkACAAdgBpAHIAdAB1AGEAbABpAHoAYQB0AGkAbwBuACAAaQBzACAAbgBvAHQAIABzAHUAcABwAG8AcgB0AGUAZAAgAG8AbgAgAHQAaABpAHMAIABtAGEAYwBoAGkAbgBlAC4ADQAKAA==\r\ninsrc S1 stage: script-delivered 4208ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNvbnRleHQtY2hlY2tlZCAxbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGFzc2V0cy1jaGVja2VkIDEyMThtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNhY2hlLXBpbm5lZCAxMjIzbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxMjU1bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA4NjY3bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IG93bmVyLXN0YXJ0aW5nIDg2ODBtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxMzBtcwo=\r\ninsrc S1 owner: artifact 13603ms\r\ninsrc S1 replied: artifact 13719ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA2MThtcwo=\r\ninsrc S1 owner: observe 14089ms\r\ninsrc S1 replied: observe 14820ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IG9ic2VydmVkIDE0NDRtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGZsb29ycy1waW5uZWQgMTQ1NW1zCg==\r\ninsrc S1 owner: trust 14928ms\r\ninsrc S1 replied: trust 15041ms\r\ninsrc S1 owner: observe 15059ms\r\ninsrc S1 replied: observe 15779ms\r\ninsrc S1 owner: artifact 15791ms\r\ninsrc S1 replied: artifact 15908ms\r\ninsrc S1 owner: observe 16212ms\r\ninsrc S1 replied: observe 16882ms\r\ninsrc S1 owner: trust 16889ms\r\ninsrc S1 replied: trust 17005ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGFkbWl0dGVkIDM1NjVtcwo=\r\ninsrc S1 owner: trust 17038ms\r\ninsrc S1 replied: trust 17148ms\r\n"
+        },
+        "windowsUtcMs": 1797011513899,
+        "jobId": "63e3b438-8d80-4c2a-992b-bc8478e6cb28",
+        "executionPolicies": [
+          {
+            "scope": "MachinePolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "UserPolicy",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "Process",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "CurrentUser",
+            "policy": "Undefined"
+          },
+          {
+            "scope": "LocalMachine",
+            "policy": "Undefined"
+          }
+        ]
+      }
+    }
+  ]
+}

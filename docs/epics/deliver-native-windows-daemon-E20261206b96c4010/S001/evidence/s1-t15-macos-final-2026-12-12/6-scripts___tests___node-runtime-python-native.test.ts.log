@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: native Python imports leave the owned npm distribution byte-for-byte reusable through shell and TUI environments
+ok 1 - native Python imports leave the owned npm distribution byte-for-byte reusable through shell and TUI environments
+  ---
+  duration_ms: 16938.685682
+  type: 'test'
+  ...
+# Subtest: shell and TUI npm lifecycle children default ONNX CUDA to skip while retaining explicit environment values
+ok 2 - shell and TUI npm lifecycle children default ONNX CUDA to skip while retaining explicit environment values
+  ---
+  duration_ms: 21694.520998
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38877.111515

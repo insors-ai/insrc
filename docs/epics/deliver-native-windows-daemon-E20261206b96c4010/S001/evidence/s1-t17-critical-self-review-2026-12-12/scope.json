@@ -1,0 +1,14 @@
+{
+  "sourceCommit": "042f0c5cdbf2cad9d7e591b79a7f2c2b2c7b4a33",
+  "reviewScope": "Current pending model-check fix and S1 T17 qualification tooling/evidence; not a complete new audit of all Epic stories",
+  "exactTargetsMatchRetainedEvidence": true,
+  "sourceHashes": {
+    "scripts/__tests__/fixtures/wsl-native-case-worker.mjs": "6939e264788e2e0da3c699dc4c07f03bf0c7a4e7fa56e3c6cc02b59ab226c277",
+    "scripts/wsl-native-operations.mjs": "e6bafa861fa277f8b1c8a3412d68a1206da0b8697ad4e3710dd9399d409ff4b2",
+    "scripts/check-model-definitions.mjs": "ae9e4356b74328ae7c1a96956c431c81019a23a8c0af664e726b3dff694fb260",
+    "src/shared/logger.ts": "4d37ca182c80dbec718286e3eb32c500997697df566d9fff1936a854ca8ce5e5"
+  },
+  "methodLimit": "Native-loader probe forces the filesystem swap at the real dlopen boundary through a test-only preload. It is not a production preload path or a naturally timed VM race. Cleanup probe forces an ancestor replacement between retained-code open calls. All affected files are disposable local review fixtures.",
+  "productChanges": false,
+  "approvalActions": false
+}

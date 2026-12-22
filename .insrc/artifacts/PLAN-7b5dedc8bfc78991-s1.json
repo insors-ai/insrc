@@ -1,0 +1,171 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1797752299883-mky7gg",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-20T07:39:27.361Z",
+    "epicCreatedAt": "2026-12-20T07:02:22.580Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 66215,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "7b5dedc8bfc78991",
+    "epicSlug": "complete-wsl-native-qualification-within-signed",
+    "storyId": "s1",
+    "lldRunId": "wf-1797750777355-j98dc7",
+    "lldEffectiveHash": "b3a57115c8e5adab3ff47bf0bc1f431f4c5faee3ebca851c9b0c67509f773a6b",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "dc26c51641126113b1cf22a3860acc24c65d6616d8e02141295458d4c77dee8f",
+        "at": "2026-12-20T07:39:27.777Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-20T07:39:56.461Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "faa22623bc6bf858e9526c080c8d4abe67b0057d"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Measure where a live Windows and WSL qualification run spends its time, then reduce the dominant cost while preserving the existing checks. Completion requires a fresh 70-case run with both durable exports and verified fixture disposal within the signed trust window."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Measure the Windows and WSL qualification runtime",
+        "summary": "Collect monotonic elapsed time around preparation, case checks and execution, final verification and settlement using the existing private harness.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "Retain attributable timings for preparation and executed cases, and identify the measured bottleneck. Record reached and unreached phases explicitly."
+        ],
+        "derivedFrom": [
+          "c1"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "Qualification phase timings and bottleneck evidence"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Reduce the measured qualification cost",
+        "summary": "Apply an equivalent optimization at the measured bottleneck and verify the existing safety checks.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "Show a reduction at the measured bottleneck. Verify exact inputs, order, trust expiry, ownership and refusal behaviour."
+        ],
+        "derivedFrom": [
+          "c1"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Protected qualification checks and performance comparison"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Qualify the complete matrix",
+        "summary": "Cold-build and enroll the updated harness, then run all required native cases with signed development authority.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "All 70 cases pass within existing trust validity with zero skips. Retain durable exports, actor closure and confirmed fixture disposal."
+        ],
+        "derivedFrom": [
+          "c1"
+        ],
+        "tests": [
+          {
+            "level": "live",
+            "name": "Complete timed Windows and WSL native matrix"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "Readiness, projection and native case checks",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Expiry, mutation and peer-loss refusal",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "All 70 cases with zero required skips",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Durable exports, confirmed actor closure and fixture disposal",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone fix",
+      "storiesCovered": [],
+      "findings": "Standalone fix without preceding story.",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "LLD-7b5dedc8bfc78991-s1"
+    }
+  ]
+}

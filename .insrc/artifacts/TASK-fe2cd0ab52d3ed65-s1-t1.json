@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-23556d9f-f062-4436-aec4-45b76186d23e",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-12T15:06:02.212Z",
+    "epicCreatedAt": "2026-12-12T13:07:35.618Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "fe2cd0ab52d3ed65",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Verify WSL readiness and establish the trusted supervisor",
+      "parent": {
+        "entityId": "STORY-fe2cd0ab52d3ed65-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-fe2cd0ab52d3ed65-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "8b27e9f705f36275c879d9b7eb5072534e4c22c655a5e651cf0e081557553b05",
+        "at": "2026-12-12T15:06:02.213Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T15:06:02.215Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Verify WSL readiness and establish the trusted supervisor",
+    "summary": "Prove fixed qualification-only bootstrap, protected storage and namespace capabilities on the selected Windows-hosted WSL distro. Bind the supervisor to this invocation and verify privilege drop and bounded shutdown.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "Readiness records the actual distro, UID, ext4 binding and required kernel capability outcomes.",
+      "Failed prerequisites stop before native execution. Fixed helper bytes and the live control peer are authenticated."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "Selected WSL host readiness and enrolled-user privilege verification"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

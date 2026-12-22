@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: Qualification projection uses fresh verified backing files and refuses changed source
+ok 1 - Qualification projection uses fresh verified backing files and refuses changed source
+  ---
+  duration_ms: 42.21612
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186.405807

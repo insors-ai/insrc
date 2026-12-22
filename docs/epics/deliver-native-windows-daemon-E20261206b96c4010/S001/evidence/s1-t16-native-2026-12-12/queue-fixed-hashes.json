@@ -1,0 +1,18 @@
+{
+  "main": {
+    "asset": "t16-fixed-main.ps1",
+    "sha256": "e84f210f6a8cb20c6edee3ebaeed72a851d3e977854cd317641b54f7cd029646"
+  },
+  "sentinel-describe": {
+    "asset": "t16-fixed-sentinel-describe.ps1",
+    "sha256": "4938249d7a7e7c7e1f7d783decba62e1176086e87d3c0b80e34a5f3af586749a"
+  },
+  "sentinel": {
+    "asset": "t16-fixed-sentinel.ps1",
+    "sha256": "9e6030f615d5d405682f0af474e302e76a0d6b0cc69c14bf8575f010691a7ca5"
+  },
+  "negatives": {
+    "asset": "t16-fixed-negatives.ps1",
+    "sha256": "d0366999f1f0e3a402b8bb1672cb933d69bed8484d812c8752d77b3a01d6dd94"
+  }
+}

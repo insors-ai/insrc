@@ -1,0 +1,11 @@
+{
+  "phase": "unavailable",
+  "stage": "host-prepare",
+  "reason": "WslAdmissionError floor; inspecting retained floor and clocks before same-intent retry",
+  "possiblyWritten": true,
+  "nativeCasesExecuted": 0,
+  "queueJobs": 2,
+  "workerStopped": true,
+  "noStateDeleted": true,
+  "intentId": "d58848e5-0704-4dfe-b218-d15976feb57a"
+}

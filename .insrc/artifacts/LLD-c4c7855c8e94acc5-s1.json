@@ -1,0 +1,371 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1797827888236-zgzkge",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-21T04:40:24.987Z",
+    "epicCreatedAt": "2026-12-20T08:48:22.531Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 134920,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c4c7855c8e94acc5",
+    "epicSlug": "complete-bounded-wsl-qualification-receipt",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1797827888236-zgzkge",
+    "hldEffectiveHash": "40cfad144a8520bac5c87b780e77dee6ea24441becd7e6c8ceda70f79f9bd75c",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Complete the bounded WSL qualification receipt",
+    "standalone": true,
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "752784a16edb06b0779df6e68932f6a9bb908515647059d2ae8c6667beb21a23",
+        "at": "2026-12-21T04:40:25.693Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T06:29:01.094Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "71f164a67d7fb1ffa5d5a21f1897389feeb7ae8e"
+  },
+  "body": {
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Complete the bounded WSL qualification receipt"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "summary": {
+      "audience": "technical",
+      "prose": "The protected WSL worker emits a bounded receipt after final verification and settlement. Windows validates it against the two exports it has already durably saved and acknowledges final success only after the supervisor exits cleanly."
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": []
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Protected worker terminal receipt",
+        "change": "field-modify",
+        "details": "One receipt for each successfully settled protected invocation, emitted by the Node worker on stdout for the WSL supervisor to relay to Windows. The JSON object carries phase passed, qualification false, caseCount, deletionConfirmed true, preDisposalEvidenceSha256 and terminalEvidenceSha256. Cap encoded worker stdout to the existing 256 KiB budget, including any terminator. The two digests each refer to exactly one export of the same invocation. The Windows controller owns the durable copies and accepts the protected receipt only if the case count matches the saved pre-disposal evidence and both digests equal its acknowledged exports. The protected receipt uses no output path; development fixtures that return file paths keep their own existing contract.",
+        "callSites": [
+          "scripts/__tests__/fixtures/wsl-native-suite-entry.mjs",
+          "scripts/__tests__/fixtures/wsl-qualification-control-launch.py",
+          "scripts/__tests__/fixtures/wsl-qualification-export-controller.ps1",
+          "scripts/wsl-native-protected-owner.mjs"
+        ]
+      },
+      {
+        "entity": "Terminal disposition evidence",
+        "change": "invariant-change",
+        "details": "Each protected run has one provisional terminal export owned by the protected scope. Keep deletionConfirmed false in that export. A saved, correlated final receipt is the Windows confirmation after supervisor closure. If final output cannot be confirmed, retain the existing pending or interrupted record and both available exports.",
+        "callSites": [
+          "scripts/__tests__/fixtures/wsl-qualification-scope.py",
+          "scripts/__tests__/fixtures/wsl-qualification-export-controller.ps1"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Worker output unavailable or invalid",
+          "detection": "Require settled channel, clean worker exit, bounded JSON and exact successful receipt shape.",
+          "response": "Withhold the controller result and retain evidence already written.",
+          "userImpact": "The run remains unconfirmed.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Receipt disagrees with the Windows exports",
+          "detection": "Compare both digests to the same-run acknowledgements and the integer case count to the saved case evidence.",
+          "response": "Withhold confirmation and keep exports for diagnosis.",
+          "userImpact": "The operator can inspect the saved artifacts.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Authority or owner closure check fails",
+          "detection": "Existing admission, recheck, supervisor closure and settlement gates refuse the run.",
+          "response": "Keep the existing fail-closed path and pending disposition reporting.",
+          "userImpact": "Qualification remains incomplete.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Full evidence exceeds 256 KiB while within the existing evidence export limit.",
+          "expected": "Full evidence is exported and receipt size remains bounded."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Keep the worker file-size and existing evidence budgets.",
+          "source": "c2"
+        },
+        {
+          "text": "Keep durable acknowledgement, signed authority and verified settlement before confirmation.",
+          "source": "c3"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Existing TypeScript node:test runner and Windows/WSL VM qualification harness",
+      "testLevels": [
+        {
+          "level": "contract",
+          "purpose": "Exercise receipt size and correlation with evidence larger than the worker limit, and reject bad receipt shape, digests and count.",
+          "subjects": [
+            "Bounded protected receipt",
+            "Windows final receipt validation"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Verify closure and interrupted settlement behavior with existing owner tests.",
+          "subjects": [
+            "scripts/__tests__/wsl-native-cases.test.ts",
+            "scripts/__tests__/wsl-qualification-disposal.test.ts"
+          ]
+        },
+        {
+          "level": "live",
+          "purpose": "Run the complete matrix using the exact cold-built candidate and enrolled harness on the Windows VM.",
+          "subjects": [
+            "70 passing cases",
+            "Both verified exports",
+            "Successful supervisor closure",
+            "Validated final receipt and confirmed disposition"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Emit a bounded receipt for multi-megabyte full evidence"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Reject invalid receipt, missing export, digest or count mismatch and failed closure"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "Complete actual Windows/WSL matrix with final verified disposition within the existing signed interval"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The s1 structural map shows a protected worker result file followed by the final stdout summary.",
+      "stateAfter": "The matched qualification harness and Windows controller exchange a bounded receipt tied to the saved exports.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Stage and enroll the matching frozen fixture and controller as one test candidate using the existing enrollment procedure.",
+          "rollbackable": false
+        }
+      ],
+      "backwardCompat": "Existing evidence and receipts remain readable as historical artifacts. An older runner requires its matching controller and current approved enrollment. Previously consumed authority sequences remain consumed.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Bounded protected receipt",
+        "oneLineSummary": "Use the existing evidence exports and a compact final receipt.",
+        "approach": "Keep one protected receipt per successful run, referencing both existing evidence exports by digest. Preserve the development file contract.",
+        "pros": [
+          "One authoritative copy of full evidence",
+          "Fits the worker limit"
+        ],
+        "cons": [
+          "Final receipt consumers must validate the protected schema"
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a2",
+        "name": "Chunked duplicate result archive",
+        "oneLineSummary": "Store a manifest and bounded result chunks.",
+        "approach": "Keep the existing evidence exports and add a separate full result artifact made of bounded chunks correlated by a manifest.",
+        "pros": [
+          "Full result separately available in WSL"
+        ],
+        "cons": [
+          "Duplicate evidence and additional partial-write states"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "A chunked archive can meet the limits but adds a second persistence lifecycle."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "narrative": "The final receipt closes an existing evidence exchange. The diagram locates the two durable acknowledgements and the closure check that gates Windows confirmation.",
+      "participants": [
+        {
+          "id": "worker",
+          "label": "Node worker",
+          "description": "Runs and verifies the matrix."
+        },
+        {
+          "id": "wsl",
+          "label": "WSL supervisor",
+          "description": "Owns scope, settlement and worker closure."
+        },
+        {
+          "id": "win",
+          "label": "Windows controller",
+          "description": "Durably saves and verifies evidence and receipt."
+        }
+      ],
+      "messages": [
+        {
+          "from": "worker",
+          "to": "wsl",
+          "label": "Request settlement",
+          "description": "Submit full verified case and correspondence evidence."
+        },
+        {
+          "from": "wsl",
+          "to": "win",
+          "label": "Export pre-disposal evidence",
+          "description": "Send full evidence for this run."
+        },
+        {
+          "from": "win",
+          "to": "wsl",
+          "label": "Acknowledge pre-disposal export",
+          "description": "Return verified readback digest."
+        },
+        {
+          "from": "wsl",
+          "to": "win",
+          "label": "Export provisional disposition",
+          "description": "Send the pending terminal outcome after disposal."
+        },
+        {
+          "from": "win",
+          "to": "wsl",
+          "label": "Acknowledge terminal export",
+          "description": "Return verified readback digest."
+        },
+        {
+          "from": "wsl",
+          "to": "worker",
+          "label": "Return settlement result",
+          "description": "Return verified evidence digests and disposition."
+        },
+        {
+          "from": "worker",
+          "to": "wsl",
+          "label": "Emit bounded receipt and exit",
+          "description": "Send a small receipt correlated to both exports."
+        },
+        {
+          "from": "wsl",
+          "to": "win",
+          "label": "Relay receipt and exit",
+          "description": "Relay only after successful worker closure."
+        },
+        {
+          "from": "win",
+          "to": "win",
+          "label": "Verify and save confirmation",
+          "description": "Require supervisor closure, both acknowledgements and matching case count before persisting confirmation."
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/complete-bounded-wsl-qualification-receipt-E20261220c4c7855c/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "scripts/__tests__/fixtures/wsl-native-suite-entry.mjs"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "scripts/__tests__/fixtures/wsl-qualification-control-launch.py"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "scripts/__tests__/fixtures/wsl-qualification-scope.py"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "scripts/__tests__/fixtures/wsl-qualification-export-controller.ps1"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "scripts/wsl-native-protected-owner.mjs"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "scripts/__tests__/wsl-native-cases.test.ts"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "scripts/__tests__/wsl-qualification-disposal.test.ts"
+    },
+    {
+      "id": "c8",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/complete-bounded-wsl-qualification-receipt-E20261220c4c7855c/ISSUE.md"
+    }
+  ]
+}

@@ -8,12 +8,13 @@ Every child is retained, bounded and reaped. An actual ECHILD ends ownership.
 import ctypes, hashlib, json, os, pathlib, secrets, selectors, signal, stat, subprocess, sys, time
 _confirmed_closed=False
 _closed_logs=[]
+_credential_cleanup=None
 
 def need(ok, reason):
     if not ok: raise RuntimeError(reason)
 
 def run_case(config):
-    global _confirmed_closed,_closed_logs
+    global _confirmed_closed,_closed_logs,_credential_cleanup
     need(set(config)=={'node','candidate','directory','definition','nativePins','workerSha256'},'case fields')
     need(os.getuid()==os.geteuid()!=0,'case user')
     directory=pathlib.Path(config['directory'])
@@ -25,13 +26,13 @@ def run_case(config):
     signal.signal(signal.SIGCHLD,signal.SIG_DFL)
     libc=ctypes.CDLL('libc.so.6',use_errno=True)
     need(libc.prctl(36,1,0,0,0)==0,'case subreaper')
-    parent=os.getpid();actors=[];adopted=[];selector=selectors.DefaultSelector();start=time.monotonic()
+    parent=os.getpid();actors=[];adopted=[];selector=selectors.DefaultSelector();deadline=time.monotonic()+30
     def expired(_signal,_frame):raise RuntimeError('case owner interrupted')
     signal.signal(signal.SIGALRM,expired);signal.signal(signal.SIGTERM,expired);signal.signal(signal.SIGHUP,expired);signal.alarm(35)
     fd=os.open(directory,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
     alias='/proc/'+str(parent)+'/fd/'+str(fd)
     def check():
-        need(time.monotonic()-start<30,'case deadline')
+        need(time.monotonic()<deadline,'case deadline')
         now=directory.lstat();held=os.fstat(fd)
         need((now.st_dev,now.st_ino,now.st_mode,now.st_uid)==(held.st_dev,held.st_ino,held.st_mode,held.st_uid)==(info.st_dev,info.st_ino,info.st_mode,info.st_uid),'case directory changed')
     def setup():
@@ -54,19 +55,27 @@ def run_case(config):
                 need(len(actor['output'][index])<=16384,'case log bound')
     def service_alive():
         for actor in actors:
-            if actor['name']!='operation':need(actor['p'].poll() is None,'private service exited')
+            if actor['name'] in ('dbus','secret-service'):need(actor['p'].poll() is None,'private service exited')
+    credential=config['definition']['operation']=='credential'
+    if credential:_credential_cleanup='unnecessary'
     def logs():
+        if credential:
+            # Opaque diagnostics from any credential actor could contain
+            # secret bytes. Evidence contains neither the logs nor their hashes.
+            return [{'name':a['name'],'stdoutSha256':None,'stderrSha256':None,
+                     'stdout':None,'stdoutSource':'redacted','stderr':None} for a in actors]
         return [{'name':a['name'],'stdoutSha256':hashlib.sha256(a['output'][0]).hexdigest(),
             'stderrSha256':hashlib.sha256(a['output'][1]).hexdigest(),
             'stdout':None if a['name']=='operation' else bytes(a['output'][0]).decode(errors='replace'),
             'stdoutSource':'observed' if a['name']=='operation' else 'inline',
             'stderr':bytes(a['output'][1]).decode(errors='replace')} for a in actors]
     env={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8','GSETTINGS_BACKEND':'memory'}
+    operation=None
     try:
         for key,name in [('HOME','home'),('XDG_DATA_HOME','data'),('XDG_CONFIG_HOME','config'),('XDG_RUNTIME_DIR','run'),('XDG_CACHE_HOME','cache')]:
             path=directory/name;path.mkdir(mode=0o700);env[key]=str(path)
         bus_prefix=''
-        if config['definition']['operation']=='credential':
+        if credential:
             (directory/'keyring').mkdir(mode=0o700)
             bus_prefix='unix:path='+alias+'/bus.sock'
             bus=launch('dbus',['/usr/bin/dbus-daemon','--session','--nofork','--nopidfile','--address='+bus_prefix,'--print-address=1'],env)
@@ -88,12 +97,23 @@ def run_case(config):
                 if ready:break
                 need(time.monotonic()<ready_until,'secret service unavailable');time.sleep(.02)
         payload={k:config[k] for k in ('candidate','directory','definition','nativePins')};payload['busPrefix']=bus_prefix
+        if credential:payload['credentialService']='insrc-native-fixture-'+secrets.token_hex(16)
+        # A worker can mutate the keyring immediately after launch. If the bus
+        # dies or the worker is stopped before a receipt, absence is unproven.
+        if credential:_credential_cleanup='unconfirmed'
         operation=launch('operation',[config['node'],str(worker)],env,json.dumps(payload).encode())
         while operation['p'].poll() is None:pump();service_alive()
         # Drain final pipe bytes before interpreting bounded JSON.
         while any(key.data[0] is operation for key in selector.get_map().values()):pump()
-        need(operation['p'].wait()==0,'native case failed: '+bytes(operation['output'][1]).decode(errors='replace')[-3000:])
+        exit_code=operation['p'].wait()
+        if credential and exit_code!=0:
+            raise RuntimeError('credential operation failed')
+        need(exit_code==0,'native case failed: '+bytes(operation['output'][1]).decode(errors='replace')[-3000:])
         observed=json.loads(operation['output'][0]);service_alive()
+        if credential:
+            need(observed.get('credential')=='synthetic-overwrite-and-deletion-confirmed',
+                 'credential deletion observation missing')
+            _credential_cleanup='confirmed'
         # Long-lived services are explicitly stopped through their retained
         # pidfds, then waited. A timeout/forced kill can never become a pass.
         for actor in reversed(actors):
@@ -112,6 +132,28 @@ def run_case(config):
         check()
         return {'observed':observed,'actorsClosed':True,'kernelNoChildren':True,'adopted':adopted,
             'logs':logs()}
+    except BaseException:
+        if credential and operation is not None and _credential_cleanup=='unconfirmed':
+            # Stop the writer before a second worker queries the same live
+            # private service. Never fall back to a different or ambient bus.
+            deadline=time.monotonic()+3
+            signal.alarm(4)
+            try:
+                if operation['p'].poll() is None:signal.pidfd_send_signal(operation['pidfd'],signal.SIGKILL)
+                operation['p'].wait(timeout=1)
+                service_alive()
+                recovery=launch('credential-recovery',[config['node'],str(worker)],env,
+                                json.dumps({**payload,'credentialRecovery':True}).encode())
+                while recovery['p'].poll() is None:pump();service_alive()
+                while any(key.data[0] is recovery for key in selector.get_map().values()):pump()
+                if recovery['p'].wait()==0 and json.loads(recovery['output'][0]).get('credential')=='synthetic-recovery-absence-confirmed':
+                    service_alive()
+                    _credential_cleanup='confirmed'
+            except Exception:
+                pass
+            finally:
+                signal.alarm(0)
+        raise
     finally:
         # Failure cleanup signals only retained direct handles and kernel-proven
         # adopted children, never a process discovered by name or external PID.
@@ -143,5 +185,8 @@ if __name__=='__main__':
         data=sys.stdin.buffer.read(32769);need(0<len(data)<=32768,'case input bound')
         print(json.dumps(run_case(json.loads(data)),separators=(',',':')))
     except BaseException as error:
-        print(json.dumps({'phase':'unavailable','error':str(error)[-4096:],
-            'actorsClosed':_confirmed_closed,'kernelNoChildren':_confirmed_closed,'logs':_closed_logs}));sys.exit(2)
+        reason=str(error)[-4096:] if _credential_cleanup is None else 'credential case unavailable; cleanup '+_credential_cleanup
+        receipt={'phase':'unavailable','error':reason,
+                 'actorsClosed':_confirmed_closed,'kernelNoChildren':_confirmed_closed,'logs':_closed_logs}
+        if _credential_cleanup is not None:receipt['credentialCleanup']=_credential_cleanup
+        print(json.dumps(receipt));sys.exit(2)

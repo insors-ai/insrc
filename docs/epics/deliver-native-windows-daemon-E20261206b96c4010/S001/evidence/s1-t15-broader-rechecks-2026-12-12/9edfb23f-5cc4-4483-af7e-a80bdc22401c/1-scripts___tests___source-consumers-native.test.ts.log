@@ -1,0 +1,362 @@
+TAP version 13
+# Subtest: Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup
+not ok 1 - Native Linux TUI and detached daemon source updates retain handoff outcomes and owned cleanup
+  ---
+  duration_ms: 8343.491593
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/scripts/__tests__/source-consumers-native.test.ts:17:398'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: /usr/bin/env INSRC_ENTRYPOINT_WORKER={"root":"/tmp/insrc-consumers-NsGv2C","project":"/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1","origin":"/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-JYRqne/linux-x64/origin","prior":"1ed53e030ac20fb0a1ba881f041cc314d5491cd4","installer":"/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-JYRqne/linux-x64/installer.sh","variant":"legacy","phase":"migrate"} /home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-JYRqne/migrate.mjs
+    Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.
+    [FATAL] existing-target upgrades require the current authenticated release installer; the raw source template has no release signing authority 4
+    Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.
+    node:internal/modules/package_json_reader:314
+      throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+            ^
+    
+    Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'ajv' imported from /tmp/insrc-consumers-NsGv2C/home/.insrc/source-lifecycle/releases/f9449184af8e506416358ad3a0727d6019a93f45-R1sZ6D/checkout/out/bin/insrc-source-control.js
+        at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+        at packageResolve (node:internal/modules/esm/resolve:768:81)
+        at moduleResolve (node:internal/modules/esm/resolve:855:18)
+        at defaultResolve (node:internal/modules/esm/resolve:985:11)
+        at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+        at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+        at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+        at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {
+      code: 'ERR_MODULE_NOT_FOUND'
+    }
+    
+    Node.js v22.22.1
+    [FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4
+    node:internal/errors:983
+      const err = new Error(message);
+                  ^
+    
+    Error: Command failed: /bin/bash /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-JYRqne/linux-x64/installer.sh -y --migrate-runtime --target /tmp/insrc-consumers-NsGv2C/home/.insrc/daemon --repo /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-JYRqne/linux-x64/origin --branch main --runtime-archive /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/node-runtime-provenance/node-v22.22.1-linux-x64.tar.gz --predecessor 1ed53e030ac20fb0a1ba881f041cc314d5491cd4 --rebuild-predecessor --no-start
+    Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.
+    node:internal/modules/package_json_reader:314
+      throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+            ^
+    
+    Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'ajv' imported from /tmp/insrc-consumers-NsGv2C/home/.insrc/source-lifecycle/releases/f9449184af8e506416358ad3a0727d6019a93f45-R1sZ6D/checkout/out/bin/insrc-source-control.js
+        at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+        at packageResolve (node:internal/modules/esm/resolve:768:81)
+        at moduleResolve (node:internal/modules/esm/resolve:855:18)
+        at defaultResolve (node:internal/modules/esm/resolve:985:11)
+        at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+        at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+        at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+        at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {
+      code: 'ERR_MODULE_NOT_FOUND'
+    }
+    
+    Node.js v22.22.1
+    [FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4
+    
+        at genericNodeError (node:internal/errors:983:15)
+        at wrappedFn (node:internal/errors:537:14)
+        at checkExecSyncError (node:child_process:916:11)
+        at execFileSync (node:child_process:952:15)
+        at file:///home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-JYRqne/migrate.mjs:1344:20
+        at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+        at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+        at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+      status: 4,
+      signal: null,
+      output: [
+        null,
+        '\n' +
+          '=== insrc daemon installer ===\n' +
+          '\n' +
+          '[23:47:14] target:    /tmp/insrc-consumers-NsGv2C/home/.insrc/daemon\n' +
+          '[23:47:14] repo URL:  /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-JYRqne/linux-x64/origin\n' +
+          '[23:47:14] branch:    main\n' +
+          '[23:47:14] auto-start: no\n' +
+          '[23:47:14] embedder mode: auto (probe Ollama; prompt if detected)\n' +
+          '[23:47:14] install log: /tmp/insrc/daemon-install-20261211-234714-464216.log\n' +
+          '\n' +
+          '[23:47:14] checking prerequisites...\n' +
+          '[OK] local Node v22.22.1 + git 2.53.0\n' +
+          '[23:47:14] staging authenticated source with the verified local Node/npm toolchain\n',
+        'Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.\n' +
+          'node:internal/modules/package_json_reader:314\n' +
+          '  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\n' +
+          '        ^\n' +
+          '\n' +
+          "Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'ajv' imported from /tmp/insrc-consumers-NsGv2C/home/.insrc/source-lifecycle/releases/f9449184af8e506416358ad3a0727d6019a93f45-R1sZ6D/checkout/out/bin/insrc-source-control.js\n" +
+          '    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)\n' +
+          '    at packageResolve (node:internal/modules/esm/resolve:768:81)\n' +
+          '    at moduleResolve (node:internal/modules/esm/resolve:855:18)\n' +
+          '    at defaultResolve (node:internal/modules/esm/resolve:985:11)\n' +
+          '    at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)\n' +
+          '    at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)\n' +
+          '    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)\n' +
+          '    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {\n' +
+          "  code: 'ERR_MODULE_NOT_FOUND'\n" +
+          '}\n' +
+          '\n' +
+          'Node.js v22.22.1\n' +
+          '[FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4\n'
+      ],
+      pid: 464216,
+      stdout: '\n' +
+        '=== insrc daemon installer ===\n' +
+        '\n' +
+        '[23:47:14] target:    /tmp/insrc-consumers-NsGv2C/home/.insrc/daemon\n' +
+        '[23:47:14] repo URL:  /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-JYRqne/linux-x64/origin\n' +
+        '[23:47:14] branch:    main\n' +
+        '[23:47:14] auto-start: no\n' +
+        '[23:47:14] embedder mode: auto (probe Ollama; prompt if detected)\n' +
+        '[23:47:14] install log: /tmp/insrc/daemon-install-20261211-234714-464216.log\n' +
+        '\n' +
+        '[23:47:14] checking prerequisites...\n' +
+        '[OK] local Node v22.22.1 + git 2.53.0\n' +
+        '[23:47:14] staging authenticated source with the verified local Node/npm toolchain\n',
+      stderr: 'Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.\n' +
+        'node:internal/modules/package_json_reader:314\n' +
+        '  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\n' +
+        '        ^\n' +
+        '\n' +
+        "Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'ajv' imported from /tmp/insrc-consumers-NsGv2C/home/.insrc/source-lifecycle/releases/f9449184af8e506416358ad3a0727d6019a93f45-R1sZ6D/checkout/out/bin/insrc-source-control.js\n" +
+        '    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)\n' +
+        '    at packageResolve (node:internal/modules/esm/resolve:768:81)\n' +
+        '    at moduleResolve (node:internal/modules/esm/resolve:855:18)\n' +
+        '    at defaultResolve (node:internal/modules/esm/resolve:985:11)\n' +
+        '    at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)\n' +
+        '    at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)\n' +
+        '    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)\n' +
+        '    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {\n' +
+        "  code: 'ERR_MODULE_NOT_FOUND'\n" +
+        '}\n' +
+        '\n' +
+        'Node.js v22.22.1\n' +
+        '[FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4\n'
+    }
+    
+    Node.js v22.22.1
+    
+  code: 1
+  stack: |-
+    Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+    packageResolve (node:internal/modules/esm/resolve:768:81)
+    moduleResolve (node:internal/modules/esm/resolve:855:18)
+    defaultResolve (node:internal/modules/esm/resolve:985:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    ModuleJob._link (node:internal/modules/esm/module_job:182:49) {
+    Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+    packageResolve (node:internal/modules/esm/resolve:768:81)
+    moduleResolve (node:internal/modules/esm/resolve:855:18)
+    defaultResolve (node:internal/modules/esm/resolve:985:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    ModuleJob._link (node:internal/modules/esm/module_job:182:49) {
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:916:11)
+    execFileSync (node:child_process:952:15)
+    file:///home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-JYRqne/migrate.mjs:1344:20
+    ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    ChildProcess.exithandler (node:child_process:417:12)
+    ChildProcess.emit (node:events:519:28)
+    maybeClose (node:internal/child_process:1101:16)
+    ChildProcess._handle.onexit (node:internal/child_process:304:5)
+  ...
+# Subtest: Native Linux MCP and daemon start resolve signed source selection and refuse malformed state
+not ok 2 - Native Linux MCP and daemon start resolve signed source selection and refuse malformed state
+  ---
+  duration_ms: 8196.705889
+  type: 'test'
+  location: '/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/scripts/__tests__/source-consumers-native.test.ts:17:631'
+  failureType: 'testCodeFailure'
+  error: |-
+    Command failed: /usr/bin/env INSRC_ENTRYPOINT_WORKER={"root":"/tmp/insrc-consumers-SI9xwv","project":"/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1","origin":"/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-qZPBG3/linux-x64/origin","prior":"26a175f7079423203de54c142caf12c73a680d78","installer":"/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-qZPBG3/linux-x64/installer.sh","variant":"legacy","phase":"migrate"} /home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-qZPBG3/migrate.mjs
+    Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.
+    [FATAL] existing-target upgrades require the current authenticated release installer; the raw source template has no release signing authority 4
+    Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.
+    node:internal/modules/package_json_reader:314
+      throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+            ^
+    
+    Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'ajv' imported from /tmp/insrc-consumers-SI9xwv/home/.insrc/source-lifecycle/releases/f207a52a2062778727ca9e99c1f1f2f88e1b89df-XS731x/checkout/out/bin/insrc-source-control.js
+        at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+        at packageResolve (node:internal/modules/esm/resolve:768:81)
+        at moduleResolve (node:internal/modules/esm/resolve:855:18)
+        at defaultResolve (node:internal/modules/esm/resolve:985:11)
+        at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+        at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+        at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+        at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {
+      code: 'ERR_MODULE_NOT_FOUND'
+    }
+    
+    Node.js v22.22.1
+    [FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4
+    node:internal/errors:983
+      const err = new Error(message);
+                  ^
+    
+    Error: Command failed: /bin/bash /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-qZPBG3/linux-x64/installer.sh -y --migrate-runtime --target /tmp/insrc-consumers-SI9xwv/home/.insrc/daemon --repo /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-qZPBG3/linux-x64/origin --branch main --runtime-archive /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/node-runtime-provenance/node-v22.22.1-linux-x64.tar.gz --predecessor 26a175f7079423203de54c142caf12c73a680d78 --rebuild-predecessor --no-start
+    Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.
+    node:internal/modules/package_json_reader:314
+      throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+            ^
+    
+    Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'ajv' imported from /tmp/insrc-consumers-SI9xwv/home/.insrc/source-lifecycle/releases/f207a52a2062778727ca9e99c1f1f2f88e1b89df-XS731x/checkout/out/bin/insrc-source-control.js
+        at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+        at packageResolve (node:internal/modules/esm/resolve:768:81)
+        at moduleResolve (node:internal/modules/esm/resolve:855:18)
+        at defaultResolve (node:internal/modules/esm/resolve:985:11)
+        at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+        at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+        at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+        at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {
+      code: 'ERR_MODULE_NOT_FOUND'
+    }
+    
+    Node.js v22.22.1
+    [FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4
+    
+        at genericNodeError (node:internal/errors:983:15)
+        at wrappedFn (node:internal/errors:537:14)
+        at checkExecSyncError (node:child_process:916:11)
+        at execFileSync (node:child_process:952:15)
+        at file:///home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-qZPBG3/migrate.mjs:1344:20
+        at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+        at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+        at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+      status: 4,
+      signal: null,
+      output: [
+        null,
+        '\n' +
+          '=== insrc daemon installer ===\n' +
+          '\n' +
+          '[23:47:22] target:    /tmp/insrc-consumers-SI9xwv/home/.insrc/daemon\n' +
+          '[23:47:22] repo URL:  /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-qZPBG3/linux-x64/origin\n' +
+          '[23:47:22] branch:    main\n' +
+          '[23:47:22] auto-start: no\n' +
+          '[23:47:22] embedder mode: auto (probe Ollama; prompt if detected)\n' +
+          '[23:47:22] install log: /tmp/insrc/daemon-install-20261211-234722-465275.log\n' +
+          '\n' +
+          '[23:47:22] checking prerequisites...\n' +
+          '[OK] local Node v22.22.1 + git 2.53.0\n' +
+          '[23:47:23] staging authenticated source with the verified local Node/npm toolchain\n',
+        'Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.\n' +
+          'node:internal/modules/package_json_reader:314\n' +
+          '  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\n' +
+          '        ^\n' +
+          '\n' +
+          "Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'ajv' imported from /tmp/insrc-consumers-SI9xwv/home/.insrc/source-lifecycle/releases/f207a52a2062778727ca9e99c1f1f2f88e1b89df-XS731x/checkout/out/bin/insrc-source-control.js\n" +
+          '    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)\n' +
+          '    at packageResolve (node:internal/modules/esm/resolve:768:81)\n' +
+          '    at moduleResolve (node:internal/modules/esm/resolve:855:18)\n' +
+          '    at defaultResolve (node:internal/modules/esm/resolve:985:11)\n' +
+          '    at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)\n' +
+          '    at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)\n' +
+          '    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)\n' +
+          '    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {\n' +
+          "  code: 'ERR_MODULE_NOT_FOUND'\n" +
+          '}\n' +
+          '\n' +
+          'Node.js v22.22.1\n' +
+          '[FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4\n'
+      ],
+      pid: 465275,
+      stdout: '\n' +
+        '=== insrc daemon installer ===\n' +
+        '\n' +
+        '[23:47:22] target:    /tmp/insrc-consumers-SI9xwv/home/.insrc/daemon\n' +
+        '[23:47:22] repo URL:  /home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-qZPBG3/linux-x64/origin\n' +
+        '[23:47:22] branch:    main\n' +
+        '[23:47:22] auto-start: no\n' +
+        '[23:47:22] embedder mode: auto (probe Ollama; prompt if detected)\n' +
+        '[23:47:22] install log: /tmp/insrc/daemon-install-20261211-234722-465275.log\n' +
+        '\n' +
+        '[23:47:22] checking prerequisites...\n' +
+        '[OK] local Node v22.22.1 + git 2.53.0\n' +
+        '[23:47:23] staging authenticated source with the verified local Node/npm toolchain\n',
+      stderr: 'Staging owned-runtime migration; retaining the legacy daemon-node file for rollback.\n' +
+        'node:internal/modules/package_json_reader:314\n' +
+        '  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\n' +
+        '        ^\n' +
+        '\n' +
+        "Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'ajv' imported from /tmp/insrc-consumers-SI9xwv/home/.insrc/source-lifecycle/releases/f207a52a2062778727ca9e99c1f1f2f88e1b89df-XS731x/checkout/out/bin/insrc-source-control.js\n" +
+        '    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)\n' +
+        '    at packageResolve (node:internal/modules/esm/resolve:768:81)\n' +
+        '    at moduleResolve (node:internal/modules/esm/resolve:855:18)\n' +
+        '    at defaultResolve (node:internal/modules/esm/resolve:985:11)\n' +
+        '    at #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)\n' +
+        '    at ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)\n' +
+        '    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)\n' +
+        '    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {\n' +
+        "  code: 'ERR_MODULE_NOT_FOUND'\n" +
+        '}\n' +
+        '\n' +
+        'Node.js v22.22.1\n' +
+        '[FATAL] source cutover was withheld or restored; retain the reported state. An unmanaged running predecessor must first be stopped through its existing owner before retrying this current installer 4\n'
+    }
+    
+    Node.js v22.22.1
+    
+  code: 1
+  stack: |-
+    Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+    packageResolve (node:internal/modules/esm/resolve:768:81)
+    moduleResolve (node:internal/modules/esm/resolve:855:18)
+    defaultResolve (node:internal/modules/esm/resolve:985:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    ModuleJob._link (node:internal/modules/esm/module_job:182:49) {
+    Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
+    packageResolve (node:internal/modules/esm/resolve:768:81)
+    moduleResolve (node:internal/modules/esm/resolve:855:18)
+    defaultResolve (node:internal/modules/esm/resolve:985:11)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:731:20)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:708:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:310:38)
+    ModuleJob._link (node:internal/modules/esm/module_job:182:49) {
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    checkExecSyncError (node:child_process:916:11)
+    execFileSync (node:child_process:952:15)
+    file:///home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/source-consumers-qZPBG3/migrate.mjs:1344:20
+    ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+    genericNodeError (node:internal/errors:983:15)
+    wrappedFn (node:internal/errors:537:14)
+    ChildProcess.exithandler (node:child_process:417:12)
+    ChildProcess.emit (node:events:519:28)
+    maybeClose (node:internal/child_process:1101:16)
+    ChildProcess._handle.onexit (node:internal/child_process:304:5)
+  ...
+# Subtest: TUI and detached daemon update survive handoff and expose final outcome
+ok 3 - TUI and detached daemon update survive handoff and expose final outcome # SKIP
+  ---
+  duration_ms: 0.837533
+  type: 'test'
+  ...
+# Subtest: MCP/start resolve source selection and reject malformed state
+ok 4 - MCP/start resolve source selection and reject malformed state # SKIP
+  ---
+  duration_ms: 0.07363
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 16766.887618

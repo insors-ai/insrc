@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0f31ca57-ec87-404e-b6cd-3607aa2004b0",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-12T15:06:02.241Z",
+    "epicCreatedAt": "2026-12-12T13:07:35.618Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "fe2cd0ab52d3ed65",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Run the complete WSL matrix and retain corrected evidence",
+      "parent": {
+        "entityId": "STORY-fe2cd0ab52d3ed65-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-fe2cd0ab52d3ed65-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-fe2cd0ab52d3ed65-s1-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "2a696675f582945afd36a4c5f70c2b026db1f466102466ced7f22bae49bfdf1c",
+        "at": "2026-12-12T15:06:02.241Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T15:06:02.244Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Run the complete WSL matrix and retain corrected evidence",
+    "summary": "Run all required native cases on the authenticated candidate. Retain pre-disposal and terminal exports, actual process and original fixture disposition, and the corrected qualification result.",
+    "size": "L",
+    "order": 8,
+    "acceptanceChecks": [
+      "Evidence binds the exact source, inventory, protected view, genuine grant and complete required case results.",
+      "Required native cases have zero skips. Both evidence exports and actual verified disposal and process closure are retained. Final BUILD approval follows complete story validation."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "Complete native matrix, durable exports and terminal closure"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

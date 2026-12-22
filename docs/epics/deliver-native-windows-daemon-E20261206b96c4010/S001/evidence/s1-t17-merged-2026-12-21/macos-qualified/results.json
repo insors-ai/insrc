@@ -1,0 +1,287 @@
+{
+  "runId": "051e933f-bf17-45a2-b813-f9041d9c6607",
+  "runtime": {
+    "executable": "/Users/subho/.local/insrc-node/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1200000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "scripts/__tests__/native-direct-entry.test.ts",
+    "scripts/__tests__/node-runtime-bootstrap-native.test.ts",
+    "scripts/__tests__/node-runtime-cli-native.test.ts",
+    "scripts/__tests__/node-runtime-migration-native.test.ts",
+    "scripts/__tests__/node-runtime-packaging.test.ts",
+    "scripts/__tests__/node-runtime-policy.test.ts",
+    "scripts/__tests__/node-runtime-python-native.test.ts",
+    "scripts/__tests__/node-runtime-shell-native.test.ts",
+    "scripts/__tests__/node-runtime-store.test.ts",
+    "scripts/__tests__/source-predecessor-native.test.ts",
+    "scripts/__tests__/source-upgrade-qualification-native.test.ts",
+    "src/daemon/__tests__/managed-release-trust.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "scripts/__tests__/native-direct-entry.test.ts",
+      "childId": "9248efea-9505-47fa-ac67-e95d99f9b3f0",
+      "log": ".insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/0-scripts___tests___native-direct-entry.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/s1-47b5d7fa5/candidate/.insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-bootstrap-native.test.ts",
+      "childId": "370db5bb-5d89-4679-8106-813cab71db48",
+      "log": ".insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/1-scripts___tests___node-runtime-bootstrap-native.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/s1-47b5d7fa5/candidate/.insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-cli-native.test.ts",
+      "childId": "4a26ac62-cf16-4eef-bf67-6c85be1985b9",
+      "log": ".insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/2-scripts___tests___node-runtime-cli-native.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/s1-47b5d7fa5/candidate/.insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-migration-native.test.ts",
+      "childId": "b28c6ded-84ef-483e-9026-f6fc64d607be",
+      "log": ".insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/3-scripts___tests___node-runtime-migration-native.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/s1-47b5d7fa5/candidate/.insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-packaging.test.ts",
+      "childId": "474830fc-1822-4500-ac0c-4c7a157dbcf7",
+      "log": ".insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/4-scripts___tests___node-runtime-packaging.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/s1-47b5d7fa5/candidate/.insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 5,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-policy.test.ts",
+      "childId": "fb57fe0f-aadc-4ac2-9eca-6aa7e78cdcc8",
+      "log": ".insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/5-scripts___tests___node-runtime-policy.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/s1-47b5d7fa5/candidate/.insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-python-native.test.ts",
+      "childId": "2309d332-c104-4205-af17-a3e3096ae5d7",
+      "log": ".insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/6-scripts___tests___node-runtime-python-native.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/s1-47b5d7fa5/candidate/.insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-shell-native.test.ts",
+      "childId": "9a8f8a5c-f3c3-42d5-b845-4f9f05c67abc",
+      "log": ".insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/7-scripts___tests___node-runtime-shell-native.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/s1-47b5d7fa5/candidate/.insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/child-results.jsonl",
+      "code": 1,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 3,
+          "fail": 1,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-store.test.ts",
+      "childId": "caadae43-39a1-455b-bb7b-28b2fbf01ef7",
+      "log": ".insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/8-scripts___tests___node-runtime-store.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/s1-47b5d7fa5/candidate/.insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 9,
+          "pass": 9,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/source-predecessor-native.test.ts",
+      "childId": "b02f80ad-5bbf-4a0b-9dd6-7520e2015a6c",
+      "log": ".insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/9-scripts___tests___source-predecessor-native.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/s1-47b5d7fa5/candidate/.insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/source-upgrade-qualification-native.test.ts",
+      "childId": "aade0df8-bd7c-4ae3-8e34-ae380a03a69f",
+      "log": ".insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/10-scripts___tests___source-upgrade-qualification-native.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/s1-47b5d7fa5/candidate/.insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/daemon/__tests__/managed-release-trust.test.ts",
+      "childId": "db1c4157-9bd2-4aeb-ab55-3033b4996d88",
+      "log": ".insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/11-src_daemon___tests___managed-release-trust.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/s1-47b5d7fa5/candidate/.insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/051e933f-bf17-45a2-b813-f9041d9c6607/cleanup.json",
+  "incomplete": false
+}

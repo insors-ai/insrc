@@ -18,6 +18,49 @@ function fixture(root){
  return root;
 }
 
+/** The caller has already bound this SDK to a private Secret Service session. */
+export async function verifyWslCredentialOverwrite(sdk,recheckCredentialSession,
+ service='insrc-native-fixture-'+randomUUID()){
+ const account='fixture';
+ const initial='synthetic-create-'+randomUUID(),replacement='synthetic-update-'+randomUUID();
+ let stage='session',mutationAttempted=false;
+ try{
+  await recheckCredentialSession();
+  stage='initial absence';
+  if(await sdk.getPassword(service,account)!==null)throw new Error();
+  stage='create';
+  mutationAttempted=true;
+  await sdk.setPassword(service,account,initial);
+  stage='create readback';
+  if(await sdk.getPassword(service,account)!==initial)throw new Error();
+  stage='overwrite';
+  await recheckCredentialSession();
+  await sdk.setPassword(service,account,replacement);
+  stage='overwrite readback';
+  if(await sdk.getPassword(service,account)!==replacement)throw new Error();
+  stage='delete and absence';
+  if(await sdk.deletePassword(service,account)!==true ||
+     await sdk.getPassword(service,account)!==null)throw new Error();
+  stage='final session';
+  await recheckCredentialSession();
+  return 'synthetic-overwrite-and-deletion-confirmed';
+ }catch{
+  let cleanup=mutationAttempted?'unconfirmed':'unnecessary';
+  if(mutationAttempted){
+   try{
+    await recheckCredentialSession();
+    try{await sdk.deletePassword(service,account);}catch{/* Verify absence independently. */}
+    if(await sdk.getPassword(service,account)===null){
+     await recheckCredentialSession();
+     cleanup='confirmed';
+    }
+   }catch{/* Any loss of session or failed read leaves cleanup unconfirmed. */}
+  }
+  // SDK and assertion diagnostics may contain the generated credential values.
+  throw new Error('credential fixture failed at '+stage+'; cleanup '+cleanup);
+ }
+}
+
 /** All loads happen lazily, after the owning runner's admission boundary.
  * Returned observations contain assertions/outcomes, never credential values. */
 export async function runWslNativeOperation(definition,context){
@@ -61,16 +104,23 @@ export async function runWslNativeOperation(definition,context){
    result.lock='contended-released-reacquired';break;
   }
   case 'credential':{
-   assert.equal(typeof context.recheckCredentialSession,'function');await context.recheckCredentialSession();
+   assert.equal(typeof context.recheckCredentialSession,'function');
    assert.equal(process.env.DBUS_SESSION_BUS_ADDRESS,context.busAddress);
    for(const key of ['HOME','XDG_DATA_HOME','XDG_CONFIG_HOME','XDG_RUNTIME_DIR'])assert.ok(inside(directory,realpathSync(process.env[key])));
-   const sdk=load(),service='insrc-native-fixture-'+randomUUID(),account='fixture',secret='synthetic-'+randomUUID();let written=false;
-   try{
-    assert.equal(await sdk.getPassword(service,account),null);await sdk.setPassword(service,account,secret);written=true;
-    assert.equal(await sdk.getPassword(service,account),secret);
-    assert.equal(await sdk.deletePassword(service,account),true);written=false;assert.equal(await sdk.getPassword(service,account),null);
-   }finally{if(written){await sdk.deletePassword(service,account);assert.equal(await sdk.getPassword(service,account),null);}}
-   await context.recheckCredentialSession();result.credential='synthetic-crud-deletion-confirmed';break;
+   if(!/^insrc-native-fixture-[a-f0-9]{32}$/.test(context.credentialService??''))throw new Error('owned credential service missing');
+   if(context.credentialRecovery===true){
+    try{
+     await context.recheckCredentialSession();
+     const sdk=load();
+     try{await sdk.deletePassword(context.credentialService,'fixture');}catch{/* Check absence independently. */}
+     if(await sdk.getPassword(context.credentialService,'fixture')!==null)throw new Error();
+     await context.recheckCredentialSession();
+     result.credential='synthetic-recovery-absence-confirmed';
+    }catch{throw new Error('credential recovery cleanup unconfirmed');}
+   }else{
+    result.credential=await verifyWslCredentialOverwrite(load(),()=>context.recheckCredentialSession(),context.credentialService);
+   }
+   break;
   }
   case 'watcher':{
    const sdk=load();let accept,reject;const event=new Promise((a,b)=>{accept=a;reject=b;});

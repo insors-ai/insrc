@@ -1,0 +1,34 @@
+{
+  "sourceCommit": "1020b52d0c0096c71857528af80dda7cf7bba674",
+  "coldBuild": {
+    "job": "389a9b9b-28d8-47dc-b0dc-c85d464c3bac",
+    "inventoryExportJob": "7839e178-d070-4e48-8ac3-eb647a898045",
+    "receipt": {
+      "output": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/native-1a19df9b-369b-4ff7-89f5-41cabc104401/candidate-inventory.v1.json",
+      "sha256": "f4b6666d88229a2232feb81596f2baabebf0ad4d4b84e9f1b6a2c31e41c3d942",
+      "status": "measured",
+      "qualification": false
+    },
+    "actorsClosed": true,
+    "packages": 682,
+    "nativeArtifacts": 185,
+    "unavailable": [],
+    "exportSha256": {
+      "candidate-inventory.json": "f4b6666d88229a2232feb81596f2baabebf0ad4d4b84e9f1b6a2c31e41c3d942",
+      "platform-baseline.json": "b4d77c0eef4db2a0d5ad39b52484a4c387b08c207787e18eb7834deac9fa5fbb"
+    }
+  },
+  "enrollment": {
+    "firstJob": "33476787-5557-48a6-983a-f9eef9aa295f",
+    "retryJob": "6b4f9726-6b6e-4926-a758-596777d85e87",
+    "refusal": "trust"
+  },
+  "clock": {
+    "sampleJob": "b39f9ad3-f951-490f-85d7-9028e2422e15",
+    "guestMinusHostMs": -63,
+    "windowsMinusHostMs": 12599252,
+    "windowsTimeStatusJob": "fc0b4267-7693-4aa4-b3d4-51527b65a270",
+    "windowsTimeServiceStarted": false,
+    "refusalCauseConfirmed": false
+  }
+}

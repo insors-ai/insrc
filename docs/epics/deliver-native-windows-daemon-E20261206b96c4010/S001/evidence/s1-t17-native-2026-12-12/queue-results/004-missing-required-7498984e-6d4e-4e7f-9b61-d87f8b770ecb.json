@@ -1,0 +1,37 @@
+{
+  "kind": "insrc-windows-readonly-inventory-v1",
+  "stage": "t17-queue-missing-required",
+  "execution": {
+    "exitCode": 0,
+    "elapsedMs": 12093,
+    "stdout": "{\"result\": {\"expectedRefusal\": true, \"exitCode\": 1, \"reason\": \"native inventory changed fields: trees,treeEntries,treeBytes,natives\\nfile:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9154\\n  throw new WslAdmissionError(reason);\\n        ^\\n\\nWslAdmissionError: WSL admission refused: artifact\\n    at refuse3 (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9154:9)\\n    at file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9343:18\\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\\n    at async WslAdmissionFloorStore.exclusive (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9100:22)\\n    at async WslAdmissionVerifier.verify (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9291:14)\\n    at async runWslNativeSuite (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:11293:20)\\n    at async file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:11651:14 {\\n  reason: 'artifact'\\n}\\n\\nNode.js v22.22.1\\n\", \"inventoryDriftDiagnostic\": \"native inventory changed fields: trees,treeEntries,treeBytes,natives\", \"negativeCase\": \"missing-required\", \"candidateRestored\": true, \"noNewNativeFixtures\": true, \"nativeFile\": \"node_modules/keytar/build/Release/keytar.node\"}, \"actorsClosed\": true, \"kernelNoChildren\": true, \"adoptedClosed\": []}\n",
+    "stderr": ""
+  },
+  "windowsUtcMs": 1797070136345,
+  "jobId": "7498984e-6d4e-4e7f-9b61-d87f8b770ecb",
+  "queueOrdinal": 4,
+  "fixedKind": "missing-required",
+  "fixedScriptSha256": "5073ca33bcfcb750436883c4d36e14e6f4b78f8d102f2244ca9f8ab239d600f5",
+  "executionPolicies": [
+    {
+      "scope": "MachinePolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "UserPolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "Process",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "CurrentUser",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "LocalMachine",
+      "policy": "Undefined"
+    }
+  ]
+}

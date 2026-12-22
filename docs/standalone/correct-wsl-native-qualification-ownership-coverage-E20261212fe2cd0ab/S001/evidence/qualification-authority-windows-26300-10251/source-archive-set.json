@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "domain": "wsl-s1-source-archive-set-v1",
+  "sourceCommit": "ae34e6c83b943884a0d1c5b9420aa366d788a84d",
+  "gitTree": "2c25109d1fee7c0c83121834bb956457d6aa9ed3",
+  "baseBundleSha256": "c53bc17d91ff555f1c8571b3a55c4b7aa9d0aca1a422af312a2c89e9e4beb4a8",
+  "deltaBundleSha256": "c5d0931ea0b3e081127f793148ae8b0207aa5c4b350f24012159d4943b65c028",
+  "parts": [
+    {
+      "sha256": "26e7de4c9d948d71282af3cfca589fdaa4186a60ffe7d0959bac4a2ea6b9ded7"
+    },
+    {
+      "sha256": "5c1ea209d046817487b628faf43260d2fd0b1f5fbee917eaea3acd4a9f75b7f5"
+    }
+  ]
+}

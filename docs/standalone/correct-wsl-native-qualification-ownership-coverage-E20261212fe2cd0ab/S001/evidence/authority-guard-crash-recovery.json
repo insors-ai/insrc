@@ -1,0 +1,40 @@
+{
+  "inspectionJob": "9dcffd98-67ed-45bb-b7a6-1b8af161e1cb",
+  "recoveryJob": "f27ece09-7010-49ee-ad53-4b2020842316",
+  "inspection": {
+    "root": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/authorities/source-03988eb0e16343dd1e91e4a44f98210f4e23e4bcb9f460aa5faaaa588df7dc19",
+    "dev": 2096,
+    "inode": 1750116,
+    "uid": 1000,
+    "mode": 448,
+    "nlink": 2,
+    "size": 4096,
+    "mtimeNs": 1797099997729579317,
+    "ctimeNs": 1797099997729579317,
+    "bootEpochSeconds": 1797100622,
+    "bootId": "0b06a2bd-e01a-49f6-9e16-630f232fc840",
+    "entries": [
+      "owner.json"
+    ],
+    "owner": {
+      "inode": 1750121,
+      "mode": 384,
+      "uid": 1000,
+      "nlink": 1,
+      "size": 0,
+      "mtimeNs": 1797099997729579317,
+      "ctimeNs": 1797099997729579317
+    },
+    "guardSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "floorSha256": "02517264ed00e3d378850f86a202adc2afcaae13cc719d11549dde69b93c998f",
+    "holders": [],
+    "unreadable": []
+  },
+  "recovery": {
+    "quarantined": "guard.quarantine-836148a2-3c23-44c5-a7a1-f347de54f866",
+    "floorUnchanged": true,
+    "bootId": "0b06a2bd-e01a-49f6-9e16-630f232fc840",
+    "guardInode": 1750116,
+    "ownerInode": 1750121
+  }
+}

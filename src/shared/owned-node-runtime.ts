@@ -5,7 +5,7 @@ import { delimiter, dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { PATHS } from './paths.js';
-import { requireWslEntry } from './wsl-entry-admission.js';
+import { requireWslToolchain } from './wsl-entry-admission.js';
 
 const execute = promisify(execFile);
 export function hasSourceRuntimeBinding(installationRoot: string, stateRoot = PATHS.insrc): boolean {
@@ -23,7 +23,7 @@ export interface OwnedToolchain {
 
 /** Consume the same bootstrap authority as the shell. There is no Node search. */
 export async function resolveOwnedToolchain(installationRoot: string, stateRoot = PATHS.insrc, migration = false): Promise<OwnedToolchain> {
-	const admitted = await requireWslEntry(installationRoot, stateRoot);
+	const admitted = await requireWslToolchain(installationRoot, stateRoot);
 	if (admitted) return admitted;
 	const installedTools = join(installationRoot, 'scripts');
 	if (hasSourceRuntimeBinding(installationRoot,stateRoot) && !existsSync(join(installedTools,'node-runtime-env.sh'))) throw new Error('Selected source bootstrap assets missing; repair with the authenticated installer.');

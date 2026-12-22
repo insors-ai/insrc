@@ -1,0 +1,21 @@
+{
+  "kind": "s1-t17-dispatch-no-receipt-v1",
+  "jobs": [
+    {
+      "jobId": "ae445a55-bb50-4cc0-9af2-5a2ebb31b9e3",
+      "label": "during-t17-fresh-build-r2-ledger",
+      "scriptSha256": "5760630ebbc936a02ef5af911809485c40c09380f5f749796672ef57585c95bf",
+      "receiptAvailable": false
+    },
+    {
+      "jobId": "1637bb9d-8b1b-4f17-9234-81e682542d32",
+      "label": "during-t17-build-r2-progress",
+      "scriptSha256": "5a7d3117b8aabd268a4557378761c6a0a1d01c049e5b48d4af01b56a9326fbff",
+      "receiptAvailable": false
+    }
+  ],
+  "intendedSourceCommit": "0a0b953bbca397a9108ae550663ac56d9c3eca1e",
+  "displayObserved": "Windows lock screen",
+  "state": "unknown; inspect after human sign-in before any rerun",
+  "noQualificationClaim": true
+}

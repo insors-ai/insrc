@@ -1,0 +1,20 @@
+{
+  "qualification": false,
+  "phase": "enrolled",
+  "binding": {
+    "distributionName": "Ubuntu-24.04",
+    "filesystemPolicy": "wsl-linux",
+    "generation": 1,
+    "installationId": "d02ca70f-aa0e-469d-bb41-ce3c3ab53519",
+    "linuxHome": "/home/subhoghosh",
+    "linuxUid": 1000,
+    "linuxUser": "subhoghosh",
+    "profileId": "qf-329ff143-d8b",
+    "registrationIdentity": "wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000",
+    "stateRoot": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/qf-329ff143-d8be-4729-915c-8b6df653522b/state/anchors/d02ca70f-aa0e-469d-bb41-ce3c3ab53519",
+    "version": 1,
+    "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+  },
+  "harnessFingerprint": "c6fe823595fd86c7b3d635bd235bb81af04b82dbd00fae51422773acde78ebec",
+  "fixtureNamespaceDigest": "d706c0a76bef08d4ec08ed0f12c318fbe8835e151f0348d6453a234211acd3e5"
+}

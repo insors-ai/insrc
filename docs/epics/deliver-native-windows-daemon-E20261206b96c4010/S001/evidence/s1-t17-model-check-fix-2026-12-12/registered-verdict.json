@@ -1,0 +1,85 @@
+{
+  "next": "done",
+  "verdict": {
+    "taskId": "s1",
+    "passed": true,
+    "checks": [
+      {
+        "check": "Structural check independence",
+        "satisfied": true,
+        "evidence": "scripts/check-model-definitions.mjs sets INSRC_MODE=probe-worker before importing the real validator. The existing logger mode avoids application paths, configuration reads and transports."
+      },
+      {
+        "check": "Preserved contracts and regression coverage",
+        "satisfied": true,
+        "evidence": "Tests verify shipped-catalog pinning, invalid-entry diagnostics, build-stage ordering, valid/invalid checks across five inherited logging modes with unadmitted WSL hints, and an empty temporary HOME. WSL path admission remains unchanged."
+      },
+      {
+        "check": "Validation evidence",
+        "satisfied": true,
+        "evidence": "Daemon reports typecheck and both tests passed. Retained coordinator TAP confirms 2/2 passes; cleanup and child journals confirm closure. windows-fresh-build.json records a fresh source build at a2ffa94b9 with exit 0, authenticated owned-runtime build completion and actorsClosed=true."
+      },
+      {
+        "check": "Scope and qualification boundaries",
+        "satisfied": true,
+        "evidence": "Executable changes are confined to the build-check script and its regression test; shared logger, paths and validator are untouched. Other changes retain workflow/evidence records. WSL evidence explicitly records qualification=false and the native suite unexecuted; no production activation or S8 receipt is claimed."
+      }
+    ],
+    "scopeRespected": true,
+    "reason": "The implementation satisfies the standalone scope with passing validation and fresh WSL build evidence while leaving T17 native qualification incomplete.",
+    "testsPassed": true,
+    "typecheckClean": true,
+    "evidence": {
+      "typecheck": {
+        "ok": true,
+        "command": "npx tsc --noEmit",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 11449,
+        "outputTail": ""
+      },
+      "tests": {
+        "ok": true,
+        "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-VWIW9Y/report.tap src/config/__tests__/check-model-definitions.test.ts",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 2692,
+        "outputTail": "TAP version 13\n# Subtest: check-model-definitions.test.ts: the build gate exits non-zero naming the entry for a structurally invalid copy and zero for the shipped file\nok 1 - check-model-definitions.test.ts: the build gate exits non-zero naming the entry for a structurally invalid copy and zero for the shipped file\n  ---\n  duration_ms: 505.721274\n  type: 'test'\n  ...\n# Subtest: check-model-definitions.test.ts: pre-admission validation ignores inherited logging modes without creating application state\nok 2 - check-model-definitions.test.ts: pre-admission validation ignores inherited logging modes without creating application state\n  ---\n  duration_ms: 1654.766055\n  type: 'test'\n  ...\n1..2\n# tests 2\n# suites 0\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 2162.561625\n",
+        "files": [
+          {
+            "file": "src/config/__tests__/check-model-definitions.test.ts",
+            "command": "npx tsx --test-force-exit --test-reporter=tap --test-reporter-destination=/tmp/insrc-validate-report-VWIW9Y/report.tap src/config/__tests__/check-model-definitions.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2692,
+            "titles": [
+              {
+                "title": "check-model-definitions.test.ts: the build gate exits non-zero naming the entry for a structurally invalid copy and zero for the shipped file",
+                "depth": 0,
+                "result": "pass"
+              },
+              {
+                "title": "check-model-definitions.test.ts: pre-admission validation ignores inherited logging modes without creating application state",
+                "depth": 0,
+                "result": "pass"
+              }
+            ],
+            "outputPath": "/tmp/insrc-validate-output/src_config___tests___check-model-definitions.test.ts.1797068943568.12374.tap"
+          }
+        ],
+        "namedTests": [
+          {
+            "name": "src/config/__tests__/check-model-definitions.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/config/__tests__/check-model-definitions.test.ts"
+            ]
+          }
+        ]
+      },
+      "testRecord": "docs/standalone/keep-model-definition-build-validation-independent-E2026121272dd9819/S001/TESTS.md"
+    }
+  },
+  "passed": true
+}

@@ -1,0 +1,16 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+import {randomUUID,createHash} from 'node:crypto';
+import {packageWslNativeFixture} from '../../../scripts/package-wsl-native-fixture.mjs';
+import {canonicalJson} from '../../../out/design/corpus/canonical.js';
+const p=resolve('.insrc/tmp/t17-wsl'),read=n=>JSON.parse(readFileSync(n,'utf8'));
+const record=read(join(p,'candidate-inventory.json')),prior=read(resolve('.insrc/tmp/t16-wsl/fixture-config.json')),host=read(resolve('.insrc/tmp/t16-wsl/host-config.json')),source=read(join(p,'source-transfer.json')),transfer=read(join(p,'build-config.json'));
+const hash=b=>createHash('sha256').update(b).digest('hex'),id=randomUUID(),work=transfer.qualificationWork+'/fixture/t17-'+id;
+if(record.sourceCommit!==source.sourceCommit||record.sourceCommit!==transfer.sourceCommit||!record.cleanup.confirmedClosed)throw Error('exact fresh closed source build required');
+const archiveSet={version:1,domain:'wsl-s1-source-archive-set-v1',sourceCommit:source.sourceCommit,gitTree:source.gitTree,baseBundleSha256:transfer.baseSha256,deltaBundleSha256:transfer.deltaSha256,parts:transfer.parts.map(x=>({sha256:x.sha256}))};
+const config={intent:{version:1,enrollmentId:id,selection:{...prior.selection,profileId:'t17-'+id.slice(0,12),generation:1},installationPurpose:'qualification'},namespaceRoot:work+'/state',work,cache:prior.cache,bootstrapRuntimeRoot:prior.bootstrapRuntimeRoot,runtimeInventorySha256:prior.runtimeInventorySha256,bootstrapImage:prior.bootstrapImage,bootstrapSha256:prior.bootstrapSha256,trustPath:prior.trustPath,bootstrapPolicy:prior.bootstrapPolicy,roots:{state:work+'/state',runtime:prior.bootstrapRuntimeRoot,source:record.checkout,build:record.work,fixture:transfer.qualificationWork+'/fixture'},inventoryPath:record.work+'/candidate-inventory.v1.json',inventorySha256:hash(readFileSync(join(p,'candidate-inventory.json'))),archiveDigest:hash(canonicalJson(archiveSet))};
+writeFileSync(join(p,'fixture-config.json'),JSON.stringify(config,null,2),{flag:'wx',mode:0o600});
+writeFileSync(join(p,'source-archive-set.json'),JSON.stringify(archiveSet,null,2),{flag:'wx',mode:0o600});
+const result=await packageWslNativeFixture({sourceRoot:resolve('.'),output:join(p,'harness'),bootstrapPayload:resolve('.insrc/tmp/t15-wsl/package-1/linux-payload'),config});
+writeFileSync(join(p,'prepared-public.json'),JSON.stringify(result,null,2),{flag:'wx',mode:0o600});
+console.log('Frozen private native fixture',result.manifest.length,'files; exact fresh candidate',record.sourceCommit);

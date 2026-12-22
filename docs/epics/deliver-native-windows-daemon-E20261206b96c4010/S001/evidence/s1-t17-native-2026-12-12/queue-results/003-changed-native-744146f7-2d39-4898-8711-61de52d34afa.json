@@ -1,0 +1,37 @@
+{
+  "kind": "insrc-windows-readonly-inventory-v1",
+  "stage": "t17-queue-changed-native",
+  "execution": {
+    "exitCode": 0,
+    "elapsedMs": 41006,
+    "stdout": "{\"result\": {\"expectedRefusal\": true, \"exitCode\": 1, \"reason\": \"native inventory changed fields: trees,natives\\nfile:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9154\\n  throw new WslAdmissionError(reason);\\n        ^\\n\\nWslAdmissionError: WSL admission refused: artifact\\n    at refuse3 (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9154:9)\\n    at file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9343:18\\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\\n    at async WslAdmissionFloorStore.exclusive (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9100:22)\\n    at async WslAdmissionVerifier.verify (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9291:14)\\n    at async runWslNativeSuite (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:11293:20)\\n    at async file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:11651:14 {\\n  reason: 'artifact'\\n}\\n\\nNode.js v22.22.1\\n\", \"inventoryDriftDiagnostic\": \"native inventory changed fields: trees,natives\", \"negativeCase\": \"changed-native\", \"candidateRestored\": true, \"noNewNativeFixtures\": true, \"nativeFile\": \"node_modules/fs-ext/build/Release/fs_ext.node\"}, \"actorsClosed\": true, \"kernelNoChildren\": true, \"adoptedClosed\": []}\n",
+    "stderr": ""
+  },
+  "windowsUtcMs": 1797070122178,
+  "jobId": "744146f7-2d39-4898-8711-61de52d34afa",
+  "queueOrdinal": 3,
+  "fixedKind": "changed-native",
+  "fixedScriptSha256": "b9c13149fa74b9da06a8909ae11385aaed93cda804b954755884bdd235ea40a5",
+  "executionPolicies": [
+    {
+      "scope": "MachinePolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "UserPolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "Process",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "CurrentUser",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "LocalMachine",
+      "policy": "Undefined"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: Source-ahead stale output and partial npm preserve incumbent and require qualified recovery
+ok 1 - Source-ahead stale output and partial npm preserve incumbent and require qualified recovery
+  ---
+  duration_ms: 8447.414549
+  type: 'test'
+  ...
+# Subtest: Dirty lock/source preserved; independently staged rollback baseline admitted only by actual compatibility
+ok 2 - Dirty lock/source preserved; independently staged rollback baseline admitted only by actual compatibility
+  ---
+  duration_ms: 18822.787836
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27526.925738

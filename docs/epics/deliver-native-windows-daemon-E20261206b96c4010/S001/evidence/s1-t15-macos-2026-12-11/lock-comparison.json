@@ -1,0 +1,13 @@
+{
+  "locks": [
+    {
+      "root": "/Users/subho/.insrc/daemon",
+      "lock": "d286ada98256228fe5383509d03cdfea698df2cdd076e87ffa13d56c7ce14601"
+    },
+    {
+      "root": "/Volumes/insrc-s1-t15/candidate",
+      "lock": "d286ada98256228fe5383509d03cdfea698df2cdd076e87ffa13d56c7ce14601"
+    }
+  ],
+  "candidate": "252ddad239dd3bd1006c7f59bdfddb93091f9c97"
+}

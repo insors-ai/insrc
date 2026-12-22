@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: Live fixture disposal requires the original identity and exact export acknowledgement
+ok 1 - Live fixture disposal requires the original identity and exact export acknowledgement
+  ---
+  duration_ms: 74.283068
+  type: 'test'
+  ...
+# Subtest: Qualification channel binds kernel peer identity and enforces the settlement order
+ok 2 - Qualification channel binds kernel peer identity and enforces the settlement order
+  ---
+  duration_ms: 170.320613
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 384.42439

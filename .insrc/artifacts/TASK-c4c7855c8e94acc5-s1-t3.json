@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-1f7ba3e5-b419-428f-8b00-6c6e493e8985",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-21T06:39:08.237Z",
+    "epicCreatedAt": "2026-12-20T08:48:22.531Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "c4c7855c8e94acc5",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Qualify the matched candidate in the Windows VM",
+      "parent": {
+        "entityId": "STORY-c4c7855c8e94acc5-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-c4c7855c8e94acc5-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-c4c7855c8e94acc5-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "e7019c7de0fba41b9ea16c93660f57d4b073dbcb7610bbad6c2fb8c3ef23613e",
+        "at": "2026-12-21T06:39:08.237Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T06:39:08.238Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Qualify the matched candidate in the Windows VM",
+    "summary": "Cold-build the exact candidate, stage and enroll its matching frozen harness and controller, then run and retain the full Windows and WSL validation.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "All 70 planned cases pass with verified exports, owner and supervisor closure, and a verified final receipt within the existing signed interval.",
+      "Verify 70 unique passing case IDs match the plan. Retain candidate and enrollment identity, phase timing, both export digests, final controller-result digest, and explicit verified disposition. Require fresh authority for retries."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "Complete Windows and WSL matrix with a verified final receipt"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

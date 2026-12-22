@@ -1,0 +1,10 @@
+{
+  "expectedRefusal": true,
+  "exitCode": 1,
+  "reason": "native inventory changed fields: trees,treeEntries,treeBytes,natives\nfile:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9154\n  throw new WslAdmissionError(reason);\n        ^\n\nWslAdmissionError: WSL admission refused: artifact\n    at refuse3 (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9154:9)\n    at file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9343:18\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async WslAdmissionFloorStore.exclusive (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9100:22)\n    at async WslAdmissionVerifier.verify (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:9291:14)\n    at async runWslNativeSuite (file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:11293:20)\n    at async file:///home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t17-d58848e5-0704-4dfe-b218-d15976feb57a/harness/scripts/entry.mjs:11651:14 {\n  reason: 'artifact'\n}\n\nNode.js v22.22.1\n",
+  "inventoryDriftDiagnostic": "native inventory changed fields: trees,treeEntries,treeBytes,natives",
+  "negativeCase": "missing-required",
+  "candidateRestored": true,
+  "noNewNativeFixtures": true,
+  "nativeFile": "node_modules/keytar/build/Release/keytar.node"
+}

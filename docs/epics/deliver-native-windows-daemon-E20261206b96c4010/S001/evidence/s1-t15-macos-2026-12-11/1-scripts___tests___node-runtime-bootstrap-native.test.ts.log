@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: bootstraps the official archive in an empty HOME without PATH Node or npm
+ok 1 - bootstraps the official archive in an empty HOME without PATH Node or npm
+  ---
+  duration_ms: 11331.435302
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11503.215645

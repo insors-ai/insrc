@@ -1,0 +1,29 @@
+{
+  "kind": "s1-t17-build-failure-v1",
+  "sourceCommit": "0b24f5379618e931447a3f5630831ea415cda573",
+  "buildJobId": "e8d07abd-5ad6-4a49-a901-6eaafa9e06bc",
+  "diagnosticJobId": "a0812b66-1fc6-4640-ba7b-bbbd63400368",
+  "candidateRoot": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/native-4d69bc7f-4f58-4118-be18-cc25c9b1c57d",
+  "inventoryReady": false,
+  "cleanup": [
+    {
+      "confirmedClosed": true,
+      "interrupted": false,
+      "cancellationErrors": [],
+      "evidenceErrors": [],
+      "childCloseJournal": "child-results.jsonl"
+    }
+  ],
+  "failedChildLog": "candidate/.insrc/tmp/test-harness/runs/09060930-3910-4b70-8b17-f8cded1a95fc/child-134cdaa9-d180-4b7e-9b2a-a29dda8d06ce.log",
+  "failedChildLogBytes": 1793,
+  "logSha256": "fcbb75fc7188eb35137ecfd591e73d00a04753560c02d80b0b6a13f9528b0e94",
+  "qualification": "blocked; no native inventory or qualification produced",
+  "retention": "Failed source/build fixtures retained in WSL; owned actor cleanup receipt reports confirmedClosed, not fixture deletion.",
+  "build": {
+    "exitCode": 2,
+    "elapsedMs": 297063,
+    "stdout": "{\"phase\": \"unavailable\", \"error\": \"build child failed: Build stage failed: scripts/check-model-definitions.mjs; {\\\"childId\\\":\\\"134cdaa9-d180-4b7e-9b2a-a29dda8d06ce\\\",\\\"log\\\":\\\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/native-4d69bc7f-4f58-4118-be18-cc25c9b1c57d/candidate/.insrc/tmp/test-harness/runs/09060930-3910-4b70-8b17-f8cded1a95fc/child-134cdaa9-d180-4b7e-9b2a-a29dda8d06ce.log\\\",\\\"closeJournal\\\":\\\"/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/native-4d69bc7f-4f58-4118-be18-cc25c9b1c57d/candidate/.insrc/tmp/test-harness/runs/09060930-3910-4b70-8b17-f8cded1a95fc/child-results.jsonl\\\",\\\"code\\\":1,\\\"signal\\\":null,\\\"timedOut\\\":false}\\n\", \"scope\": \"development-build-only\"}\n",
+    "stderr": "w\u0000s\u0000l\u0000:\u0000 \u0000N\u0000e\u0000s\u0000t\u0000e\u0000d\u0000 \u0000v\u0000i\u0000r\u0000t\u0000u\u0000a\u0000l\u0000i\u0000z\u0000a\u0000t\u0000i\u0000o\u0000n\u0000 \u0000i\u0000s\u0000 \u0000n\u0000o\u0000t\u0000 \u0000s\u0000u\u0000p\u0000p\u0000o\u0000r\u0000t\u0000e\u0000d\u0000 \u0000o\u0000n\u0000 \u0000t\u0000h\u0000i\u0000s\u0000 \u0000m\u0000a\u0000c\u0000h\u0000i\u0000n\u0000e\u0000.\u0000\r\u0000\n\u0000Note: switching to '0b24f5379618e931447a3f5630831ea415cda573'.\n\nYou are in 'detached HEAD' state. You can look around, make experimental\nchanges and commit them, and you can discard any commits you make in this\nstate without impacting any branches by switching back to a branch.\n\nIf you want to create a new branch to retain commits you create, you may\ndo so (now or later) by using -c with the switch command. Example:\n\n  git switch -c <new-branch-name>\n\nOr undo this operation with:\n\n  git switch -\n\nTurn off this advice by setting config variable advice.detachedHead to false\n\n"
+  },
+  "sourceBundleSha256": "c53bc17d91ff555f1c8571b3a55c4b7aa9d0aca1a422af312a2c89e9e4beb4a8"
+}

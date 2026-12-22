@@ -1,0 +1,28 @@
+{
+  "jobId": "f204bc43-0fcd-4373-a96e-ad795e1c7f13",
+  "stage": "qualification-readiness-and-supervisor",
+  "parseErrors": [],
+  "readiness": {
+    "domain": "insrc-wsl-qualification-readiness-v1",
+    "distro": "Ubuntu-24.04",
+    "uid": 1000,
+    "gid": 1000,
+    "filesystemUuid": "25ef17cb-dec0-4300-8963-3125d0105379",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "privateMountAndPidNamespace": true,
+    "privilegeDropStatus": "Uid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\nGroups:\t \nNSpid:\t1\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\nCapBnd:\t0000000000000000\nNoNewPrivs:\t1"
+  },
+  "supervisorSha256": "175e0e216a5ed372ac5415f1f3ca10566e07d0514ec683e5a5692210aa65b03d",
+  "supervisor": {
+    "exitCode": 0,
+    "elapsedMs": 194,
+    "stdout": "{\"uid\": 1000, \"gid\": 1000, \"peerVerified\": true, \"childReaped\": true}\n",
+    "stderr": ""
+  },
+  "wrongDigest": {
+    "exitCode": 42,
+    "elapsedMs": 177,
+    "stdout": "",
+    "stderr": ""
+  }
+}

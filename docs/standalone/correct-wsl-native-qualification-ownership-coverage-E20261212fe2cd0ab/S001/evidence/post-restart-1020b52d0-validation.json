@@ -1,0 +1,39 @@
+{
+  "sourceCommit": "1020b52d0c0096c71857528af80dda7cf7bba674",
+  "linux": {
+    "node": "22.22.1",
+    "runId": "659d5656-fc98-422e-920a-05459d30dfaf",
+    "counts": {
+      "tests": 41,
+      "pass": 41,
+      "fail": 0,
+      "skipped": 0
+    },
+    "tapDirectory": "linux-1020b52d0-qualification-tap",
+    "sha256": {
+      "0-scripts___tests___wsl-native-cases.test.ts.tap": "5b68f6c98f71bf683db120ba9bd428d0ca3fabb50703548911b14aca39454db3",
+      "0-scripts___tests___wsl-native-inventory.test.ts.tap": "6081ffe01f8f10d530169b74055ce31c0e7f4398d92e62f0a788ea558725b6dd",
+      "1-scripts___tests___wsl-qualification-disposal.test.ts.tap": "39fe8dcfd82f8e5cc485a8666fb63679aa158d783f215fc76f77f3bf0e700a27",
+      "2-scripts___tests___wsl-qualification-images.test.ts.tap": "78b2e4ee4972781454dc2b0f3a19aa34d55afc93f10471b63b1b9833ce3b4bf5",
+      "3-scripts___tests___wsl-qualification-projection.test.ts.tap": "b686a1297c974d8567b296a050a5fdfb67a8859e45617fe3efde5bdd94aacb1d",
+      "4-scripts___tests___wsl-qualification-readiness.test.ts.tap": "a60c12d34f968b9f2ff4ed295dc3c635b26cf44336678683a1f1fcc020fc8e2e",
+      "5-src_shared___tests___wsl-runtime-admission.test.ts.tap": "76c0568e85b0b26c9818291f618ae80bbff77bbce3e6025767f9792c744fe372"
+    }
+  },
+  "windowsWsl": {
+    "windowsBootUtc": "2026-12-13T05:24:50.5000000Z",
+    "startupAndReadJob": "98f6b643-8983-42d5-a2be-ae6bf9162fcb",
+    "wslExt4AvailableBytes": 909404966912,
+    "candidateBuildJob": "37649a03-4c10-41f8-a84b-1ba7951fb3e3",
+    "candidateBuildExitCode": 2,
+    "candidateBuildElapsedMs": 36996,
+    "candidateInventoryProduced": false,
+    "readOnlyFailureJob": "a37e8c38-9367-451c-8825-a50d5066c12f",
+    "readOnlyFailure": "Wsl/Service/E_FAIL",
+    "windowsHealthJob": "74dc3748-2562-4ed6-b582-e148447bf1fe",
+    "serviceState": "Running",
+    "eventInspectionJob": "081f2fca-9142-4d7e-ada5-3045b8d25848",
+    "relatedApplicationEvents": 0,
+    "incidentCauseEstablished": false
+  }
+}

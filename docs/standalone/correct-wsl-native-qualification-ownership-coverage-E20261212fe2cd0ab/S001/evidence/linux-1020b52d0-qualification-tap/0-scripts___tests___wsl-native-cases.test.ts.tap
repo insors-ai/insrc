@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: Credential qualification verifies overwrite and cleans up partial writes without exposing values
+ok 1 - Credential qualification verifies overwrite and cleans up partial writes without exposing values
+  ---
+  duration_ms: 1.768434
+  type: 'test'
+  ...
+# Subtest: Native case policy accounts for every measured runtime artifact and all shipped grammar versions
+ok 2 - Native case policy accounts for every measured runtime artifact and all shipped grammar versions
+  ---
+  duration_ms: 10.720203
+  type: 'test'
+  ...
+# Subtest: Unknown added native components unsupported bytes and missing required packages cannot inherit a pass
+ok 3 - Unknown added native components unsupported bytes and missing required packages cannot inherit a pass
+  ---
+  duration_ms: 18.73057
+  type: 'test'
+  ...
+# Subtest: Native execution subject excludes case identities but binds code runtime compiler and policy bytes
+ok 4 - Native execution subject excludes case identities but binds code runtime compiler and policy bytes
+  ---
+  duration_ms: 16.827036
+  type: 'test'
+  ...
+# Subtest: Genuine qualification signature and candidate subject precede fixture creation and native calls
+ok 5 - Genuine qualification signature and candidate subject precede fixture creation and native calls
+  ---
+  duration_ms: 42.26059
+  type: 'test'
+  ...
+# Subtest: Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification
+ok 6 - Suite accounting refuses missing failed or unclosed cases without relabeling them as qualification
+  ---
+  duration_ms: 60.70854
+  type: 'test'
+  ...
+# Subtest: Protected suite settles complete evidence only after native actor closure
+ok 7 - Protected suite settles complete evidence only after native actor closure
+  ---
+  duration_ms: 31.329187
+  type: 'test'
+  ...
+# Subtest: Private native owner performs real parser and flock operations and proves exact child closure
+ok 8 - Private native owner performs real parser and flock operations and proves exact child closure
+  ---
+  duration_ms: 397.342327
+  type: 'test'
+  ...
+# Subtest: Private Secret Service confirms real credential overwrite and service closure
+ok 9 - Private Secret Service confirms real credential overwrite and service closure
+  ---
+  duration_ms: 435.255959
+  type: 'test'
+  ...
+# Subtest: Changed native bytes are refused before dlopen and the private owner still proves closure
+ok 10 - Changed native bytes are refused before dlopen and the private owner still proves closure
+  ---
+  duration_ms: 56.46456
+  type: 'test'
+  ...
+# Subtest: Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure
+ok 11 - Recorded WSL native suite binds genuine isolated authority every required case and exact owned closure
+  ---
+  duration_ms: 11.306754
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1337.369662

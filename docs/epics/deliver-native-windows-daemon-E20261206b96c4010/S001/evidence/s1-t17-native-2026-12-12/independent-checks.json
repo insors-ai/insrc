@@ -1,0 +1,12 @@
+{
+  "kind": "t17-independent-public-input-check-v1",
+  "rootTrustSignature": true,
+  "qualificationSignature": true,
+  "sequence": 7,
+  "exactBinding": true,
+  "exactCandidateSubject": true,
+  "bootstrapArtifactDigest": true,
+  "harnessAndNamespace": true,
+  "liveAuthorityClaim": false,
+  "note": "Historical signed evidence verification only; no production grant/activation or reuse of expired authority."
+}

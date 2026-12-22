@@ -1,0 +1,25 @@
+{
+  "phase": "completed",
+  "scope": "development-build-only",
+  "actorsClosed": true,
+  "receipt": {
+    "output": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/native-941fd4bc-f3eb-417e-b231-9fce7c27664a/candidate-inventory.v1.json",
+    "sha256": "9d319ba0de5a25d6da0f7342749e5a08ce30e7b75705c25e68a1c4f490ecdde5",
+    "status": "measured",
+    "qualification": false
+  },
+  "sourceCommit": "a2ffa94b9e1d56783408ee6681d2906f3aac93e6",
+  "fixture": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t10-source-a230a957-40f2-4ab7-b97f-622cf7e40cc7",
+  "candidateWork": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/native-941fd4bc-f3eb-417e-b231-9fce7c27664a",
+  "nativeCount": 185,
+  "packageCount": 682,
+  "unavailable": [],
+  "controllerRunId": "099920aa-92d1-458c-98e0-2050e43d6bee",
+  "buildRunId": "9964ae82-b7f2-4cae-a316-789cc9e247b1",
+  "adoptedClosed": [
+    {
+      "pid": 1661,
+      "exitCode": 0
+    }
+  ]
+}

@@ -1,0 +1,1453 @@
+{
+  "bootstrapPolicy": {
+    "contextProbeSha256": "dae3dc677c076ee05ba4cf4355d18a0cf531effc7047a4fc89aefd0c43e113e9",
+    "domain": "wsl-s1-bootstrap-policy-v1",
+    "inputsDigest": "524f735e932a6db140a394d00f59afe21d6659cc99baaa49b1ff54cef7f8c4da",
+    "installerPublicKey": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA1jkmWhVsIFgL8CQqAG5E2YLM46LkO8kL0Zd1GuxIsMHFxMEW18yM2Kx2pdadrnK9k2XRoLlFkOS/XWmbuGiMONDWdwFTBLl3UfZlcnOAHyGsNeccDkNmbNKRSBLfflxaZXWg4qdqkY2VlF3kT07HtEBeYQshKShjkPiy4ilIS3U94VBaNJ052fF1clWeuoWGxablElF/MeoP2bnd10kKtgeloJ4iOn7VHATq3HcaO04ax787Wmm9fnvFphtJo+r6bOBQJc20QLd/ylXtqRkLwLpoP248H/f57eBRqSagtabM/64QnT0Hlr8xF1m2pQrcwHYLtfIyLYODFM0nEXKu1p6tm7x3NIEZf00wq+GkONMc1LxSGMmjiAjV0aJxe6BIUXdnGOdsKnxus+SMCR560EVcEhhqTYPREFzFFZtWD+siFKxPF6Mwd3yLy4dUiErGXhQwC7jCPi93nWOnreJK/3qhB22+9Tj5A5DdY5JCjEfpYT7hYfgdS3r8V6lkxT6jAgMBAAE=",
+    "lane": "source",
+    "linuxProfile": {
+      "distributionRelease": "ubuntu:24.04:Ubuntu 24.04.5 LTS",
+      "glibcVersion": "2.39",
+      "hostBuild": "26300.9974",
+      "kernelRelease": "6.18.58.1-microsoft-standard-WSL2",
+      "kernelVersion": "#1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026",
+      "profile": "s1-t9-packaged-development-only",
+      "wslExecutableVersion": "10.0.26100.8737 (WinBuild.160101.0800)",
+      "wslVersion": "3.0.5.0"
+    },
+    "nodeArchiveSha256": "07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e",
+    "rootPublicKey": "MCowBQYDK2VwAyEA/3u0tBLdWgqYY42io7u1muEfY/mq4QEoC08YgOe18eo=",
+    "sourceActorSha256": "22f229ac84c829921946211e53c7e23fbff8c2b9c11298e77d6bc074cdd4929d",
+    "version": 1
+  },
+  "selection": {
+    "distributionName": "Ubuntu-24.04",
+    "filesystemPolicy": "wsl-linux",
+    "generation": 1,
+    "linuxHome": "/home/subhoghosh",
+    "linuxUid": 1000,
+    "linuxUser": "subhoghosh",
+    "profileId": "t9-1db004952a5f",
+    "registrationIdentity": "wsl-reg-v1:9f8c182d-ed1e-404d-8f71-b1294ebbd176:377e488eb7488eaa3b920200000001000000000000000000:377e488eb7488eaa3c920200000001000000000000000000",
+    "version": 1,
+    "windowsOwnerSid": "S-1-12-1-3302533383-1171789821-879116178-1803696224"
+  },
+  "profilePrefix": "t16-ba77493805cb",
+  "bootstrapImage": "/mnt/c/Users/SubhoGhosh/AppData/Local/Temp/insrc-wsl-t15-8df25db766db411d8170a7b93f9fe81d/bootstrap.exe",
+  "bootstrapSha256": "62e4e974ef97ba49a6dc8d110ea6e3715f884d5252ef37592c163d418f3e9de3",
+  "profileImage": "/mnt/c/Users/SubhoGhosh/AppData/Local/Temp/insrc-wsl-t15-8df25db766db411d8170a7b93f9fe81d/t16-ba77493805cb.exe",
+  "profileImageSha256": "7fdeca643802b228354c9484513817c92796fc1b6539ea843d69603c0cd9e53e",
+  "bootstrapRuntimeRoot": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/runtime-state/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution",
+  "runtimeInventorySha256": "405b291f15aeb0ed69a81bc8dda5c69e48e1cf53ec0dd58e00f29d435f2621a5",
+  "cache": "/home/subhoghosh/.insrc-wsl-bootstrap-v1",
+  "namespaceRoot": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t16-7327043f-e491-4bf2-92e2-ace9aa35d93b/cases",
+  "work": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture/t16-7327043f-e491-4bf2-92e2-ace9aa35d93b",
+  "roots": {
+    "state": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/state",
+    "runtime": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/runtime-state/runtimes/node-v22.22.1-linux-x64/07c8aafa60644fb81adefa1ee7da860eb1920851ffdc9a37020ab0be47fbc10e/distribution",
+    "source": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/source",
+    "build": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/build",
+    "fixture": "/home/subhoghosh/.insrc-wsl-bootstrap-v1/qualification/4d6da8d9-bceb-48aa-acad-ff023d5e2ee5/fixture"
+  },
+  "trustPath": "/mnt/c/Users/SubhoGhosh/AppData/Local/Temp/insrc-wsl-t15-8df25db766db411d8170a7b93f9fe81d/wsl-authority-trust.v1.json",
+  "cases": [
+    {
+      "id": "fresh-empty",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "a9f7dd6b-3907-4fb4-a352-aad1698c5585",
+          "profileSuffix": "fresh-empty",
+          "generation": 1
+        }
+      ],
+      "steps": [
+        {
+          "id": "enroll",
+          "action": "enroll",
+          "intent": "first"
+        },
+        {
+          "id": "retry",
+          "action": "enroll",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "independent-profiles",
+      "intents": [
+        {
+          "label": "a1",
+          "enrollmentId": "494672a6-b395-4784-a440-91e4fc4a0610",
+          "profileSuffix": "history-a",
+          "generation": 1
+        },
+        {
+          "label": "a2",
+          "enrollmentId": "422191a1-f33f-4815-9dff-51873066d8e3",
+          "profileSuffix": "history-a",
+          "generation": 2
+        },
+        {
+          "label": "b1",
+          "enrollmentId": "dc13c3a4-4ddf-4eb9-a6b8-d2e35522f4ef",
+          "profileSuffix": "history-b",
+          "generation": 1
+        }
+      ],
+      "steps": [
+        {
+          "id": "a1",
+          "action": "enroll",
+          "intent": "a1"
+        },
+        {
+          "id": "a2",
+          "action": "enroll",
+          "intent": "a2"
+        },
+        {
+          "id": "b1",
+          "action": "enroll-shared",
+          "intent": "b1"
+        },
+        {
+          "id": "stale-a1",
+          "action": "stale",
+          "intent": "a1"
+        }
+      ]
+    },
+    {
+      "id": "concurrent-intents",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "e87a2e8a-7198-4df9-9be9-e17754de3b5b",
+          "profileSuffix": "concurrent-intents",
+          "generation": 1
+        },
+        {
+          "label": "contender",
+          "enrollmentId": "0f14e307-f3a5-44f4-a29b-93bd72bf3fba",
+          "profileSuffix": "concurrent-intents",
+          "generation": 1
+        }
+      ],
+      "steps": [
+        {
+          "id": "contend",
+          "action": "concurrent",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "lost-ack-prepare",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "be99403b-6236-4e35-9099-3ef5a3f0ecb9",
+          "profileSuffix": "lost-ack-prepare",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "lost-ack",
+        "operation": "prepare"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "lost-ack-commit",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "614b5137-580f-4090-b209-e01712d8f125",
+          "profileSuffix": "lost-ack-commit",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "lost-ack",
+        "operation": "commit"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "before-linux-reserve",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "9c9a6451-a02b-4aa1-abeb-329e77ca7771",
+          "profileSuffix": "before-linux-reserve",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "before-linux-reserve",
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "after-linux-reserve",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "56e60f74-5460-4785-b1bc-9e01d5f6e67c",
+          "profileSuffix": "after-linux-reserve",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "after-linux-reserve",
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "before-host-prepare",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "6377c993-4092-4a21-9aad-94ea2a5d9f8d",
+          "profileSuffix": "before-host-prepare",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "before-host-prepare",
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "after-host-prepare",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "bdcbee5f-ad1d-4592-9b4d-fd9f20a73011",
+          "profileSuffix": "after-host-prepare",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "after-host-prepare",
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "before-linux-readback",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "46a49c19-41d6-4373-bf51-99669e969cc6",
+          "profileSuffix": "before-linux-readback",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "before-linux-readback",
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "after-linux-readback",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "7cef3932-6728-40ee-aa5d-02dacbff567b",
+          "profileSuffix": "after-linux-readback",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "after-linux-readback",
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "before-host-readback",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "29c42f7d-1ac7-4427-847b-ef0b8f9e9756",
+          "profileSuffix": "before-host-readback",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "before-host-readback",
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "after-host-readback",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "1178793d-9ecc-4f9b-afab-18f346e35c57",
+          "profileSuffix": "after-host-readback",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "after-host-readback",
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "before-linux-commit",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "520748ae-e91c-4fa9-9db6-155019481708",
+          "profileSuffix": "before-linux-commit",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "before-linux-commit",
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "after-linux-commit",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "bf573031-6b2a-4583-a880-299b6c505015",
+          "profileSuffix": "after-linux-commit",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "after-linux-commit",
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "before-host-commit",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "fae1bac7-95a3-47e7-aa9f-93c8385aebc4",
+          "profileSuffix": "before-host-commit",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "before-host-commit",
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "after-host-commit",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "df239263-ce3a-4fd8-93a7-7fcd62d1776a",
+          "profileSuffix": "after-host-commit",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "after-host-commit",
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "cancel-linux-reserve",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "79865033-0298-42d4-9bdf-588d3eb4dcef",
+          "profileSuffix": "cancel-linux-reserve",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "after-linux-reserve",
+        "mode": "cancel"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "cancel-host-prepare",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "031c0c4a-4e10-4713-82dc-c612546e7106",
+          "profileSuffix": "cancel-host-prepare",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "after-host-prepare",
+        "mode": "cancel"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "cancel-linux-commit",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "1d547cd4-2676-4674-b7aa-320867541b96",
+          "profileSuffix": "cancel-linux-commit",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "after-linux-commit",
+        "mode": "cancel"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "cancel-host-commit",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "5df9310a-e4fc-4711-aa9a-5d66815d64bd",
+          "profileSuffix": "cancel-host-commit",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "coordinator",
+        "point": "after-host-commit",
+        "mode": "cancel"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "linux-intent-published",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "3dec3a21-b81d-43b9-b2e7-613528ef8bd3",
+          "profileSuffix": "linux-intent-published",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "linux",
+        "point": "intent-published"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "linux-anchor-flushed",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "725e850e-b913-4fbc-832f-97d5862cc13a",
+          "profileSuffix": "linux-anchor-flushed",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "linux",
+        "point": "anchor-flushed"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "linux-before-reserved-rename",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "1ff66fda-e077-4c05-9d23-c6ede2f93beb",
+          "profileSuffix": "linux-before-reserved-rename",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "linux",
+        "point": "before-reserved-rename"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "linux-after-reserved-rename",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "5804158a-b93b-45c2-91bf-d4d91c3240a5",
+          "profileSuffix": "linux-after-reserved-rename",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "linux",
+        "point": "after-reserved-rename"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "linux-reserved-readback",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "10a9ea22-d72b-490d-bf49-619221908763",
+          "profileSuffix": "linux-reserved-readback",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "linux",
+        "point": "reserved-readback"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "linux-profile-commit-staged",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "c91ce002-838e-44ff-bca5-ff37a17a03c0",
+          "profileSuffix": "linux-profile-commit-staged",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "linux",
+        "point": "profile-commit-staged"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "linux-after-profile-commit-rename",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "ba8a0f9c-3ac3-468e-8a16-4b113c4d6e4f",
+          "profileSuffix": "linux-after-profile-commit-rename",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "linux",
+        "point": "after-profile-commit-rename"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "linux-profile-commit-readback",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "777f93c2-bfcf-46b7-80b9-4f7038980f02",
+          "profileSuffix": "linux-profile-commit-readback",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "linux",
+        "point": "profile-commit-readback"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "fs-before-directory-create",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "d3e5bd57-387e-44ef-860c-4def19797815",
+          "profileSuffix": "fs-before-directory-create",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "filesystem",
+        "point": "before-directory-create"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "fs-after-directory-create",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "e5a79c09-f19b-4eac-a7e4-d6b5461f1fba",
+          "profileSuffix": "fs-after-directory-create",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "filesystem",
+        "point": "after-directory-create"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "fs-before-file-create",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "346f9478-d08e-4bf4-a65c-3d3ff22070b0",
+          "profileSuffix": "fs-before-file-create",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "filesystem",
+        "point": "before-file-create"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "fs-after-file-create",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "13379031-1df5-4ce2-bfe6-cb76c685f7f4",
+          "profileSuffix": "fs-after-file-create",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "filesystem",
+        "point": "after-file-create"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "fs-before-file-write",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "5f412ba9-d39f-4911-a7ff-4ac61c09303e",
+          "profileSuffix": "fs-before-file-write",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "filesystem",
+        "point": "before-file-write"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "fs-after-file-write",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "4007087e-5c2e-4e76-8e70-c0605696010d",
+          "profileSuffix": "fs-after-file-write",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "filesystem",
+        "point": "after-file-write"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "fs-before-file-read",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "09a8ecb7-685e-42f7-b2b7-c552bc10a0e3",
+          "profileSuffix": "fs-before-file-read",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "filesystem",
+        "point": "before-file-read"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "fs-after-file-read",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "ea5f61a7-cc09-45e3-aa0e-55b1e4710c1c",
+          "profileSuffix": "fs-after-file-read",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "filesystem",
+        "point": "after-file-read"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "fs-before-file-sync",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "89cc9524-8cd0-4780-80d8-38eff86b229a",
+          "profileSuffix": "fs-before-file-sync",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "filesystem",
+        "point": "before-file-sync"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "fs-after-file-sync",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "8d04271c-c6b9-4e43-a16d-6f9e252b37a2",
+          "profileSuffix": "fs-after-file-sync",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "filesystem",
+        "point": "after-file-sync"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "fs-before-directory-sync",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "f469ed23-706b-4552-a721-1d252667bfea",
+          "profileSuffix": "fs-before-directory-sync",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "filesystem",
+        "point": "before-directory-sync"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "fs-after-directory-sync",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "0153fe38-42c4-41e5-ba68-647d751153dc",
+          "profileSuffix": "fs-after-directory-sync",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "filesystem",
+        "point": "after-directory-sync"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "fs-before-rename",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "9e3075e7-ae93-47ca-bf13-0a9e48fb7c9d",
+          "profileSuffix": "fs-before-rename",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "filesystem",
+        "point": "before-rename"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "fs-after-rename",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "3907dcc4-0e9a-4791-a08b-a365d49d537a",
+          "profileSuffix": "fs-after-rename",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "filesystem",
+        "point": "after-rename"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "host-before-stream-write",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "9d7fd982-f3cc-4400-abf9-93e1e0dfe982",
+          "profileSuffix": "host-before-stream-write",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "host",
+        "operation": "prepare",
+        "point": "before-stream-write",
+        "occurrence": 0,
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "host-after-stream-write",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "0ed01e79-7a3d-4a00-ade1-df1b28fedeff",
+          "profileSuffix": "host-after-stream-write",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "host",
+        "operation": "prepare",
+        "point": "after-stream-write",
+        "occurrence": 0,
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "host-before-file-flush",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "28b8234d-6286-4b4c-b94e-d9a6933198ff",
+          "profileSuffix": "host-before-file-flush",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "host",
+        "operation": "prepare",
+        "point": "before-file-flush",
+        "occurrence": 0,
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "host-after-file-flush",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "4d8f282e-ed80-4881-ad81-d12d55aae7ee",
+          "profileSuffix": "host-after-file-flush",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "host",
+        "operation": "prepare",
+        "point": "after-file-flush",
+        "occurrence": 0,
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "host-after-write",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "839a1894-2d78-4483-8737-37566857bdab",
+          "profileSuffix": "host-after-write",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "host",
+        "operation": "prepare",
+        "point": "after-write",
+        "occurrence": 0,
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "host-after-flush",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "da3bc774-8a06-4b18-b6c0-afffa825e6ff",
+          "profileSuffix": "host-after-flush",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "host",
+        "operation": "prepare",
+        "point": "after-flush",
+        "occurrence": 0,
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    },
+    {
+      "id": "host-after-readback",
+      "intents": [
+        {
+          "label": "first",
+          "enrollmentId": "78396c4a-2e3f-4b8a-ad21-162d3d23473b",
+          "profileSuffix": "host-after-readback",
+          "generation": 1
+        }
+      ],
+      "fault": {
+        "kind": "host",
+        "operation": "prepare",
+        "point": "after-readback",
+        "occurrence": 0,
+        "mode": "fault"
+      },
+      "steps": [
+        {
+          "id": "inject",
+          "action": "inject",
+          "intent": "first"
+        },
+        {
+          "id": "reconcile",
+          "action": "reconcile",
+          "intent": "first"
+        }
+      ]
+    }
+  ]
+}

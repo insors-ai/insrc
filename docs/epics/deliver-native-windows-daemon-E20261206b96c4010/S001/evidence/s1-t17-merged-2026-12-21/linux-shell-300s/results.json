@@ -1,0 +1,45 @@
+{
+  "runId": "1dd08f1a-c29c-4904-854a-e76ca528e3cd",
+  "runtime": {
+    "executable": "/home/subho/.local/opt/node-v22.22.1-linux-x64/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 5400000,
+    "runMs": 6000000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "scripts/__tests__/node-runtime-shell-native.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "scripts/__tests__/node-runtime-shell-native.test.ts",
+      "childId": "fc7aa515-1a18-488f-9829-d03dbe7e7c46",
+      "log": ".insrc/tmp/test-harness/runs/1dd08f1a-c29c-4904-854a-e76ca528e3cd/0-scripts___tests___node-runtime-shell-native.test.ts.log",
+      "closeJournal": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/tmp/test-harness/runs/1dd08f1a-c29c-4904-854a-e76ca528e3cd/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/1dd08f1a-c29c-4904-854a-e76ca528e3cd/cleanup.json",
+  "incomplete": false
+}

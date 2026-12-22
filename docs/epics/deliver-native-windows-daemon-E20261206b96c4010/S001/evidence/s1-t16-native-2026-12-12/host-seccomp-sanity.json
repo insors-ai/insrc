@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "scope": "host-only fixture sanity; does not qualify Windows/WSL",
+  "actualSourceActorSha256": "f5e1a851a44a71657c40f2a14aa6f9e3f2eb5a654837c95666aaf01e38955cdb",
+  "seccompWrapperSha256": "047906daf2dcc82fe66ceeba3d5663e5a10683b3908a4529699b26c82f446853",
+  "normal": {
+    "exitCode": 0,
+    "stdout": "SUPPORTED\n"
+  },
+  "childPidfdDenied": {
+    "exitCode": 3,
+    "stdout": "",
+    "stderr": "insrc t16 seccomp pidfd-open-denied\n"
+  },
+  "compilerChildrenWaited": true,
+  "testChildrenWaited": true
+}

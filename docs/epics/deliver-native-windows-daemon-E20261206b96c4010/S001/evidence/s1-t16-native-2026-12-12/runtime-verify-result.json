@@ -1,0 +1,34 @@
+{
+  "kind": "insrc-windows-readonly-inventory-v1",
+  "stage": "t16-runtime-verification",
+  "operation": {
+    "exitCode": 0,
+    "elapsedMs": 20060,
+    "stdout": "{\"actorsClosed\":true,\"domain\":\"wsl-s1-result-v1\",\"enrollmentId\":\"4d6da8d9-bceb-48aa-acad-ff023d5e2ee5\",\"operation\":\"verify\",\"phase\":\"completed\",\"profileId\":\"t9-1db004952a5f\",\"value\":{\"bootstrapArtifactDigest\":\"62e4e974ef97ba49a6dc8d110ea6e3715f884d5252ef37592c163d418f3e9de3\",\"domain\":\"wsl-s1-bootstrap-verification-v1\",\"inventoryDigest\":\"1db004952a5f709de7b185be5ffd7a37805e9bb46a2d65eb503cfbf3dddbf7ca\",\"payloadFingerprint\":\"88e4e3532329504e10157b583b615c018eb93dc9daee5bbd380258fb4352bfa9\",\"runtimeInventoryDigest\":\"405b291f15aeb0ed69a81bc8dda5c69e48e1cf53ec0dd58e00f29d435f2621a5\",\"version\":1},\"version\":1}\r\n",
+    "stderr": "insrc S1 stage: linux-started 163ms\r\ninsrc Linux diagnostic-base64 dwBzAGwAOgAgAE4AZQBzAHQAZQBkACAAdgBpAHIAdAB1AGEAbABpAHoAYQB0AGkAbwBuACAAaQBzACAAbgBvAHQAIABzAHUAcABwAG8AcgB0AGUAZAAgAG8AbgAgAHQAaABpAHMAIABtAGEAYwBoAGkAbgBlAC4ADQAKAA==\r\ninsrc S1 stage: script-delivered 4373ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNvbnRleHQtY2hlY2tlZCAxbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGFzc2V0cy1jaGVja2VkIDExOTBtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IGNhY2hlLXBpbm5lZCAxMTk0bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxMjI3bXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA4NTIxbXMK\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgTGludXggc3RhZ2U6IG93bmVyLXN0YXJ0aW5nIDg1MzJtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHBheWxvYWQtY2hlY2tlZCAxMDdtcwo=\r\ninsrc S1 owner: artifact 13893ms\r\ninsrc S1 replied: artifact 14010ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IHJ1bnRpbWUtY2hlY2tlZCA1MjRtcwo=\r\ninsrc S1 owner: observe 14309ms\r\ninsrc S1 replied: observe 15096ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IG9ic2VydmVkIDEzMjhtcwo=\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGZsb29ycy1waW5uZWQgMTM0MG1zCg==\r\ninsrc S1 owner: trust 15127ms\r\ninsrc S1 replied: trust 15241ms\r\ninsrc S1 owner: observe 15263ms\r\ninsrc S1 replied: observe 15922ms\r\ninsrc S1 owner: artifact 15933ms\r\ninsrc S1 replied: artifact 16044ms\r\ninsrc S1 owner: observe 16469ms\r\ninsrc S1 replied: observe 17115ms\r\ninsrc S1 owner: trust 17120ms\r\ninsrc S1 replied: trust 17237ms\r\ninsrc Linux diagnostic-base64 aW5zcmMgUzEgb3duZXIgc3RhZ2U6IGFkbWl0dGVkIDM0ODZtcwo=\r\ninsrc S1 owner: artifact 17273ms\r\ninsrc S1 replied: artifact 17382ms\r\n"
+  },
+  "windowsUtcMs": 1797018109038,
+  "jobId": "ae28fbba-68bd-4e84-8b8a-f014f00395d7",
+  "executionPolicies": [
+    {
+      "scope": "MachinePolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "UserPolicy",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "Process",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "CurrentUser",
+      "policy": "Undefined"
+    },
+    {
+      "scope": "LocalMachine",
+      "policy": "Undefined"
+    }
+  ]
+}

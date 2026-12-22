@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-1135ba44-b44a-4966-a61e-e1397e159f84",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-12T15:06:02.236Z",
+    "epicCreatedAt": "2026-12-12T13:07:35.618Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "fe2cd0ab52d3ed65",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Prepare the exact corrected WSL candidate and grant",
+      "parent": {
+        "entityId": "STORY-fe2cd0ab52d3ed65-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-fe2cd0ab52d3ed65-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-fe2cd0ab52d3ed65-s1-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "8a406551dbf5bb3d7f63088760bcf869e39ace0f491dd8cac513a6512a4632f8",
+        "at": "2026-12-12T15:06:02.236Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-12T15:06:02.238Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Prepare the exact corrected WSL candidate and grant",
+    "summary": "Build the approved source cold on enrolled WSL ext4 with official pinned tooling. Freeze the harness and baseline, measure the candidate and issue fresh genuine qualification authority.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "Record exact commit, cold build, runtime and inventory identities. Verify revised harness fingerprint, current binding and monotonic floors."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "Cold WSL build, inventory and genuine grant binding"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

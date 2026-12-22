@@ -1,0 +1,287 @@
+{
+  "runId": "7bc1b3ce-db2a-4729-bb39-a363c5644e63",
+  "runtime": {
+    "executable": "/Users/subho/.local/insrc-node/bin/node",
+    "version": "v22.22.1"
+  },
+  "budgets": {
+    "buildMs": 600000,
+    "fileMs": 1200000,
+    "runMs": 5400000,
+    "cleanupMs": 5000
+  },
+  "selectedFiles": [
+    "scripts/__tests__/native-direct-entry.test.ts",
+    "scripts/__tests__/node-runtime-bootstrap-native.test.ts",
+    "scripts/__tests__/node-runtime-cli-native.test.ts",
+    "scripts/__tests__/node-runtime-migration-native.test.ts",
+    "scripts/__tests__/node-runtime-packaging.test.ts",
+    "scripts/__tests__/node-runtime-policy.test.ts",
+    "scripts/__tests__/node-runtime-python-native.test.ts",
+    "scripts/__tests__/node-runtime-shell-native.test.ts",
+    "scripts/__tests__/node-runtime-store.test.ts",
+    "scripts/__tests__/source-predecessor-native.test.ts",
+    "scripts/__tests__/source-upgrade-qualification-native.test.ts",
+    "src/daemon/__tests__/managed-release-trust.test.ts"
+  ],
+  "requestedConcurrency": 1,
+  "effectiveConcurrency": 1,
+  "diagnosticFlags": [],
+  "liveTests": "unset",
+  "results": [
+    {
+      "file": "scripts/__tests__/native-direct-entry.test.ts",
+      "childId": "ac317107-7099-4637-b0a5-890d74cd02ed",
+      "log": ".insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/0-scripts___tests___native-direct-entry.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/candidate/.insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-bootstrap-native.test.ts",
+      "childId": "034fcc59-fbe2-4104-930d-a121477eab01",
+      "log": ".insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/1-scripts___tests___node-runtime-bootstrap-native.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/candidate/.insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-cli-native.test.ts",
+      "childId": "612d3dac-98ff-4b0f-9b75-4e2f9764ca0e",
+      "log": ".insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/2-scripts___tests___node-runtime-cli-native.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/candidate/.insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/child-results.jsonl",
+      "code": 1,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 3,
+          "fail": 1,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-migration-native.test.ts",
+      "childId": "70c77666-92a1-47e8-8f06-1c73944ff434",
+      "log": ".insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/3-scripts___tests___node-runtime-migration-native.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/candidate/.insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/child-results.jsonl",
+      "code": 1,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 0,
+          "fail": 3,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-packaging.test.ts",
+      "childId": "d76ac95d-8179-4d4b-810e-0f87f7f54fe3",
+      "log": ".insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/4-scripts___tests___node-runtime-packaging.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/candidate/.insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 1,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-policy.test.ts",
+      "childId": "5d0fadac-dfbf-4853-b364-6dd1da35e258",
+      "log": ".insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/5-scripts___tests___node-runtime-policy.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/candidate/.insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-python-native.test.ts",
+      "childId": "9b4f925c-2899-4acf-9da5-1bd752f55ff8",
+      "log": ".insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/6-scripts___tests___node-runtime-python-native.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/candidate/.insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-shell-native.test.ts",
+      "childId": "22026eb7-51ba-43da-a8ad-a8596ba0de46",
+      "log": ".insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/7-scripts___tests___node-runtime-shell-native.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/candidate/.insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/child-results.jsonl",
+      "code": 1,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 4,
+          "pass": 3,
+          "fail": 1,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/node-runtime-store.test.ts",
+      "childId": "5413bff5-34a7-4569-946b-443af8b85385",
+      "log": ".insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/8-scripts___tests___node-runtime-store.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/candidate/.insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 9,
+          "pass": 9,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/source-predecessor-native.test.ts",
+      "childId": "0a003d58-6746-42d3-8201-d0efe367ec1f",
+      "log": ".insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/9-scripts___tests___source-predecessor-native.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/candidate/.insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "scripts/__tests__/source-upgrade-qualification-native.test.ts",
+      "childId": "4eee8872-481c-4539-a25b-3d0273fc9cd7",
+      "log": ".insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/10-scripts___tests___source-upgrade-qualification-native.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/candidate/.insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    {
+      "file": "src/daemon/__tests__/managed-release-trust.test.ts",
+      "childId": "7e593d57-aabf-4f85-a1d5-bf27b82251f5",
+      "log": ".insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/11-src_daemon___tests___managed-release-trust.test.ts.log",
+      "closeJournal": "/Volumes/insrc-s1-t15/candidate/.insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/child-results.jsonl",
+      "code": 0,
+      "signal": null,
+      "timedOut": false,
+      "coverageIncomplete": false,
+      "coverage": {
+        "status": "reported",
+        "counts": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    }
+  ],
+  "cleanupPath": ".insrc/tmp/test-harness/runs/7bc1b3ce-db2a-4729-bb39-a363c5644e63/cleanup.json",
+  "incomplete": false
+}

@@ -118,6 +118,16 @@ async function advanceDevSource(root, inventory, role) {
   await git(repository, ['update-ref', ref, inventory[role].sourceCommit, current]);
 }
 
+const predecessorIdeRole = surface => surface === 'vscode' ? 'predecessorVscode' : 'predecessorJetbrains';
+
+/** Check verified candidate media before the phase can claim files or start actors. */
+export function unavailableExactIdeMedia(inventory, scenario) {
+  if (scenario.surface !== 'manual'
+    && (!inventory.artifacts[predecessorIdeRole(scenario.surface)] || !inventory.artifacts[scenario.surface])) {
+    return { code: 1, status: 'unavailable', reason: 'Missing exact predecessor and successor IDE archives', retained: false };
+  }
+}
+
 async function deliveryInputs(inventory, scenario, phaseRoot) {
   const { parseQualificationReleaseContent, parseReleaseDescriptor } = await import('../out/installer/release-descriptor.js');
   const { root, manifests, bundles, ideControls } = await verifiedCandidateContent(inventory);
@@ -142,7 +152,7 @@ async function deliveryInputs(inventory, scenario, phaseRoot) {
   let ideScripts;
   const assets = new Map();
   if (scenario.surface !== 'manual') {
-    const olderRole = scenario.surface === 'vscode' ? 'predecessorVscode' : 'predecessorJetbrains';
+    const olderRole = predecessorIdeRole(scenario.surface);
     const older = ideControls.get(olderRole), newer = ideControls.get(scenario.surface);
     if (!older || !newer) throw Object.assign(new Error('Missing exact predecessor and successor IDE archives'), { code: 'qualification-unavailable' });
     if (!isDeepStrictEqual(newer.descriptor, successor)) throw new Error('Successor packaged metadata differs from the verified release content');
@@ -428,6 +438,10 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
   const policy = operationTimeBudgets();
   let desktop, native;
   if (scenario.surface !== 'manual') {
+    if (!hostSmoke) {
+      const unavailable = unavailableExactIdeMedia(inventory, scenario);
+      if (unavailable) return unavailable;
+    }
     desktop = await import('./installer-exact-desktop.mjs');
     try { native = await desktop.exactDesktopHost(scenario.surface, spec.ide, inventory.target); }
     catch (cause) {

@@ -12,6 +12,7 @@ import { promisify } from 'node:util';
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../../out/installer/runtime-policy.js';
 import { buildJetBrainsQualificationDriver } from '../installer-exact-desktop.mjs';
 import { verifyFailedScenarioShutdown, verifyRawNativeEvidence } from '../installer-promotion-evidence.mjs';
+import { unavailableExactIdeMedia } from '../run-exact-installer-qualification.mjs';
 import { createCandidateInventory } from '../installer-qualification-candidate.mjs';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
 import { captureQualificationWorkspace, snapshotQualificationWorkspace } from '../installer-qualification-workspace.mjs';
@@ -427,11 +428,18 @@ test('replay and later phase admission reject outcome status that conflicts with
 
 test('an exact unavailable outcome needs independent proof that the phase never started', native, async t => {
   const fx = await completedWorkspace(t);
+  const { spec } = fx.config.phases[0]!;
+  const missingMedia = unavailableExactIdeMedia(spec.inventory, { surface: 'jetbrains' });
+  assert.deepEqual(missingMedia, {
+    code: 1, status: 'unavailable', reason: 'Missing exact predecessor and successor IDE archives', retained: false,
+  });
+  assert.equal(unavailableExactIdeMedia(spec.inventory, { surface: 'manual' }), undefined);
+  assert.equal(unavailableExactIdeMedia({ artifacts: { vscode: {}, predecessorVscode: {} } }, { surface: 'vscode' }), undefined);
   await rm(join(fx.evidenceRoot, 'phase.json'));
   await chmod(join(fx.workspace, 'runtime'), 0o700);
   await rm(fx.workspace, { recursive: true });
   const cycle = join(fx.root, fx.config.cycle, fx.config.target);
-  const unavailable = { ...fx.outcome, status: 'unavailable', closure: 'not-run', phaseEvidence: undefined, reason: 'No graphical host' };
+  const unavailable = { ...fx.outcome, status: 'unavailable', closure: 'not-run', phaseEvidence: undefined, reason: missingMedia!.reason };
   await writeFile(fx.outcomePath, JSON.stringify(unavailable));
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /no verified not-run disposition/);
   const admission = JSON.parse(await readFile(join(cycle, 'native.start.json'), 'utf8'));

@@ -392,6 +392,13 @@ test('after blocked retirement the next phase supervisor can start and record it
   const childOutcome = join(fx.root, fx.config.cycle, fx.config.target, 'next-native.outcome.json');
   await assert.rejects(stat(childOutcome), { code: 'ENOENT' });
   assert.match(await readFile(join(fx.nextEvidence, 'supervisor.log'), 'utf8'), /frozen candidate checkout/);
+  assert.equal(outcome.retryablePreflight, true);
+  await assert.rejects(promisify(execFile)(process.execPath, [supervisor, plan, 'next-native'], { timeout: 25_000 }), { code: 1 });
+  const attempts = (await readdir(fx.nextEvidence)).filter(name => name.startsWith('supervisor-retry-'));
+  assert.equal(attempts.length, 1);
+  const retry = JSON.parse(await readFile(join(fx.nextEvidence, attempts[0]!, 'supervisor-outcome.json'), 'utf8'));
+  assert.equal(retry.retryablePreflight, true);
+  assert.match(await readFile(join(fx.nextEvidence, attempts[0]!, 'supervisor.log'), 'utf8'), /frozen candidate checkout/);
 });
 
 test('the direct native CLI remains eligible for retry after a preflight rejection', native, async t => {
@@ -439,6 +446,19 @@ test('retirement preserves phase files when detached Ollama closure cannot be pr
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /no verified Ollama closure/);
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /no verified Ollama closure/);
   assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+});
+
+test('retired outcomes require the durable Ollama closure proof to stay verified', native, async t => {
+  const fx = await completedWorkspace(t);
+  await runRetainedQualificationPhase(fx.config, 'native');
+  const proof = join(fx.root, fx.config.cycle, fx.config.target, 'native.ollama-closed-' + fx.outcome.phaseEvidence.sha256 + '.json');
+  const original = await readFile(proof, 'utf8');
+  await writeFile(proof, JSON.stringify({ ...JSON.parse(original), attempts: [{}] }));
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /no verified Ollama closure/);
+  await rm(proof);
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /no verified Ollama closure/);
+  await writeFile(proof, original);
+  assert.equal((await runRetainedQualificationPhase(fx.config, 'windows')).status, 'deferred');
 });
 
 test('native retirement preserves a workspace with unconfirmed owners, changed evidence or a replaced directory', native, async t => {
@@ -862,8 +882,7 @@ test('retirement rejects missing actor records and a marker for a workspace that
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /actor journal is missing/);
   await mkdir(actors);
 
-  const marker = join(fx.root, fx.config.cycle, fx.config.target, 'native.retired-' + fx.outcome.phaseEvidence.sha256);
-  await mkdir(marker);
+  await runRetainedQualificationPhase(fx.config, 'native');
   const generated = join(fx.workspace, 'still-here');
   await writeFile(generated, 'generated file');
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /workspace is not empty/);

@@ -35,7 +35,12 @@ test('qualification retains the verified original shutdown frame after runtime c
   const path = join(f.home, 'install', 'shutdown-receipts', request.operationId, request.completionNonce + '.json');
   const reference = await retainExactExit(f.location, request.operationId, request.expectedInstanceId, evidenceRoot);
   const evidence = JSON.parse(await readFile(join(evidenceRoot, reference.path), 'utf8'));
-  assert.deepEqual(evidence.frame, JSON.parse(await readFile(path, 'utf8')));
+  const original = await readFile(path);
+  assert.deepEqual(evidence.frame, JSON.parse(original.toString('utf8')));
+  const smokeRoot = join(evidenceRoot, 'host-smoke');
+  await mkdir(smokeRoot);
+  const smoke = await retainExactExit(f.location, request.operationId, request.expectedInstanceId, smokeRoot, { hostSmoke: true });
+  assert.deepEqual(await readFile(join(smokeRoot, smoke.path)), original);
   await rm(path);
   assert.deepEqual(verifyRetainedShutdownExit(evidence, request), completion);
   evidence.identity.inode = '0';

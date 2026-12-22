@@ -211,7 +211,7 @@ export function verifyRetainedShutdownExit({ frame, identity }, expected) {
   return parseShutdownCompletion(frame.receipt, { ...expected, completionNonce });
 }
 
-export async function retainExactExit(location, operationId, instanceId, evidenceRoot) {
+export async function retainExactExit(location, operationId, instanceId, evidenceRoot, { hostSmoke = false } = {}) {
   const directory = join(location.home, 'install', 'shutdown-receipts', operationId);
   const entries = await readdir(directory);
   if (entries.length !== 1 || !/^[a-f0-9]{64}\.json$/.test(entries[0])) throw new Error('Expected one durable shutdown receipt for the exact operation');
@@ -221,6 +221,11 @@ export async function retainExactExit(location, operationId, instanceId, evidenc
   const request = { operationId, mode: 'graceful', expectedInstanceId: instanceId, completionNonce,
     completionEndpoint: location.daemonEndpoint.address };
   readShutdownExit(location, request, { readOnly: true });
+  const copy = operationId + '.exit.json';
+  if (hostSmoke) {
+    await copyFile(filename, join(evidenceRoot, copy));
+    return describeQualificationEvidence(evidenceRoot, copy, { singleLink: true });
+  }
   let frame, retainedIdentity;
   await describeQualificationEvidence(location.home, relative(location.home, filename), {
     singleLink: true,
@@ -230,12 +235,11 @@ export async function retainExactExit(location, operationId, instanceId, evidenc
   if (!sameQualificationFile(original, retainedIdentity)) throw new Error('Shutdown receipt changed before retention');
   const verified = { frame, identity: { device: retainedIdentity.dev.toString(), inode: retainedIdentity.ino.toString(), completionNonce } };
   verifyRetainedShutdownExit(verified, request);
-  const copy = operationId + '.exit.json';
   await writeFile(join(evidenceRoot, copy), JSON.stringify(verified) + '\n', { flag: 'wx', mode: 0o600 });
   return describeQualificationEvidence(evidenceRoot, copy, { singleLink: true });
 }
 
-export async function stopExactInstallation({ run, scope, location, observed, operationId, env, evidenceRoot }) {
+export async function stopExactInstallation({ run, scope, location, observed, operationId, env, evidenceRoot, hostSmoke = false }) {
   const logPath = join(evidenceRoot, operationId + '.manager.log');
   const frame = JSON.stringify({ protocolVersion: 1, operationId, installationId: location.installationId, action: 'stop', shutdownMode: 'graceful' }) + '\n';
   const result = await scope.start(observed.executable, [observed.manager, '--home', location.home, '--installation-id', location.installationId],
@@ -245,5 +249,5 @@ export async function stopExactInstallation({ run, scope, location, observed, op
   try { await lstat(location.daemonEndpoint.address); throw new Error('Daemon endpoint remains after stop'); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
   return [await describeQualificationEvidence(evidenceRoot, relative(evidenceRoot, logPath), { singleLink: true }),
-    await retainExactExit(location, operationId, observed.instanceId, evidenceRoot)];
+    await retainExactExit(location, operationId, observed.instanceId, evidenceRoot, { hostSmoke })];
 }

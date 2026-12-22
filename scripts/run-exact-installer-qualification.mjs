@@ -358,7 +358,8 @@ export async function finalizeExactQualificationPhase({ run, evidenceRoot, prote
     const receiptRef = await describeQualificationEvidence(evidenceRoot, receiptFile, { singleLink: true });
     evidence.push(receiptRef);
     await writeJSON(join(evidenceRoot, 'phase.json'), { schemaVersion: 1, scope: hostSmoke ? 'host-smoke' : 'guest-exact-candidate', hostSentinel,
-      runId: run.runId, resultCode: error ? 1 : 0, cleanup, daemonLaunchAttempted: observed.daemonLaunchAttempted === true,
+      runId: run.runId, resultCode: error ? 1 : 0, cleanup,
+      ...(!hostSmoke && { daemonLaunchAttempted: observed.daemonLaunchAttempted === true }),
       evidence: !hostSmoke && ownerClosure ? [...evidence, ownerClosure, ...ownerJournals] : evidence,
       ...(disposableWorkspace && { disposableWorkspace }), ...(retainedCycle && { retainedCycle }),
       ...(error && { failure: error.message }) });
@@ -518,7 +519,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
         ONNXRUNTIME_NODE_INSTALL_CUDA: process.env.ONNXRUNTIME_NODE_INSTALL_CUDA ?? 'skip' };
       const launcherRole = inventory.artifacts.launcher;
       const launcher = join(delivery.root, launcherRole.path);
-      const shared = { run: owned, scope: commands, location, env, evidenceRoot, mode: scenario.mode, source: inventory.source,
+      const shared = { run: owned, scope: commands, location, env, evidenceRoot, hostSmoke, mode: scenario.mode, source: inventory.source,
         target: inventory.target, signal: clock.signal, launcher, interactiveBudgetMs, installOllama: spec.installOllama === true };
       const ide = desktop && await desktop.createExactDesktopDriver({ run: owned, commands, inventory, scenario, native, phaseRoot, hostSmoke,
         location, env, evidenceRoot, interactiveBudgetMs, installOllama: shared.installOllama });
@@ -554,7 +555,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       if (second.instanceId && second.instanceId !== observed.successor.instanceId) throw new Error('Packaged IDE observed a different successor instance');
       if (scenario.mode === 'dev' && !observed.successor.versionDirectory) throw new Error('Exact dev successor was not built in its timestamped version');
       evidence.push(...observed.successor.evidence);
-      observed.exits.predecessor = await retainExactExit(location, second.operationId, observed.predecessor.instanceId, evidenceRoot);
+      observed.exits.predecessor = await retainExactExit(location, second.operationId, observed.predecessor.instanceId, evidenceRoot, { hostSmoke });
       evidence.push(observed.exits.predecessor);
       const stopStarted = performance.now();
       const [stopLog, successorExit] = await stopExactInstallation({ ...shared, observed: observed.successor, operationId: 'final-stop' });

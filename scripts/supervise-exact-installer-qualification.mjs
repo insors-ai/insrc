@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { open, readFile, realpath, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { mkdtemp, open, readFile, realpath, writeFile } from 'node:fs/promises';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SLOW_GUEST_PHASE_MS } from './installer-qualification-timing.mjs';
 
@@ -25,21 +25,29 @@ async function supervise(planPath, phaseId) {
     return { kind: 'installer-exact-guest-supervisor', phaseId, status: outcome.status, closure: outcome.closure, replayed: true };
   }
   await preflightRetainedQualificationPhase(config, phaseId);
+  let attemptRoot = root;
+  if (existsSync(join(root, 'supervisor-start.json'))) {
+    const previous = JSON.parse(await readFile(join(root, 'supervisor-outcome.json'), 'utf8'));
+    if (previous.kind !== 'installer-exact-guest-supervisor' || previous.phaseId !== phaseId || previous.retryablePreflight !== true) {
+      throw new Error('Prior native supervisor attempt did not finish before admission');
+    }
+    attemptRoot = await mkdtemp(join(root, 'supervisor-retry-'));
+  }
   const slowGuest = row.spec.expectedEnvironment.virtualization === 'utm' || row.spec.expectedEnvironment.profile === 'slow-vm';
   const profile = slowGuest ? 'slow-vm' : 'normal';
   const supervisorMs = slowGuest ? SLOW_GUEST_PHASE_MS : 240 * minute;
   const began = performance.now();
   const record = { kind: 'installer-exact-guest-supervisor', phaseId, profile, supervisorMs,
     startedAt: new Date().toISOString() };
-  await writeFile(join(root, 'supervisor-start.json'), JSON.stringify(record) + '\n', { flag: 'wx', mode: 0o600 });
-  const log = await open(join(root, 'supervisor.log'), 'wx', 0o600);
+  await writeFile(join(attemptRoot, 'supervisor-start.json'), JSON.stringify(record) + '\n', { flag: 'wx', mode: 0o600 });
+  const log = await open(join(attemptRoot, 'supervisor.log'), 'wx', 0o600);
   try {
     const remainingMs = Math.floor(supervisorMs - (performance.now() - began));
     if (slowGuest && remainingMs < 315 * minute) throw new Error('Insufficient independent slow guest supervisor headroom');
     const admitted = { ...record, remainingMs, admittedAt: new Date().toISOString() };
-    await writeFile(join(root, 'supervisor-admission.json'), JSON.stringify(admitted) + '\n', { flag: 'wx', mode: 0o600 });
+    await writeFile(join(attemptRoot, 'supervisor-admission.json'), JSON.stringify(admitted) + '\n', { flag: 'wx', mode: 0o600 });
     const env = { ...process.env, INSRC_QUALIFICATION_PROFILE: profile };
-    const child = spawn(process.execPath, [suite, planPath, phaseId, '--guest-supervisor'], {
+    const child = spawn(process.execPath, [suite, planPath, phaseId, '--guest-supervisor', ...(attemptRoot !== root ? [basename(attemptRoot)] : [])], {
       cwd: row.spec.checkout, env, stdio: ['ignore', log.fd, log.fd],
     });
     let cancelled = false, expired = false, launchError;
@@ -67,12 +75,13 @@ async function supervise(planPath, phaseId) {
     try { outcome = JSON.parse(await readFile(outcomePath, 'utf8')); }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
     const [code, signal] = result;
+    const retryablePreflight = !outcome && !existsSync(journal + '.start.json') && code === 1 && !cancelled && !expired;
     const summary = { ...record, remainingMs, finishedAt: new Date().toISOString(),
       elapsedMs: Math.round(performance.now() - began), code, signal, launchError, cancelled, expired,
       closure: !expired && outcome?.closure === 'confirmed' ? 'confirmed' : outcome?.closure === 'not-run' && !expired ? 'not-run' : 'uncertain',
       status: code === 2 || outcome?.status === 'passed' && code !== 0 ? 'failed' : outcome?.status ?? 'missing',
-      ...(code === 2 && { retirementPending: true }) };
-    await writeFile(join(root, 'supervisor-outcome.json'), JSON.stringify(summary) + '\n', { flag: 'wx', mode: 0o600 });
+      ...(code === 2 && { retirementPending: true }), ...(retryablePreflight && { retryablePreflight }) };
+    await writeFile(join(attemptRoot, 'supervisor-outcome.json'), JSON.stringify(summary) + '\n', { flag: 'wx', mode: 0o600, flush: true });
     return summary;
   } finally { await log.close(); }
 }

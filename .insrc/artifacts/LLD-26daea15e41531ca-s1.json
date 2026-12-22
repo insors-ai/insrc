@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1797880046437-5aibko",
+    "repoPath": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1",
+    "createdAt": "2026-12-21T19:08:42.960Z",
+    "epicCreatedAt": "2026-12-21T19:08:42.960Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 72167,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "26daea15e41531ca",
+    "epicSlug": "amend-s1-t17-qualification-acceptance",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1797880046437-5aibko",
+    "hldEffectiveHash": "26daea15e41531ca0a4dd6c3395dbf330be36108d8f121d72c837bf9cdf7df69",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Amend S1 T17 qualification acceptance",
+    "standalone": true,
+    "sizeClass": "small",
+    "triageRationale": "Localized qualification documentation and acceptance criteria; no product interfaces change. Prior analysis tool timed out; direct inspection established scope.",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "5b4bd3631181af7ca5f47ba1eee3e14362d4bbfa0d3af18742ddeaef93cee2f9",
+        "at": "2026-12-21T19:08:44.565Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-21T19:09:48.744Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "7d7c6a4e8683e969b1b4eabbcfd6c52b7f9f8a8d"
+  },
+  "body": {
+    "summary": {
+      "prose": "Amend S1 T17 acceptance to use the verified sequence 27 receipts after the WSL disk move. Preserve the original T16 baseline and require cumulative BUILD approval after validation."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Documentation-only standalone change to the acceptance criteria of S1 T17.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "adjacentBoundaries": []
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [],
+      "notes": "For sequence 27, accept Windows 26300.10251 and the measured replacement WSL2 registration with retained ext4 UUID. Require exact recorded source, tree, lock, archives, runtime, npm, native bytes, linkage, all 70 cases, negative evidence, build logs, and verified teardown. Preserve the original T16 profile. Separately authorized closed-cache cleanup is VM maintenance. Require all tasks to validate before human approval of the cumulative BUILD; approval remains required for Story completion. Use repository-relative evidence references. Moving the drive alone does not require rerunning tests."
+    },
+    "dataModelChanges": [],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Incomplete or inconsistent receipt",
+          "detection": "Static receipt and digest check",
+          "response": "Leave T17 open and report missing evidence",
+          "userImpact": "S1 remains open",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [],
+      "invariantsToPreserve": []
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Check the documentation and retained evidence",
+          "subjects": [
+            "Case count and receipt digests",
+            "Original build logs",
+            "Approval order",
+            "Relative citations"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Verify existing receipts without rerunning native tests"
+          ]
+        }
+      ],
+      "testFramework": "Read-only evidence checks"
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Amend T17 acceptance",
+        "oneLineSummary": "Recognize replacement measured context",
+        "approach": "Revise the acceptance criteria in the governed S1 plan and cite existing receipts.",
+        "pros": [
+          "Preserves measured evidence and approval order"
+        ],
+        "cons": [
+          "Requires plan-owner/human approval"
+        ],
+        "costEstimate": "XS"
+      },
+      {
+        "id": "a2",
+        "name": "Record addendum alone",
+        "oneLineSummary": "Capture context without revising acceptance",
+        "approach": "Add evidence rationale in the reconciliation narrative and retain the current plan wording.",
+        "pros": [
+          "Retains all existing references"
+        ],
+        "cons": [
+          "Leaves the validator's explicit plan conflict"
+        ],
+        "costEstimate": "XS",
+        "reasonRejected": "An evidence addendum alone leaves the T17 acceptance mismatch."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": []
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/PLAN.md"
+    },
+    {
+      "id": "c2",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/T16-IMPLEMENTATION.md"
+    },
+    {
+      "id": "c3",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/s1-t17-merged-2026-12-21/README.md"
+    },
+    {
+      "id": "c4",
+      "kind": "doc",
+      "ref": "docs/epics/deliver-native-windows-daemon-E20261206b96c4010/evidence/s1-build-approval-cadence-2026-12-07.json"
+    }
+  ]
+}

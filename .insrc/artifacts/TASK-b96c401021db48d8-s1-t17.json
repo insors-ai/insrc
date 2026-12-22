@@ -22,7 +22,7 @@
           "entityId": "PLAN-b96c401021db48d8-s1",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 2"
         },
         {
           "entityId": "TASK-b96c401021db48d8-s1-t10",
@@ -48,11 +48,11 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
-        "number": 1,
-        "contentHash": "2285798f027b8cddc81e5772cdaa9fda58e1454e3b430efc3d2453dc3472932b",
-        "at": "2026-12-06T15:05:08.516Z",
+        "number": 2,
+        "contentHash": "7c83cc6a5399735baa68ec3291d72c5f1b185269544bb31f4c75514e93408246",
+        "at": "2026-12-21T19:11:56.923Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -70,7 +70,7 @@
         "at": "2026-12-06T15:05:08.518Z"
       }
     },
-    "revision": 1
+    "revision": 2
   },
   "body": {
     "title": "Qualify exact owned runtime and every native component in WSL",
@@ -78,11 +78,11 @@
     "size": "M",
     "order": 17,
     "acceptanceChecks": [
-      "Match the t16 native profile and exact candidate source/tree/lock/archive/runtime/npm/native/helper/policy inventories; no existing installed x86 LanceDB build is accepted without verifying exact candidate resolution, bytes, linkage and proving operation.",
+      "Match the exact candidate source/tree/lock/archive/runtime/npm/native/helper/policy inventories on an authenticated and measured WSL profile. For sequence 27, accept Windows build 26300.10251 and the measured replacement WSL2 registration on the retained ext4 filesystem, as specified by approved LLD-26daea15e41531ca-s1. Preserve the original T16 profile as historical evidence. Verify resolved x86 LanceDB bytes, linkage and operation.",
       "Run every required native parser/storage/flock/helper/credential smoke with synthetic fixtures and isolated disposable Secret Service. Capture actual build inputs/logs, expected/observed outcomes and complete child/fixture/credential deletion evidence outside fixture storage.",
       "No required skip or unknown closure qualifies S1. Missing prerequisites/management access remains unavailable and blocks S1 completion; actual affected Linux/macOS evidence remains required under t15.",
-      "Publish only exact partial S1 evidence and measured assets/definitions; preserve product source/managed authority, historical T6 and T7 refusal. No S8 receipt, production activation or destructive cleanup; later final-candidate changes require affected reruns.",
-      "Maintain relevant structured S1 artifacts if implementation changes relationships, perform build validation and obtain separate human BUILD approval before completion."
+      "Publish exact partial S1 evidence and measured assets. Preserve product source, managed authority and historical T6/T7 refusal. S8 owns release qualification and activation. Qualification disposal is limited to the synthetic fixture. Separately authorized cleanup of closed VM caches is VM maintenance. Reuse existing verified receipts for sequence 27. A drive move alone requires no native reruns; later candidate changes require affected reruns.",
+      "Maintain relevant structured S1 artifacts when implementation changes relationships. Complete per-task technical build validation for all Story tasks, then present the cumulative BUILD for separate human approval. That approval is required for S1 completion."
     ],
     "tests": [
       {

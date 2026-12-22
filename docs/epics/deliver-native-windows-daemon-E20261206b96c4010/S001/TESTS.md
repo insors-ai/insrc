@@ -474,14 +474,14 @@ Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/del
 
 ## t17
 
-Run at 2026-12-12T10:17:29.189Z on commit `99afc0f15`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+Run at 2026-12-22T04:55:51.411Z on commit `8b68bc755`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 the gate ran no test: every named test of this Task was reported by the builder
 
 **live: live: WSL owned runtime builds and exercises all required native components**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/T17-IMPLEMENTATION.md and evidence/s1-t17-native-2026-12-12/{summary.json,candidate-inventory.json,build-result.json,build-logs/retention.json,native-result.json,fixture-disposal.json,worker-closed.json,retention.json}. Fresh exact a2ffa94b9 ext4 source with authenticated owned Node22.22.1/npm/pinned headers: npm ci/full build exit0,682 packages/185 native artifacts, no unavailable entries. Complete70/70 actual native cases, no failures/skips; every case ID matches plan/result/kernel closure. Synthetic Secret Service CRUD/deletion passed; full receipt exported by SHA before fd-relative deletion of only closed per-run synthetic fixtures, confirmed absent/handles closed. Source/runtime/enrollment and failed evidence retained. Seven Windows queue jobs/worker closed. Stable T16 profile matches. Actual Linux/Mac compatibility evidence retained; no S8/production activation.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/s1-t17-merged-2026-12-21/README.md; docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/s1-t17-merged-2026-12-21/windows-moved/registration-proof/verified-link.json; docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/s1-t17-merged-2026-12-21/windows-moved/controller-result.json
 
 **live: Changed candidate native bytes or missing required case cannot reuse prior S1 qualification**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/s1-t17-native-2026-12-12/{changed-native-result.json,missing-required-result.json,queue-results/003-changed-native-744146f7-2d39-4898-8711-61de52d34afa.json,queue-results/004-missing-required-7498984e-6d4e-4e7f-9b61-d87f8b770ecb.json,controller-source/prepare-queue.py,source-archive-set.json,native-result.json}. Genuine qualification grants exercised actual altered fs-ext bytes and physically missing required keytar binding against exact frozen candidate subject. Both produced inventory-drift diagnostics and real artifact refusal before any native fixture appeared, restored candidate SHA/path and confirmed kernel child closure. The complete positive70-case suite subsequently reverified original inventory before/after. Prior floor refusal and incorrect-wrapper attempt retained separately as failed, never relabeled pass.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/s1-t17-merged-2026-12-21/windows-moved/changed-native-reuse-refusal.json; docs/epics/deliver-native-windows-daemon-E20261206b96c4010/S001/evidence/s1-t17-merged-2026-12-21/local-omission.json

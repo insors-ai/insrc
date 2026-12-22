@@ -27,7 +27,7 @@
     "storyTitle": "Prepare WSL and the verified Linux daemon runtime",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 2,
         "contentHash": "c1935dbdcf0a1336478968ede4d37a536100202fc3add23d33733fc42282f219",

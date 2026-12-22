@@ -15,6 +15,7 @@ import sys
 
 STAGING = ".insrc-retirement"
 DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+PATH_FLAGS = getattr(os, "O_PATH", os.O_RDONLY) | os.O_DIRECTORY | os.O_NOFOLLOW
 OLLAMA_ROOT = "home/deps/ollama"
 
 
@@ -23,8 +24,37 @@ def owner_alive():
         raise RuntimeError("Qualification retirement coordinator exited")
 
 
-def require_workspace_path(fd, path):
-    if identity(os.stat(path, follow_symlinks=False)) != identity(os.fstat(fd)):
+def mount_id(fd):
+    if sys.platform != "linux":
+        return None
+    with open(f"/proc/self/fdinfo/{fd}", encoding="ascii") as descriptor:
+        for line in descriptor:
+            if line.startswith("mnt_id:"):
+                return int(line.split()[1])
+    raise RuntimeError("Missing qualification directory mount identity")
+
+
+def directory_still_bound(fd, name, expected_mount, parent=None):
+    if expected_mount is None:
+        return identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) == identity(os.fstat(fd))
+    observed = os.open(name, PATH_FLAGS, dir_fd=parent)
+    try:
+        if mount_id(observed) != expected_mount:
+            raise RuntimeError("Mount changed at qualification directory: " + name)
+        return identity(os.fstat(observed)) == identity(os.fstat(fd))
+    finally:
+        os.close(observed)
+
+
+def require_workspace_path(fd, path, expected_mount):
+    if expected_mount is not None:
+        parent = os.open(os.path.dirname(path), PATH_FLAGS)
+        try:
+            if mount_id(parent) != expected_mount:
+                raise RuntimeError("Mounted filesystem at disposable qualification workspace")
+        finally:
+            os.close(parent)
+    if not directory_still_bound(fd, path, expected_mount):
         raise RuntimeError("Qualification workspace moved from its admitted path")
 
 
@@ -88,6 +118,7 @@ def inspect(fd, device, owner, inventory=None, prefix="", names=None, remove=Fal
     owner_alive()
     guard()
     current = os.fstat(fd)
+    current_mount = mount_id(fd)
     if current.st_dev != device or current.st_uid != owner:
         raise RuntimeError("Unexpected mounted or foreign qualification directory")
     if remove and not current.st_mode & stat.S_IWUSR:
@@ -109,9 +140,12 @@ def inspect(fd, device, owner, inventory=None, prefix="", names=None, remove=Fal
             child = os.open(name, DIRECTORY_FLAGS, dir_fd=fd)
             try:
                 verify_entry(os.fstat(child), record, path)
+                if mount_id(child) != current_mount:
+                    raise RuntimeError("Mounted filesystem in qualification workspace: " + path)
+
                 def guard_child():
                     guard()
-                    if identity(owned_entry(fd, name, device, owner)) != identity(os.fstat(child)):
+                    if not directory_still_bound(child, name, current_mount, parent=fd):
                         raise RuntimeError("Qualification subdirectory moved from its admitted path: " + path)
                 yield from inspect(child, device, owner, inventory, path + "/", remove=remove, guard=guard_child)
             finally:
@@ -207,12 +241,15 @@ def empty(fd, device, owner, snapshot, check_only=False, guard=lambda: None):
     stage = os.open(STAGING, DIRECTORY_FLAGS, dir_fd=fd)
     try:
         info = os.fstat(stage)
+        current_mount = mount_id(fd)
+        if mount_id(stage) != current_mount:
+            raise RuntimeError("Mounted filesystem at legacy qualification staging")
         if identity(info) != snapshot["staging"] or info.st_mode & 0o077:
             raise RuntimeError("Qualification retirement staging directory changed")
 
         def guard_legacy():
             guard()
-            if identity(owned_entry(fd, STAGING, device, owner)) != identity(info):
+            if not directory_still_bound(stage, STAGING, current_mount, parent=fd):
                 raise RuntimeError("Qualification retirement staging directory moved")
 
         guard_legacy()
@@ -241,5 +278,6 @@ if __name__ == "__main__":
             if not updates or not all(is_ollama_path(path) for path in updates):
                 raise RuntimeError("Qualification dependency inventory is outside its private namespace")
             inventory["entries"].update(updates)
+        workspace_mount = mount_id(3)
         empty(3, workspace.st_dev, workspace.st_uid, inventory, mode == "--check-empty",
-              guard=lambda: require_workspace_path(3, workspace_path))
+              guard=lambda: require_workspace_path(3, workspace_path, workspace_mount))

@@ -191,7 +191,7 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     disposableWorkspace = await captureQualificationWorkspace(workspace);
     const generatedRuntime = join(workspace, 'runtime');
     await mkdir(generatedRuntime);
-    await writeFile(join(generatedRuntime, 'generated'), 'private copy');
+    await writeFile(join(generatedRuntime, 'generated'), 'private copy', { mode: 0o400 });
     await chmod(generatedRuntime, 0o500);
     await writeFile(join(workspace, 'generated'), 'disposable');
     await link(join(workspace, 'generated'), join(workspace, 'generated-link'));
@@ -1188,7 +1188,7 @@ opens = 0
 def move_on_open(path, flags, **kwargs):
     global opens
     handle = original_open(path, flags, **kwargs)
-    if path == sys.argv[4] and kwargs.get("dir_fd") == 3:
+    if path == sys.argv[4] and kwargs.get("dir_fd") == 3 and flags == module["DIRECTORY_FLAGS"]:
         opens += 1
         if opens == (2 if path == "nested" else 1):
             os.rename(path, sys.argv[3], src_dir_fd=3)
@@ -1214,6 +1214,62 @@ with patch("os.open", side_effect=move_on_open):
       assert.deepEqual(await readdir(join(workspace, moved)), []);
     } finally { await handle.close(); }
   }
+});
+
+test('in-place retirement rejects a late same-device mount with the original directory inode', native, async t => {
+  const { root } = await fixture(t);
+  const workspace = join(root, 'workspace');
+  const nested = join(workspace, 'nested');
+  await mkdir(nested, { recursive: true });
+  const file = join(nested, 'generated');
+  await writeFile(file, 'preserved');
+  const inventory = await snapshotQualificationWorkspace(await captureQualificationWorkspace(workspace), root);
+  const helper = fileURLToPath(new URL('../installer-qualification-empty-workspace.py', import.meta.url));
+  const script = `
+import json
+import os
+import runpy
+import sys
+from unittest.mock import patch
+
+module = runpy.run_path(sys.argv[1])
+workspace = os.fstat(3)
+with open(sys.argv[2]) as source:
+    snapshot = json.load(source)
+original_open = os.open
+opened = 0
+changed_mount = None
+
+def open_with_late_mount(path, flags, **kwargs):
+    global opened, changed_mount
+    handle = original_open(path, flags, **kwargs)
+    if path == "nested" and kwargs.get("dir_fd") == 3:
+        opened += 1
+        # The preflight and the removal pass each pin and reopen the directory.
+        # Simulate a new mount on the removal pass's lookup after it is pinned.
+        if opened == 4:
+            changed_mount = handle
+    return handle
+
+def simulated_mount(fd):
+    return 2 if fd == changed_mount else 1
+
+with patch("os.open", side_effect=open_with_late_mount), patch.dict(module["empty"].__globals__, {"mount_id": simulated_mount}):
+    try:
+        module["empty"](3, workspace.st_dev, workspace.st_uid, snapshot)
+    except RuntimeError as error:
+        assert "Mount changed" in str(error) and opened == 4
+    else:
+        raise AssertionError("Retirement used the nested directory after its mount changed")
+`;
+  const handle = await open(workspace, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
+  try {
+    const child = spawn('/usr/bin/python3', ['-c', script, helper, join(root, inventory.path)],
+      { stdio: ['pipe', 'ignore', 'inherit', handle.fd] });
+    try { assert.deepEqual(await once(child, 'close'), [0, null]); }
+    finally { child.stdin.destroy(); }
+    assert.equal(await readFile(file, 'utf8'), 'preserved');
+  } finally { await handle.close(); }
 });
 
 test('direct retirement rechecks a nested entry at its original path before unlink', native, async t => {

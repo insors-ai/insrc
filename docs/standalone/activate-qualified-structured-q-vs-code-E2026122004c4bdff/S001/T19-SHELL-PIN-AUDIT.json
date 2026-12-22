@@ -1,0 +1,16 @@
+{
+  "root": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/t19-shell-audit-0sjioux6",
+  "pinCommit": "c84fd751297d17e58f5ab21fe381e03cf694b591",
+  "old": {
+    "chars": 240526,
+    "bytes": 240637,
+    "sha256": "f228a8d0f9e7d7339465289285b271978f23a8fe40858a15cb082b9f011462a5"
+  },
+  "current": {
+    "chars": 240537,
+    "bytes": 240648,
+    "sha256": "7e1c906cce671f533df7febdbda961ee265dbb0f9e67641253072685fc6bcffa"
+  },
+  "exactDelta": "Single insertion: if(!m.note) before the generic missing expanded-row notice. Migration recovery supplies an explicit note; do not append the contradictory generic row-unavailable notice.",
+  "audit": "Rendered the exact Git pin-introduction commit and current source with identical native Node22/tsx and inert channel/store inputs; original output exactly matches the historical pinned digest. No other rendered byte differs."
+}

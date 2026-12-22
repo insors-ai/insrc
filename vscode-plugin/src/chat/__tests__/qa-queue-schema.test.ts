@@ -130,6 +130,10 @@ test('Q&A cutover refuses unproven old hosts and native processes', async () => 
     // A second native workspace/profile keeps its footprint after its connection closes.
     // None of these checkpoints has SQL or global-lock receipts to mask missing root coverage.
     const sibling = join(f.workspaceRoot, 'nested'), secondProfile = join(f.dir, 'second-profile');
+    // A nested workspace shares a queue only when native Git resolves both
+    // folders to the same repository. Outside Git they are distinct identities.
+    const initialized = spawnSync('git', ['init', '--quiet', f.workspaceRoot], { encoding: 'utf8' });
+    assert.equal(initialized.status, 0, initialized.stderr);
     mkdirSync(sibling, { recursive: true });
     const secondRegistration = createQaStorageRegistration({ insrcHome: f.home, workspaceRoot: sibling, globalStorageRoot: secondProfile });
     assert.equal(secondRegistration.queuePath, f.path);

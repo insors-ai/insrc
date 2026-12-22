@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "status": "all-reviewed-fixture-corrections-pass-focused-replay",
+  "scope": "Existing T19 qualification; no product permission or migration guard weakened",
+  "earlierRun": "b993ce62-cf43-448e-ba7b-a0481402cdd8",
+  "currentRun": "c4bfa971-4302-42fc-aa6b-61d9c0060725",
+  "resolvedBeforeCurrentRun": [
+    "Coordinator overlap checks consume their existing prepared reader rather than trying to open a second checkout owner.",
+    "Native database driver registration loads only in the registry case requiring those SDKs; the selected saved-mode control exits naturally.",
+    "Chat panel fixtures dispose every created host after each case; no production timer or force-exit change.",
+    "Lock panel/store/view checks follow current read-only migration and guarded store construction.",
+    "Shell pin audit proves exactly one eleven-character if(!m.note) addition preserving explicit migration recovery notices."
+  ],
+  "reviewedPendingFixes": [
+    "Theme selector inventory lacks six existing expanded-row and native tool status selectors. Preserve the removal and CSP checks while listing exact additions.",
+    "Extension wiring assertions still assume global legacy storage and queue-only availability. Verify generation-selected roots, legacy-only migration and guarded session locks; retain fresh recovery chat availability.",
+    "Companion test consumes a historical extension build fingerprint. Produce a current owned extension build/bundle manifest and allow an explicit proof path; do not rebind old evidence by editing its hash.",
+    "The nested-workspace schema case never initializes the Git repository whose shared repo identity it asserts. Initialize its private fixture before sibling registration.",
+    "Malformed source recovery case sends a new forwarded command after host disposal. Arrange command acceptance before disposal, then verify the disposed host drains that accepted work."
+  ],
+  "unacceptedFailuresRemain": true,
+  "focusedRuns": [
+    "93911f89-fed4-4f74-8af4-af94992340f0",
+    "9c785bb7-a388-4da5-a900-8cc101997b58"
+  ],
+  "finalFrozenSweep": "not-yet-run",
+  "additionalCorrections": [
+    "Theme exact ID inventory lists existing readonly/save notices and composer wrapper.",
+    "Companion approval accepts approved or completed lifecycle, still requiring exact current approval revision and content hash."
+  ],
+  "blockingFinding": {
+    "issue": "ISSUE-7b2ae9c9532c9c36",
+    "status": "pending-human-approval",
+    "reason": "Fresh companion automated replay passed, but visual inspection shows unreadable dark ER attribute values."
+  }
+}

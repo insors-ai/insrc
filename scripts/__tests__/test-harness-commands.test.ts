@@ -5,24 +5,23 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import ts from 'typescript';
-import { createRun } from '../test-harness/context.mjs';
-import { buildStages, fingerprint, npmEntrypoint, ROOT } from '../test-harness/build.mjs';
+import { createRun, participantContext } from '../test-harness/context.mjs';
+import { buildStages, fingerprint, npmEntrypoint, requirePreparedBuild, ROOT } from '../test-harness/build.mjs';
 import { withRun } from '../test-harness/process.mjs';
-import { parseArgs, runHarness } from '../test-harness/run.mjs';
+import { parseArgs } from '../test-harness/run.mjs';
 import { withSpecializedOwnership } from '../test-harness/specialized.mjs';
 
 test('Root and VSCode command overlap refuses before asset synchronization', { timeout: 20000 }, async () => {
-	const run = createRun(ROOT);
-	await withRun(run, async () => {
+	const run = participantContext(ROOT); requirePreparedBuild(ROOT);
+	assert.throws(() => createRun(ROOT), { code: 'harness-busy' });
 		const before = fingerprint(ROOT, ['out', 'vscode-plugin/assets', 'src/assets/connection-management-gates.json']);
-		const npm = npmEntrypoint(run.environment());
+		const npm = npmEntrypoint(process.env);
 		for (const args of [[npm, 'run', 'build'], [npm, 'test', '--', 'scripts/__tests__/test-harness.test.ts'], [npm, '--prefix', 'vscode-plugin', 'test'], ['scripts/connection-management-regression.mjs'], ['scripts/connection-test-regression.mjs']]) {
-			const child = spawnSync(run.runtime.executable, args, { cwd: ROOT, env: { ...run.environment(), INSRC_TEST_RUN_ID: '', INSRC_TEST_ROOT: '' }, encoding: 'utf8', timeout: 5000 });
+			const child = spawnSync(run.runtime.executable, args, { cwd: ROOT, env: { ...process.env, INSRC_TEST_RUN_ID: '', INSRC_TEST_ROOT: '' }, encoding: 'utf8', timeout: 5000 });
 			assert.notEqual(child.status, 0, args.join(' '));
 			assert.match(child.stdout + child.stderr, /harness-busy|Checkout already owned/, args.join(' '));
 		}
 		assert.equal(fingerprint(ROOT, ['out', 'vscode-plugin/assets', 'src/assets/connection-management-gates.json']), before);
-	});
 });
 
 function reportProperty(file: string, name: string): ts.Expression {
@@ -50,7 +49,10 @@ test('Build stages and specialized launcher gate policies survive wrapper integr
 	const plugin = JSON.parse(readFileSync(join(ROOT, 'vscode-plugin/package.json'), 'utf8'));
 	assert.equal(plugin.scripts.pretest, undefined);
 	assert.equal(plugin.scripts.test, 'node ../scripts/test-harness/run.mjs --suite=vscode');
-	assert.match(plugin.scripts['sync-assets'], /INSRC_PACKAGED_INSTALLER/);
+	assert.equal(plugin.scripts['sync-assets'], 'node ../scripts/sync-client-runtime-assets.mjs vscode');
+	const sync = readFileSync(join(ROOT, 'scripts/sync-client-runtime-assets.mjs'), 'utf8');
+	assert.match(sync, /process\.env\.INSRC_PACKAGED_INSTALLER/);
+	assert.match(sync, /assertPackagedSourceBootstrap\(source\)/);
 	assert.deepEqual(parseArgs(ROOT, ['--suite=vscode', 'src/chat/__tests__/docs-review-panel.test.ts']).files, ['vscode-plugin/src/chat/__tests__/docs-review-panel.test.ts']);
 });
 
@@ -76,9 +78,15 @@ test('Specialized stages retain writer ownership and reader closure precedes lat
 });
 
 test('Native refusal and saved-mode controls remain enforced', { timeout: 120000 }, async () => {
+	requirePreparedBuild(ROOT);
 	const selection = parseArgs(ROOT, ['--concurrency=1', '--test-name-pattern=spawn, readiness, malformed identity and native permission failures|owner context is immutable lazy quiet', 'src/shared/__tests__/daemon-process-client.test.ts', 'src/daemon/db/__tests__/driver-log-policy.test.ts']);
-	const result = await runHarness(ROOT, selection);
-	assert.equal(result.code, 0, JSON.stringify(result));
-	assert.equal(result.results.length, 2);
-	for (const file of result.results) { assert.equal(file.code, 0, file.log); assert.equal(file.coverage.counts.pass, 1); assert.equal(file.coverage.counts.fail, 0); }
+	// These are prepared readers under this coordinator, never a second writer
+	// trying to build the checkout owned by our parent. Each owned direct child
+	// joins before the next starts, and inherits the verified prepared context.
+	const childEnv = { ...process.env }; delete childEnv['NODE_TEST_CONTEXT'];
+	for (const file of selection.files) {
+		const result = spawnSync(process.execPath, ['--import', 'tsx', '--test', '--test-concurrency=1', '--test-reporter=tap', ...selection.testFlags, file], { cwd: ROOT, env: childEnv, encoding: 'utf8', timeout: 100000 });
+		assert.equal(result.status, 0, result.stdout + result.stderr); assert.equal(result.error, undefined); assert.equal(result.signal, null);
+		for (const [name, count] of [['tests', 1], ['pass', 1], ['fail', 0], ['skipped', 0], ['cancelled', 0]]) assert.match(result.stdout, new RegExp('^# ' + name + ' ' + count + '$', 'm'));
+	}
 });

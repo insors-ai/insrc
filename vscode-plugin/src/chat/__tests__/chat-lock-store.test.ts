@@ -7,6 +7,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import ts from 'typescript';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -109,8 +110,23 @@ test('a held chat is not copied into the private fallback when its write is refu
 test('the extension gives one chat lock to every chat store', () => {
   const source = fs.readFileSync(new URL('../../extension.ts', import.meta.url), 'utf8');
   assert.equal(source.match(/createChatLocks\(/g)?.length, 1);
+  const syntax = ts.createSourceFile('extension.ts', source, ts.ScriptTarget.Latest, true);
   for (const name of ['legacyChatStore', 'localChatStore', 'fallbackChatStore']) {
-    assert.match(source, new RegExp(`const ${name} = createFileChatSessionStore\\(\\{\\s*heldElsewhere,`), name);
+    const calls: ts.CallExpression[] = [];
+    const findCalls = (node: ts.Node) => {
+      if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'createFileChatSessionStore') calls.push(node);
+      ts.forEachChild(node, findCalls);
+    };
+    const findStore = (node: ts.Node) => {
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === name && node.initializer) findCalls(node.initializer);
+      else ts.forEachChild(node, findStore);
+    };
+    findStore(syntax); assert.ok(calls.length > 0, name);
+    for (const call of calls) {
+      const config = call.arguments[0]; assert.ok(config && ts.isObjectLiteralExpression(config), name);
+      assert.ok(config.properties.some(p => ts.isShorthandPropertyAssignment(p) && p.name.text === 'heldElsewhere' ||
+        ts.isPropertyAssignment(p) && p.name.getText(syntax) === 'heldElsewhere' && ts.isIdentifier(p.initializer) && p.initializer.text === 'heldElsewhere'), name);
+    }
   }
   // The local store keeps its own git checks beside the lock.
   assert.match(source, /const localChatStore = createFileChatSessionStore\(\{[^\n]*repairOnRead: \(id\) => localWriteAllowed\(id\), writeGuard: \(id\) => localWriteAllowed\(id\)/);

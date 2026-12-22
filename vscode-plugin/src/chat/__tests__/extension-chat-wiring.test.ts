@@ -38,7 +38,7 @@ test('extension.ts constructs createChatPanelHost with the real injected vscode 
   assert.ok(block, 'the chatEnabled block is present');
   const b = block![1]!;
   assert.match(b, /createChatPanelHost\(\{/, 'builds the chat host');
-  assert.match(b, /storageRegistration: createQaStorageRegistration\(\{ insrcHome: PATHS\.insrc, workspaceRoot: chatProjectRoot, globalStorageRoot: context\.globalStorageUri\.fsPath \}\)/, 'queue registration uses the actual native physical-store configuration');
+  assert.match(b, /storageRegistration: createQaStorageRegistration\(\{ insrcHome: PATHS\.insrc, workspaceRoot: chatProjectRoot, globalStorageRoot: context\.globalStorageUri\.fsPath, generation: selectedGeneration \}\)/, 'queue registration uses the actual native physical-store configuration');
   assert.match(b, /vscode\.window\.createWebviewPanel\(/, 'injects the real createWebviewPanel');
   // The channel seams live in the shared adapter (chat/webview-channel.ts) the chat adapter returns.
   assert.match(b, /return webviewChannel\(panel\);/, 'the chat adapter returns the shared channel');
@@ -46,7 +46,7 @@ test('extension.ts constructs createChatPanelHost with the real injected vscode 
   assert.match(channel, /panel\.webview\.onDidReceiveMessage\(/, 'injects the inbound registrar');
   assert.match(channel, /panel\.webview\.postMessage\(message\)\.then\(undefined/, 'injects the fire-and-forget postMessage');
   assert.match(channel, /panel\.onDidDispose\(/, 'injects onDidDispose');
-  assert.match(b, /createFileChatSessionStore\(\{\s*heldElsewhere,\s*root: chatSessionsRoot,\s*repoKey: chatRepoKey,\s*lockRoot,\s*logger: panelLog,\s*maxSessions: \d+,/, 'the sc4 store is the file store, with a bounded history cap (S005)');
+  assert.match(b, /createFileChatSessionStore\(\{\s*writeGuard: assertChatStorage,\s*repairOnRead: assertChatStorage,\s*heldElsewhere,\s*root: chatSessionsRoot,\s*repoKey: chatRepoKey,\s*lockRoot,\s*logger: panelLog,\s*maxSessions: \d+,/, 'the sc4 store is the file store, with a bounded history cap (S005)');
   assert.match(b, /createProviderRegistry\(\{\s*spawn: nodeSpawner, isInstalled: defaultBinaryProbe, sessionOutput: chatOutput,\s*resolveOllamaTarget: createChatOllamaResolver\(/, 'the registry resolves Ollama routing at the shared spawn boundary');
   assert.match(b, /rawConfig: \(\) => configGateway.rawConfig\(\)/, 'Ollama routing reads daemon configuration through IPC');
 });
@@ -242,11 +242,11 @@ test('the extension passes a file-backed lock registry and the turnLockTimeoutMs
   const b = block![1]!;
   const host = /createChatPanelHost\(\{([\s\S]*?)\n    \}\);/.exec(b);
   assert.ok(host, 'the createChatPanelHost call is present');
-  assert.match(
-    host![1]!,
-    /sessionLocks: createFileSessionLocks\(\{ fs: nodeFsp, lockDir: join\(PATHS\.insrc, 'chat-locks'\), hostPid: process\.pid, \.\.\.\(chatHostStartedAt !== undefined \? \{ hostStartedAt: chatHostStartedAt \} : \{\}\), isAlive: chatOwnerIsAlive, logger: panelLog \}\)/,
-    'a file-backed registry on ~/.insrc/chat-locks, owned by this extension host',
-  );
+  assert.match(b, /const nativeSessionLocks = createFileSessionLocks\(\{ fs: nodeFsp, lockDir: join\(chatHome, 'chat-locks'\), hostPid: process\.pid, \.\.\.\(chatHostStartedAt !== undefined \? \{ hostStartedAt: chatHostStartedAt \} : \{\}\), isAlive: chatOwnerIsAlive, logger: panelLog \}\)/,
+    'the native registry follows the verified generation or legacy chat home');
+  assert.match(b, /const generationSessionLocks = \{ acquire: async [\s\S]*?assertChatStorage\(\); const lease = await nativeSessionLocks\.acquire\(\.\.\.args\);[\s\S]*?try \{ assertChatStorage\(\); return lease; \} catch \(error\) \{ lease\.release\(\); throw error; \}/,
+    'native acquisition verifies storage before and after, releasing on invalidation');
+  assert.match(host![1]!, /sessionLocks: generationSessionLocks,/, 'the host receives the guarded native registry');
   assert.match(host![1]!, /turnLockTimeoutMs: \(\) =>[\s\S]*?get<number>\('insrc\.chat\.turnLockTimeoutMs'\)/, 'a live read of the setting');
   assert.match(src, /import \{ createFileSessionLocks, defaultIsAlive, defaultProcessStartTime \} from '\.\/chat\/session-lock\.js';/);
 });
@@ -271,7 +271,7 @@ test('the extension builds a session output on ~/.insrc/chat-output, passes it t
   assert.ok(block, 'the chatEnabled block is present');
   const b = block![1]!;
   assert.match(src, /import \{ createSessionOutput \} from '\.\/chat\/session-output\.js';/);
-  assert.match(b, /const chatOutput = createSessionOutput\(\{ root: join\(PATHS\.insrc, 'chat-output'\), logger: panelLog \}\)/, 'one root under ~/.insrc');
+  assert.match(b, /const chatOutput = createSessionOutput\(\{ root: join\(chatHome, 'chat-output'\), logger: panelLog \}\)/, 'one output root under the selected chat home');
   assert.match(b, /createProviderRegistry\(\{\s*spawn: nodeSpawner, isInstalled: defaultBinaryProbe, sessionOutput: chatOutput,/, 'the registry keeps turn output in the session files');
   assert.match(b, /const onSessionEvict = \(id: string\): void => \{[\s\S]*?void chatOutput\.remove\(id\)/, "an evicted session's files are removed after the last-owner guard");
   assert.match(b, /if \(retainedMementoIds\.has\(id\)\) return;[\s\S]*?shouldRemoveAssetsOnEvict/);
@@ -286,30 +286,34 @@ test("extension.ts runs the migration before it builds the file store over join(
   assert.match(src, /import \{ createFileChatSessionStore, migrateChatSessionsFromMemento \} from '\.\/chat\/session-file-store\.js';/);
   assert.match(src, /import \{ createFallbackEvictionGuard, createMergedChatSessionStore, createVerifiedStore, shouldRemoveAssetsOnEvict, type ChatSessionStore \} from '\.\/chat\/session-store\.js';/);
   assert.match(src, /import \{ areSessionFilesIgnored, canonicalPath, createKnownSessionIds, isLocalRootContractHeld, projectChatSessionsRoot, resolveProjectSessionsRoot \} from '\.\/chat\/project-local-store\.js';/);
-  // One root for the migration and the legacy store.
-  assert.match(b, /const chatSessionsRoot = join\(PATHS\.insrc, 'chat-sessions'\);/, 'the legacy sessions directory is under ~/.insrc');
+  // The legacy branch alone may migrate old memento data. Published/recovery
+  // generations must never activate a legacy writer or rewrite retained sources.
+  assert.match(b, /const legacyLayout = chatSelection\.kind === 'legacy';/);
+  assert.match(b, /const chatHome = generationPaths\?\.chatHome \?\? \(legacyLayout \? PATHS\.insrc : join\(context\.globalStorageUri\.fsPath, 'chat-recovery', chatRepoKey\)\);/);
+  assert.match(b, /const migratedChats = legacyLayout \? migrateChatSessionsFromMemento\([\s\S]*?\) : \{ kept: \[\] as string\[\] \};/);
+  assert.match(b, /const chatSessionsRoot = generationPaths\?\.globalSessions \?\? join\(chatHome, 'chat-sessions'\);/, 'verified generation sessions override the legacy chat home');
   const migrate = b.indexOf('migrateChatSessionsFromMemento({ memento: context.globalState, root: chatSessionsRoot, lockRoot, logger: panelLog })');
   const build = b.indexOf('createFileChatSessionStore({');
   assert.ok(migrate >= 0, 'the migration reads context.globalState and writes to the same root');
   assert.ok(build > migrate, 'the store is built after the migration');
   // ISSUE-b16c94b48deb035a: two file stores — legacy global + project-local — merged for the panel.
   assert.match(b, /const projectStorageKey = createHash\('sha256'\)\.update\(canonicalPath\(chatProjectRoot\)\)\.digest\('hex'\)\.slice\(0, 16\);/, 'the fallback key is the canonical workspace path');
-  assert.match(b, /const fallbackRoot = join\(context\.globalStorageUri\.fsPath, 'chat-sessions', projectStorageKey\);/, 'the private fallback is keyed by the WORKSPACE identity — sibling folders of one repo never share fallback history');
+  assert.match(b, /const fallbackRoot = generationPaths\?\.profileSessions \?\? \(legacyLayout \? join\(context\.globalStorageUri\.fsPath, 'chat-sessions', projectStorageKey\) : join\(chatHome, 'chat-sessions', 'profile'\)\);/, 'the private fallback is keyed by the WORKSPACE identity — sibling folders of one repo never share fallback history');
   assert.match(b, /resolveProjectSessionsRoot\(chatProjectRoot, fallbackRoot/, 'activation-time git verification (anchored exclude + actual-name probes + no tracked transcripts)');
   assert.match(b, /let safeCheck = \{ at: -Infinity, value: true \};/, 'the in-session verdict is cached in one place');
   assert.match(b, /const isLocalRootSafe = \(\) => \{[\s\S]*?if \(nowMs - safeCheck\.at >= 30_000\) \{[\s\S]*?resolveProjectSessionsRoot\(chatProjectRoot, fallbackRoot[\s\S]*?=== projectLocalRoot \};/, 'one throttled (30 s) verification shared in-session by all local-root checks');
   assert.match(b, /const localChatStore = createFileChatSessionStore\(\{ heldElsewhere, root: projectLocalRoot,/, 'candidate A: the project-local root');
-  assert.match(b, /const localWriteAllowed = \(id: string\): boolean => isLocalRootSafe\(\) && isLocalRootContractHeld\(chatProjectRoot\) && areSessionFilesIgnored\(chatProjectRoot, id\);/, 'every local write re-verifies the FULL contract on each write (throttled root verdict + anchored rule present NOW + no tracked transcripts + per-session check-ignore), so mid-window rule removal or a newly tracked file still refuses');
+  assert.match(b, /const localWriteAllowed = \(id: string\): boolean => isLocalRootSafe\(\) && \(!legacyLayout \|\| isLocalRootContractHeld\(chatProjectRoot\) && areSessionFilesIgnored\(chatProjectRoot, id\)\);/, 'every local write re-verifies the FULL contract on each write (throttled root verdict + anchored rule present NOW + no tracked transcripts + per-session check-ignore), so mid-window rule removal or a newly tracked file still refuses');
   assert.match(b, /repairOnRead: \(id\) => localWriteAllowed\(id\), writeGuard: \(id\) => localWriteAllowed\(id\)/, 'reads never repair and writes are refused unless the per-write contract check passes');
-  assert.match(b, /const fallbackChatStore = createFileChatSessionStore\(\{\s*heldElsewhere,\s*root: fallbackRoot,/, 'candidate B: the workspace-keyed private fallback');
+  assert.match(b, /const fallbackChatStore = createFileChatSessionStore\(\{\s*writeGuard: assertChatStorage,\s*repairOnRead: assertChatStorage,\s*heldElsewhere,\s*root: fallbackRoot,/, 'candidate B: the workspace-keyed private fallback');
   assert.match(b, /const writeStore = createVerifiedStore\(\{\s*local: localChatStore,\s*fallback: fallbackChatStore,\s*isLocalSafe: isLocalRootSafe,[\s\S]*?evicted: \(\) => fallbackEvictedIds\.persistedIds\(\),[\s\S]*?promoted: promotedIds/, 'writes go to the git-verified local root, redirected to the private fallback when unsafe; handoffs recorded in the promotion log; suppression needs a POSITIVE, DURABLE fallback eviction (persisted ids only, never a partial registry read)');
   assert.match(b, /createKnownSessionIds\(join\(fallbackRoot, '\.evicted\.txt'\)/, 'the fallback eviction registry is durable (survives reload, shared across windows)');
   assert.match(b, /let fallbackEvictionGuard: \(sessionId: string\) => boolean = \(\) => false;/, 'the eviction guard is wired after the fallback store exists');
   assert.match(b, /evictGuard: \(id\) => qaEvictionGuard\(id\) && fallbackEvictionGuard\(id\),/, 'the fallback store delegates eviction to the shared guard');
   assert.match(b, /fallbackEvictionGuard = createFallbackEvictionGuard\(\{ local: localChatStore, fallback: fallbackChatStore, promoted: promotedIds, evicted: fallbackEvictedIds \}\)/, 'the guard checks the SHARED local dir + durable registries (not this process cache): a fallback copy with a local sibling is deleted only when the copy is complete AND the promotion is durable; the eviction itself is write-ahead durable (a failed append aborts deletion)');
   assert.match(b, /createMergedChatSessionStore\(noteIds\(writeStore\), createMergedChatSessionStore\(noteIds\(fallbackChatStore\), legacyChatStore\)\)/, 'write target wins duplicates, then the other candidate, then legacy global');
-  assert.match(b, /createFileChatSessionStore\(\{ heldElsewhere, root: chatSessionsRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, evictGuard: id => qaEvictionGuard\(id\), onEvict: \(id\) => onSessionEvict\(id\) \}\)/, 'the legacy store keeps the global root, the cap and the onEvict');
-    assert.match(b, /createKnownSessionIds\(join\(PATHS\.insrc, 'chat-known-ids\.txt'\)/, 'one global registry notes every project-local session id');
+  assert.match(b, /createFileChatSessionStore\(\{ writeGuard: assertChatStorage, repairOnRead: assertChatStorage, heldElsewhere, root: chatSessionsRoot, repoKey: chatRepoKey, lockRoot, logger: panelLog, maxSessions: 200, evictGuard: id => qaEvictionGuard\(id\), onEvict: \(id\) => onSessionEvict\(id\) \}\)/, 'the legacy store keeps the global root, the cap and the onEvict');
+    assert.match(b, /createKnownSessionIds\(join\(chatHome, 'chat-known-ids\.txt'\)/, 'one global registry notes every project-local session id');
   assert.match(b, /knownChatIds\.note\(s\.id\)/, 'ids the project store persists are noted');
   assert.match(b, /save: \(s, opts\) => \{[\s\S]*?raw\.save\(s, opts\);/, 'the noteIds wrapper forwards save options (replaceFrom replay cuts) untouched');
   assert.match(b, /for \(const c of localChatStore\.list\(\)\) knownChatIds\.note\(c\.id\);\s*for \(const c of fallbackChatStore\.list\(\)\) knownChatIds\.note\(c\.id\);/, 'existing project-side heads are backfilled into the registry at startup');
@@ -329,8 +333,8 @@ test('extension wiring: the store is built on ~/.insrc/chat-attachments, the pic
   assert.ok(block, 'the chatEnabled block is present');
   const b = block![1]!;
   assert.match(src, /import \{ createAttachmentStore \} from '\.\/chat\/attachment-store\.js';/);
-  // The store: its root is under ~/.insrc, beside the sessions and their output.
-  assert.match(b, /const chatAttachments = createAttachmentStore\(\{ root: join\(PATHS\.insrc, 'chat-attachments'\), logger: panelLog \}\);/);
+  // Attachments follow the selected chat home, beside its sessions and output.
+  assert.match(b, /const chatAttachments = createAttachmentStore\(\{ root: join\(chatHome, 'chat-attachments'\), writeGuard: assertChatStorage, logger: panelLog \}\);/);
 
   // Inspect actual option properties; unrelated injected capabilities may sit between them.
   const tree = ts.createSourceFile('extension.ts', src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -376,13 +380,13 @@ test('extension wiring: the store is built on ~/.insrc/chat-attachments, the pic
   assert.doesNotMatch(storeSrc, /from ['"]vscode['"]/);
 });
 
-test('extension wiring: without a queue the chat command, the chat-ready context, the chat tab serializer and the review host\'s notifyChat are not set up, and with a queue they are', () => {
+test('extension wiring: legacy availability requires a queue while migrated recovery keeps chat accessible', () => {
   const src = read(EXT).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-  assert.match(src, /const chatOffered = chatIsOffered\(chatQueue\);/, 'availability is read from the queue factory result');
-  assert.match(src, /if \(chatOffered\) void vscode\.commands\.executeCommand\('setContext', 'insrc\.chat\.ready', true\);/, 'the ready context (the editor-title icon) is set only with a queue');
-  assert.match(src, /if \(chatOffered\) commands\.register\(\{ id: 'insrc\.chat\.open'/, 'the chat command is registered only with a queue');
-  assert.match(src, /if \(chatOffered\) context\.subscriptions\.push\(\s*vscode\.window\.registerWebviewPanelSerializer\(CHAT_VIEW_TYPE/, 'the chat tab serializer is registered only with a queue');
-  assert.match(src, /\.\.\.\(chatOffered \? \{ notifyChat: \(text: string\) => chatHost\.submitExternal\(text\) \} : \{\}\),/, "the review host's hand-over is bound only with a queue");
+  assert.match(src, /const chatOffered = chatIsOffered\(chatQueue\) \|\| !legacyLayout;/, 'legacy availability requires a queue; migrated or recovery layouts retain an independent usable chat');
+  assert.match(src, /if \(chatOffered\) void vscode\.commands\.executeCommand\('setContext', 'insrc\.chat\.ready', true\);/, 'the ready context (the editor-title icon) follows the shared availability gate');
+  assert.match(src, /if \(chatOffered\) commands\.register\(\{ id: 'insrc\.chat\.open'/, 'the chat command follows the shared availability gate');
+  assert.match(src, /if \(chatOffered\) context\.subscriptions\.push\(\s*vscode\.window\.registerWebviewPanelSerializer\(CHAT_VIEW_TYPE/, 'the chat tab serializer follows the shared availability gate');
+  assert.match(src, /\.\.\.\(chatOffered \? \{ notifyChat: \(text: string\) => chatHost\.submitExternal\(text\) \} : \{\}\),/, "the review host's hand-over follows the shared availability gate");
   // Nothing else turns the chat on outside the gate.
   assert.equal((src.match(/'insrc\.chat\.ready'/g) ?? []).length, 1, 'one place sets the ready context');
   assert.equal((src.match(/registerWebviewPanelSerializer\(CHAT_VIEW_TYPE/g) ?? []).length, 1, 'one chat serializer');

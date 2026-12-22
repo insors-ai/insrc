@@ -70,7 +70,8 @@ test('the webview shows the notice and disables chat-changing controls while rea
   for (const id of AREAS) assert.equal(prop(id, 'inert'), false, id);
 
   // The markup has the notice above the input, styled with theme colours only.
-  assert.match(v.html, /id="insrc-readonly"[^>]*hidden><\/div><div class="inputbar" id="insrc-inputbar">/);
+  assert.match(v.html, /id="insrc-readonly"[^>]*hidden><\/div>/);
+  assert.ok(v.html.indexOf('id="insrc-readonly"') < v.html.indexOf('id="insrc-inputbar"'), 'notice remains above the composer with migration recovery between them');
   const style = /\.ro-note\{[^}]*\}/.exec(v.html)![0];
   assert.match(style, /color:var\(--warn\)/);
   assert.doesNotMatch(style, /#[0-9a-f]{3}|rgb/i);

@@ -20,11 +20,13 @@ if(process.env['INSRC_QA_CUTOVER_NAMESPACE']!=='1'){
  test(title,()=>{const {result,closure,ownerReport}=runNativeQualificationFile(fileURLToPath(import.meta.url),title);assert.equal(result.status,0,result.stdout+result.stderr);assert.equal(closure?.waitpidECHILD,true);assert.equal(closure?.rootExitCode,0);mkdirSync(out,{recursive:true});writeFileSync(join(out,'companion-closure-'+process.env['INSRC_TEST_RUN_ID']+'.json'),JSON.stringify({closure,ownerReport},null,2)+'\n',{flag:'wx'});});
 }else{
  test(title,async()=>{
-  const prepared=requirePreparedBuild(), extension=JSON.parse(readFileSync(join(out,'builds.json'),'utf8'));
+  // Historical evidence is immutable; a later qualification supplies its own
+  // current, owned extension build proof rather than rewriting an old digest.
+  const prepared=requirePreparedBuild(), extension=JSON.parse(readFileSync(process.env['INSRC_QA_COMPANION_BUILDS']??join(out,'builds.json'),'utf8'));
   assert.equal(extension.inputFingerprint,inputFingerprint(process.cwd(),['vscode-plugin/src/chat/__tests__/qa-approved-companions.test.ts']));
   assert.equal(extension.cleanup.confirmedClosed,true);assert.equal(extension.stages.length,2);for(const stage of extension.stages)assert.equal(stage.code,0);
   const artifact=JSON.parse(readFileSync('.insrc/artifacts/LLD-dd79c32976299859-s4.json','utf8')),lifecycle=artifact.meta.lifecycle;
-  assert.equal(lifecycle.status,'approved');assert.equal(lifecycle.approval.revision,lifecycle.revision.number);
+  assert.ok(['approved','completed'].includes(lifecycle.status),'a completed design retains its current approval');assert.equal(lifecycle.approval.revision,lifecycle.revision.number);
   assert.equal(contentHash(artifact.meta.envelope.description,{body:artifact.body,citations:artifact.citations}),lifecycle.revision.contentHash);
   const body=artifact.body, pages=[erDefinitionToPage(body.erDefinition,'ER model'),uxDefinitionToPage(body.uxDefinition,'UX mock'),sequenceDefinitionToPage(body.sequenceDefinition,'Sequence diagram')];
   const bundle=await build({entryPoints:['vscode-plugin/src/chat/qa-widget-client.ts'],bundle:true,platform:'browser',format:'iife',write:false});

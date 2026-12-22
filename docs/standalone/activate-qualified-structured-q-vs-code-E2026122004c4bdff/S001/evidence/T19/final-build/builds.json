@@ -1,0 +1,41 @@
+{
+  "runId": "cc86d7e7-aba0-4ee6-b50d-2fac0d648f6e",
+  "workspace": "/home/subho/work/dev/insors/insrc/.insrc/tmp/test-harness/runs/cc86d7e7-aba0-4ee6-b50d-2fac0d648f6e",
+  "inputFingerprint": "c75a607e41c22f8ce19b1b58931e702a05713ee26d41a0a58957f007c969cfe9",
+  "runtime": "v22.22.1",
+  "stages": [
+    {
+      "name": "extension-host-webview",
+      "command": [
+        "run",
+        "build",
+        "--prefix",
+        "vscode-plugin"
+      ],
+      "log": "/home/subho/work/dev/insors/insrc/docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T19/final-build/extension-host-webview-cc86d7e7-aba0-4ee6-b50d-2fac0d648f6e.log",
+      "code": 0,
+      "signal": null
+    },
+    {
+      "name": "extension-bundle",
+      "command": [
+        "run",
+        "bundle",
+        "--prefix",
+        "vscode-plugin"
+      ],
+      "log": "/home/subho/work/dev/insors/insrc/docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/evidence/T19/final-build/extension-bundle-cc86d7e7-aba0-4ee6-b50d-2fac0d648f6e.log",
+      "code": 0,
+      "signal": null
+    }
+  ],
+  "cleanup": {
+    "confirmedClosed": true,
+    "interrupted": false,
+    "cancellationErrors": [],
+    "evidenceErrors": [],
+    "childCloseJournal": "child-results.jsonl"
+  },
+  "installed": false,
+  "authoringEnabled": false
+}

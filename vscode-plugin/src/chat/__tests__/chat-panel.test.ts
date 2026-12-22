@@ -5,11 +5,11 @@
  *
  * Run: npx tsx --test vscode-plugin/src/chat/__tests__/chat-panel.test.ts
  */
-import { test } from 'node:test';
+import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Script, createContext } from 'node:vm';
-import { createChatPanelHost, latestAssistantPin, runCatalogView, type ChatPanelChannel, type ChatEditGovernanceDeps } from '../chat-panel.js';
+import { createChatPanelHost as createNativeChatPanelHost, latestAssistantPin, runCatalogView, type ChatPanelChannel, type ChatEditGovernanceDeps } from '../chat-panel.js';
 import { history, scanPage, scanPin } from './transcript-fixtures.js';
 import { providerIcon } from '../provider-icons.js';
 import { transcriptPagerWebviewSource } from '../transcript-pager.js';
@@ -38,6 +38,17 @@ import { tmpdir } from 'node:os';
 import { join as pathJoin } from 'node:path';
 import { fire, allOf, textOf, type BodyStub } from './fake-dom.js';
 import { runShell, ofType, composer, type Shell, type Composer } from './chat-shell.test.js';
+
+// Each fixture owns its host/queue polls. Production deliberately retains work
+// across a view close, so a test must dispose the host itself at its boundary.
+const fixtureHosts = new Set<ReturnType<typeof createNativeChatPanelHost>>();
+function createChatPanelHost(...args: Parameters<typeof createNativeChatPanelHost>) {
+  const host = createNativeChatPanelHost(...args), dispose = host.dispose;
+  fixtureHosts.add(host);
+  host.dispose = () => { fixtureHosts.delete(host); dispose(); };
+  return host;
+}
+afterEach(() => { for (const host of fixtureHosts) host.dispose(); });
 
 /** rmSync that tolerates a still-running observer pass recreating a lock file mid-teardown. */
 async function rmrf(p: string): Promise<void> {

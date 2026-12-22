@@ -11,7 +11,6 @@ import { driverResourceLog, temporaryDriverContext, contextualDriverFactory, inv
 import { getFactory, listRegisteredKinds } from '../registry.js';
 import { getLogMode } from '../../../shared/logger.js';
 import type { Driver, DriverFactory, DriverFactoryContext, ConnectionConfig } from '../../../shared/db-driver.js';
-import '../drivers/index.js';
 const denied = (error: unknown) => !!error && typeof error === 'object' && 'code' in error && error.code === 'unsupported-temporary';
 async function fixture() {
  const directory = await realpath(await mkdtemp(join(tmpdir(), 'cm-log-policy-'))), root = join(directory, 'root'); await mkdir(root); let now = 0, authority: object | undefined;
@@ -60,6 +59,7 @@ test('CM-S3-DRIVER-LOGS: missing forged copied and dropped factory policies refu
 });
 
 test('CM-S3-DRIVER-LOGS: all 29 aliases forward context into 14 constructor guards before SDK creation', async () => {
+ await import('../drivers/index.js'); // Only this case needs native SDK/driver registration.
  const kinds = listRegisteredKinds(); assert.equal(kinds.length, 29); assert.ok(kinds.every(({ kind }) => supportsTemporaryDriverContext(getFactory(kind)!)));
  const targets: Record<string, string> = { pg: 'PostgresDriver', mysql: 'MysqlDriver', sqlite: 'SqliteDriver', mssql: 'MssqlDriver', oracle: 'OracleDriver', clickhouse: 'ClickHouseDriver', redis: 'RedisDriver', mongodb: 'MongoDriver', cassandra: 'CassandraDriver', nats: 'NatsKvDriver', dynamodb: 'DynamoDriver', etcd: 'EtcdDriver', memcached: 'MemcachedDriver', 'duckdb-file': 'DuckDBFileDriver' };
  for (const [file, name] of Object.entries(targets)) {

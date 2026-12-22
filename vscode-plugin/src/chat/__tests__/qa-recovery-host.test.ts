@@ -370,11 +370,13 @@ test(titles[1]!, async () => {
     for (const run of timers.splice(0)) run();
     await qaWait(() => producer.a.qaSourceRecovery!.observe('chat', producer.token.epoch).kind === 'settled', 'native source Stop closure');
     assert.ok(producer.a.qa!.read('chat'), 'observational source Stop cannot discard the request');
-    host.dispose();
     const child = spawn(process.execPath, ['--import','tsx',fileURLToPath(new URL('./qa-recovery-forward-child.ts', import.meta.url)), JSON.stringify({ home: producer.home, workspaceRoot: producer.workspaceRoot, globalStorageRoot: producer.globalStorageRoot, path: producer.path, root: dirname(producer.paths.head), lockRoot: join(producer.home, 'locks'), action })], { stdio: ['ignore','pipe','pipe'] });
     const closed = once(child, 'close'); let output = '', errors = ''; child.stdout!.on('data', data => { output += String(data); }); child.stderr!.on('data', data => { errors += String(data); });
     try { const [code] = await closed; assert.equal(code, 0, errors); assert.equal(JSON.parse(output).kind, 'forward'); }
     finally { if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL'); await closed; }
+    // Disposal drains already accepted native recovery. An idle disposed host
+    // must not poll forever awaiting future commands (covered by recovery-idle).
+    host.dispose();
     for (const run of timers.splice(0)) run();
     await qaWait(() => producer.a.qa!.read('chat') === undefined, 'native malformed-producer discard');
     assert.equal((await producer.sessions.qa!.inspect!(producer.scope)).records.length, 0, 'discard never invents a question or decision');

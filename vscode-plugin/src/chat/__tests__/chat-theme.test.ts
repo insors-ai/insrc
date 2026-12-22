@@ -355,6 +355,13 @@ test("chat theme: every selector and element id of the shell and the row rendere
   // Every selector from before is still there; what is new is listed here and nowhere else.
   assert.deepEqual(before.selectors.filter((s) => !now.has(s)), [], 'no selector was removed or renamed');
   assert.deepEqual([...now].filter((s) => !before.selectors.includes(s)).sort(), [
+    // Expanded retained rows and native tool lifetime status chips.
+    '.insrc-expanded',
+    '.insrc-expanded pre',
+    '.insrc-expanded__note',
+    '.insrc-toolrow.insrc-toolrow--result .insrc-toolrow__status',
+    '.insrc-toolrow__status',
+    '.insrc-toolrow__status--running',
     // ISSUE-f90ce6f9ae6ea9c2: the read-only line above the input, and the look of a locked control.
     '.ro-note',
     '.ro-note[hidden]',
@@ -511,7 +518,11 @@ test("chat theme: every selector and element id of the shell and the row rendere
   ].filter((s) => !before.selectors.includes(s)).sort());
   // The element ids, in document order.
   const markup = html.slice(html.indexOf('<body')).split('<script')[0]!;
-  assert.deepEqual([...new Set([...markup.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]!))], before.ids);
+  // Existing read-only/save notices and the composer wrapper precede the
+  // original prompt. Keep the historical baseline and assert exact additions.
+  const expectedIds = before.ids.flatMap(id => id === 'insrc-prompt'
+    ? ['insrc-readonly', 'insrc-savewarn', 'insrc-inputbar', id] : [id]);
+  assert.deepEqual([...new Set([...markup.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]!))], expectedIds);
   // With the queue on, the shell adds exactly the outbox band's ids and selectors
   // (2385b826b93bfd27/s1: the details/summary panel, the icon/preview/files rows, the state icons).
   const OB_IDS = ['insrc-outbox', 'insrc-obsum', 'insrc-obpanel', 'insrc-obpanel-sum', 'insrc-oblist', 'insrc-obnote'];
@@ -541,7 +552,7 @@ test("chat theme: every selector and element id of the shell and the row rendere
   ], 'the queue-on shell adds exactly the outbox selectors');
   const qmarkup = qhtml.slice(qhtml.indexOf('<body')).split('<script')[0]!;
   const qids = [...new Set([...qmarkup.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]!))];
-  assert.deepEqual(qids.filter((id) => !OB_IDS.includes(id)), before.ids, 'the queue-on shell adds only the outbox ids');
+  assert.deepEqual(qids.filter((id) => !OB_IDS.includes(id)), expectedIds, 'the queue-on shell adds only the outbox ids');
   assert.deepEqual(qids.filter((id) => OB_IDS.includes(id)), OB_IDS, 'the outbox band ids, in document order');
   assert.match(html, /<body class="insrc-term">/, 'the body carries no theme class of its own; VS Code adds the theme kind');
   // Still three style blocks (token sheet, chat layout, shared shell sheet) and one script, under the same policy.

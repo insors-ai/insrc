@@ -350,4 +350,26 @@ describe('withdraw, supersede and resume bind to the head bytes the caller was s
 			}
 		} finally { k.done(); }
 	});
+
+	it('with a crashed earlier write pending, a stale bound call finishes only that recovery and adds no entry or head change of its own', async () => {
+		const k = kit();
+		try {
+			await k.store.write(artifact(ISSUE), alice);
+			const svc = new LifecycleService({ store: k.store, evidence: stubEvidence([]) });
+			const shown = headHashOf(bytesOf(k, ISSUE));
+			// An earlier write is logged and staged, then crashes before the head is replaced.
+			k.faults.replace = true;
+			await assert.rejects(svc.apply(ISSUE, 'withdraw', alice, { reason: 'earlier writer' }));
+			assert.equal(headHashOf(bytesOf(k, ISSUE)), shown, 'the head is still what the caller was shown');
+
+			await assert.rejects(svc.apply(ISSUE, 'withdraw', bob, { reason: 'stale caller', expectedHeadHash: shown }),
+				(e: unknown) => e instanceof LifecycleConflictError && e.reason === 'head-changed-after-stage');
+			const log = await logOf(k, ISSUE);
+			assert.equal(log.filter(e => e.operation === 'withdraw').length, 1, 'only the recovered write is logged');
+			assert.equal(log[log.length - 1]?.outcome?.summary, 'earlier writer');
+			assert.ok(!log.some(e => e.outcome?.summary === 'stale caller'), 'the stale call logged nothing');
+			assert.match(bytesOf(k, ISSUE), /"withdrawn"/, 'the head is the recovered write, not the stale call');
+		} finally { k.done(); }
+	});
 });
+

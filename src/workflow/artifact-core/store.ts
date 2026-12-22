@@ -205,6 +205,8 @@ export class ArtifactStore {
 			await this.completePending(id, artifactJsonPath(this.deps.repoPath, id));
 			// A caller bound to the head bytes it was shown is refused before `mutate` judges the head, so a head that moved
 			// on (already resumed, ended by someone else) reads as head-changed rather than as an illegal transition.
+			// Checked after completePending on purpose: recovery finishes an earlier writer's already-logged write, never
+			// this caller's, and the caller's binding must be judged against the head that recovery leaves.
 			if (options.expectedHeadHash !== undefined) {
 				const path = artifactJsonPath(this.deps.repoPath, id);
 				if (headHashOf(existsSync(path) ? readFileSync(path, 'utf8') : undefined) !== options.expectedHeadHash) {

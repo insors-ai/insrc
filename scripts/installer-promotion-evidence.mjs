@@ -4,7 +4,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { BUNDLE_LIMITS } from '../out/installer/release-descriptor.js';
 import { installationCoverage, qualificationScenario } from '../src/installer/qualification-scenarios.mjs';
 import { parseTapRun, resultOfTitle } from '../out/daemon/steps/build-step/tap-results.js';
-import { parseManagerRequest } from '../out/installer/schemas.js';
+import { parseInstaller, parseManagerRequest } from '../out/installer/schemas.js';
+import { parseShutdownCompletion } from '../out/installer/lifecycle-evidence.js';
 import { describeQualificationEvidence, verifyPhaseClosure } from './installer-qualification-evidence.mjs';
 import { verifyExactCandidatePhase } from './installer-qualification-candidate.mjs';
 
@@ -20,7 +21,34 @@ export async function readPromotionRecord(root, name) {
   return { value, reference };
 }
 
-export async function verifyRawNativeEvidence(root, receipt) {
+async function verifyRetainedDaemonExit(root, receipt, releaseId, operationId, installationId) {
+  const inspectionName = releaseId + '.inspect.log';
+  let observation;
+  const inspectionReference = await describeQualificationEvidence(root, inspectionName, {
+    singleLink: true,
+    inspect: { maximumBytes: BUNDLE_LIMITS.descriptorBytes, read(bytes) {
+      const frame = bytes.toString('utf8').trim().split('\n').findLast(line => line.startsWith('{'));
+      observation = parseInstaller('installationInspection', frame && JSON.parse(frame));
+    } },
+  });
+  if (!receipt.evidence.some(item => isDeepStrictEqual(item, inspectionReference))
+    || observation.status !== 'ready' || observation.installationId !== installationId
+    || observation.daemon?.releaseId !== releaseId || observation.selected?.releaseId !== releaseId) {
+    throw new Error('Retained exit receipt has no exact daemon observation: ' + operationId);
+  }
+  const name = operationId + '.exit.json';
+  const { value, reference } = await readPromotionRecord(root, name);
+  if (!receipt.evidence.some(item => isDeepStrictEqual(item, reference)) || value.schemaVersion !== 1
+    || !/^[a-f0-9]{64}$/.test(value.seal ?? '')) throw new Error('Invalid retained daemon exit receipt: ' + operationId);
+  // The live reader already checked the original sealed filesystem record.
+  // Verify the retained copy against the bound digest and observed instance.
+  const request = { operationId, mode: 'graceful', expectedInstanceId: observation.daemon.instanceId,
+    completionNonce: value.receipt?.completionNonce, completionEndpoint: observation.daemon.endpoint.address };
+  try { parseShutdownCompletion(value.receipt, request); }
+  catch (cause) { throw new Error('Retained exit receipt does not confirm exact daemon closure: ' + operationId, { cause }); }
+}
+
+export async function verifyRawNativeEvidence(root, receipt, { verifyShutdown = false } = {}) {
   const scenario = receipt.scenario;
   const contains = name => receipt.evidence.some(reference => reference.path === name);
   if (scenario.id === 'native-control') {
@@ -64,6 +92,10 @@ export async function verifyRawNativeEvidence(root, receipt) {
     || value.result.errorCode || value.result.predecessorId !== receipt.transition.predecessor.releaseId
     || value.result.candidateId !== receipt.transition.successor.releaseId || !contains(intent.operationId + '.exit.json')) {
     throw new Error('Retained upgrade intent does not bind the exact installed transition and graceful exit');
+  }
+  if (verifyShutdown) {
+    await verifyRetainedDaemonExit(root, receipt, receipt.transition.predecessor.releaseId, intent.operationId, intent.installationId);
+    await verifyRetainedDaemonExit(root, receipt, receipt.transition.successor.releaseId, 'final-stop', intent.installationId);
   }
 }
 

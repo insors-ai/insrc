@@ -119,7 +119,7 @@ async function verifyRetirementOwner(row, report, phase, retiring) {
   const { verifyExactCandidateRetirement } = await import('./installer-qualification-candidate.mjs');
   const verified = await verifyExactCandidateRetirement(evidenceRoot, receipt, coordinatorAdmission, spec.inventory,
     report, workspace, diagnostics.snapshots);
-  if (verified.outcome === 'passed') await verifyRawNativeEvidence(evidenceRoot, verified);
+  if (verified.outcome === 'passed') await verifyRawNativeEvidence(evidenceRoot, verified, { verifyShutdown: true });
   if (prepared.runtimeVersion !== 'v' + verified.runtime.nodeVersion || !(Date.parse(verified.finishedAt) <= Date.parse(released.releasedAt))) {
     throw new Error('Exact retirement coordinator runtime or release timing changed');
   }

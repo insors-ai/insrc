@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { privateRuntimeIdentity, runtimePolicy, runtimeProfile } from '../../out/installer/runtime-policy.js';
 import { buildJetBrainsQualificationDriver } from '../installer-exact-desktop.mjs';
+import { verifyRawNativeEvidence } from '../installer-promotion-evidence.mjs';
 import { createCandidateInventory } from '../installer-qualification-candidate.mjs';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
 import { captureQualificationWorkspace, snapshotQualificationWorkspace } from '../installer-qualification-workspace.mjs';
@@ -441,6 +442,49 @@ test('a passed native control receipt needs its raw probe, matching child exit a
   }
 });
 
+test('manual upgrade cleanup requires actual exit receipts for both observed daemon instances', native, async t => {
+  const { root } = await fixture(t);
+  const installationId = 'qualification-exit-test';
+  const target = { os: 'darwin', arch: 'arm64', baseline: 'macos' };
+  const endpoint = { kind: 'unix', address: join(root, 'daemon.sock'), installationId };
+  const evidence = new Map();
+  const receipt = {
+    scenario: { id: 'install-upgrade', mode: 'bundle', surface: 'manual' },
+    transition: { predecessor: { releaseId: 'before' }, successor: { releaseId: 'after' } },
+    get evidence() { return [...evidence.values()]; },
+  };
+  async function retain(path: string, value: unknown) {
+    await writeFile(join(root, path), JSON.stringify(value) + '\n');
+    evidence.set(path, await describeQualificationEvidence(root, path));
+  }
+  for (const name of ['initial-install.terminal.log', 'selected-upgrade.terminal.log', 'before.installed.json', 'after.installed.json']) {
+    await retain(name, {});
+  }
+  await retain('after.upgrade-intent.json', {
+    intent: { protocolVersion: 1, operationId: 'selected-upgrade', installationId, action: 'upgrade', acceptedOfferId: '1'.repeat(64) },
+    result: { operationId: 'selected-upgrade', phase: 'ready', predecessorId: 'before', candidateId: 'after' },
+  });
+  for (const [releaseId, operationId] of [['before', 'initial-install'], ['after', 'selected-upgrade']]) {
+    await retain(releaseId + '.inspect.log', {
+      schemaVersion: 1, installationId, target, launch: { operationId, match: 'last' }, revision: 4, status: 'ready',
+      selected: { mode: 'bundle', releaseId, node: join(root, 'node'), managerEntry: join(root, 'manager.mjs'), endpoint },
+      daemon: { releaseId, instanceId: releaseId + '-instance', endpoint }, last: { operationId, phase: 'ready' },
+    });
+  }
+  const shutdown = (operationId: string, instanceId: string, resourceOwnershipReleased = true) => ({
+    schemaVersion: 1, seal: '2'.repeat(64),
+    receipt: { operationId, instanceId, resourceOwnershipReleased, completionNonce: '3'.repeat(64) },
+  });
+  await retain('selected-upgrade.exit.json', shutdown('selected-upgrade', 'before-instance'));
+  await retain('final-stop.exit.json', shutdown('final-stop', 'after-instance'));
+  await verifyRawNativeEvidence(root, receipt, { verifyShutdown: true });
+  await retain('final-stop.exit.json', shutdown('final-stop', 'after-instance', false));
+  await assert.rejects(verifyRawNativeEvidence(root, receipt, { verifyShutdown: true }), /does not confirm exact daemon closure: final-stop/);
+  await retain('final-stop.exit.json', shutdown('final-stop', 'after-instance'));
+  await retain('selected-upgrade.exit.json', shutdown('selected-upgrade', 'after-instance'));
+  await assert.rejects(verifyRawNativeEvidence(root, receipt, { verifyShutdown: true }), /does not confirm exact daemon closure: selected-upgrade/);
+});
+
 test('retirement preserves a workspace if its original journal changed or a later phase uses its scratch path', native, async t => {
   const audit = await completedWorkspace(t);
   await writeFile(audit.rawDisposals, JSON.stringify({ state: 'closed' }) + '\n');
@@ -563,7 +607,7 @@ with patch("os.stat", side_effect=stat_with_foreign_owner):
   } finally { await handle.close(); }
 });
 
-test('a leaf replaced at the original path during staging is preserved', native, async t => {
+test('staging preserves replacements at the source and refuses to overwrite the destination', native, async t => {
   const { root } = await fixture(t);
   const workspace = join(root, 'workspace');
   await mkdir(workspace);
@@ -581,26 +625,45 @@ module = runpy.run_path(sys.argv[1])
 workspace = os.fstat(3)
 with open(sys.argv[2]) as source:
     snapshot = json.load(source)
-rename = os.rename
+stage_entry = module["stage_entry"]
 
-def replace_on_move(src, dest, **kwargs):
-    rename(src, sys.argv[3], src_dir_fd=kwargs["src_dir_fd"])
-    with os.fdopen(os.open(src, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=3), "w") as replacement:
+def replace_on_move(fd, stage, name):
+    os.rename(name, sys.argv[3], src_dir_fd=fd)
+    with os.fdopen(os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=fd), "w") as replacement:
         replacement.write("preserve this replacement")
-    return rename(src, dest, **kwargs)
+    return stage_entry(fd, stage, name)
 
-with patch("os.rename", side_effect=replace_on_move):
-    try:
+def populate_destination(fd, stage, name):
+    with os.fdopen(os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=stage), "w") as replacement:
+        replacement.write("preserve the destination")
+    return stage_entry(fd, stage, name)
+
+def empty_with(move):
+    with patch.dict(module["empty"].__globals__, {"stage_entry": move}):
         module["empty"](3, workspace.st_dev, workspace.st_uid, snapshot)
-    except RuntimeError as error:
-        assert "Unrecorded or changed entry" in str(error)
-    else:
-        raise AssertionError("Disposal accepted the replacement file")
+
+try:
+    empty_with(populate_destination)
+except FileExistsError:
+    with open(os.path.join(sys.argv[4], module["STAGING"], "generated")) as destination:
+        assert destination.read() == "preserve the destination"
+    with open(os.path.join(sys.argv[4], "generated")) as public_file:
+        assert public_file.read() == "original"
+    os.unlink(os.path.join(sys.argv[4], module["STAGING"], "generated"))
+else:
+    raise AssertionError("Disposal overwrote an unexpected destination")
+
+try:
+    empty_with(replace_on_move)
+except RuntimeError as error:
+    assert "Unrecorded or changed entry" in str(error)
+else:
+    raise AssertionError("Disposal accepted the replacement file")
 `;
   const original = join(root, 'saved-generated');
   const handle = await open(workspace, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
   try {
-    const child = spawn('/usr/bin/python3', ['-c', script, helper, join(root, inventory.path), original],
+    const child = spawn('/usr/bin/python3', ['-c', script, helper, join(root, inventory.path), original, workspace],
       { stdio: ['pipe', 'ignore', 'inherit', handle.fd] });
     try { assert.deepEqual(await once(child, 'close'), [0, null]); }
     finally { child.stdin.destroy(); }

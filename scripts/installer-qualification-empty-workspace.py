@@ -1,5 +1,6 @@
 """Empty the workspace directory handle inherited from the qualification owner."""
 
+import ctypes
 import fcntl
 import hashlib
 import json
@@ -10,6 +11,20 @@ import sys
 
 STAGING = ".insrc-retirement"
 DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+
+
+def stage_entry(fd, stage, name):
+    libc = ctypes.CDLL(None, use_errno=True)
+    if sys.platform == "darwin":
+        rename, no_replace = libc.renameatx_np, 0x00000004  # RENAME_EXCL
+    else:
+        rename, no_replace = libc.renameat2, 1  # RENAME_NOREPLACE
+    rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+    rename.restype = ctypes.c_int
+    encoded = os.fsencode(name)
+    if rename(fd, encoded, stage, encoded, no_replace):
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error), name)
 
 
 def owner_alive():
@@ -146,7 +161,7 @@ def empty(fd, device, owner, snapshot, check_only=False):
             # An unexpected replacement remains intact in staging for diagnosis.
             try:
                 enable_directory_move(fd, name, inventory)
-                os.rename(name, name, src_dir_fd=fd, dst_dir_fd=stage)
+                stage_entry(fd, stage, name)
             except FileNotFoundError:
                 continue
             for _ in inspect(stage, device, owner, inventory, names=[name], moved=True):

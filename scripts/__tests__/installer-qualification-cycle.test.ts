@@ -621,6 +621,18 @@ test('an older exact guest phase cannot advance with unverified files in its wor
   assert.equal((await runRetainedQualificationPhase(fx.config, 'windows')).status, 'deferred');
 });
 
+test('an older exact guest phase cannot replay success against its verified failure receipt', native, async t => {
+  const fx = await completedWorkspace(t, { legacy: true, launchFailure: 'failed' });
+  await chmod(join(fx.workspace, 'runtime'), 0o700);
+  await rm(fx.workspace, { recursive: true });
+  await writeFile(fx.outcomePath, JSON.stringify({ ...fx.outcome, status: 'passed' }));
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /conflicts with verified phase evidence/);
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /conflicts with verified phase evidence/);
+  await writeFile(fx.outcomePath, JSON.stringify(fx.outcome));
+  assert.equal((await runRetainedQualificationPhase(fx.config, 'native')).status, 'failed');
+  assert.equal((await runRetainedQualificationPhase(fx.config, 'windows')).status, 'deferred');
+});
+
 test('a native row cannot replay or advance with retained fixture evidence', native, async t => {
   const fx = await completedWorkspace(t, { legacy: true, reportScope: 'guest-fixture' });
   for (const phase of ['native', 'windows']) {

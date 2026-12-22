@@ -203,7 +203,10 @@ async function prepareRetirement(root, cycle, phases, row, record, report, phase
       if (entry && (!entry.isDirectory() || await realpath(legacy) !== legacy || (await readdir(legacy)).length)) {
         throw new Error('Legacy native qualification requires manual reclamation before replay: ' + legacy);
       }
-      await verifyRetirementOwner(row, report, phase, false, root, { legacy: true });
+      const receipt = await verifyRetirementOwner(row, report, phase, false, root, { legacy: true });
+      if (record.status !== receipt.outcome || record.reportScope !== report.scope) {
+        throw new Error('Retained qualification outcome conflicts with verified phase evidence: ' + row.id);
+      }
     }
     return;
   }

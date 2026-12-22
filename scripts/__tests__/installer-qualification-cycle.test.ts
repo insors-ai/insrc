@@ -311,7 +311,14 @@ test('retained native outcomes resume interrupted retirement without running the
   const fx = await completedWorkspace(t);
   await rm(join(fx.workspace, 'already-deleted'));
   const staged = createHash('sha256').update('generated').digest('hex');
-  await rename(join(fx.workspace, 'generated'), join(fx.workspace, retirementStaging, staged));
+  const stagedPath = join(fx.workspace, retirementStaging, staged);
+  await rename(join(fx.workspace, 'generated'), stagedPath);
+  const unexpected = join(fx.workspace, 'unrelated');
+  await writeFile(unexpected, 'keep');
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /Unrecorded or changed entry/);
+  assert.equal(await readFile(stagedPath, 'utf8'), 'disposable');
+  assert.equal(await readFile(unexpected, 'utf8'), 'keep');
+  await rm(unexpected);
   assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
   await assertWorkspaceRetired(fx.workspace);
   const marker = join(fx.root, fx.config.cycle, fx.config.target, 'native.retired-' + fx.outcome.phaseEvidence.sha256);
@@ -1024,10 +1031,13 @@ test('the guest JetBrains driver uses a disposable project including Gradle and 
     await writeFile(join(checkout, path), 'fixture');
   }
   await mkdir(join(checkout, '.intellijPlatform'));
-  const commands = { start: async (program: string, args: string[], opts: { cwd: string }) => {
+  const gradleHome = join(sidecar, 'gradle-user-home');
+  const commands = { start: async (program: string, args: string[], opts: { cwd: string; env: NodeJS.ProcessEnv }) => {
     assert.equal(program, join(project, 'gradlew'));
     assert.equal(opts.cwd, project);
     assert.ok(args.includes('installerHostDriverJar'));
+    assert.equal(args[args.indexOf('--gradle-user-home') + 1], gradleHome);
+    assert.equal(opts.env.GRADLE_USER_HOME, gradleHome);
     assert.equal(await realpath(join(sidecar, 'test-fixtures')), join(root, 'test-fixtures'));
     await assert.rejects(stat(join(project, '.intellijPlatform')), { code: 'ENOENT' });
     await mkdir(join(output, 'installer-host'), { recursive: true });
@@ -1035,7 +1045,7 @@ test('the guest JetBrains driver uses a disposable project including Gradle and 
     return { code: 0 };
   } };
   const jar = await buildJetBrainsQualificationDriver({ run: { root, budgets: { buildMs: 20_000 } }, commands,
-    native: { root: join(root, 'sdk') }, sidecar, env: {}, evidenceRoot, hostSmoke: false });
+    native: { root: join(root, 'sdk') }, sidecar, env: { GRADLE_USER_HOME: join(root, 'shared-gradle') }, evidenceRoot, hostSmoke: false });
   assert.equal(jar.toString(), 'phase driver');
   assert.equal(await readFile(originalJar, 'utf8'), 'existing checkout driver');
 });

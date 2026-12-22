@@ -181,6 +181,7 @@ export async function buildJetBrainsQualificationDriver({ run, commands, native,
   const checkout = hostSmoke ? source : join(sidecar, 'jetbrains-plugin');
   const buildDirectory = join(checkout, 'build');
   const args = ['--no-daemon', '--console=plain', '-PinsrcInstallerHostSdk=' + native.root];
+  let buildEnvironment = env;
   if (!hostSmoke) {
     // Copy the small driver project sources only. Kotlin and IntelliJ create
     // local state relative to the Gradle project even when its output is redirected.
@@ -191,9 +192,13 @@ export async function buildJetBrainsQualificationDriver({ run, commands, native,
     for (const path of ['test-fixtures', 'scripts', 'src', 'node_modules', 'vscode-plugin']) {
       await symlink(join(run.root, path), join(sidecar, path), 'dir');
     }
+    const gradleHome = join(sidecar, 'gradle-user-home');
+    await mkdir(gradleHome, { mode: 0o700 });
+    args.push('--gradle-user-home', gradleHome);
+    buildEnvironment = { ...env, GRADLE_USER_HOME: gradleHome };
   }
   args.push('installerHostDriverJar');
-  await execute(run, commands, join(checkout, 'gradlew'), args, env, checkout, join(evidenceRoot, 'jetbrains-driver.log'), run.budgets.buildMs);
+  await execute(run, commands, join(checkout, 'gradlew'), args, buildEnvironment, checkout, join(evidenceRoot, 'jetbrains-driver.log'), run.budgets.buildMs);
   return readFile(join(buildDirectory, 'installer-host/insrc-installer-host-driver.jar'));
 }
 

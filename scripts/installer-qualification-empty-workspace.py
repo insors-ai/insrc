@@ -113,7 +113,7 @@ def remove_staged(stage, name, device, owner, path, record, source=None, guard=l
         os.unlink(name, dir_fd=stage)
 
 
-def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None, guard=lambda: None):
+def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None, guard=lambda: None, moved_inodes=()):
     owner_alive()
     current = os.fstat(fd)
     if current.st_dev != device or current.st_uid != owner:
@@ -131,7 +131,7 @@ def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None
             yield path, record
         else:
             record = inventory.get(path)
-            verify_entry(entry, record, path)
+            verify_entry(entry, record, path, moved=tuple(identity(entry)) in moved_inodes)
         if directory:
             child = os.open(name, DIRECTORY_FLAGS, dir_fd=fd)
             try:
@@ -140,7 +140,8 @@ def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None
                     guard()
                     if identity(owned_entry(fd, name, device, owner)) != identity(os.fstat(child)):
                         raise RuntimeError("Qualification subdirectory moved from its admitted path: " + path)
-                yield from inspect(child, device, owner, inventory, path + "/", stage=stage, guard=guard_child)
+                yield from inspect(child, device, owner, inventory, path + "/", stage=stage,
+                                   guard=guard_child, moved_inodes=moved_inodes)
             finally:
                 os.close(child)
         if stage is not None:
@@ -216,20 +217,25 @@ def empty(fd, device, owner, snapshot, check_only=False, guard=lambda: None):
             return
         inventory = snapshot["entries"]
         pending = os.listdir(stage)
+        moved_inodes = set()
         if pending:
             recorded = {staging_name(path): path for path in inventory}
             for name in pending:
                 path = recorded.get(name)
                 if path is None:
                     raise RuntimeError("Unrecorded qualification staging entry: " + name)
-                verify_entry(owned_entry(stage, name, device, owner), inventory[path], path, moved=True)
+                entry = owned_entry(stage, name, device, owner)
+                verify_entry(entry, inventory[path], path, moved=True)
+                moved_inodes.add(tuple(identity(entry)))
+        # Staging a link changes ctime for its remaining links. Check their
+        # saved identity and metadata before removing any staged entry.
+        names = workspace_names(fd)
+        for _ in inspect(fd, device, owner, inventory, names=names, moved_inodes=moved_inodes):
+            pass
+        if pending:
             for name in pending:
                 path = recorded[name]
                 remove_staged(stage, name, device, owner, path, inventory[path], guard=guard_stage)
-        # Finish staged hard links before verifying their public siblings.
-        names = workspace_names(fd)
-        for _ in inspect(fd, device, owner, inventory, names=names):
-            pass
         for _ in inspect(fd, device, owner, inventory, names=names, stage=stage, guard=guard_stage):
             pass
         guard_stage()

@@ -160,23 +160,28 @@ def staging_snapshot(fd, device, owner):
     return {"staging": key, "entries": dict(inspect(fd, device, owner, None, names=workspace_names(fd)))}
 
 
-def ollama_snapshot(fd, device, owner):
-    def descend(parent, parts, prefix):
+def ollama_snapshot(fd, device, owner, paths):
+    def lookup(parent, parts):
         name, *tail = parts
         entry = owned_entry(parent, name, device, owner)
+        if not tail:
+            if not stat.S_ISREG(entry.st_mode):
+                raise RuntimeError("Qualification dependency record is not a regular file")
+            return [identity(entry), leaf_metadata(entry)]
         child = os.open(name, DIRECTORY_FLAGS, dir_fd=parent)
-        path = prefix + name
         try:
             if identity(os.fstat(child)) != identity(entry):
                 raise RuntimeError("Qualification dependency directory changed")
-            if tail:
-                yield from descend(child, tail, path + "/")
-            else:
-                yield path, [identity(entry), []]
-                yield from inspect(child, device, owner, prefix=path + "/")
+            return lookup(child, tail)
         finally:
             os.close(child)
-    return dict(descend(fd, OLLAMA_ROOT.split("/"), ""))
+    updates = {}
+    for path in paths:
+        parts = path.split("/")
+        if not path.startswith(OLLAMA_ROOT + "/") or any(part in ("", ".", "..") for part in parts):
+            raise RuntimeError("Qualification dependency record is outside its private namespace")
+        updates[path] = lookup(fd, parts)
+    return updates
 
 
 def read_inventory(filename, expected_digest, expected_size):
@@ -242,7 +247,7 @@ if __name__ == "__main__":
     if mode == "--snapshot":
         json.dump(staging_snapshot(3, workspace.st_dev, workspace.st_uid), sys.stdout, separators=(",", ":"))
     elif mode == "--snapshot-ollama":
-        json.dump(ollama_snapshot(3, workspace.st_dev, workspace.st_uid), sys.stdout, separators=(",", ":"))
+        json.dump(ollama_snapshot(3, workspace.st_dev, workspace.st_uid, sys.argv[2:]), sys.stdout, separators=(",", ":"))
     else:
         filename, expected_digest, expected_size, workspace_path, *overlay = sys.argv[2:]
         inventory = read_inventory(filename, expected_digest, expected_size)
@@ -250,7 +255,6 @@ if __name__ == "__main__":
             updates = read_inventory(*overlay)
             if not updates or not all(is_ollama_path(path) for path in updates):
                 raise RuntimeError("Qualification dependency inventory is outside its private namespace")
-            inventory["entries"] = {path: entry for path, entry in inventory["entries"].items() if not is_ollama_path(path)}
             inventory["entries"].update(updates)
         empty(3, workspace.st_dev, workspace.st_uid, inventory, mode == "--check-empty",
               guard=lambda: require_workspace_path(3, workspace_path))

@@ -80,18 +80,18 @@ async function withOwnedDirectory(workspace, operation) {
 
 /** Retain metadata for the entries present at verified closure without reading build payloads. */
 export async function snapshotQualificationWorkspace(workspace, evidenceRoot) {
-  return snapshotInventory(workspace, evidenceRoot, 'exact-disposable-workspace.json', '--snapshot');
+  return snapshotInventory(workspace, evidenceRoot, 'exact-disposable-workspace.json', ['--snapshot']);
 }
 
-export async function snapshotQualificationOllama(workspace, evidenceRoot, name) {
-  return snapshotInventory(workspace, evidenceRoot, name, '--snapshot-ollama');
+export async function snapshotQualificationOllama(workspace, evidenceRoot, name, paths) {
+  return snapshotInventory(workspace, evidenceRoot, name, ['--snapshot-ollama', ...paths]);
 }
 
-async function snapshotInventory(workspace, evidenceRoot, name, mode) {
+async function snapshotInventory(workspace, evidenceRoot, name, args) {
   await withOwnedDirectory(workspace, async handle => {
     const snapshot = await open(join(evidenceRoot, name), 'wx', 0o600);
     try {
-      await runWorkspaceHelper(handle, [mode], snapshot.fd);
+      await runWorkspaceHelper(handle, args, snapshot.fd);
       await snapshot.sync();
     } finally { await snapshot.close(); }
   });

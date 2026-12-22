@@ -16,7 +16,8 @@ import { verifyFailedScenarioShutdown, verifyRawNativeEvidence } from '../instal
 import { unavailableExactIdeMedia } from '../run-exact-installer-qualification.mjs';
 import { createCandidateInventory } from '../installer-qualification-candidate.mjs';
 import { describeQualificationEvidence } from '../installer-qualification-evidence.mjs';
-import { captureQualificationWorkspace, snapshotQualificationWorkspace } from '../installer-qualification-workspace.mjs';
+import { captureQualificationWorkspace, retireQualificationWorkspace, snapshotQualificationOllama,
+  snapshotQualificationWorkspace } from '../installer-qualification-workspace.mjs';
 import { runRetainedQualificationPhase, verifyPhaseClosure, verifyQualificationOllamaFacts } from '../run-installer-qualification-cycle.mjs';
 
 async function fixture(t: TestContext) {
@@ -468,16 +469,35 @@ test('a passed upgrade cannot retire with a contradictory never-opened broker', 
   assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
 });
 
-test('cleanup refreshes only the closed Ollama subtree after late writes', native, async t => {
+test('cleanup cannot mistake a late file for qualified Ollama output without a service admission', native, async t => {
   const fx = await completedWorkspace(t, { ollamaDirectory: true });
-  await writeFile(join(fx.workspace, 'home', 'deps', 'ollama', 'closed-service.log'), 'late service output');
-  const unrelated = join(fx.workspace, 'later-file');
+  const unrelated = join(fx.workspace, 'home', 'deps', 'ollama', 'later-file');
   await writeFile(unrelated, 'unrelated');
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /Unrecorded or changed entry/);
   assert.equal(await readFile(unrelated, 'utf8'), 'unrelated');
   await rm(unrelated);
   assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
   await assertWorkspaceRetired(fx.workspace);
+});
+
+test('the dependency inventory extension authorizes only the specified late record', native, async t => {
+  const { root } = await fixture(t);
+  const path = join(root, 'workspace');
+  const dependencies = join(path, 'home', 'deps', 'ollama');
+  await mkdir(dependencies, { recursive: true, mode: 0o700 });
+  const workspace = await captureQualificationWorkspace(path);
+  const inventory = await snapshotQualificationWorkspace(workspace, root);
+  const record = join(dependencies, 'attempt.service-exit.json');
+  await writeFile(record, 'verified exit fixture');
+  const sibling = join(dependencies, 'unrelated');
+  await writeFile(sibling, 'preserve this');
+  const snapshot = await snapshotQualificationOllama(workspace, root, 'late.json', ['home/deps/ollama/attempt.service-exit.json']);
+  const inputs = { evidenceRoot: root, inventory, overlay: { ...snapshot, path: join(root, snapshot.path) } };
+  await assert.rejects(retireQualificationWorkspace(workspace, inputs), /Unrecorded or changed entry/);
+  assert.equal(await readFile(sibling, 'utf8'), 'preserve this');
+  await rm(sibling);
+  await retireQualificationWorkspace(workspace, inputs);
+  await assertWorkspaceRetired(path);
 });
 
 test('Ollama retirement distinguishes a supervisor that never started from conflicting service facts', async () => {
@@ -592,6 +612,10 @@ test('an older exact guest phase cannot advance with unverified files in its wor
   assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
   await chmod(join(fx.workspace, 'runtime'), 0o700);
   await rm(fx.workspace, { recursive: true });
+  const release = await readFile(fx.released);
+  await rm(fx.released);
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /exact-phase-released.json/);
+  await writeFile(fx.released, release);
   assert.equal((await runRetainedQualificationPhase(fx.config, 'windows')).status, 'deferred');
 });
 

@@ -30,7 +30,7 @@
     "triageRationale": "Preservation-first legacy adoption and qualified host rollout, reusing completed Q&A primitives.",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 2,
         "contentHash": "a99a63d7a71f60897690136e7fe5a2c1a3307594e046e8e12e5d1b06b44a254c",

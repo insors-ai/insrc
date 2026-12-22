@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-22T16:56:07.678517+00:00",
+  "status": "approved-rollout-blocked-before-overlay",
+  "approvedArtifact": "BUILD-04c4bdff636fc8b9-s1",
+  "approvedAt": "2026-12-22T16:49:59.908Z",
+  "candidateHash": "cce6bda927c8190c439e2a7cb31fe81086c4a81d38fa8873d714ca9e9a49a893",
+  "currentSourcePayloadAndProofVerification": true,
+  "storyAndEpicCompletion": "Registered approval followOn reported both complete.",
+  "trackerAttachment": {
+    "ok": false,
+    "reason": "the story is not bound to an issue yet (approve its document first)",
+    "disposition": "Known ISSUE-467db7a3ef5e87a1 workaround remains; no new workaround or fabricated tracker binding."
+  },
+  "daemon": {
+    "installedCommit": "de52699334df2efd94ac1624bfc69ec7192d5884",
+    "releaseApprovalRead": "unknown method: workflow.releaseApproval",
+    "authenticatedSourceControl": "absent"
+  },
+  "attemptedSupportedUpdate": {
+    "entry": "src/cli/services/maintenance.ts:update",
+    "options": {},
+    "ok": false,
+    "steps": [],
+    "error": "Obtain the current authenticated release installer for the configured channel from insors-ai/insrc GitHub Releases (or its release owner). Run it with --migrate-runtime --target \"/home/subho/.insrc/daemon\"; historical Linux recovery also needs --predecessor <known-good-full-commit> --rebuild-predecessor. The raw repository template has no release signing authority; unpublished signing/bootstrap material must be supplied before upgrading."
+  },
+  "operationalEffects": {
+    "daemonUpdated": false,
+    "daemonRestarted": false,
+    "approvalOverlayGenerated": false,
+    "userExtensionInstalled": false,
+    "realMigrationStarted": false,
+    "productionActivation": false
+  },
+  "nextRequirement": "Working authenticated source migration/update package or an existing supported code-sync entry for this legacy installation. Re-read the current approval through the actual updated daemon before any overlay/install.",
+  "deferredIssue": "ISSUE-7b2ae9c9532c9c36 remains unfixed as explicitly instructed."
+}

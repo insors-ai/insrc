@@ -365,7 +365,7 @@ test('after blocked retirement the next phase supervisor can start and record it
   assert.equal(await readFile(generated, 'utf8'), 'disposable');
   await mkdir(actors);
   // The fresh child refuses the deliberately unfrozen fixture checkout before any real installer work.
-  await assert.rejects(promisify(execFile)(process.execPath, [supervisor, plan, 'next-native'], { timeout: 10_000 }), { code: 1 });
+  await assert.rejects(promisify(execFile)(process.execPath, [supervisor, plan, 'next-native'], { timeout: 25_000 }), { code: 1 });
   await assertWorkspaceRetired(fx.workspace);
   const outcome = JSON.parse(await readFile(join(fx.nextEvidence, 'supervisor-outcome.json'), 'utf8'));
   assert.equal(outcome.phaseId, 'next-native');

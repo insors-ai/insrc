@@ -73,10 +73,12 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
 
 async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false,
   sharedScratch = false, nested = false, mismatchedEnvironment = false, nextCandidate = false, nativeEvidence = true,
-  incompleteConsumption = false, incompleteProbe = false, unboundLog = false, unclosedTransport = false, legacy = false }:
+  incompleteConsumption = false, incompleteProbe = false, unboundLog = false, unclosedTransport = false, legacy = false,
+  laterCandidateArtifact = false }:
   { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean | 'symlink' | 'chained';
     nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean; nativeEvidence?: boolean;
-    incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean; unclosedTransport?: boolean; legacy?: boolean } = {}) {
+    incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean; unclosedTransport?: boolean; legacy?: boolean;
+    laterCandidateArtifact?: boolean } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
   const phaseRoot = nested ? join(root, 'nested') : root;
@@ -126,7 +128,9 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   if (nextCandidate) {
     await mkdir(nextEvidence);
     const nextHome = join(root, 'next-workspace', 'home');
+    const laterArtifacts = { ...artifacts, launcher: { ...artifacts.launcher, path: 'workspace/generated' } };
     config.phases[1] = { ...phase, id: 'next-native', spec: { ...spec, evidenceRoot: nextEvidence,
+      ...(laterCandidateArtifact && { candidateRoot: root, inventory: { ...inventory, artifacts: laterArtifacts } }),
       installation: { home: nextHome, endpoint: join(nextHome, 'daemon.sock') } } };
   }
   const runId = randomUUID();
@@ -472,6 +476,12 @@ test('a passed native control receipt needs its raw probe, matching child exit a
   }
 });
 
+test('retirement preserves an exact candidate artifact in the workspace even when its candidate root is outside', native, async t => {
+  const fx = await completedWorkspace(t, { nextCandidate: true, laterCandidateArtifact: true });
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /overlaps retained state: .*workspace\/generated/);
+  assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+});
+
 test('manual upgrade cleanup requires actual exit receipts for both observed daemon instances', native, async t => {
   const { root } = await fixture(t);
   const installationId = 'qualification-exit-test';
@@ -790,25 +800,31 @@ test('retirement rejects missing actor records and a marker for a workspace that
 });
 
 
-test('the guest JetBrains driver passes disposable build and project cache paths to Gradle', async t => {
+test('the guest JetBrains driver uses a disposable project including Gradle and plugin state', async t => {
   const { root } = await fixture(t);
   const sidecar = join(root, 'phase', 'driver');
   const checkout = join(root, 'jetbrains-plugin');
   const evidenceRoot = join(root, 'evidence');
   await mkdir(sidecar, { recursive: true });
-  const output = join(sidecar, 'build');
+  const project = join(sidecar, 'jetbrains-plugin');
+  const output = join(project, 'build');
   const original = join(checkout, 'build/installer-host');
   await mkdir(original, { recursive: true });
   const originalJar = join(original, 'insrc-installer-host-driver.jar');
   await writeFile(originalJar, 'existing checkout driver');
+  await mkdir(join(checkout, 'gradle'));
+  await mkdir(join(checkout, 'src'));
+  await mkdir(join(root, 'test-fixtures'));
+  for (const path of ['gradlew', 'gradle.properties', 'settings.gradle.kts', 'build.gradle.kts']) {
+    await writeFile(join(checkout, path), 'fixture');
+  }
+  await mkdir(join(checkout, '.intellijPlatform'));
   const commands = { start: async (program: string, args: string[], opts: { cwd: string }) => {
-    assert.equal(program, join(checkout, 'gradlew'));
-    assert.equal(opts.cwd, checkout);
-    assert.ok(args.includes('-PinsrcInstallerQualificationBuild=' + output));
-    assert.equal(args[args.indexOf('--project-cache-dir') + 1], join(sidecar, 'project-cache'));
-    const init = args[args.indexOf('-I') + 1]!;
-    assert.equal(init, join(sidecar, 'qualification.gradle'));
-    assert.match(await readFile(init, 'utf8'), /project\.layout\.buildDirectory\.set/);
+    assert.equal(program, join(project, 'gradlew'));
+    assert.equal(opts.cwd, project);
+    assert.ok(args.includes('installerHostDriverJar'));
+    assert.equal(await realpath(join(sidecar, 'test-fixtures')), join(root, 'test-fixtures'));
+    await assert.rejects(stat(join(project, '.intellijPlatform')), { code: 'ENOENT' });
     await mkdir(join(output, 'installer-host'), { recursive: true });
     await writeFile(join(output, 'installer-host', 'insrc-installer-host-driver.jar'), 'phase driver');
     return { code: 0 };

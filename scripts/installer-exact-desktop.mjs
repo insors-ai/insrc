@@ -1,5 +1,5 @@
 import { createWriteStream, existsSync } from 'node:fs';
-import { copyFile, mkdir, open, readFile, realpath, rename, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, open, readFile, realpath, rename, symlink, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
@@ -177,18 +177,18 @@ async function unpackJetBrains(path, destination) {
 
 /** Build guest driver outputs and the Gradle project cache in the disposable phase. */
 export async function buildJetBrainsQualificationDriver({ run, commands, native, sidecar, env, evidenceRoot, hostSmoke }) {
-  const checkout = join(run.root, 'jetbrains-plugin');
-  const buildDirectory = hostSmoke ? join(checkout, 'build') : join(sidecar, 'build');
+  const source = join(run.root, 'jetbrains-plugin');
+  const checkout = hostSmoke ? source : join(sidecar, 'jetbrains-plugin');
+  const buildDirectory = join(checkout, 'build');
   const args = ['--no-daemon', '--console=plain', '-PinsrcInstallerHostSdk=' + native.root];
   if (!hostSmoke) {
-    const init = join(sidecar, 'qualification.gradle');
-    await writeFile(init, [
-      'gradle.beforeProject { project ->',
-      "  project.layout.buildDirectory.set(project.file(project.findProperty('insrcInstallerQualificationBuild')))",
-      '}',
-      '',
-    ].join('\n'), { flag: 'wx', mode: 0o600 });
-    args.push('-I', init, '--project-cache-dir', join(sidecar, 'project-cache'), '-PinsrcInstallerQualificationBuild=' + buildDirectory);
+    // Copy the small driver project sources only. Kotlin and IntelliJ create
+    // local state relative to the Gradle project even when its output is redirected.
+    await mkdir(checkout, { mode: 0o700 });
+    for (const path of ['gradlew', 'gradle', 'gradle.properties', 'settings.gradle.kts', 'build.gradle.kts', 'src']) {
+      await cp(join(source, path), join(checkout, path), { recursive: true, errorOnExist: true, force: false });
+    }
+    await symlink(join(run.root, 'test-fixtures'), join(sidecar, 'test-fixtures'), 'dir');
   }
   args.push('installerHostDriverJar');
   await execute(run, commands, join(checkout, 'gradlew'), args, env, checkout, join(evidenceRoot, 'jetbrains-driver.log'), run.budgets.buildMs);

@@ -169,6 +169,7 @@ function retainedPlanPaths(spec, ownPhase) {
   return [spec.root, spec.checkout, spec.evidenceRoot, spec.candidateRoot, spec.scratchRoot,
     spec.protectedInstallation?.home, spec.protectedInstallation?.endpoint, spec.ide?.executable, spec.ide?.home, spec.java?.executable,
     ...Object.values(spec.files ?? {}).map(item => resolve(spec.root, item.path)),
+    ...Object.values(spec.inventory?.artifacts ?? {}).map(item => resolve(spec.candidateRoot, item.path)),
     ...(!ownPhase ? [spec.installation?.home, spec.installation?.endpoint] : [])].filter(Boolean);
 }
 

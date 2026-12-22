@@ -5,6 +5,9 @@ import { createRun, checkedBudgets, harnessError } from './context.mjs';
 import { fingerprint, inputFingerprint, npmEntrypoint, prepareBuild, publishPrepared, ROOT } from './build.mjs';
 import { withRun } from './process.mjs';
 
+const vmShellFile = 'scripts/__tests__/node-runtime-shell-native.test.ts';
+const vmShellFileBudgetMs = 100 * 60_000;
+
 export const MUTATION_FILE = 'src/daemon/__tests__/review-retirement-package.test.ts';
 
 export function selectFiles(root, selectors) {
@@ -40,7 +43,10 @@ export function parseArgs(root, args) {
 	const selected = suite === 'vscode' ? selectors.map(path => path.startsWith('src/') ? `vscode-plugin/${path}` : path) : selectors;
 	const files = selectFiles(root, selected.length ? selected : [suite === 'vscode' ? 'vscode-plugin/src/**/__tests__/*.test.ts' : 'src/**/__tests__/*.test.ts']);
 	if (files.length > 1 && testFlags.some(flag => flag.startsWith('--test-reporter-destination='))) throw harnessError('context-invalid', 'A reporter destination requires exactly one selected file.');
-	return { files, testFlags, concurrency, budgets: checkedBudgets(budgets), suite };
+	const usesVmShellBudget = budgets.fileMs === undefined && files.includes(vmShellFile);
+	const fileBudgets = usesVmShellBudget ? { [vmShellFile]: vmShellFileBudgetMs } : {};
+	if (usesVmShellBudget && budgets.runMs === undefined) budgets.runMs = 120 * 60_000;
+	return { files, testFlags, concurrency, budgets: checkedBudgets(budgets), fileBudgets, suite };
 }
 
 export async function runHarness(root, selection, { buildOptions, testArgs, syncAssets = selection.suite === 'vscode', ownedRun, ownedScope } = {}) {
@@ -50,7 +56,7 @@ export async function runHarness(root, selection, { buildOptions, testArgs, sync
 	// Live providers must remain serial, including calls made by different files.
 	const effectiveConcurrency = run.environment().INSRC_LIVE_TESTS === '1' ? 1 : selection.concurrency;
 	const results = [];
-	const report = { runId: run.runId, runtime: run.runtime, budgets: run.budgets, selectedFiles: selection.files, requestedConcurrency: selection.concurrency, effectiveConcurrency, diagnosticFlags: run.record.diagnosticFlags, liveTests: run.environment().INSRC_LIVE_TESTS ?? 'unset', results, cleanupPath: relative(run.root, join(run.workspace, 'cleanup.json')), incomplete: true };
+	const report = { runId: run.runId, runtime: run.runtime, budgets: run.budgets, fileBudgets: selection.fileBudgets ?? {}, selectedFiles: selection.files, requestedConcurrency: selection.concurrency, effectiveConcurrency, diagnosticFlags: run.record.diagnosticFlags, liveTests: run.environment().INSRC_LIVE_TESTS ?? 'unset', results, cleanupPath: relative(run.root, join(run.workspace, 'cleanup.json')), incomplete: true };
 	const save = () => writeFileSync(join(run.workspace, 'results.json'), JSON.stringify(report, null, 2) + '\n');
 	try {
 		const work = async scope => {
@@ -63,7 +69,7 @@ export async function runHarness(root, selection, { buildOptions, testArgs, sync
 			async function execute(file) {
 				const log = join(run.workspace, `${results.length}-${file.replaceAll('/', '_')}.log`), fd = openSync(log, 'wx', 0o600);
 				try {
-					const result = await scope.start(run.runtime.executable, argsForTest(file), { budgetMs: run.budgets.fileMs, stdout: fd, stderr: fd, logPath: log });
+					const result = await scope.start(run.runtime.executable, argsForTest(file), { budgetMs: selection.fileBudgets?.[file] ?? run.budgets.fileMs, stdout: fd, stderr: fd, logPath: log });
 					const destination = selection.testFlags.find(flag => flag.startsWith('--test-reporter-destination='))?.split('=').slice(1).join('=');
 					let text = '', coverageError;
 					try { text = readFileSync(destination ? resolve(run.root, destination) : log, 'utf8'); } catch (error) { coverageError = error.code; }

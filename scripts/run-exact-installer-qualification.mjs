@@ -462,6 +462,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
   if (proof.timing && budgets.runMs + budgets.cleanupMs + policy.manager.cleanupMs + 8 * 60_000 > proof.timing.remainingMs) {
     throw new Error('Exact phase work, drain and evidence do not fit the remaining guest supervisor allowance');
   }
+  await spec.admitRetainedCycle?.();
   const run = createRun(checkout, { budgets });
   const owned = { ...run, environment: () => ({ ...run.environment(), INSRC_BUILD_CONFIRM_CLOSURE: '1' }) };
   const commands = processScope(owned);

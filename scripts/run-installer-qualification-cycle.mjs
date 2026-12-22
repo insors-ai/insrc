@@ -170,6 +170,7 @@ function retainedPlanPaths(spec, ownPhase) {
     spec.protectedInstallation?.home, spec.protectedInstallation?.endpoint, spec.ide?.executable, spec.ide?.home, spec.java?.executable,
     ...Object.values(spec.files ?? {}).map(item => resolve(spec.root, item.path)),
     ...Object.values(spec.inventory?.artifacts ?? {}).map(item => resolve(spec.candidateRoot, item.path)),
+    ...(spec.inventory ? ['release.json', 'candidate-stage.json'].map(name => resolve(spec.candidateRoot, name)) : []),
     ...(!ownPhase ? [spec.installation?.home, spec.installation?.endpoint] : [])].filter(Boolean);
 }
 
@@ -310,7 +311,8 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
     return prior;
   }
 
-  await writeOnce(journal, start);
+  const exact = phase.kind === 'candidate' && phase.spec.inventory;
+  if (!exact) await writeOnce(journal, start);
   let result;
   if (phase.kind === 'unavailable' || phase.kind === 'deferred') {
     if (typeof phase.reason !== 'string' || !phase.reason.trim()) throw new Error('An unavailable or deferred phase requires an exact reason');
@@ -319,13 +321,17 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
     const evidenceRoot = await realpath(phase.spec.evidenceRoot);
     const suffix = relative(root, evidenceRoot);
     if (!suffix || suffix === '..' || suffix.startsWith('../')) throw new Error('Qualification evidence must be under its owned cycle root');
-    let failed, observed;
+    let failed, observed, admitted = false;
     try {
-      const spec = phase.kind === 'candidate' && phase.spec.inventory
-        ? { ...phase.spec, retainedCycle: start, ...(supervisor && { supervisor }) } : phase.spec;
+      const spec = exact ? { ...phase.spec, retainedCycle: start, ...(supervisor && { supervisor }),
+        async admitRetainedCycle() { await writeOnce(journal, start); admitted = true; } } : phase.spec;
       observed = await (phase.kind === 'fixture' ? runInstallerFixturePhase : runInstallerQualificationPhase)(spec);
-    } catch (error) { failed = error.message; }
+    } catch (error) {
+      if (exact && !admitted) throw error;
+      failed = error.message;
+    }
     if (observed?.status === 'unavailable' && !observed.retained) {
+      if (exact && !admitted) await writeOnce(journal, start);
       result = { status: 'unavailable', closure: 'not-run', reason: observed.reason };
     } else try {
       const { report, phase: phaseEvidence } = await verifyPhaseClosure(evidenceRoot);

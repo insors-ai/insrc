@@ -74,11 +74,11 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
 async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false,
   sharedScratch = false, nested = false, mismatchedEnvironment = false, nextCandidate = false, nativeEvidence = true,
   incompleteConsumption = false, incompleteProbe = false, unboundLog = false, unclosedTransport = false, legacy = false,
-  laterCandidateArtifact = false }:
+  laterCandidateArtifact = '' }:
   { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean | 'symlink' | 'chained';
     nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean; nativeEvidence?: boolean;
     incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean; unclosedTransport?: boolean; legacy?: boolean;
-    laterCandidateArtifact?: boolean } = {}) {
+    laterCandidateArtifact?: 'artifact' | 'metadata' } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
   const phaseRoot = nested ? join(root, 'nested') : root;
@@ -128,7 +128,9 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   if (nextCandidate) {
     await mkdir(nextEvidence);
     const nextHome = join(root, 'next-workspace', 'home');
-    const laterArtifacts = { ...artifacts, launcher: { ...artifacts.launcher, path: 'workspace/generated' } };
+    const laterArtifacts = laterCandidateArtifact === 'artifact'
+      ? { ...artifacts, launcher: { ...artifacts.launcher, path: 'workspace/generated' } } : artifacts;
+    if (laterCandidateArtifact === 'metadata') await symlink(join(workspace, 'generated'), join(root, 'candidate-stage.json'));
     config.phases[1] = { ...phase, id: 'next-native', spec: { ...spec, evidenceRoot: nextEvidence,
       ...(laterCandidateArtifact && { candidateRoot: root, inventory: { ...inventory, artifacts: laterArtifacts } }),
       installation: { home: nextHome, endpoint: join(nextHome, 'daemon.sock') } } };
@@ -375,21 +377,24 @@ test('after blocked retirement the next phase supervisor can start and record it
   assert.equal(outcome.phaseId, 'next-native');
   assert.equal(outcome.code, 1);
   assert.equal(outcome.closure, 'uncertain');
-  assert.equal(outcome.status, 'failed');
+  assert.equal(outcome.status, 'missing');
   const childOutcome = join(fx.root, fx.config.cycle, fx.config.target, 'next-native.outcome.json');
-  assert.match(JSON.parse(await readFile(childOutcome, 'utf8')).reason, /frozen candidate checkout/);
+  await assert.rejects(stat(childOutcome), { code: 'ENOENT' });
+  assert.match(await readFile(join(fx.nextEvidence, 'supervisor.log'), 'utf8'), /frozen candidate checkout/);
 });
 
-test('the direct native CLI uses the retained cycle admission and records its result', native, async t => {
+test('the direct native CLI remains eligible for retry after a preflight rejection', native, async t => {
   const fx = await completedWorkspace(t, { nextCandidate: true });
   const spec = fx.config.phases.at(-1)!.spec;
   const plan = join(fx.root, 'direct.json');
   await writeFile(plan, JSON.stringify(spec));
   const cli = fileURLToPath(new URL('../run-installer-qualification.mjs', import.meta.url));
-  await assert.rejects(promisify(execFile)(process.execPath, [cli, plan], { timeout: 10_000 }), /frozen candidate checkout/);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await assert.rejects(promisify(execFile)(process.execPath, [cli, plan], { timeout: 25_000 }), /frozen candidate checkout/);
+  }
   const key = createHash('sha256').update(fx.nextEvidence).digest('hex');
   const outcome = join(fx.root, 'direct-' + key, fx.config.target, 'native.outcome.json');
-  assert.equal(JSON.parse(await readFile(outcome, 'utf8')).closure, 'uncertain');
+  await assert.rejects(stat(outcome), { code: 'ENOENT' });
 });
 
 test('replay and later phase admission reject outcome status that conflicts with the exact receipt', native, async t => {
@@ -477,9 +482,11 @@ test('a passed native control receipt needs its raw probe, matching child exit a
 });
 
 test('retirement preserves an exact candidate artifact in the workspace even when its candidate root is outside', native, async t => {
-  const fx = await completedWorkspace(t, { nextCandidate: true, laterCandidateArtifact: true });
-  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /overlaps retained state: .*workspace\/generated/);
-  assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+  for (const laterCandidateArtifact of ['artifact', 'metadata'] as const) {
+    const fx = await completedWorkspace(t, { nextCandidate: true, laterCandidateArtifact });
+    await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /overlaps retained state: .*(workspace\/generated|candidate-stage\.json)/);
+    assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
+  }
 });
 
 test('manual upgrade cleanup requires actual exit receipts for both observed daemon instances', native, async t => {

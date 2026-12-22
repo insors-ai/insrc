@@ -74,11 +74,12 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
 async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false,
   sharedScratch = false, nested = false, mismatchedEnvironment = false, nextCandidate = false, nativeEvidence = true,
   incompleteConsumption = false, incompleteProbe = false, unboundLog = false, unclosedTransport = false, legacy = false,
-  laterCandidateArtifact = '', launchFailure }:
+  laterCandidateArtifact = '', launchFailure, uncertainOllama = false }:
   { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean | 'symlink' | 'chained';
     nested?: boolean; mismatchedEnvironment?: boolean; nextCandidate?: boolean; nativeEvidence?: boolean;
     incompleteConsumption?: boolean; incompleteProbe?: boolean; unboundLog?: boolean; unclosedTransport?: boolean; legacy?: boolean;
-    laterCandidateArtifact?: 'artifact' | 'metadata'; launchFailure?: 'failed' | 'unavailable' | 'inconsistent' } = {}) {
+    laterCandidateArtifact?: 'artifact' | 'metadata'; launchFailure?: 'failed' | 'unavailable' | 'inconsistent';
+    uncertainOllama?: boolean } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const status = launchFailure === 'inconsistent' ? 'failed' : launchFailure ?? 'passed';
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
@@ -182,6 +183,11 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     await link(join(workspace, 'generated'), join(workspace, 'generated-link'));
     await writeFile(join(workspace, 'already-deleted'), 'disposable');
     await symlink(candidateRoot, join(workspace, 'candidate-link'));
+    if (uncertainOllama) {
+      const attempt = join(home, 'deps', 'ollama', '.attempts', 'install');
+      await mkdir(attempt, { recursive: true, mode: 0o700 });
+      await writeFile(join(attempt, 'a'.repeat(32) + '.service.json'), '{}', { mode: 0o600 });
+    }
     if (sharedScratch === true) await writeFile(join(laterScratch, 'shared-test-input'), 'used by a later phase');
     evidence.push(await snapshotQualificationWorkspace(disposableWorkspace, evidenceRoot));
     if (nativeEvidence && !launchFailure) {
@@ -406,10 +412,33 @@ test('replay and later phase admission reject outcome status that conflicts with
   const fx = await completedWorkspace(t);
   for (const forged of [{ status: 'failed' }, { closure: 'not-run', status: 'unavailable', phaseEvidence: undefined }]) {
     await writeFile(fx.outcomePath, JSON.stringify({ ...fx.outcome, ...forged }));
-    await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /conflicts with verified phase evidence/);
-    await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /conflicts with verified phase evidence/);
+    await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /conflicts with verified phase evidence|no verified not-run disposition/);
+    await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /conflicts with verified phase evidence|no verified not-run disposition/);
     assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
   }
+});
+
+test('an exact unavailable outcome needs independent proof that the phase never started', native, async t => {
+  const fx = await completedWorkspace(t);
+  await rm(join(fx.evidenceRoot, 'phase.json'));
+  await chmod(join(fx.workspace, 'runtime'), 0o700);
+  await rm(fx.workspace, { recursive: true });
+  const cycle = join(fx.root, fx.config.cycle, fx.config.target);
+  const unavailable = { ...fx.outcome, status: 'unavailable', closure: 'not-run', phaseEvidence: undefined, reason: 'No graphical host' };
+  await writeFile(fx.outcomePath, JSON.stringify(unavailable));
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /no verified not-run disposition/);
+  const admission = JSON.parse(await readFile(join(cycle, 'native.start.json'), 'utf8'));
+  await writeFile(join(cycle, 'native.not-run.json'), JSON.stringify({
+    schemaVersion: 1, kind: 'exact-native-not-run', admission, reason: unavailable.reason, finishedAt: unavailable.finishedAt,
+  }));
+  assert.equal((await runRetainedQualificationPhase(fx.config, 'windows')).status, 'deferred');
+});
+
+test('retirement preserves phase files when detached Ollama closure cannot be proved', native, async t => {
+  const fx = await completedWorkspace(t, { uncertainOllama: true });
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /no verified Ollama closure/);
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /no verified Ollama closure/);
+  assert.equal(await readFile(join(fx.workspace, 'generated'), 'utf8'), 'disposable');
 });
 
 test('native retirement preserves a workspace with unconfirmed owners, changed evidence or a replaced directory', native, async t => {

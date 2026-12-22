@@ -219,6 +219,68 @@ async function prepareRetirement(root, cycle, phases, row, record, report, phase
   return { workspace, marker, retired, inventory, receipt };
 }
 
+async function verifyOllamaRetirement(row, cycle, workspace, receipt, phaseSha256) {
+  const name = row.id + '.ollama-closed-' + phaseSha256 + '.json';
+  const path = join(cycle, name);
+  const prior = await readOptional(path);
+  if (prior) {
+    if (prior.schemaVersion !== 1 || prior.kind !== 'qualification-ollama-closure' || prior.phaseSha256 !== phaseSha256
+      || !isDeepStrictEqual(prior.workspace, workspace) || !Array.isArray(prior.attempts)) {
+      throw new Error('Retained qualification Ollama closure changed: ' + row.id);
+    }
+    return;
+  }
+  const home = row.spec.installation.home;
+  const root = join(home, 'deps', 'ollama');
+  const info = await lstat(root).catch(error => { if (error.code !== 'ENOENT') throw error; });
+  if (!info) return; // No phase-local dependency installation was created.
+  if (!info.isDirectory() || await realpath(root) !== root) throw new Error('Aliased qualification Ollama state');
+  const { resolveInstallationLocation } = await import('../out/installer/location.js');
+  const { closedOllamaAttempts } = await import('../out/installer/ollama-prepare.js');
+  const { dependencyLockIdentity, dependencyPath, readDependencyRecord } = await import('../out/installer/ollama-records.js');
+  const { parseServiceFact, parseServiceFrame, serviceJson, servicePaths, SERVICE_FRAME_LIMIT } =
+    await import('../out/installer/ollama-service-records.js');
+  const { controlBinding } = await import('../out/installer/native.js');
+  const location = resolveInstallationLocation('qualification-' + receipt.runId.slice(0, 8), { home });
+  const attempts = await closedOllamaAttempts(location);
+  const facts = [];
+  for (const attempt of attempts) {
+    const record = dependencyPath(location, attempt.identity.recordRelativePath);
+    const service = servicePaths(record);
+    const admitted = await lstat(service.admission).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    if (!admitted) {
+      for (const fact of Object.values(service)) {
+        const entry = await lstat(fact).catch(error => { if (error.code !== 'ENOENT') throw error; });
+        if (entry) throw new Error('Qualification Ollama service evidence lacks its admission');
+      }
+      continue;
+    }
+    const frame = parseServiceFrame(serviceJson(await readDependencyRecord(location, service.frame, SERVICE_FRAME_LIMIT)));
+    const admission = serviceJson(await readDependencyRecord(location, service.admission));
+    if (!isDeepStrictEqual(frame.location, location) || !isDeepStrictEqual(frame.attempt, attempt)
+      || !isDeepStrictEqual(frame.admission, admission)) throw new Error('Qualification Ollama service admission changed');
+    const exit = parseServiceFact(admission, serviceJson(await readDependencyRecord(location, service.exit)));
+    if (!['closed', 'not-started'].includes(exit.state)
+      || (exit.state === 'closed' && (!Object.hasOwn(exit, 'code') || !Object.hasOwn(exit, 'signal')))) {
+      throw new Error('Qualification Ollama service has no positive exit evidence');
+    }
+    const lock = await lstat(service.lock).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    if (lock) {
+      const identity = dependencyLockIdentity(service.lock);
+      const binding = controlBinding();
+      const held = binding.acquire(service.lock);
+      try {
+        if (!isDeepStrictEqual(dependencyLockIdentity(service.lock), identity)) throw new Error('Qualification Ollama service lock changed');
+      } finally { binding.close(held); }
+    } else if (exit.state === 'closed') throw new Error('Qualification Ollama service has no closed worker lock evidence');
+    facts.push({ attempt: attempt.identity, admission, exit });
+  }
+  const proof = { schemaVersion: 1, kind: 'qualification-ollama-closure', phaseSha256, workspace, attempts: facts };
+  try { await writeOnce(path, proof); }
+  catch (error) { if (error.code !== 'EEXIST' || !isDeepStrictEqual(await readOptional(path), proof)) throw error; }
+  await syncPath(cycle, true);
+}
+
 async function verifyAndRetirePhase(root, cycle, phases, row, record) {
   const { phase, report } = await verifyPhaseClosure(row.spec.evidenceRoot);
   if (report.disposableWorkspace !== undefined) {
@@ -236,6 +298,8 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
     throw new Error('Retained qualification outcome conflicts with verified phase evidence: ' + row.id);
   }
   if (!retired) {
+    try { await verifyOllamaRetirement(row, cycle, workspace, receipt, phase.sha256); }
+    catch (cause) { throw new Error('Qualification workspace has no verified Ollama closure: ' + row.id, { cause }); }
     await syncPath(cycle, true);
     await syncPath(dirname(cycle), true);
     await syncPath(root, true);
@@ -248,14 +312,27 @@ async function readOrRecoverOutcome(root, cycle, config, configSha256, row) {
   const path = join(cycle, row.id + '.outcome.json');
   const prior = await readOptional(path);
   if (row.kind !== 'candidate' || !row.spec.inventory) return prior;
-  if (prior) {
-    if (prior.closure === 'not-run' && (prior.phaseEvidence || prior.status !== 'unavailable'
-      || await readOptional(join(row.spec.evidenceRoot, 'phase.json')))) {
+  if (prior && prior.closure !== 'not-run') return prior;
+  const start = await readOptional(join(cycle, row.id + '.start.json'));
+  const notRun = await readOptional(join(cycle, row.id + '.not-run.json'));
+  if (prior || notRun) {
+    const workspace = await lstat(dirname(row.spec.installation.home)).catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+    });
+    if (!start || start.id !== row.id || start.target !== config.target || start.mode !== row.mode
+      || start.surface !== row.surface || start.kind !== row.kind || start.configSha256 !== configSha256
+      || notRun?.schemaVersion !== 1 || notRun.kind !== 'exact-native-not-run' || !isDeepStrictEqual(start, notRun.admission)
+      || typeof notRun.reason !== 'string' || !notRun.reason || workspace
+      || await readOptional(join(row.spec.evidenceRoot, 'phase.json'))) {
+      throw new Error('Exact qualification phase has no verified not-run disposition: ' + row.id);
+    }
+    if (prior && (prior.phaseEvidence || prior.status !== 'unavailable' || prior.reason !== notRun.reason
+      || Object.entries(start).some(([key, value]) => prior[key] !== value))) {
       throw new Error('Retained qualification outcome conflicts with verified phase evidence: ' + row.id);
     }
-    return prior;
+    return prior ?? publishOutcome(path, { ...start, status: 'unavailable', closure: 'not-run',
+      reason: notRun.reason, finishedAt: notRun.finishedAt });
   }
-  const start = await readOptional(join(cycle, row.id + '.start.json'));
   if (!start) return;
   const { phase, report } = await verifyPhaseClosure(row.spec.evidenceRoot);
   if (start.schemaVersion !== 1 || start.id !== row.id || start.target !== config.target || start.mode !== row.mode
@@ -338,7 +415,16 @@ export async function runRetainedQualificationPhase(config, phaseId, supervisor)
       failed = error.message;
     }
     if (observed?.status === 'unavailable' && !observed.retained) {
-      if (exact && !admitted) await writeOnce(journal, start);
+      if (exact) {
+        if (admitted) throw new Error('An admitted qualification phase cannot be marked not-run');
+        await writeOnce(journal, start);
+        await writeOnce(join(cycle, phaseId + '.not-run.json'), {
+          schemaVersion: 1, kind: 'exact-native-not-run', admission: start, reason: observed.reason, finishedAt: new Date().toISOString(),
+        });
+        await syncPath(cycle, true);
+        await syncPath(dirname(cycle), true);
+        await syncPath(root, true);
+      }
       result = { status: 'unavailable', closure: 'not-run', reason: observed.reason };
     } else try {
       const { report, phase: phaseEvidence } = await verifyPhaseClosure(evidenceRoot);

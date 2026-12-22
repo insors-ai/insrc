@@ -383,6 +383,7 @@ export async function verifyExactCandidateRetirement(root, receiptReference, exp
     throw new Error('Exact retirement receipt does not match the admitted phase and positive closure');
   }
   await verifyOwnerClosure(root, receipt, { allowFailedWork: true, coordinator: { workspace, snapshots, evidence: phase.evidence } });
+  return receipt;
 }
 
 /** Verify a successful exact receipt against the independent admission from an owned coordinator. */

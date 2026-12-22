@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
-import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { lstat, mkdir, readFile, readlink, realpath, writeFile } from 'node:fs/promises';
+import { basename, dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
@@ -42,6 +42,31 @@ function contains(root, path) {
   return suffix !== '..' && !suffix.startsWith('../') && !isAbsolute(suffix);
 }
 
+async function retainedPathUsesWorkspace(workspace, path) {
+  const canonical = await canonicalQualificationPath(path);
+  if (contains(workspace, path) || contains(workspace, canonical)) return true;
+  if (path === canonical) return false;
+
+  // A retained alias can pass through the workspace on its way to a target
+  // outside it. Inspect each link encountered instead of just its final path.
+  let parent = parse(path).root, links = 0;
+  const parts = path.slice(parent.length).split(sep);
+  while (parts.length) {
+    const next = join(parent, parts.shift());
+    if (contains(workspace, next)) return true;
+    const info = await lstat(next).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    if (!info?.isSymbolicLink()) {
+      parent = next;
+    } else {
+      if (++links > 40) throw new Error('Too many aliases in retained qualification path: ' + path);
+      const target = await readlink(next);
+      if (isAbsolute(target)) parent = parse(target).root;
+      parts.unshift(...target.split(sep));
+    }
+  }
+  return false;
+}
+
 async function verifyRetirementOwner(spec, report, phase, retiring) {
   const checkout = await realpath(spec.checkout);
   const harness = join(checkout, '.insrc/tmp/test-harness');
@@ -49,17 +74,29 @@ async function verifyRetirementOwner(spec, report, phase, retiring) {
   const workspace = join(harness, 'runs', report.runId);
   if ((retiring && active) || !actorsClosed({ workspace })) throw new Error('Qualification checkout still has an active owner');
   if (await realpath(workspace) !== workspace) throw new Error('Aliased qualification coordinator journal');
-  const released = await readOptional(join(workspace, 'exact-phase-released.json'));
-  const bound = await readOptional(join(workspace, 'exact-phase-bound.json'));
   const evidenceRoot = await realpath(spec.evidenceRoot);
+  const { readPromotionRecord } = await import('./installer-promotion-evidence.mjs');
+  const [{ value: released }, { value: bound, reference: boundReference }, { value: prepared },
+    { value: coordinatorAdmission }, { value: retainedAdmission }, { value: diagnostics }] = await Promise.all([
+    readPromotionRecord(workspace, 'exact-phase-released.json'),
+    readPromotionRecord(workspace, 'exact-phase-bound.json'),
+    readPromotionRecord(workspace, 'exact-phase-coordinator.json'),
+    readPromotionRecord(workspace, 'exact-phase-start.json'),
+    readPromotionRecord(evidenceRoot, 'exact-phase-start.json'),
+    readPromotionRecord(evidenceRoot, 'exact-owner-evidence.json'),
+  ]);
   if (!report.cleanup.actorClosed || !report.cleanup.daemonClosed || !report.cleanup.transportClosed
-    || released?.kind !== 'installer-exact-released-coordinator' || released.runId !== report.runId
-    || released.actorsRemaining !== 0 || bound?.kind !== 'installer-exact-owned-phase' || bound.evidenceRoot !== evidenceRoot
-    || !isDeepStrictEqual(bound.report, phase)
-    || !isDeepStrictEqual(released.bound, await describeQualificationEvidence(workspace, 'exact-phase-bound.json', { singleLink: true }))) {
+    || released?.kind !== 'installer-exact-released-coordinator' || released.schemaVersion !== 1 || released.runId !== report.runId
+    || released.actorsRemaining !== 0 || bound?.kind !== 'installer-exact-owned-phase' || bound.schemaVersion !== 1 || bound.evidenceRoot !== evidenceRoot
+    || !isDeepStrictEqual(bound.report, phase) || !isDeepStrictEqual(released.bound, boundReference)) {
     throw new Error('Exact phase has unresolved workspace owners');
   }
-  const diagnostics = await readOptional(join(evidenceRoot, 'exact-owner-evidence.json'));
+  if (!isDeepStrictEqual(bound.admission, coordinatorAdmission) || !isDeepStrictEqual(coordinatorAdmission, retainedAdmission)
+    || prepared.version !== 1 || prepared.phase !== 'preparing' || prepared.mode !== 'test' || prepared.runId !== report.runId
+    || prepared.canonicalRoot !== checkout || prepared.workspace !== workspace
+    || !isDeepStrictEqual(bound.coordinator, { ...prepared, phase: 'draining' })) {
+    throw new Error('Exact retirement coordinator admission or preparation record changed');
+  }
   if (diagnostics?.kind !== 'installer-exact-candidate-owner-evidence' || diagnostics.owner?.coordinatorRunId !== report.runId
     || !Array.isArray(diagnostics.captureErrors) || diagnostics.captureErrors.length
     || !isDeepStrictEqual(diagnostics.cleanup, report.cleanup)
@@ -69,7 +106,11 @@ async function verifyRetirementOwner(spec, report, phase, retiring) {
   const receipt = report.evidence.find(item => item.path === 'exact-receipt.json');
   if (!receipt || !isDeepStrictEqual(bound.receipt, receipt)) throw new Error('Exact retirement receipt is missing or unbound');
   const { verifyExactCandidateRetirement } = await import('./installer-qualification-candidate.mjs');
-  await verifyExactCandidateRetirement(evidenceRoot, receipt, bound.admission, spec.inventory.candidateSha256, report, workspace, diagnostics.snapshots);
+  const verified = await verifyExactCandidateRetirement(evidenceRoot, receipt, coordinatorAdmission, spec.inventory.candidateSha256,
+    report, workspace, diagnostics.snapshots);
+  if (prepared.runtimeVersion !== 'v' + verified.runtime.nodeVersion || !(Date.parse(verified.finishedAt) <= Date.parse(released.releasedAt))) {
+    throw new Error('Exact retirement coordinator runtime or release timing changed');
+  }
 }
 
 function retainedPlanPaths(spec, ownPhase) {
@@ -102,7 +143,7 @@ async function verifyAndRetirePhase(root, cycle, phases, row, record) {
     || basename(home) !== 'home') throw new Error('Disposable qualification workspace is outside its phase');
   const retained = new Set([cycle, ...phases.flatMap(other => retainedPlanPaths(other.spec, other === row))]);
   for (const other of retained) {
-    if (contains(path, await canonicalQualificationPath(other))) {
+    if (await retainedPathUsesWorkspace(path, other)) {
       throw new Error('Disposable qualification workspace overlaps retained state: ' + other);
     }
   }

@@ -62,7 +62,7 @@ test('phase closure requires exact sentinels, owned disposal and intact evidence
 });
 
 async function completedWorkspace(t: TestContext, { kind = 'candidate', captureErrors = [], candidateAlias = false, sharedScratch = false }:
-  { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean } = {}) {
+  { kind?: 'candidate' | 'fixture'; captureErrors?: string[]; candidateAlias?: boolean; sharedScratch?: boolean | 'symlink' | 'chained' } = {}) {
   const { root, cycle, target, phases } = await fixture(t);
   const evidenceRoot = join(root, 'evidence'), checkout = join(root, 'checkout');
   const workspace = join(root, 'workspace'), candidateRoot = join(root, 'sealed');
@@ -89,9 +89,12 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   const coordinator = join(checkout, '.insrc/tmp/test-harness/runs', runId);
   const laterScratch = join(workspace, 'later-scratch');
   if (sharedScratch) {
-    await mkdir(laterScratch);
+    if (sharedScratch === 'symlink' || sharedScratch === 'chained') await symlink(scratchRoot, laterScratch);
+    else await mkdir(laterScratch);
+    const selectedScratch = sharedScratch === 'chained' ? join(root, 'scratch-link') : laterScratch;
+    if (sharedScratch === 'chained') await symlink(laterScratch, selectedScratch);
     config.phases.push({ id: 'later', mode: 'bundle', surface: 'manual', kind: 'fixture',
-      spec: { ...spec, scratchRoot: laterScratch, installation: { home: join(root, 'later-home'), endpoint: join(root, 'later-home/daemon.sock') } } });
+      spec: { ...spec, scratchRoot: selectedScratch, installation: { home: join(root, 'later-home'), endpoint: join(root, 'later-home/daemon.sock') } } });
   }
   const result = join(evidenceRoot, 'terminal.log');
   await writeFile(result, 'retained result');
@@ -160,15 +163,22 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
     phaseEvidence: await describeQualificationEvidence(evidenceRoot, 'phase.json') };
   await writeFile(outcomePath, JSON.stringify(outcome));
   const released = join(coordinator, 'exact-phase-released.json');
+  const prepared = { version: 1, phase: 'preparing', runId, canonicalRoot: checkout, workspace: coordinator,
+    mode: 'test', runtimeVersion: 'v22.22.1' };
   if (kind === 'candidate') {
+    await writeFile(join(coordinator, 'exact-phase-coordinator.json'), JSON.stringify(prepared));
+    await writeFile(join(coordinator, 'exact-phase-start.json'), JSON.stringify(admission));
+    await writeFile(join(evidenceRoot, 'exact-phase-start.json'), JSON.stringify(admission));
     await writeFile(join(coordinator, 'exact-phase-bound.json'), JSON.stringify({
-      kind: 'installer-exact-owned-phase', evidenceRoot, report: outcome.phaseEvidence, receipt, admission,
+      schemaVersion: 1, kind: 'installer-exact-owned-phase', evidenceRoot, report: outcome.phaseEvidence, receipt, admission,
+      coordinator: { ...prepared, phase: 'draining' },
     }));
-    await writeFile(released, JSON.stringify({ kind: 'installer-exact-released-coordinator', runId, actorsRemaining: 0,
+    await writeFile(released, JSON.stringify({ schemaVersion: 1, kind: 'installer-exact-released-coordinator', runId, actorsRemaining: 0,
+      releasedAt: '2026-12-22T05:03:00.000Z',
       bound: await describeQualificationEvidence(coordinator, 'exact-phase-bound.json', { singleLink: true }) }));
   }
   return { config, root, workspace, candidateRoot, result, outcome, outcomePath, runId, scratch, checkout,
-    released, closes, rawDisposals, laterScratch };
+    released, closes, rawDisposals, laterScratch, coordinator, evidenceRoot };
 }
 
 const native = { skip: process.platform === 'win32' };
@@ -232,7 +242,7 @@ test('native retirement preserves a workspace with unconfirmed owners, changed e
   assert.ok((await stat(fx.workspace)).isDirectory());
   await writeFile(fx.outcomePath, JSON.stringify(fx.outcome));
   await rename(fx.released, fx.released + '.saved');
-  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /unresolved workspace owners/);
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /exact-phase-released.json/);
   assert.ok((await stat(fx.workspace)).isDirectory());
   await rename(fx.released + '.saved', fx.released);
   await writeFile(fx.result, 'changed result');
@@ -295,6 +305,34 @@ test('retired outcomes still require intact owner evidence before a later phase 
   await assert.rejects(stat(fx.workspace), { code: 'ENOENT' });
   await writeFile(fx.rawDisposals, '{}\n');
   await assert.rejects(runRetainedQualificationPhase(fx.config, 'windows'), /original coordinator child-disposals/);
+});
+
+test('retirement preserves a scratch link used by a later fixture even when the target is outside the workspace', native, async t => {
+  for (const sharedScratch of ['symlink', 'chained'] as const) {
+    const fx = await completedWorkspace(t, { sharedScratch });
+    const input = join(fx.laterScratch, 'preserved');
+    await writeFile(input, 'later fixture input');
+    await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /overlaps retained state/);
+    assert.equal(await readFile(input, 'utf8'), 'later fixture input');
+  }
+});
+
+test('retirement requires the original coordinator preparation and both admission records', native, async t => {
+  const fx = await completedWorkspace(t);
+  const original = join(fx.coordinator, 'exact-phase-start.json');
+  await rename(original, original + '.saved');
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /exact-phase-start.json/);
+  await rename(original + '.saved', original);
+
+  const retained = join(fx.evidenceRoot, 'exact-phase-start.json');
+  const admission = await readFile(retained);
+  await writeFile(retained, '{}');
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /admission or preparation record changed/);
+  await writeFile(retained, admission);
+
+  await writeFile(join(fx.coordinator, 'exact-phase-coordinator.json'), '{}');
+  await assert.rejects(runRetainedQualificationPhase(fx.config, 'native'), /admission or preparation record changed/);
+  assert.ok((await stat(fx.workspace)).isDirectory());
 });
 
 test('the exact guest JetBrains build writes its driver and Gradle cache inside the disposable phase', async t => {

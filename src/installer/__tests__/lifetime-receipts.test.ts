@@ -5,8 +5,8 @@ import { dirname, join } from 'node:path';
 import { syncBuiltinESMExports } from 'node:module';
 import { test } from 'node:test';
 import { migrationReceiptPath } from '../lifecycle-evidence.js';
-import { publishMigrationExit, readMigrationExit } from '../lifetime-receipts.js';
-import type { LaunchAdmission } from '../peer-contracts.js';
+import { captureShutdownExitEvidence, publishMigrationExit, publishShutdownExit, readMigrationExit, verifyShutdownExitEvidence } from '../lifetime-receipts.js';
+import type { LaunchAdmission, ShutdownRequest } from '../peer-contracts.js';
 import { managerFixture } from './_manager-fixture.js';
 
 function admissionFor(f: Awaited<ReturnType<typeof managerFixture>>, operationId: string): LaunchAdmission {
@@ -79,5 +79,24 @@ test('file fsync failure prevents receipt publication', async t => {
     try { assert.throws(() => publishMigrationExit(f.location, admission, { exitCode: 0, signal: null }), { code: 'EIO' }); }
     finally { injected.mock.restore(); syncBuiltinESMExports(); }
     assert.throws(() => readMigrationExit(f.location, admission), { code: 'lifetime-receipt-uncertain' });
+  } finally { await f.cleanup(); }
+});
+
+test('retained shutdown evidence verifies the exact frame captured from the original descriptor', async () => {
+  const f = await managerFixture();
+  try {
+    const request: ShutdownRequest = { operationId: 'stop', mode: 'graceful', expectedInstanceId: 'daemon-instance',
+      completionNonce: 'c'.repeat(64), completionEndpoint: f.location.daemonEndpoint.address };
+    const completion = { operationId: request.operationId, instanceId: request.expectedInstanceId,
+      completionNonce: request.completionNonce, resourceOwnershipReleased: true } as const;
+    publishShutdownExit(f.location, request, completion);
+    const evidence = captureShutdownExitEvidence(f.location, request);
+    const path = join(f.home, 'install', 'shutdown-receipts', request.operationId, request.completionNonce + '.json');
+    assert.deepEqual(evidence.frame, JSON.parse(readFileSync(path, 'utf8')));
+    assert.equal(evidence.identity.inode, lstatSync(path, { bigint: true }).ino.toString());
+    rmSync(path);
+    assert.deepEqual(verifyShutdownExitEvidence(evidence, request), completion);
+    assert.throws(() => verifyShutdownExitEvidence({ ...evidence, identity: { ...evidence.identity, inode: '0' } }, request),
+      { code: 'lifetime-receipt-uncertain' });
   } finally { await f.cleanup(); }
 });

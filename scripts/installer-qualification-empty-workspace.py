@@ -13,16 +13,17 @@ STAGING = ".insrc-retirement"
 DIRECTORY_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 
 
-def stage_entry(fd, stage, name):
-    libc = ctypes.CDLL(None, use_errno=True)
-    if sys.platform == "darwin":
-        rename, no_replace = libc.renameatx_np, 0x00000004  # RENAME_EXCL
-    else:
-        rename, no_replace = libc.renameat2, 1  # RENAME_NOREPLACE
-    rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
-    rename.restype = ctypes.c_int
-    encoded = os.fsencode(name)
-    if rename(fd, encoded, stage, encoded, no_replace):
+LIBC = ctypes.CDLL(None, use_errno=True)
+if sys.platform == "darwin":
+    RENAME, NO_REPLACE = LIBC.renameatx_np, 0x00000004  # RENAME_EXCL
+else:
+    RENAME, NO_REPLACE = LIBC.renameat2, 1  # RENAME_NOREPLACE
+RENAME.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+RENAME.restype = ctypes.c_int
+
+
+def stage_entry(fd, stage, name, destination):
+    if RENAME(fd, os.fsencode(name), stage, os.fsencode(destination), NO_REPLACE):
         error = ctypes.get_errno()
         raise OSError(error, os.strerror(error), name)
 
@@ -59,74 +60,68 @@ def owned_entry(fd, name, device, owner):
     return entry
 
 
-def inspect(fd, device, owner, inventory, prefix="", remove=False, names=None, moved=False):
-    owner_alive()
-    current = os.fstat(fd)
-    if current.st_dev != device or current.st_uid != owner:
-        raise RuntimeError("Unexpected mounted or foreign qualification directory")
-    if remove and not current.st_mode & stat.S_IWUSR:
-        os.fchmod(fd, stat.S_IMODE(current.st_mode) | stat.S_IWUSR)
-    for name in os.listdir(fd) if names is None else names:
-        owner_alive()
-        path = prefix + name
-        try:
-            original = owned_entry(fd, name, device, owner)
-            directory = stat.S_ISDIR(original.st_mode)
-            metadata = [] if directory else leaf_metadata(original)
-            key = identity(original)
-            if inventory is None:
-                yield path, [key, metadata]
-            else:
-                recorded = inventory.get(path)
-                if not recorded or recorded[0] != key or (recorded[1] != metadata and (
-                    directory or recorded[1][:3] != metadata[:3]
-                    or metadata[4] > recorded[1][4] or (not moved and metadata[4] == recorded[1][4])
-                )):
-                    # Removing a recorded hard link can update a sibling entry's ctime and link count.
-                    raise RuntimeError("Unrecorded or changed entry in qualification workspace: " + path)
-            if directory:
-                child = os.open(name, DIRECTORY_FLAGS, dir_fd=fd)
-                try:
-                    if key != identity(os.fstat(child)):
-                        raise RuntimeError("Qualification subdirectory changed")
-                    yield from inspect(child, device, owner, inventory, path + "/", remove)
-                    if remove:
-                        if key != identity(owned_entry(fd, name, device, owner)):
-                            raise RuntimeError("Qualification subdirectory changed")
-                        os.rmdir(name, dir_fd=fd)
-                finally:
-                    os.close(child)
-            elif remove:
-                latest = owned_entry(fd, name, device, owner)
-                if key != identity(latest) or metadata != leaf_metadata(latest):
-                    raise RuntimeError("Qualification entry changed")
-                os.unlink(name, dir_fd=fd)
-        except FileNotFoundError:
-            if inventory is None:
-                raise
-            # A prior or simultaneous retirement may have removed the entry.
-    if remove and names is None and os.listdir(fd):
-        raise RuntimeError("Qualification workspace is not empty")
+def verify_entry(entry, recorded, path, moved=False):
+    key = identity(entry)
+    if not recorded or recorded[0] != key:
+        raise RuntimeError("Unrecorded or changed entry in qualification workspace: " + path)
+    if not stat.S_ISDIR(entry.st_mode):
+        metadata = leaf_metadata(entry)
+        original = recorded[1]
+        # Rename affects ctime, and removing a recorded hard link can affect its siblings.
+        if original != metadata and (original[:3] != metadata[:3] or metadata[4] > original[4]
+                                     or (not moved and metadata[4] == original[4])):
+            raise RuntimeError("Unrecorded or changed entry in qualification workspace: " + path)
 
 
 def workspace_names(fd):
     return [name for name in os.listdir(fd) if name != STAGING]
 
 
-def enable_directory_move(fd, name, inventory):
-    recorded, _ = inventory[name]
-    if recorded[3] != stat.S_IFDIR:
-        return
-    directory = os.open(name, DIRECTORY_FLAGS, dir_fd=fd)
-    try:
-        entry = os.fstat(directory)
-        if identity(entry) != recorded:
-            raise RuntimeError("Qualification subdirectory changed")
-        # Some filesystems require write access to update a directory's parent.
-        if not entry.st_mode & stat.S_IWUSR:
-            os.fchmod(directory, stat.S_IMODE(entry.st_mode) | stat.S_IWUSR)
-    finally:
-        os.close(directory)
+def staging_name(path):
+    return hashlib.sha256(os.fsencode(path)).hexdigest()
+
+
+def remove_staged(stage, name, device, owner, path, record):
+    owner_alive()
+    entry = owned_entry(stage, name, device, owner)
+    verify_entry(entry, record, path, moved=True)
+    if stat.S_ISDIR(entry.st_mode):
+        os.rmdir(name, dir_fd=stage)
+    else:
+        os.unlink(name, dir_fd=stage)
+
+
+def inspect(fd, device, owner, inventory=None, prefix="", names=None, stage=None):
+    owner_alive()
+    current = os.fstat(fd)
+    if current.st_dev != device or current.st_uid != owner:
+        raise RuntimeError("Unexpected mounted or foreign qualification directory")
+    if stage is not None and not current.st_mode & stat.S_IWUSR:
+        os.fchmod(fd, stat.S_IMODE(current.st_mode) | stat.S_IWUSR)
+    for name in os.listdir(fd) if names is None else names:
+        owner_alive()
+        path = prefix + name
+        entry = owned_entry(fd, name, device, owner)
+        directory = stat.S_ISDIR(entry.st_mode)
+        record = [identity(entry), [] if directory else leaf_metadata(entry)]
+        if inventory is None:
+            yield path, record
+        else:
+            record = inventory.get(path)
+            verify_entry(entry, record, path)
+        if directory:
+            child = os.open(name, DIRECTORY_FLAGS, dir_fd=fd)
+            try:
+                verify_entry(os.fstat(child), record, path)
+                yield from inspect(child, device, owner, inventory, path + "/", stage=stage)
+            finally:
+                os.close(child)
+        if stage is not None:
+            # Move each entry, including nested leaves, off its original path
+            # before verifying its identity and removing it in private staging.
+            destination = staging_name(path)
+            stage_entry(fd, stage, name, destination)
+            remove_staged(stage, destination, device, owner, path, record)
 
 
 def staging_snapshot(fd, device, owner):
@@ -146,28 +141,23 @@ def empty(fd, device, owner, snapshot, check_only=False):
                 raise RuntimeError("Retired qualification workspace is not empty")
             return
         inventory = snapshot["entries"]
-        for _ in inspect(stage, device, owner, inventory, moved=True):
-            pass
-        for _ in inspect(stage, device, owner, inventory, remove=True, moved=True):
-            pass
-        # A staged hard link can change ctime for its public siblings. Once it
-        # is removed, the smaller link count identifies that expected change.
+        pending = os.listdir(stage)
+        if pending:
+            recorded = {staging_name(path): path for path in inventory}
+            for name in pending:
+                path = recorded.get(name)
+                if path is None:
+                    raise RuntimeError("Unrecorded qualification staging entry: " + name)
+                verify_entry(owned_entry(stage, name, device, owner), inventory[path], path, moved=True)
+            for name in pending:
+                path = recorded[name]
+                remove_staged(stage, name, device, owner, path, inventory[path])
+        # Finish staged hard links before verifying their public siblings.
         names = workspace_names(fd)
         for _ in inspect(fd, device, owner, inventory, names=names):
             pass
-        for name in names:
-            owner_alive()
-            # Move the entry off its public path before checking its identity again.
-            # An unexpected replacement remains intact in staging for diagnosis.
-            try:
-                enable_directory_move(fd, name, inventory)
-                stage_entry(fd, stage, name)
-            except FileNotFoundError:
-                continue
-            for _ in inspect(stage, device, owner, inventory, names=[name], moved=True):
-                pass
-            for _ in inspect(stage, device, owner, inventory, names=[name], remove=True, moved=True):
-                pass
+        for _ in inspect(fd, device, owner, inventory, names=names, stage=stage):
+            pass
         if workspace_names(fd) or os.listdir(stage):
             raise RuntimeError("Qualification workspace is not empty")
     finally:

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { constants } from 'node:fs';
 import { chmod, link, mkdtemp, mkdir, open, readFile, readdir, realpath, rename, rm, rmdir, stat, symlink, writeFile } from 'node:fs/promises';
@@ -280,7 +280,8 @@ test('completed native phases retire read-only generated files before the next p
 test('retained native outcomes resume interrupted retirement without running the phase again', native, async t => {
   const fx = await completedWorkspace(t);
   await rm(join(fx.workspace, 'already-deleted'));
-  await rename(join(fx.workspace, 'generated'), join(fx.workspace, retirementStaging, 'generated'));
+  const staged = createHash('sha256').update('generated').digest('hex');
+  await rename(join(fx.workspace, 'generated'), join(fx.workspace, retirementStaging, staged));
   assert.deepEqual(await runRetainedQualificationPhase(fx.config, 'native'), fx.outcome);
   await assertWorkspaceRetired(fx.workspace);
   const marker = join(fx.root, fx.config.cycle, fx.config.target, 'native.retired-' + fx.outcome.phaseEvidence.sha256);
@@ -471,10 +472,13 @@ test('manual upgrade cleanup requires actual exit receipts for both observed dae
       daemon: { releaseId, instanceId: releaseId + '-instance', endpoint }, last: { operationId, phase: 'ready' },
     });
   }
-  const shutdown = (operationId: string, instanceId: string, resourceOwnershipReleased = true) => ({
-    schemaVersion: 1, seal: '2'.repeat(64),
-    receipt: { operationId, instanceId, resourceOwnershipReleased, completionNonce: '3'.repeat(64) },
-  });
+  const shutdown = (operationId: string, instanceId: string, resourceOwnershipReleased = true) => {
+    const identity = { device: '1', inode: '2', completionNonce: '3'.repeat(64) };
+    const receipt = { operationId, instanceId, completionNonce: identity.completionNonce, resourceOwnershipReleased };
+    const seal = createHmac('sha256', Buffer.from(identity.completionNonce, 'hex'))
+      .update(JSON.stringify([identity.device, identity.inode, receipt])).digest('hex');
+    return { frame: { schemaVersion: 1, receipt, seal }, identity };
+  };
   await retain('selected-upgrade.exit.json', shutdown('selected-upgrade', 'before-instance'));
   await retain('final-stop.exit.json', shutdown('final-stop', 'after-instance'));
   await verifyRawNativeEvidence(root, receipt, { verifyShutdown: true });
@@ -482,6 +486,10 @@ test('manual upgrade cleanup requires actual exit receipts for both observed dae
   await assert.rejects(verifyRawNativeEvidence(root, receipt, { verifyShutdown: true }), /does not confirm exact daemon closure: final-stop/);
   await retain('final-stop.exit.json', shutdown('final-stop', 'after-instance'));
   await retain('selected-upgrade.exit.json', shutdown('selected-upgrade', 'after-instance'));
+  await assert.rejects(verifyRawNativeEvidence(root, receipt, { verifyShutdown: true }), /does not confirm exact daemon closure: selected-upgrade/);
+  const changed = shutdown('selected-upgrade', 'before-instance');
+  changed.identity.inode = '4';
+  await retain('selected-upgrade.exit.json', changed);
   await assert.rejects(verifyRawNativeEvidence(root, receipt, { verifyShutdown: true }), /does not confirm exact daemon closure: selected-upgrade/);
 });
 
@@ -607,11 +615,11 @@ with patch("os.stat", side_effect=stat_with_foreign_owner):
   } finally { await handle.close(); }
 });
 
-test('staging preserves replacements at the source and refuses to overwrite the destination', native, async t => {
+test('nested staging preserves replacements at the source and refuses to overwrite the destination', native, async t => {
   const { root } = await fixture(t);
   const workspace = join(root, 'workspace');
-  await mkdir(workspace);
-  await writeFile(join(workspace, 'generated'), 'original');
+  await mkdir(join(workspace, 'nested'), { recursive: true });
+  await writeFile(join(workspace, 'nested', 'generated'), 'original');
   const inventory = await snapshotQualificationWorkspace(await captureQualificationWorkspace(workspace), root);
   const helper = fileURLToPath(new URL('../installer-qualification-empty-workspace.py', import.meta.url));
   const script = `
@@ -627,16 +635,16 @@ with open(sys.argv[2]) as source:
     snapshot = json.load(source)
 stage_entry = module["stage_entry"]
 
-def replace_on_move(fd, stage, name):
+def replace_on_move(fd, stage, name, destination):
     os.rename(name, sys.argv[3], src_dir_fd=fd)
     with os.fdopen(os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=fd), "w") as replacement:
         replacement.write("preserve this replacement")
-    return stage_entry(fd, stage, name)
+    return stage_entry(fd, stage, name, destination)
 
-def populate_destination(fd, stage, name):
-    with os.fdopen(os.open(name, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=stage), "w") as replacement:
+def populate_destination(fd, stage, name, destination):
+    with os.fdopen(os.open(destination, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=stage), "w") as replacement:
         replacement.write("preserve the destination")
-    return stage_entry(fd, stage, name)
+    return stage_entry(fd, stage, name, destination)
 
 def empty_with(move):
     with patch.dict(module["empty"].__globals__, {"stage_entry": move}):
@@ -645,11 +653,12 @@ def empty_with(move):
 try:
     empty_with(populate_destination)
 except FileExistsError:
-    with open(os.path.join(sys.argv[4], module["STAGING"], "generated")) as destination:
+    staged = os.path.join(sys.argv[4], module["STAGING"], module["staging_name"]("nested/generated"))
+    with open(staged) as destination:
         assert destination.read() == "preserve the destination"
-    with open(os.path.join(sys.argv[4], "generated")) as public_file:
+    with open(os.path.join(sys.argv[4], "nested", "generated")) as public_file:
         assert public_file.read() == "original"
-    os.unlink(os.path.join(sys.argv[4], module["STAGING"], "generated"))
+    os.unlink(staged)
 else:
     raise AssertionError("Disposal overwrote an unexpected destination")
 
@@ -667,7 +676,8 @@ else:
       { stdio: ['pipe', 'ignore', 'inherit', handle.fd] });
     try { assert.deepEqual(await once(child, 'close'), [0, null]); }
     finally { child.stdin.destroy(); }
-    assert.equal(await readFile(join(workspace, retirementStaging, 'generated'), 'utf8'), 'preserve this replacement');
+    const staged = createHash('sha256').update('nested/generated').digest('hex');
+    assert.equal(await readFile(join(workspace, retirementStaging, staged), 'utf8'), 'preserve this replacement');
     assert.equal(await readFile(original, 'utf8'), 'original');
   } finally { await handle.close(); }
 });

@@ -6,7 +6,7 @@ import { parseInstaller, parseManagerRequest, parseReleaseManifest } from '../ou
 import { parseDevReleaseReceipt } from '../out/installer/dev.js';
 import { parseQualificationReleaseContent, parseReleaseDescriptor } from '../out/installer/release-descriptor.js';
 import { managerInspectionFlag } from '../out/installer/manager-observation.js';
-import { readShutdownExit } from '../out/installer/lifetime-receipts.js';
+import { captureShutdownExitEvidence } from '../out/installer/lifetime-receipts.js';
 import { ControllerStore, inspectController, readPrivateOperationData, resolveInstalledReleaseDirectory } from '../out/installer/controller-store.js';
 import { readDevCutover, readDevPlacement } from '../out/installer/dev-cutover.js';
 import { devWorkerPaths, readVerifiedDevSourceResult } from '../out/installer/dev-worker.js';
@@ -201,10 +201,10 @@ export async function retainExactExit(location, operationId, instanceId, evidenc
   const entries = await readdir(directory);
   if (entries.length !== 1 || !/^[a-f0-9]{64}\.json$/.test(entries[0])) throw new Error('Expected one durable shutdown receipt for the exact operation');
   const name = entries[0], completionNonce = name.slice(0, -5);
-  readShutdownExit(location, { operationId, mode: 'graceful', expectedInstanceId: instanceId, completionNonce,
-    completionEndpoint: location.daemonEndpoint.address }, { readOnly: true });
+  const verified = captureShutdownExitEvidence(location, { operationId, mode: 'graceful', expectedInstanceId: instanceId, completionNonce,
+    completionEndpoint: location.daemonEndpoint.address });
   const copy = operationId + '.exit.json';
-  await copyFile(join(directory, name), join(evidenceRoot, copy));
+  await writeFile(join(evidenceRoot, copy), JSON.stringify(verified) + '\n', { flag: 'wx', mode: 0o600 });
   return describeQualificationEvidence(evidenceRoot, copy, { singleLink: true });
 }
 

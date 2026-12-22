@@ -5,7 +5,7 @@ import { BUNDLE_LIMITS } from '../out/installer/release-descriptor.js';
 import { installationCoverage, qualificationScenario } from '../src/installer/qualification-scenarios.mjs';
 import { parseTapRun, resultOfTitle } from '../out/daemon/steps/build-step/tap-results.js';
 import { parseInstaller, parseManagerRequest } from '../out/installer/schemas.js';
-import { parseShutdownCompletion } from '../out/installer/lifecycle-evidence.js';
+import { verifyShutdownExitEvidence } from '../out/installer/lifetime-receipts.js';
 import { describeQualificationEvidence, verifyPhaseClosure } from './installer-qualification-evidence.mjs';
 import { verifyExactCandidatePhase } from './installer-qualification-candidate.mjs';
 
@@ -38,13 +38,10 @@ async function verifyRetainedDaemonExit(root, receipt, releaseId, operationId, i
   }
   const name = operationId + '.exit.json';
   const { value, reference } = await readPromotionRecord(root, name);
-  if (!receipt.evidence.some(item => isDeepStrictEqual(item, reference)) || value.schemaVersion !== 1
-    || !/^[a-f0-9]{64}$/.test(value.seal ?? '')) throw new Error('Invalid retained daemon exit receipt: ' + operationId);
-  // The live reader already checked the original sealed filesystem record.
-  // Verify the retained copy against the bound digest and observed instance.
+  if (!receipt.evidence.some(item => isDeepStrictEqual(item, reference))) throw new Error('Invalid retained daemon exit receipt: ' + operationId);
   const request = { operationId, mode: 'graceful', expectedInstanceId: observation.daemon.instanceId,
-    completionNonce: value.receipt?.completionNonce, completionEndpoint: observation.daemon.endpoint.address };
-  try { parseShutdownCompletion(value.receipt, request); }
+    completionEndpoint: observation.daemon.endpoint.address };
+  try { verifyShutdownExitEvidence(value, request); }
   catch (cause) { throw new Error('Retained exit receipt does not confirm exact daemon closure: ' + operationId, { cause }); }
 }
 

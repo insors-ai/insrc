@@ -5,7 +5,6 @@ import { delimiter, dirname, join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { build } from 'esbuild';
 import yauzl from 'yauzl';
 import { assertRelativeFile } from '../out/installer/location.js';
 import { describeQualificationEvidence } from './installer-qualification-evidence.mjs';
@@ -225,9 +224,10 @@ export async function createExactDesktopDriver({ run, commands, inventory, scena
     await writeFile(join(settings, 'settings.json'), JSON.stringify({ 'extensions.autoUpdate': false, 'extensions.autoCheckUpdates': false }),
       { flag: 'wx', mode: 0o600 });
     driver = join(sidecar, 'run.cjs');
-    const suite = new URL('../vscode-plugin/src/__tests__/fixtures/exact-installer-host-test.ts', import.meta.url);
-    await build({ entryPoints: [fileURLToPath(suite)], bundle: true,
-      platform: 'node', format: 'cjs', external: ['vscode'], outfile: driver });
+    const suite = fileURLToPath(new URL('../vscode-plugin/src/__tests__/fixtures/exact-installer-host-test.ts', import.meta.url));
+    const esbuild = fileURLToPath(import.meta.resolve('esbuild/bin/esbuild'));
+    await execute(run, commands, esbuild, [suite, '--bundle', '--platform=node', '--format=cjs', '--external:vscode',
+      '--outfile=' + driver], env, run.root, join(evidenceRoot, 'vscode-driver.log'), run.budgets.buildMs);
   } else {
     const jar = await buildJetBrainsQualificationDriver({ run, commands, native, sidecar, env, evidenceRoot, hostSmoke });
     const library = join(pluginRoot, 'insrc-installer-host-driver', 'lib');

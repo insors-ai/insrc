@@ -406,7 +406,7 @@ async function verifyOwnerClosure(root, receipt, { allowFailedWork = false, coor
 }
 
 /** Verify the retained receipt and the exact journals that authorize disposal. */
-export async function verifyExactCandidateRetirement(root, receiptReference, expected, sealedCandidate, phase, workspace, snapshots) {
+export async function verifyExactCandidateRetirement(root, receiptReference, expected, sealedCandidate, phase, workspace, snapshots, { legacy = false } = {}) {
   let receipt;
   await verifyFile(root, receiptReference, 'exact retirement receipt', {
     maximumBytes: BUNDLE_LIMITS.descriptorBytes,
@@ -424,7 +424,10 @@ export async function verifyExactCandidateRetirement(root, receiptReference, exp
     throw new Error('Exact retirement receipt does not match the admitted phase and positive closure');
   }
   const retained = new Map(phase.evidence.map(reference => [reference.path, reference]));
-  for (const reference of [...receipt.evidence, receipt.ownerClosure]) {
+  // Older phase reports bind the closure through the exact receipt only.
+  // verifyOwnerClosure still checks the referenced bytes and original journals.
+  const references = legacy ? receipt.evidence : [...receipt.evidence, receipt.ownerClosure];
+  for (const reference of references) {
     if (!isDeepStrictEqual(retained.get(reference.path), reference)) {
       throw new Error('Exact retirement evidence is missing from the phase report: ' + reference.path);
     }

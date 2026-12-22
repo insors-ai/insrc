@@ -154,7 +154,7 @@ async function verifyRetirementOwner(row, report, phase, retiring, cycleRoot, { 
     }
   }
   const { receipt: verified, expectedTransition } = await verifyExactCandidateRetirement(evidenceRoot, receipt, coordinatorAdmission, spec.inventory,
-    report, workspace, diagnostics.snapshots);
+    report, workspace, diagnostics.snapshots, { legacy });
   if (!legacy && !verified.evidence.some(item => isDeepStrictEqual(item, transportReference))) {
     throw new Error('Exact phase has no verified private transport closure');
   }

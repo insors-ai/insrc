@@ -258,7 +258,8 @@ async function completedWorkspace(t: TestContext, { kind = 'candidate', captureE
   const report = { scope: reportScope ?? (kind === 'candidate' ? 'guest-exact-candidate' : 'guest-fixture'), runId,
     resultCode: status === 'passed' ? 0 : 1, cleanup, daemonLaunchAttempted: false,
     ...(kind === 'candidate' && !legacy && { disposableWorkspace, retainedCycle: cycleStart }),
-    hostSentinel, evidence: [...(unboundLog ? evidence.filter(item => item.path !== 'native-control.inspect.log') : evidence), ...ownerEvidence] };
+    hostSentinel, evidence: [...(unboundLog ? evidence.filter(item => item.path !== 'native-control.inspect.log') : evidence),
+      ...(legacy ? [] : ownerEvidence)] };
   await writeFile(join(evidenceRoot, 'phase.json'), JSON.stringify(report));
   const outcomePath = join(journal, 'native.outcome.json');
   const outcome = { ...cycleStart, status, closure: 'confirmed', reportScope: report.scope,

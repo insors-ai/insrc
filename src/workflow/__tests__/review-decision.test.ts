@@ -553,7 +553,7 @@ test("handleReviewDecision on a BUILD record: approve goes through the same appr
 			...DEPS,
 			approve: async (req) => { calls.push(req); return { approved: [], skipped: [{ path: jsonPath, reason: 'code review: reviewed by the party that built it' }] }; },
 		}) as ReviewDecisionResult;
-		assert.deepEqual(calls.map(c => { const { lifecycle, ...rest } = c as { lifecycle?: unknown }; assert.ok(lifecycle !== undefined, 'and the repository\'s lifecycle service'); return rest; }), [{ repoPath: repo, artifactPath: jsonPath, actor: { id: 'insrc:approval', kind: 'system', properties: {} } }], 'the same call as for any record: the repository, the record and who decides');
+		assert.deepEqual(calls.map(c => { const { lifecycle, ...rest } = c as { lifecycle?: unknown }; assert.ok(lifecycle !== undefined, 'and the repository\'s lifecycle service'); return rest; }), [{ repoPath: repo, artifactPath: jsonPath, actor: { id: 'insrc:approval', kind: 'system', properties: {} }, skipKinds: true }], 'the same call as for any record: the repository, the record, who decides, and the withhold kind');
 		assert.equal(held.artifactId, id);
 		assert.equal(held.outcome, 'withheld');
 		assert.equal(held.reason, 'code review: reviewed by the party that built it', 'the reason is relayed');
@@ -611,4 +611,83 @@ test('review-decision.test.ts: a review decision records its resolution as a log
 		assert.deepEqual([entry?.actor.id, entry?.status], ['github:alice', { from: 'draft', to: 'approved' }]);
 		assert.equal(log.lifecycle.status, 'approved');
 	} finally { cleanup(approved.repo); }
+});
+
+// ---------------------------------------------------------------------------
+// Story e1bfe4a4e63b6e95 s2 t1 — the override reason on the pane's approve (sc3)
+// ---------------------------------------------------------------------------
+
+/** The override the head's approval carries, if any. */
+function overrideOf(jsonPath: string): string | undefined {
+	const head = JSON.parse(readFileSync(jsonPath, 'utf8')) as { meta: { lifecycle?: { approval?: { override?: { reason?: string } } } } };
+	return head.meta.lifecycle?.approval?.override?.reason;
+}
+
+test('review-decision: approve with overrideReason records approval.override.reason equal to insrc_workflow_approve with overrideReview', async () => {
+	const pane = makeFixture();
+	const chat = makeFixture();
+	try {
+		const r = await decide(pane, { decision: 'approve', overrideReason: '  Epic impact covered in chat  ' });
+		assert.equal(r.outcome, 'approved');
+		const viaChat = await approveTarget({ repoPath: chat.repo, artifactPath: chat.jsonPath, overrideReview: 'Epic impact covered in chat' });
+		assert.equal(viaChat.approved.length, 1);
+		assert.equal(overrideOf(pane.jsonPath), 'Epic impact covered in chat', 'trimmed, recorded on the approval');
+		assert.equal(overrideOf(pane.jsonPath), overrideOf(chat.jsonPath), 'the same record as an approval with overrideReview from chat');
+	} finally { cleanup(pane.repo); cleanup(chat.repo); }
+
+	// Without a reason the approval is exactly as before: no override recorded, no overridable field.
+	const plain = makeFixture();
+	try {
+		const r = await decide(plain, { decision: 'approve' });
+		assert.equal(r.outcome, 'approved');
+		assert.equal(overrideOf(plain.jsonPath), undefined);
+		assert.equal('overridable' in r, false);
+	} finally { cleanup(plain.repo); }
+});
+
+test('review-decision: overrideReason with reject/feedback or blank is refused and writes nothing', async () => {
+	const fx = makeFixture();
+	try {
+		const before = readFileSync(fx.jsonPath, 'utf8');
+		const cases: [string, Record<string, unknown>, RegExp][] = [
+			['reject', { decision: 'reject', overrideReason: 'x' }, /only accepted with decision approve/],
+			['feedback', { decision: 'feedback', comments: [WHOLE], overrideReason: 'x' }, /only accepted with decision approve/],
+			['blank', { decision: 'approve', overrideReason: '   ' }, /overrideReason`? is blank/],
+			['not a string', { decision: 'approve', overrideReason: 7 }, /overrideReason`? is blank/],
+		];
+		let approveCalls = 0;
+		for (const [label, req, pattern] of cases) {
+			const res = await handleReviewDecision({ repo: fx.repo, mdPath: MD_REL, ...req } as ReviewDecisionRequest, undefined, {
+				...DEPS, approve: async (a, o) => { approveCalls += 1; return approveTarget(a, o); },
+			});
+			assert.ok('error' in res, `${label}: refused`);
+			assert.match((res as { error: string }).error, pattern, label);
+		}
+		assert.equal(approveCalls, 0, 'nothing reaches the approval');
+		assert.equal(readFileSync(fx.jsonPath, 'utf8'), before, 'the head is untouched');
+		assert.equal((await entriesOf(fx)).length, 0, 'no comment saved');
+	} finally { cleanup(fx.repo); }
+});
+
+test('review-decision: withheld outcome carries overridable', async () => {
+	const fx = makeFixture();
+	try {
+		const seen: { skipKinds?: boolean; overrideReview?: string }[] = [];
+		const withhold = (kind: 'epic-impact-missing' | 'team-refused' | undefined): ReviewDecisionDeps['approve'] => async req => {
+			seen.push({ ...(req.skipKinds !== undefined ? { skipKinds: req.skipKinds } : {}), ...(req.overrideReview !== undefined ? { overrideReview: req.overrideReview } : {}) });
+			return { approved: [], skipped: [{ path: fx.jsonPath, reason: `withheld: ${kind ?? 'transition'}`, ...(kind !== undefined ? { kind } : {}) }], codeReview: [] };
+		};
+		const epic = await decide(fx, { decision: 'approve' }, { ...DEPS, approve: withhold('epic-impact-missing') });
+		assert.equal(epic.outcome, 'withheld');
+		assert.equal(epic.reason, 'withheld: epic-impact-missing');
+		assert.equal(epic.overridable, true, 'a reason passes the Epic-impact withhold');
+		const team = await decide(fx, { decision: 'approve' }, { ...DEPS, approve: withhold('team-refused') });
+		assert.equal(team.overridable, false, 'a team refusal is not passed by a reason');
+		const other = await decide(fx, { decision: 'approve' }, { ...DEPS, approve: withhold(undefined) });
+		assert.equal(other.overridable, false, 'a lifecycle conflict or illegal transition carries no kind and is not overridable');
+		const withReason = await decide(fx, { decision: 'approve', overrideReason: 'r' }, { ...DEPS, approve: withhold('team-refused') });
+		assert.equal(withReason.overridable, false, 'withheld even with a reason: not overridable');
+		assert.ok(seen.every(s => s.skipKinds === true), 'the kind is asked of approveWorkflowTarget');
+		assert.equal(seen[3]?.overrideReview, 'r', 'the reason reaches approveWorkflowTarget as overrideReview');
+	} finally { cleanup(fx.repo); }
 });

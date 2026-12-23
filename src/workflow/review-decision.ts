@@ -42,6 +42,7 @@ import { feedbackAnchorOf } from './feedback/legacy-anchor.js';
 import { approvalActorOf } from './artifact-core/approval-actor.js';
 import { approvalStateOf } from './artifact-core/approval-view.js';
 import { createRepoLifecycle } from './artifact-core/repo-lifecycle.js';
+import { EPIC_IMPACT_MISSING_KIND } from './epic-impact-build-check.js';
 import { approveWorkflowTarget, jsonPathForMd, rejectArtifactByJsonPath, type WorkflowApproveResult } from './gates.js';
 
 const log = getLogger('workflow:review-decision');
@@ -67,6 +68,8 @@ export interface ReviewDecisionRequest {
 	readonly mdPath?:   string | undefined;
 	readonly decision?: FeedbackDecision | undefined;
 	readonly comments?: readonly ReviewDecisionComment[] | undefined;
+	/** Story e1bfe4a4 s2 (sc3): a reason recorded on the approval, as insrc_workflow_approve's overrideReview. Only with decision approve. */
+	readonly overrideReason?: string | undefined;
 }
 
 export type ReviewDecisionOutcome = 'approved' | 'withheld' | 'rejected' | 'recorded';
@@ -77,6 +80,8 @@ export interface ReviewDecisionResult {
 	readonly outcome:    ReviewDecisionOutcome;
 	/** Why an approval was withheld, or the reason a rejection was recorded with. */
 	readonly reason?:    string | undefined;
+	/** On a withheld approval: whether an approval with an override reason would pass the withhold. */
+	readonly overridable?: boolean | undefined;
 	/** How many comments were saved. */
 	readonly recorded:   number;
 	readonly entryIds:   string[];
@@ -121,7 +126,7 @@ export async function handleReviewDecision(
 	repoEnv: string | undefined,
 	deps: ReviewDecisionDeps = {},
 ): Promise<ReviewDecisionResult | ReviewDecisionError> {
-	const p = (params ?? {}) as { repo?: unknown; mdPath?: unknown; decision?: unknown; comments?: unknown; actor?: unknown };
+	const p = (params ?? {}) as { repo?: unknown; mdPath?: unknown; decision?: unknown; comments?: unknown; actor?: unknown; overrideReason?: unknown };
 	const repoPath = (typeof p.repo === 'string' && p.repo.length > 0 ? p.repo : repoEnv) ?? '';
 	if (repoPath.length === 0) return { error: `${P}: \`repo\` is required` };
 	if (typeof p.mdPath !== 'string' || p.mdPath.length === 0) return { error: `${P}: \`mdPath\` is required` };
@@ -129,6 +134,12 @@ export async function handleReviewDecision(
 		return { error: `${P}: \`decision\` must be one of ${FEEDBACK_DECISIONS.join(', ')}` };
 	}
 	const decision = p.decision as FeedbackDecision;
+	let overrideReason: string | undefined;
+	if (p.overrideReason !== undefined && p.overrideReason !== null) {
+		if (decision !== 'approve') return { error: `${P}: \`overrideReason\` is only accepted with decision approve` };
+		if (typeof p.overrideReason !== 'string' || p.overrideReason.trim().length === 0) return { error: `${P}: \`overrideReason\` is blank` };
+		overrideReason = p.overrideReason.trim();
+	}
 
 	const located = resolveDocsMarkdown(repoPath, p.mdPath);
 	if ('reason' in located) {
@@ -180,12 +191,15 @@ export async function handleReviewDecision(
 	// 1. The decision.
 	let outcome: ReviewDecisionOutcome;
 	let reason: string | undefined;
+	let overridable: boolean | undefined;
 	let approved: WorkflowApproveResult['approved'] = [];
 	try {
 		if (decision === 'approve') {
 			const res = await (deps.approve ?? approveWorkflowTarget)({
 				repoPath, artifactPath: jsonPath, actor: named ?? approvalActorOf(undefined),
 				lifecycle: deps.lifecycleFor?.(repoPath) ?? createRepoLifecycle(repoPath).service,
+				skipKinds: true,
+				...(overrideReason !== undefined ? { overrideReview: overrideReason } : {}),
 			});
 			approved = res.approved;
 			if (res.approved.length > 0) {
@@ -193,6 +207,8 @@ export async function handleReviewDecision(
 			} else {
 				outcome = 'withheld';
 				reason = res.skipped[0]?.reason ?? 'the approval was not recorded';
+				// One source for what a reason can pass: the kind approveWorkflowTarget gives the withhold.
+				overridable = overrideReason === undefined && res.skipped[0]?.kind === EPIC_IMPACT_MISSING_KIND;
 			}
 		} else if (decision === 'reject') {
 			reason = comments.find(c => c.anchor === undefined)?.comment ?? `Rejected in the review pane by ${author}`;
@@ -245,6 +261,7 @@ export async function handleReviewDecision(
 		decision,
 		outcome,
 		...(reason !== undefined ? { reason } : {}),
+		...(overridable !== undefined ? { overridable } : {}),
 		recorded: entryIds.length,
 		entryIds,
 		author,

@@ -2244,10 +2244,14 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       `function rvAwaiting(m){return !!m&&!!m.artifactId&&!m.readOnly&&(m.state===undefined||m.state==='pending');}` +
       // Story e1bfe4a4 s2 (sc3), as approvalControl in docs-review-client.ts: 'approve', 'reason' (a reason passes
       // the withhold), 'chat' (it does not) or 'blocked' (no reason: a load failure or a correction preview).
-      `function rvControl(m){if(!m)return {kind:'blocked'};var w=(withheld&&withheld.artifactId===m.artifactId)?withheld:null;` +
-      `var why=(typeof m.blockReason==='string'&&m.blockReason.trim())?m.blockReason.trim():(w?w.reason:'');` +
-      `var ov=(typeof m.blockReason==='string'&&m.blockReason.trim())?m.overridable===true:(w?w.overridable===true:false);` +
-      `if(!m.blocked&&!w)return {kind:'approve'};if(!why)return {kind:'blocked'};return {kind:ov?'reason':'chat',reason:why};}` +
+      // A blocked document with no reason (a load failure, a correction preview) is blocked whatever was answered
+      // before. Otherwise the daemon's latest answer to a decision on this document stands over its re-read content,
+      // until that content changes.
+      `function rvControl(m){if(!m)return {kind:'blocked'};var cr=(typeof m.blockReason==='string')?m.blockReason.trim():'';` +
+      `if(m.blocked&&!cr)return {kind:'blocked'};` +
+      `var w=(withheld&&withheld.artifactId===m.artifactId)?withheld:null;` +
+      `if(w)return {kind:w.overridable===true?'reason':'chat',reason:w.reason};` +
+      `if(!m.blocked)return {kind:'approve'};return {kind:m.overridable===true?'reason':'chat',reason:cr};}` +
       `function renderBar(){var m=shown;var has=!!(m&&m.artifactId);var pend=rvAwaiting(m);` +
       `btn.feedback.disabled=busy||!has;` +
       `btn.reject.disabled=busy||!pend;` +
@@ -2346,7 +2350,7 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       // The result of a decision: the buttons work again and the line says what happened.
       `function rvResult(m){if(!shown||m.artifactId!==shown.artifactId)return;busy=false;` +
       // Story e1bfe4a4 s2 (sc3): a withheld approval (re)opens the reason field when a reason passes it.
-      `if(m.outcome==='withheld'&&typeof m.reason==='string'&&m.reason.trim())withheld={artifactId:m.artifactId,reason:m.reason.trim(),overridable:m.overridable===true};` +
+      `if(m.outcome==='withheld'&&typeof m.reason==='string'&&m.reason.trim())withheld={artifactId:m.artifactId,reason:m.reason.trim(),overridable:m.overridable===true,version:shown.contentVersion};` +
       `if(m.outcome==='approved'){withheld=null;reasonEl.value='';}` +
       // Recorded with every comment: the drafts and the field are done with. Otherwise
       // (not recorded, or the comments were not saved) they are all kept, to send again.
@@ -2470,6 +2474,8 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       // the earlier one. A re-post of the SAME document (after a decision, or to a rebuilt
       // shell) keeps them, and the field and the drafts with them.
       `if(!shown||shown.artifactId!==m.artifactId){if(withheld&&withheld.artifactId!==m.artifactId)withheld=null;reasonEl.value='';}` +
+      // The document changed since the withhold was answered: its own content speaks again.
+      `else if(withheld&&withheld.artifactId===m.artifactId&&typeof m.contentVersion==='string'&&m.contentVersion!==withheld.version)withheld=null;` +
       `shown=m;` +
       // Its field and its drafts come from the saved state, where they are kept per artifact.
       `if(!same){busy=false;rvSetResult('','');rvLoad();}` +

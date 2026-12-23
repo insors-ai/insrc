@@ -1255,10 +1255,10 @@ const SHELL_BASELINE = {
   // collapsed by default (markup + CSS + rvPresented summary/list split + open reset +
   // focus restore to the summary) (+572/+572 bytes).
   // Story e1bfe4a4 s2/t6: the withhold reason with a reason field and Approve with reason, or
-  // Ask in chat (markup + CSS + rvControl + handlers + withheld tracking) (+2959 chars/+2964 bytes).
-  chars:  140999,
-  bytes:  141070,
-  sha256: '331c15dd1c25bb760c495fddadcfaea70e47efc63dadcb3b75d983b415bbaada',
+  // Ask in chat (markup + CSS + rvControl + handlers + withheld tracking) (+3072 chars/+3077 bytes).
+  chars:  141112,
+  bytes:  141183,
+  sha256: 'c728a7b457bd769fe98d62830983e97f1ed28f270ef481bc827828acc27d2e7a',
 } as const;
 
 function renderShellFor(nonce: string): string {
@@ -1843,6 +1843,8 @@ interface WebviewRun {
   scroll: BodyStub;
   /** The comment panel and the header's text. */
   bar: { approve: BodyStub; reject: BodyStub; feedback: BodyStub; field: BodyStub; result: BodyStub; state: BodyStub; kind: BodyStub; who: BodyStub };
+  /** Story e1bfe4a4 s2: the withhold reason, the reason field, Approve with reason and Ask in chat. */
+  override: { group: BodyStub; why: BodyStub; reason: BodyStub; approve: BodyStub; ask: BodyStub };
   /** The comment button a selection offers, its own button, and the line that counts the drafts. */
   pop: BodyStub;
   popBtn: BodyStub;
@@ -2002,6 +2004,10 @@ function runWebview(opts: { markedMissing?: boolean | undefined; breakPlacement?
       approve: byId['insrc-rv-approve']!, reject: byId['insrc-rv-reject']!, feedback: byId['insrc-rv-feedback']!,
       field: byId['insrc-rv-field']!, result: byId['insrc-rv-result']!,
       state: byId['insrc-rv-state']!, kind: byId['insrc-rv-kind']!, who: byId['insrc-rv-who']!,
+    },
+    override: {
+      group: byId['insrc-rv-override']!, why: byId['insrc-rv-why']!, reason: byId['insrc-rv-reason']!,
+      approve: byId['insrc-rv-approve-reason']!, ask: byId['insrc-rv-askchat']!,
     },
     pop: byId['insrc-rv-pop']!, popBtn: byId['insrc-rv-pop-btn']!, drafts: byId['insrc-rv-drafts']!,
     hist: byId['insrc-rv-hist']!, histSum: byId['insrc-rv-hist-sum']!, histList: byId['insrc-rv-hist-list']!,
@@ -7575,4 +7581,55 @@ test('review-worker progress refresh changes only the status line and ignores an
  assert.equal(w.progress.textContent,'Preparing review');
  w.send('docs-review-progress',{artifactId:'LLD-progress-s1',reviewProgress:{...progress,status:'failed'},reviewProgressText:'Technical admission failure: Missing source'} as any);
  assert.equal(w.progress.textContent,'Technical admission failure: Missing source');assert.equal(w.body.textContent,body);
+});
+
+test('docs review shell (Story e1bfe4a4 s2): an overridable withhold shows the reason field and Approve with reason; a non-overridable answer, a re-read and a failed re-read each show the right control', () => {
+  const DOC = { artifactId: 'BUILD-abc-s2', markdown: '# Build', openQuestions: [], contentVersion: 'v1', state: 'pending' };
+  const shown = (el: BodyStub): boolean => el.style['display'] !== 'none';
+  const decisions = (w: WebviewRun): Array<Record<string, unknown>> =>
+    w.posted.map((p) => (p as { payload: Record<string, unknown> }).payload).filter((p) => p['type'] === 'docs-decision');
+
+  // An overridable withhold: the reason, the field and Approve with reason (disabled while blank); no plain approve, no Ask in chat.
+  const w = runWebview();
+  w.override.reason.value = '';
+  w.deliver({ ...DOC, blocked: true, blockReason: 'no Epic impact paragraph', overridable: true });
+  assert.equal(shown(w.override.group), true);
+  assert.equal(w.override.why.textContent, 'Not approvable: no Epic impact paragraph');
+  assert.equal(shown(w.override.reason), true);
+  assert.equal(w.override.approve.disabled, true, 'disabled while the reason is blank');
+  assert.equal(shown(w.override.ask), false);
+  assert.equal(w.bar.approve.disabled, true, 'no plain approve');
+  w.override.reason.value = '  review is unavailable ';
+  fire(w.override.reason, 'input');
+  assert.equal(w.override.approve.disabled, false);
+  fire(w.override.approve, 'click');
+  assert.deepEqual(decisions(w).at(-1), { type: 'docs-decision', artifactId: 'BUILD-abc-s2', decision: 'approve', comments: [], overrideReason: 'review is unavailable' });
+
+  // The daemon refuses the override (another gate): its answer stands over the re-read content, which still says overridable.
+  w.send('docs-decision-result', { artifactId: 'BUILD-abc-s2', ok: true, outcome: 'withheld', recorded: 0, message: 'Not approved.', reason: 'a team signoff is outstanding', overridable: false });
+  w.deliver({ ...DOC, blocked: true, blockReason: 'no Epic impact paragraph', overridable: true });
+  assert.equal(w.override.why.textContent, 'Not approvable: a team signoff is outstanding');
+  assert.equal(shown(w.override.reason), false, 'no reason field');
+  assert.equal(shown(w.override.ask), true, 'Ask in chat');
+  fire(w.override.ask, 'click');
+  assert.deepEqual(w.posted.map((p) => (p as { payload: Record<string, unknown> }).payload).at(-1), { type: 'docs-ask-chat', artifactId: 'BUILD-abc-s2' });
+
+  // A failed re-read of the same document (blocked, no reason) is blocked: no reason field, no Ask in chat.
+  w.send('docs-decision-result', { artifactId: 'BUILD-abc-s2', ok: true, message: 'Sent to the chat.' });
+  w.deliver({ ...DOC, markdown: 'unavailable: socket closed', blocked: true, contentVersion: undefined });
+  assert.equal(shown(w.override.group), false, 'a load failure shows no override');
+  assert.equal(w.bar.approve.disabled, true);
+
+  // A withhold answered to a plain approve of an approvable document reopens the field; a changed document clears it.
+  const v = runWebview();
+  v.override.reason.value = '';
+  v.deliver({ ...DOC, blocked: false });
+  assert.equal(shown(v.override.group), false);
+  fire(v.bar.approve, 'click');
+  v.send('docs-decision-result', { artifactId: 'BUILD-abc-s2', ok: true, outcome: 'withheld', recorded: 0, message: 'Not approved.', reason: 'no Epic impact paragraph', overridable: true });
+  v.deliver({ ...DOC, blocked: false });
+  assert.equal(shown(v.override.reason), true, 'the withheld answer reopens the reason field');
+  v.deliver({ ...DOC, blocked: false, contentVersion: 'v2' });
+  assert.equal(shown(v.override.group), false, 'the changed document is approvable again');
+  assert.equal(v.bar.approve.disabled, false);
 });

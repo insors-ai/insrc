@@ -93,9 +93,12 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	else if (artifactKind === 'BUILD' && story !== undefined) {
 		add(buildArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug));
 		add(testsArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug));
-		// completing the Story (and possibly the Epic) can write any head of the Epic: its STORY heads, PLAN, TESTS, LLD, CR,
-		// Define, HLD and EPIC heads. Every head of the Epic is listed; git stages only the ones that changed.
-		for (const hid of epicHeadIds(repoPath, epicHash)) addHead(hid);
+		// completing the Story writes its PLAN and TESTS heads, and can complete the Epic too
+		addHead(ArtifactIds.make({ kind: 'TESTS', epicHash, story }));
+		addHead(ArtifactIds.make({ kind: 'PLAN', epicHash, story }));
+		addHead(unitHeadId({ unit: 'epic', epicHash }));
+		// the completion ensures a STORY head for every Story the Define declares
+		for (const sid of storyHeadIds(repoPath, epicHash)) addHead(sid);
 	}
 	else { withDefine(); }
 
@@ -107,12 +110,11 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	return result;
 }
 
-/** Every head of the Epic `epicHash` on disk (any kind whose id carries the Epic's hash). */
-function epicHeadIds(repoPath: string, epicHash: string): string[] {
+/** The STORY heads of the Epic `epicHash` on disk. */
+function storyHeadIds(repoPath: string, epicHash: string): string[] {
 	try {
-		return readdirSync(join(repoPath, ARTIFACTS_DIR))
-			.filter(n => n.endsWith('.json') && ArtifactIds.parse(n.slice(0, -'.json'.length))?.epicHash === epicHash)
-			.map(n => n.slice(0, -'.json'.length));
+		const prefix = `STORY-${epicHash}-`;
+		return readdirSync(join(repoPath, ARTIFACTS_DIR)).filter(n => n.startsWith(prefix) && n.endsWith('.json')).map(n => n.slice(0, -'.json'.length));
 	} catch { return []; }
 }
 

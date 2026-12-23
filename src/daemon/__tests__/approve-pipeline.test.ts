@@ -147,3 +147,36 @@ test('approve-pipeline: a missing companion is left out; a commit failure leaves
 		assert.equal(off.length, 0);
 	} finally { fx.cleanup(); }
 });
+
+test('approve-pipeline: a stored ISSUE (issueHash, no epicHash) is checked in, a BUILD approval checks in the Epic head, and a thrown check-in error on a design approval is an ok-false entry', async () => {
+	const fx = seed();
+	try {
+		const issueHash = 'b0b0b0b0b0b0b0b0';
+		const issueId = issueArtifactId(issueHash);
+		const issueMeta = approvedMeta();
+		(issueMeta['lifecycle'] as { approval: Record<string, unknown> }).approval['deferral'] = { reason: 'later' };
+		const issue = artifactJsonPath(fx.repo, issueId);
+		writeFileSync(issue, JSON.stringify({ meta: { workflow: 'issue', repoPath: fx.repo, issueHash, epicSlug: 'a-bug', createdAt: CREATED, epicCreatedAt: CREATED, standalone: true, schemaVersion: 1, ...issueMeta }, body: {}, citations: [] }, null, 2) + '\n');
+		const before = readFileSync(issue, 'utf8');
+		const epicHead = head(fx.repo, `EPIC-${HASH}`, { workflow: 'epic' });
+		const build = head(fx.repo, buildArtifactId(HASH, 's1'), { workflow: 'build', storyId: 's1' });
+		const calls = recordCommits();
+		const out = await approvePipelineFollowOn([{ path: issue, result: approval('issue', issue) }, { path: build, result: approval('build', build) }], { withTracker: true });
+		assert.deepEqual(out.map(e => [e.kind, e.ok]), [['artifact-commit', true], ['artifact-commit', true]]);
+		assert.ok(calls[0]!.includes(relative(fx.repo, issue)) && calls[0]!.includes(relative(fx.repo, issueArtifactPaths(fx.repo, issueHash, CREATED, 'standalone', 'a-bug').md)), calls[0]!.join(', '));
+		assert.equal(readFileSync(issue, 'utf8'), before, 'the deferral is unchanged');
+		assert.ok(calls[1]!.includes(relative(fx.repo, epicHead)), 'the BUILD check-in includes the Epic head');
+
+		recordCommits(() => { throw new Error('git exploded'); });
+		const lld = await approveJson(fx.lld);
+		const thrown = await approvePipelineFollowOn([{ path: fx.lld, result: lld }], { withTracker: false });
+		assert.ok(thrown.every(e => e.kind !== 'artifact-commit'), 'withTracker false never checks in');
+		const t = await import('../../workflow/tracker-auto.js');
+		t._setAutoPushDepsForTests({ policy: async () => ({ ok: true, value: 'none' }) } as never);
+		const design = await approvePipelineFollowOn([{ path: fx.lld, result: lld }], { withTracker: true });
+		const entry = design.find(e => e.kind === 'artifact-commit');
+		assert.equal(entry?.ok, false, JSON.stringify(design));
+		assert.match(entry?.note ?? '', /git exploded/);
+		assert.equal(approvalStateOf(JSON.parse(readFileSync(fx.lld, 'utf8')).meta), 'approved', 'the approval stands');
+	} finally { fx.cleanup(); }
+});

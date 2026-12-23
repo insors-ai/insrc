@@ -50,10 +50,12 @@ export function _setCheckInCommitForTests(fn?: CommitFn): void { commitImpl = fn
  *  reads). Gated on the github tracker being enabled with `commitArtifacts`
  *  (default true); best-effort — a git failure never breaks the approval. */
 export async function commitApprovedArtifacts(approval: ApprovalResult): Promise<CommitArtifactsResult | undefined> {
-	let meta: { repoPath?: string; epicHash?: string; epicSlug?: string; storyId?: string; createdAt?: string; epicCreatedAt?: string; standalone?: boolean };
+	let meta: { repoPath?: string; epicHash?: string; issueHash?: string; epicSlug?: string; storyId?: string; createdAt?: string; epicCreatedAt?: string; standalone?: boolean };
 	try { meta = ((JSON.parse(readFileSync(approval.path, 'utf8')) as { meta?: typeof meta }).meta) ?? {}; }
 	catch { return undefined; }
-	const { repoPath, epicHash, epicSlug, storyId } = meta;
+	const { repoPath, epicSlug, storyId } = meta;
+	// an ISSUE is its own work item, keyed by its issueHash
+	const epicHash = meta.epicHash ?? meta.issueHash;
 	if (typeof repoPath !== 'string' || typeof epicHash !== 'string') return undefined;
 
 	const cfg = await resolveGithubConfig(repoPath);
@@ -80,7 +82,11 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	else if (approval.workflow === 'plan' && story !== undefined) { add(planArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug)); }
 	else if (artifactKind === 'EXT' && story !== undefined) { add(extendArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug)); withDefine(); }
 	else if (artifactKind === 'ISSUE') { add(issueArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); }
-	else if (artifactKind === 'BUILD' && story !== undefined) { add(buildArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug)); }
+	else if (artifactKind === 'BUILD' && story !== undefined) {
+		add(buildArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug));
+		// a BUILD approval can complete the Epic too: its head and change log
+		addHead(unitHeadId({ unit: 'epic', epicHash }));
+	}
 	else { withDefine(); }
 
 	addHead(id);
@@ -194,8 +200,11 @@ export async function approvePipelineFollowOn(approved: WorkflowApproveResult['a
 		let commit: CommitArtifactsResult | undefined;
 		try { commit = await commitApprovedArtifacts(result); }
 		catch (err) {
-			if (!isToolDenied(err)) throw err;
-			out.push(deniedEntry('artifact-commit', path, 'the check-in commit', err));
+			if (isToolDenied(err)) out.push(deniedEntry('artifact-commit', path, 'the check-in commit', err));
+			else {
+				log.warn({ workflow: result.workflow, err: (err as Error).message }, 'approve: the check-in failed');
+				out.push({ kind: 'artifact-commit', artifactPath: path, ok: false, note: (err as Error).message });
+			}
 			continue;
 		}
 		if (commit !== undefined) out.push({ kind: 'artifact-commit', artifactPath: path, ok: commit.committed || /nothing to commit/.test(commit.reason ?? ''), commit, ...(commit.reason !== undefined ? { note: commit.reason } : {}) });

@@ -29,7 +29,7 @@
     "storyTitle": "End a record as withdrawn or superseded, with the user's confirmation",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 3,
         "contentHash": "f0742a9f37e7c5b08bfd81e7e95e8e610fe73a88e114aca57c7a54b35f5992be",

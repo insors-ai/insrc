@@ -1,0 +1,606 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1798015411054-xa35uc",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T08:47:00.640Z",
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 205695,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1f08642487739f72",
+    "epicSlug": "show-migrated-chat-sessions-vs-code",
+    "storyId": "s1",
+    "lldRunId": "wf-1798013928059-4dfjdk",
+    "lldEffectiveHash": "9e6b447a5ddbc356327f7927535a75a2f57021d4b6179a9125a76e111bd9621f",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "9712c70bd48051bbd27f9f563c2ae470362ea4db055eb9a2edb121c6df14e662",
+        "at": "2026-12-23T08:47:01.834Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T10:51:53.574Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "7b37fa6c31cd057a93b729ed37181bf214fb4b06"
+  },
+  "body": {
+    "summary": {
+      "prose": "The build adds a read path that serves the 17 retained chats from the generation's ledger-verified copies, a store builder that opens them read-only, a permanent read-only mode in the chat panel, a labelled placeholder for rows the panel cannot render, and the wiring that puts them at the bottom of the history list. Nothing is written to the generation, the ledger or the queue. The work ends with a build, an install, a scripted before-and-after hash check and a check in the real window by the user.",
+      "audience": "technical"
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Shared hash-checked ledger read",
+        "summary": "Extract the ledger hash check and row select that listQaStagedRecovery and readQaStagedRecoveryContent each do into one shared core, and add a loader that returns every read-only ledger row of a staged generation in pages of 256, plus a synchronous verified read of one custody item through QaNativeFiles.verifiedRange. The two existing exports keep their behaviour and return shapes. The loader is async because node:sqlite is imported dynamically, so it runs once before the stores are built and the synchronous fs added later never makes a database call. Before writing the wiring in t7, check in extension.ts whether the code that builds the generation-mode stores can await the loader; if it cannot, the loader must complete before the chat panel is first shown, and the BUILD says which was found.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "The existing migration-panel recovery tests pass unchanged",
+          "A ledger whose hash differs from the staged receipt makes the loader refuse and return nothing",
+          "A ledger of 300 read-only rows is returned completely, in pages of 256",
+          "A custody item whose bytes or size differ from its row is refused by the verified read",
+          "The BUILD records whether the store-building code in extension.ts awaits the loader or the loader completes before the panel is shown"
+        ],
+        "derivedFrom": [
+          "c3",
+          "c5",
+          "c9"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-ledger.test.ts: a ledger whose hash differs from the staged receipt makes the loader refuse and return nothing"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-ledger.test.ts: a ledger of 300 read-only rows is returned completely in pages of 256"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-ledger.test.ts: a custody item whose bytes or size differ from its row is refused by the verified read"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-ledger.test.ts: listQaStagedRecovery and readQaStagedRecoveryContent keep their results over the shared core"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Snapshot roots from the verified source snapshot",
+        "summary": "Read migration/source-snapshot.json from the staged generation, check its sha256 against sourceSnapshotHash in the staged receipt before using it (the pattern at qa-migration-recovery.ts:56), and select the roots whose kind is chat-sessions, workspace or profile and whose repoKeys include the active repo key. Return the root ids with their ledger rows grouped by root.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "A snapshot whose hash differs from the receipt yields no roots and a single warning",
+          "Only chat-sessions, workspace and profile roots for the active repo key are returned",
+          "On this machine's shape, 295 items group under the two roots (a99824cd and 452c6636) with 17 sessions and no overlap",
+          "A repo with no retained roots returns an empty selection"
+        ],
+        "derivedFrom": [
+          "c3",
+          "c5",
+          "c8"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-roots.test.ts: a snapshot whose hash differs from the receipt yields no roots and one warning"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-roots.test.ts: only chat-sessions, workspace and profile roots for the active repo key are selected"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-roots.test.ts: a 15 plus 2 session fixture groups under two roots with no overlap"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-roots.test.ts: a repo with no retained roots returns an empty selection"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Read-only ledger-backed SessionFilesFs",
+        "summary": "Implement SessionFilesFs for one root: list returns the names whose ledger source is <rootId>/<encodeURIComponent(name)>, stat and readBytes and readText serve the custody copy through the verified read, an unknown name is not found, and every other method throws, including copyRange, which the LLD's mutator list omitted, plus writeExclusive, syncFile and syncDirectory. The ledger hash and the snapshot hash are checked eagerly, while each custody item is verified on its first read and that check stays mandatory; the largest item here is 87,092 bytes, so an eager check at load is also acceptable if the build prefers it, and the BUILD records the choice.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t1",
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "Every mutator, including copyRange, throws and leaves the custody folder and ledger byte-identical",
+          "head.json, rows.ndjson and rows.previous.ndjson names resolve to the right row and unknown names are not found",
+          "A custody copy that fails its hash makes that session unreadable while others still read",
+          "list, stat and readBytes return what the file store expects for a head with and without a rows file",
+          "Every custody item is verified at its first read, whichever of lazy or eager the build chose"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c5",
+          "c10"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-fs.test.ts: every mutator including copyRange throws and leaves the custody folder and ledger byte-identical"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-fs.test.ts: head, rows and rows.previous names resolve to the ledger row and an unknown name is not found"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-fs.test.ts: a custody copy whose bytes or size differ from its row is refused while other sessions still read"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-fs.test.ts: list, stat and readBytes match what the file store expects for a head with and without rows"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Retained store builder",
+        "summary": "Build one file store per retained root with createFileChatSessionStore over the fs from t3, with writeGuard and repairOnRead returning false, no eviction, and a logger that records a left-out session once. Return the stores, the chain-ready combined store and a hasHead lookup, and verify each session's head and rows against the ledger before it is listed.",
+        "size": "S",
+        "order": 4,
+        "dependsOn": [
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "save, append, setStatus and eviction throw WriteRefusedError and the in-memory transcript is unchanged",
+          "A torn rows file is not repaired and the session opens with the rows that parse",
+          "A session whose file fails verification is left out and logged once, and the rest load",
+          "More sessions than maxSessions are all listed and none is evicted"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-store.test.ts: save, append, setStatus and eviction throw WriteRefusedError and the in-memory transcript is unchanged"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-store.test.ts: a torn rows file is not repaired and the session opens with the rows that parse"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-store.test.ts: a session whose file fails verification is left out and logged once"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-store.test.ts: more sessions than maxSessions are all listed and none is evicted"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Panel permanent read-only mode",
+        "summary": "Add the optional isRetainedChat dep to ChatPanelHostDeps and a RETAINED_NOTICE constant. takeShown checks isRetainedChat first, before the chatLocks early return, sets readOnly to RETAINED_NOTICE, takes no lock and returns false; watchShown starts no viewer timer for a retained chat. Everything else stays as it is, and only READ_ONLY_MESSAGES are answered.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "With isRetainedChat true and chatLocks supplied, takeShown returns false, holds no lock and sets the retained notice",
+          "The same with chatLocks absent",
+          "No viewer timer runs for a retained chat past the timer interval and the chat is never writable",
+          "A send is refused, typed text is handed back and nothing is dispatched",
+          "With isRetainedChat absent or false, lock-based read-only behaviour and its timer are unchanged"
+        ],
+        "derivedFrom": [
+          "c2",
+          "c11"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: with chatLocks supplied a retained chat holds no lock, shows the retained notice and answers only READ_ONLY_MESSAGES"
+          },
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: with chatLocks absent a retained chat is still read-only"
+          },
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: no viewer timer runs for a retained chat past the timer interval and it never becomes writable"
+          },
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: a send in a retained chat is refused, typed text is handed back and nothing is dispatched or continued natively"
+          },
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: with isRetainedChat absent or false lock-based read-only behaviour and its timer are unchanged"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Placeholder for unrenderable retained rows",
+        "summary": "Find the path an unknown or malformed retained row takes from the file store through the transcript window and pager into the webview, confirm the webview's existing fallback renderer shows it, and where it would be dropped or throw, make the panel emit a labelled placeholder row (wording to be fixed here, for example Retained row unavailable) at the row's original position. No new webview row type unless the check shows the fallback line is unlabelled.",
+        "size": "S",
+        "order": 6,
+        "dependsOn": [
+          "t5"
+        ],
+        "acceptanceChecks": [
+          "A retained row with an unknown role renders as a visible labelled placeholder at its position",
+          "The render path never throws for a retained row of any role",
+          "Rows of the supported kinds render exactly as before",
+          "The chat still opens and the surrounding rows are intact"
+        ],
+        "derivedFrom": [
+          "c5",
+          "c12"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained-rows.test.ts: a retained row of an unsupported kind renders as a labelled placeholder at its position and the chat still opens"
+          },
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained-rows.test.ts: no retained row role makes the render path throw"
+          },
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained-rows.test.ts: rows of the supported kinds render exactly as before"
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Generation-mode wiring",
+        "summary": "In extension.ts, after the verified generation is selected, load the retained roots once, build the retained stores, and add them to the store chain at the lowest precedence below the existing stores; supply isRetainedChat to the panel as the retained store having the head and no generation store having it. A loader failure adds nothing and logs one warning. Decide and document whether the retained stores belong in the retention and eviction lists at lines 835 and 862, with a guard against any write or removal.",
+        "size": "M",
+        "order": 7,
+        "dependsOn": [
+          "t2",
+          "t4",
+          "t5"
+        ],
+        "acceptanceChecks": [
+          "The merged chain with an empty generation store lists and opens all retained sessions",
+          "A shared id is served from the generation store and is not marked retained",
+          "Legacy mode and a generation with no retained roots leave the chain unchanged",
+          "A refused snapshot or ledger leaves history as it is today and logs one warning",
+          "An import-boundary test shows the new retained-history modules import none of the migration, publication or maintenance modules",
+          "Building and reading the retained stores leaves the queue database row counts and the generation folder hashes unchanged"
+        ],
+        "derivedFrom": [
+          "c4",
+          "c5",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-wiring.test.ts: a merged chain with an empty generation store lists, opens and counts all 17 retained sessions in the history feed"
+          },
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-wiring.test.ts: a shared id is served from the generation store and is not marked retained"
+          },
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-wiring.test.ts: a write routed to a retained session refuses with WriteRefusedError"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-wiring.test.ts: isRetainedChat is true only when the retained store has the head and no generation store does"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-wiring.test.ts: the retained-history modules import none of the migration, publication or maintenance modules"
+          },
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-wiring.test.ts: building and reading the retained stores leaves queue row counts and generation folder hashes unchanged"
+          },
+          {
+            "level": "integration",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-wiring.test.ts: a refused snapshot or ledger and a repo with no retained roots leave the chain unchanged"
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "title": "Build, install and smoke on this machine",
+        "summary": "Run the unit and integration tests, build the extension and install it, and run a script that hashes the custody folder and generation folders and counts the queue rows before and after. The build does the install and the scripted comparison; the VS Code reload and the opening of the 17 chats happen in the user's real window and are confirmed by the user, and the BUILD records what was confirmed.",
+        "size": "S",
+        "order": 8,
+        "dependsOn": [
+          "t6",
+          "t7"
+        ],
+        "acceptanceChecks": [
+          "The history dropdown lists the 17 earlier chats, as confirmed by the user",
+          "Every one of the 17 opens with the retained notice and none fails, as confirmed by the user",
+          "A send in a retained chat is refused and nothing is dispatched, as confirmed by the user",
+          "The scripted custody and generation hashes and queue row counts are identical before and after"
+        ],
+        "derivedFrom": [
+          "c6",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "Reload VS Code on this machine: the history dropdown lists the 17 earlier chats (user confirms)"
+          },
+          {
+            "level": "smoke",
+            "name": "Open every one of the 17: each opens with the retained notice and none fails to open (user confirms)"
+          },
+          {
+            "level": "smoke",
+            "name": "Trying to send in a retained chat is refused and nothing is dispatched (user confirms)"
+          },
+          {
+            "level": "smoke",
+            "name": "Scripted hashes of the custody folder and generation folders and the queue database row counts are identical before and after"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "Ledger-backed fs: every mutator (mkdir, writeText, appendText, rename, remove, truncate, writeExclusive, syncFile, syncDirectory) throws and leaves the custody folder and ledger byte-identical",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Name resolution: <stem>.head.json, <stem>.rows.ndjson and <stem>.rows.previous.ndjson map to the ledger row whose source is <rootId>/<encodeURIComponent(name)>; an unknown name is not found",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Verified read: a custody copy whose bytes or size differ from its row is refused and that session is left out while the others load",
+        "coveredByTaskIds": [
+          "t1",
+          "t3",
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Ledger gate: a ledger whose hash differs from the staged receipt adds no retained store",
+        "coveredByTaskIds": [
+          "t1",
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "Paging: a ledger of more than 256 read-only rows (fixture of 300) is read completely",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Root selection: only chat-sessions, workspace and profile roots whose repoKeys include the active repo key",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "A file store over this fs: save, append, setStatus and eviction throw WriteRefusedError; a torn rows file is not repaired",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "isRetainedChat: true only when the retained store has the head and no generation store does",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "createMergedChatSessionStore with an empty generation store over a retained store: list, hasMessages and get return all retained sessions",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "A shared id: the generation copy wins and is treated as an ordinary chat",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "A write routed to a retained session refuses with WriteRefusedError and the in-memory transcript is unchanged",
+        "coveredByTaskIds": [
+          "t4",
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "Chat panel with isRetainedChat true and chatLocks supplied: takeShown returns false without holding a lock, the retained notice shows, and only READ_ONLY_MESSAGES are answered",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Same with chatLocks absent: still read-only",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "Chat panel with a retained chat shown past the viewer timer interval: no timer runs, the view is not re-rendered and the chat never becomes writable",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "A send in a retained chat is refused, typed text is handed back and nothing is dispatched or continued natively",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "A retained row of an unsupported kind renders as a placeholder and the chat still opens",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "Chat panel with isRetainedChat absent or false: lock-based read-only behaviour and its timer are unchanged",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "History feed (store.list filtered by hasMessages) includes the retained sessions",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "Reload VS Code on this machine: the history dropdown lists the 17 earlier chats",
+        "coveredByTaskIds": [
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Open every one of the 17: each opens with the retained notice and none fails to open",
+        "coveredByTaskIds": [
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Trying to send in a retained chat is refused and nothing is dispatched",
+        "coveredByTaskIds": [
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Hashes of the custody folder and generation folders and the queue database row counts are identical before and after",
+        "coveredByTaskIds": [
+          "t7",
+          "t8"
+        ]
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/session-file-store.ts:73-101",
+      "quotedText": "SessionFilesFs: the injectable, synchronous file interface the file store reads and writes through."
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts:1462-1475",
+      "quotedText": "takeShown: returns true at once when chatLocks is absent, otherwise tries to hold the lock and sets readOnly only on failure."
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/qa-generation-stage.ts:176-200",
+      "quotedText": "listQaStagedRecovery and readQaStagedRecoveryContent: recompute the ledger hash, then read rows 256 at a time or one verified item. Crosswalk: the LLD's invariant source c2 maps to this citation."
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "vscode-plugin/src/extension.ts:862-867",
+      "quotedText": "The merged store chain and its retention and eviction lists. Crosswalk: the LLD's invariant source c1 maps to this citation."
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/session-file-store.ts:746-754",
+      "quotedText": "save throws WriteRefusedError when writeGuard is false; append and setStatus roll back and rethrow."
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/qa-migration-ui.ts:27",
+      "quotedText": "Queued, held and uncertain messages act only through the migration panel. Crosswalk: the LLD's invariant source c6."
+    },
+    {
+      "id": "c7",
+      "kind": "doc",
+      "ref": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T19-ROLLOUT-RUNBOOK.md",
+      "quotedText": "After publication only forward recovery is allowed: never overwrite the destination, delete unresolved source items or start another migration."
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/qa-generation-stage.ts:96-139",
+      "quotedText": "Promotion requires fully supported rows, which is why none of the 17 sessions was promoted."
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/qa-migration-recovery.ts:56",
+      "quotedText": "The snapshot's sha256 is checked against sourceSnapshotHash in the staged receipt; a mismatch throws Retained inventory changed."
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/session-store.ts:888",
+      "quotedText": "WriteRefusedError: the refusal type thrown by the file store and handled nowhere outside it."
+    },
+    {
+      "id": "c11",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts:414-421",
+      "quotedText": "OPEN_ELSEWHERE_NOTICE, UNLOCKABLE_NOTICE and READ_ONLY_MESSAGES. Crosswalk: the LLD's invariant source c5 maps to this citation."
+    },
+    {
+      "id": "c12",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 error path: a retained row has a kind the chat panel cannot render",
+      "quotedText": "Show a visible placeholder row stating that the entry cannot be shown, and keep the rest of the transcript; never throw from the render path."
+    }
+  ]
+}

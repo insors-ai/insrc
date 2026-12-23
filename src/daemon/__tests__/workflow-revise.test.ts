@@ -20,7 +20,8 @@ import { createRepoLifecycle } from '../../workflow/artifact-core/repo-lifecycle
 import { decodeArtifactHead, emptyLifecycle } from '../../workflow/artifact-core/decode.js';
 import { headHashOf } from '../../workflow/artifact-core/journal.js';
 import { approvalStateOf } from '../../workflow/artifact-core/approval-view.js';
-import { FileSidecarStore } from '../../workflow/artifact-core/sidecar-store.js';
+import { FileSidecarStore, createFileSidecarStore } from '../../workflow/artifact-core/sidecar-store.js';
+import { History } from '../../workflow/artifact-core/history.js';
 import type { Actor } from '../../workflow/artifact-core/types.js';
 import type { LifecycleService } from '../../workflow/artifact-core/lifecycle-service.js';
 import type { ArtifactStore } from '../../workflow/artifact-core/store.js';
@@ -66,7 +67,7 @@ test('workflow-revise: approved record revised returns draft with revision+1, ch
 		assert.notEqual(after.artifact.lifecycle.approval?.revision, after.artifact.lifecycle.revision.number, 'no approval covers the revised content');
 		assert.equal(approvalStateOf(after.head.meta as Record<string, unknown>), 'pending', 'awaiting a new approval');
 		assert.deepEqual(after.artifact.payload.body, revised);
-		const last = logOf(repo, ISSUE).trim().split('\n').map(l => JSON.parse(l) as { operation: string; outcome?: { summary: string } }).at(-1)!;
+		const last = (await new History(createFileSidecarStore(repo)).log(ISSUE)).at(-1)!;
 		assert.equal(last.operation, 'update');
 		assert.equal(last.outcome?.summary, 'the fix also needs a log line');
 		const meta = after.head.meta as { epicCreatedAt: string; standalone?: boolean; epicSlug?: string };

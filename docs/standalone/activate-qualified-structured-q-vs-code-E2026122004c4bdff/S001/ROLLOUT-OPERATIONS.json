@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "observedAt": "2026-12-23T04:48:02.220557+00:00",
+  "observedAt": "2026-12-23T05:10:48.286245+00:00",
   "status": "approved-corrected-helper-qualified-offline-retry-prepared",
   "approvedArtifact": "BUILD-04c4bdff636fc8b9-s1",
   "approvedAt": "2026-12-22T16:49:59.908Z",
@@ -40,7 +40,7 @@
     "realMigrationStarted": true,
     "productionActivation": false
   },
-  "nextRequirement": "Close native chat writers. Run the replacement offline wrapper, which reconciles exact archived abandoned turn locks through native lease acquisition before invoking the separately qualified census-fixed helper. Inspect the resulting real publication and reopen the original qualified installed extension for readback.",
+  "nextRequirement": "Close listed live native chat writers, then rerun the reusable offline wrapper. Each preflight attempt saves its own census and error logs; reuse the current migration identity only until an operation, generation or pointer exists.",
   "deferredIssue": "ISSUE-7b2ae9c9532c9c36 remains unfixed as explicitly instructed.",
   "previousInstallerAttempt": {
     "entry": "src/cli/services/maintenance.ts:update",
@@ -59,7 +59,7 @@
   },
   "handoff": {
     "state": "prepared-only",
-    "script": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/census-helper-qualified-x1hq53p4/run-offline-migration.sh",
+    "script": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/census-helper-qualified-x1hq53p4/retry-offline-migration.sh",
     "prepared": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/census-helper-qualified-x1hq53p4/offline-handoff.json",
     "helperHash": "1982a9b99bccfecb86eb4e7f26718353116792f63dc169eee33f8728135224d6",
     "nodeHash": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
@@ -68,7 +68,9 @@
     "primaryWorkspace": "/home/subho/work/dev/insors/insrc",
     "otherWorkspaces": "Retained read-only in this primary migration; not separately activated.",
     "migrationId": "86cb7f7e-412f-44ba-a26b-e66085f0036e",
-    "generationId": "abefad75-1f77-4e5f-8df6-676b6df83b2a"
+    "generationId": "abefad75-1f77-4e5f-8df6-676b6df83b2a",
+    "attemptsDir": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/census-helper-qualified-x1hq53p4/retry-attempts",
+    "diagnosticHash": "9559ea5876c46460769f9e7cfb76a646a6475ce64a7aab99ce9e2765fb04fcfb"
   },
   "priorMigrationAttempt": {
     "migrationId": "ad690dbe-4df6-4913-bde2-6f8682dee37f",
@@ -111,5 +113,14 @@
     "qualifiedAdapter": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/census-helper-qualified-x1hq53p4/recover-stale-turn-locks.cjs",
     "adapterHash": "48f81a6449ec5e8023dd956013e909f6b6386abaaa8d28454fbce7f07a101fe0",
     "qualification": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/census-helper-qualified-x1hq53p4/stale-lock-recovery-qualification.json"
+  },
+  "thirdPreflightAttempt": {
+    "result": "refused: live-supported-writer",
+    "log": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/census-helper-qualified-x1hq53p4/recovery-error.log",
+    "lockEvidenceUnchanged": true,
+    "recoveryStarted": false,
+    "migrationOperationExists": false,
+    "activePointerExists": false,
+    "precisePriorWriter": "unrecorded"
   }
 }

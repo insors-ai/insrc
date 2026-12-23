@@ -24,12 +24,12 @@
     "authoredBy": "controller",
     "epicCreatedAt": "2026-10-18T13:58:04.794Z",
     "envelope": {
+      "description": "",
       "references": [],
-      "attachments": [],
-      "description": ""
+      "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "withdrawn",
       "revision": {
         "number": 0,
         "contentHash": "8c8cfec114bc62603d97be9379a503d3227e39e4183ac8d69c8928d2406e433a",

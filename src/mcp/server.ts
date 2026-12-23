@@ -1444,8 +1444,9 @@ async function endTarget(tool: string, args: { artifactPath?: unknown; expectedH
 	}
 	const refusal = repoSchemaRefusal(repo);
 	if (refusal !== undefined) return err(refusal);
-	// A bare artifact id is forwarded as is; a path is made absolute against the repo.
-	const target = ArtifactIds.parse(args.artifactPath) !== undefined ? args.artifactPath
+	// A bare artifact id becomes its record's head path in the repo: the daemon's repo gate treats artifactPath as a path inside the
+	// repo, so a bare id would be joined to the repo and no longer read as an id. A path is made absolute against the repo.
+	const target = ArtifactIds.parse(args.artifactPath) !== undefined ? join(repo, '.insrc', 'artifacts', `${args.artifactPath}.json`)
 		: isAbsolute(args.artifactPath) ? args.artifactPath : join(repo, args.artifactPath);
 	return { repo, artifactPath: target, expectedHeadHash: args.expectedHeadHash };
 }

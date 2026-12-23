@@ -25,7 +25,7 @@
     "kind": "defect",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "superseded",
       "revision": {
         "number": 1,
         "contentHash": "90d52eb68649f3d493bb6f34eddce5b53d17e86635dabd6d4723f282d9429df2",
@@ -38,7 +38,18 @@
       },
       "signoffs": []
     },
-    "revision": 1
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [
+        {
+          "entityId": "ISSUE-516707441b5dc636",
+          "type": "ISSUE",
+          "relation": "supersedes"
+        }
+      ],
+      "attachments": []
+    }
   },
   "body": {
     "title": "Show Claude CLI tool and background-task progress in the chat panel",

@@ -66,7 +66,8 @@ test('argument validation, repo fallback, forwarding and error text for insrc_wo
 		assert.deepEqual(silent.seen, [], 'nothing reached the daemon');
 	} finally { await silent.close(); }
 
-	// Forwarding: workflow.end with the repo fallback, a bare id kept as is and a relative path made absolute.
+	// Forwarding: workflow.end with the repo fallback, a bare id sent as its head path in the repo (the daemon's repo gate treats
+	// artifactPath as a path) and a relative path made absolute.
 	const ended = { artifactId: 'ISSUE-1111111111111111', status: 'superseded', supersededBy: 'ISSUE-2222222222222222', revision: 1 };
 	const ok = await fakeDaemon({ result: ended });
 	try {
@@ -80,9 +81,9 @@ test('argument validation, repo fallback, forwarding and error text for insrc_wo
 		await handleInsrcWorkflowResume({ artifactPath: 'ISSUE-3333333333333333', expectedHeadHash: 'h3', repo: '/repo' }, ok.deps);
 		await handleWorkflowApprove({ artifactPath: 'docs/ISSUE.md', defer: 'not now', repo: '/repo' }, ok.deps);
 		assert.deepEqual(ok.seen, [
-			{ method: 'workflow.end', params: { repo: '/repo', artifactPath: 'ISSUE-1111111111111111', expectedHeadHash: 'h1', op: 'supersede', supersededBy: 'ISSUE-2222222222222222' } },
+			{ method: 'workflow.end', params: { repo: '/repo', artifactPath: '/repo/.insrc/artifacts/ISSUE-1111111111111111.json', expectedHeadHash: 'h1', op: 'supersede', supersededBy: 'ISSUE-2222222222222222' } },
 			{ method: 'workflow.end', params: { repo: '/repo', artifactPath: '/repo/.insrc/artifacts/ISSUE-1111111111111111.json', expectedHeadHash: 'h2', op: 'withdraw', reason: 'fixed' } },
-			{ method: 'workflow.resumeDeferred', params: { repo: '/repo', artifactPath: 'ISSUE-3333333333333333', expectedHeadHash: 'h3' } },
+			{ method: 'workflow.resumeDeferred', params: { repo: '/repo', artifactPath: '/repo/.insrc/artifacts/ISSUE-3333333333333333.json', expectedHeadHash: 'h3' } },
 			{ method: 'workflow.approve', params: { repo: '/repo', artifactPath: '/repo/docs/ISSUE.md', defer: 'not now' } },
 		]);
 	} finally { await ok.close(); }

@@ -54,7 +54,9 @@ export function captureQaNativeProcesses(): NativeProcess[] {
       if (lstatSync(root).uid !== ownUid) continue;
       const stat = readFileSync(join(root, 'stat'), 'utf8'), rest = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
       const pid = Number(name), group = Number(rest[2]), observation = observeProcess(pid);
-      if (observation.kind === 'absent') continue;
+      // A process can exit between reading stat and observing its lifetime.
+      // Only a fresh, positive absence observation may resolve that race.
+      if (observation.kind === 'absent' || observation.kind === 'unknown' && observeProcess(pid).kind === 'absent') continue;
       if (observation.kind !== 'present' || !Number.isSafeInteger(group) || group < 0) return fail('unknown process identity');
       const command = readFileSync(join(root, 'cmdline'), 'utf8').replace(/\0/g, ' ');
       entries.push({ pid, group, startedAt: observation.startedAt, command });
@@ -82,6 +84,8 @@ export function createQaColdStartAuthority(input: QaColdStartScope): QaCutoverAu
   const scope = { queuePath, insrcHome: dirname(dirname(queuePath)) };
   let admission: QaHostAdmission | undefined;
   let sqlGroups: readonly number[] = [];
+  let sqlPids: readonly number[] = [];
+  let refusalReason: string | undefined;
   const inspect = (queuePath: string): QaCutoverInventory => {
     if (canonical(queuePath) !== scope.queuePath) return fail('queue scope mismatch');
     if (!admission?.holds()) return fail('exclusive head-writer admission is not held');
@@ -134,17 +138,36 @@ export function createQaColdStartAuthority(input: QaColdStartScope): QaCutoverAu
     for (const pid of sqlGroups) groups.add(pid);
     // Retain group descendants even when their old CLI leader has exited.
     for (const entry of census) if (groups.has(entry.group)) writer('cli', 'native-group:' + entry.pid, entry.pid, entry.startedAt);
+    // Scan the complete native domain every time, but bind the permit only to
+    // processes that can write this store or are named in its lifetime proofs.
+    // Ordinary desktop/daemon subprocess churn cannot change writer ownership.
+    const writerPids = new Set([...sqlPids, ...sqlGroups, ...writers.map(w => w.pid)]);
+    const relevantProcesses = census.filter(entry => writerPids.has(entry.pid) || groups.has(entry.group));
     const kernel = { boot: readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim(), namespace: readlinkSync('/proc/self/ns/pid'), uid: process.getuid!() };
-    return { queuePath: scope.queuePath, mode: 'controlled-cold-start', generation: hash({ scope, kernel, census, locks, heads, storage, admission: admission.id }),
-      hostRegistryProof: hash({ kernel, census, storage }), sessionLockProof: hash(locks), headWriterProof: hash({ heads, storage, admission: admission.id, home: scope.insrcHome }), writers };
+    return { queuePath: scope.queuePath, mode: 'controlled-cold-start', generation: hash({ scope, kernel, relevantProcesses, locks, heads, storage, admission: admission.id }),
+      hostRegistryProof: hash({ kernel, relevantProcesses, storage }), sessionLockProof: hash(locks), headWriterProof: hash({ heads, storage, admission: admission.id, home: scope.insrcHome }), writers };
   };
-  const authority: QaCutoverAuthority = Object.freeze({ capture(queuePath: string, cliGroups: readonly number[] = []) {
+  const authority: QaCutoverAuthority = Object.freeze({ capture(queuePath: string, cliGroups: readonly number[] = [], recordedPids: readonly number[] = []) {
       if (!admission) admission = acquireQaHostAdmission(scope.insrcHome);
       if (!admission) return fail('exclusive head-writer admission is unavailable');
       sqlGroups = [...cliGroups];
+      sqlPids = [...recordedPids];
+      refusalReason = undefined;
       return inspect(queuePath);
     },
-    holds(inventory: QaCutoverInventory) { try { return admission?.holds() === true && inspect(inventory.queuePath).generation === inventory.generation; } catch { return false; } },
+    holds(inventory: QaCutoverInventory) {
+      try {
+        if (admission?.holds() !== true) { refusalReason = 'exclusive admission lost'; return false; }
+        const current = inspect(inventory.queuePath);
+        if (current.generation === inventory.generation) { refusalReason = undefined; return true; }
+        refusalReason = current.sessionLockProof !== inventory.sessionLockProof ? 'session locks changed'
+          : current.hostRegistryProof !== inventory.hostRegistryProof ? 'writer identities or storage inventory changed'
+          : current.headWriterProof !== inventory.headWriterProof ? 'session heads or admission changed'
+          : 'inventory generation changed';
+        return false;
+      } catch { refusalReason = 'native census or storage verification failed'; return false; }
+    },
+    refusalReason: () => refusalReason,
     release() { admission?.release(); admission = undefined; } });
   authorities.add(authority);
   return authority;

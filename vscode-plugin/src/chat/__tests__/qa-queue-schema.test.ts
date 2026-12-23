@@ -29,6 +29,7 @@ const titles = [
   'schema4 lease constraints and no-child proof do not infer missing receipt safety',
   'Q&A cutover rejects backup races and verifies complete persisted fencing',
   'schema4 interruption preserves schema3 and retained backup without downgrade repair',
+  'Q&A cutover tolerates unrelated process churn while binding actual writer identities',
 ];
 if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
   // A real kernel PID namespace provides complete native cold-start coverage
@@ -43,6 +44,74 @@ if (process.env['INSRC_QA_CUTOVER_NAMESPACE'] !== '1') {
     assert.match(result.stdout, /# fail 0/);
   });
 } else {
+
+test('Q&A cutover tolerates unrelated process churn while binding actual writer identities', async () => {
+  const f = fixture();
+  const children: ReturnType<typeof spawn>[] = [];
+  const start = async (command: string, args: string[], detached = false) => {
+    const child = spawn(command, args, { stdio: 'ignore', detached });
+    children.push(child);
+    await once(child, 'spawn');
+    assert.ok(child.pid);
+    return child;
+  };
+  const stop = async (child: ReturnType<typeof spawn>) => {
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    const closed = once(child, 'close'); child.kill(); await closed;
+  };
+  try {
+    const inventory = f.authority.capture(f.path);
+    assert.ok(f.authority.holds(inventory));
+    const unrelated = await start('/usr/bin/sleep', ['30']);
+    assert.ok(f.authority.holds(inventory), 'unrelated process start must preserve the permit');
+    await stop(unrelated);
+    assert.ok(f.authority.holds(inventory), 'unrelated process exit must preserve the permit');
+
+    const host = await start(process.execPath, ['-e', 'setInterval(()=>{},10000)', '--', '--type=extensionHost']);
+    assert.equal(f.authority.holds(inventory), false, 'a newly detected IDE host invalidates the permit');
+    assert.match(f.authority.refusalReason?.() ?? '', /writer identities/);
+    await stop(host);
+
+    const referenced = await start('/usr/bin/sleep', ['30'], true);
+    const recorded = f.authority.capture(f.path, [], [referenced.pid!]);
+    assert.ok(f.authority.holds(recorded));
+    await stop(referenced);
+    assert.equal(f.authority.holds(recorded), false, 'a referenced host lifetime change invalidates its permit');
+
+    const groupMember = await start('/usr/bin/sleep', ['30'], true);
+    const group = f.authority.capture(f.path, [groupMember.pid!]);
+    assert.ok(group.writers.some(w => w.pid === groupMember.pid && w.reference.startsWith('native-group:')));
+    assert.ok(f.authority.holds(group));
+    await stop(groupMember);
+    assert.equal(f.authority.holds(group), false, 'a referenced process group change invalidates its permit');
+    f.authority.release?.();
+
+    // Start an unrelated process inside the actual queue backup window. The
+    // verifier rechecks its authority before schema mutation and commit.
+    const duringBackup = (path: string): SqliteDatabase => {
+      const db = open(path);
+      return { exec: sql => db.exec(sql), close: () => db.close(), function: (name, fn) => db.function!(name, fn),
+        prepare(sql) {
+          const statement = db.prepare(sql);
+          if (sql !== 'VACUUM INTO ?') return statement;
+          return { get: (...args) => statement.get(...args), all: (...args) => statement.all(...args), run(...args) {
+            const result = statement.run(...args);
+            children.push(spawn('/usr/bin/sleep', ['30'], { stdio: 'ignore' }));
+            return result;
+          } };
+        } };
+    };
+    const upgraded = createChatQueueStore({ ...f.deps, openDatabase: duringBackup, qa: { authority: f.authority } });
+    upgraded.close();
+    const raw = new DatabaseSync(f.path, { readOnly: true });
+    try { assert.equal(raw.prepare("SELECT value FROM meta WHERE key='schema_version'").get()!['value'], '4'); }
+    finally { raw.close(); }
+  } finally {
+    f.authority.release?.();
+    for (const child of children) await stop(child);
+    f.close();
+  }
+});
 
 test('protected Q&A schema4 migration preserves ordinary rows and fences open v3 writers', async () => {
   const f = fixture(); const old = new DatabaseSync(f.path); old.function('insrc_queue_v3_writer', () => 1);

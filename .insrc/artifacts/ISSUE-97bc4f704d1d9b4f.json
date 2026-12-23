@@ -1,0 +1,104 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1797999536300-3tpt5h",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T04:19:25.929Z",
+    "epicCreatedAt": "2026-12-23T04:19:25.929Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 29628,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "97bc4f704d1d9b4f",
+    "epicSlug": "stabilize-q-cutover-census-against-unrelated",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "fd5904f2d10611eb3b801ab65bc892b1aad2320c8e1644a0150a78e61b486018",
+        "at": "2026-12-23T04:19:25.938Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T04:31:28.612Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "97bc4f704d1d9b4f",
+      "slug": "EPIC-97bc4f704d1d9b4f"
+    }
+  },
+  "body": {
+    "title": "Stabilize Q&A cutover census against unrelated process churn",
+    "reproduction": "Actual preservation migration 88d5b42c-3a85-4989-867b-d5e2645c3499 (generation 363dc35a-606b-4e1e-8128-bfc51fdcabde) failed with 'the chat queue could not be prepared: Q&A cutover inventory ownership changed'. Snapshot retained, destination remains schema3, no backup or staged journal, no legacy retirement or active pointer. In a disposable queue fixture on the native host, capture cutover authority, confirm holds=true, start /usr/bin/sleep and capture again. Holds=false, generationChanged=true, sleep was not included as a writer, writer count remained 23. This establishes false invalidation by unrelated process churn, although the actual failed run did not preserve per-census differences to establish the precise process or change that triggered it.",
+    "rootCause": "createQaColdStartAuthority includes the entire own-user process list in the generation digest, including unrelated short-lived processes; holds compares that digest on every inventory verification. A non-writer starting or departing can invalidate ownership despite the writer and storage proof being unchanged. The reported error comes from the second check in verifyInventory before the backup in this attempt.",
+    "fixIntent": "Maintain a complete fresh native census and fail closed for unreadable or unknown identity, potential supported writers, referenced lifetime and process-group changes, storage inventory, locks, heads or admission changes. Make ownership validity independent of unrelated process churn and improve refusal diagnostics without logging command arguments or chat content. Prove harmless process start/exit does not invalidate authority, relevant writer or descendant and storage/lock drift still refuse, and real supported-scope offline staging can complete amid unrelated process activity. Preserve previous failed migration evidence and requalify affected release before retrying production."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/qa-cutover-census.ts:79-151"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/qa-queue-schema.ts:75-143"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/qa-generation-stage.ts:60-64"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/qa-source-state.ts:34-56"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/__tests__/qa-queue-fixture.ts:13-23"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "BUILD-04c4bdff636fc8b9-s1"
+    },
+    {
+      "id": "c7",
+      "kind": "stakeholder",
+      "ref": "Actual user migration failure and native disposable fixture reproduction on 2026-12-23."
+    }
+  ]
+}

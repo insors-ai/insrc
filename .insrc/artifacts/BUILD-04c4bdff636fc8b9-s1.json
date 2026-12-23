@@ -6,7 +6,7 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
         "number": 36,
         "contentHash": "45ba9cbf65934b5dd8334e7942fdbf4f58b362e0fcff9eb294c7c68b31f6cede",
@@ -17,7 +17,19 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 36,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T16:49:59.908Z",
+        "override": {
+          "reason": "User explicitly approved the presented final BUILD in chat. Automated code review is disabled while being rewritten; detailed self-review and all 19 registered task validations passed. The user separately approved ISSUE-7b2ae9c9532c9c36, deferred its fix and accepted only its shared dark ER attribute-text contrast validation failure. Preserve that defect and all other rollout gates."
+        }
+      }
     },
     "workflow": "build",
     "runId": "store-832aaf58-5b8e-40f0-b05a-ec293ec58db4",

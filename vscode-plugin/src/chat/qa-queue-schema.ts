@@ -24,9 +24,11 @@ export interface QaCutoverInventory {
 }
 /** Host-owned inventory/maintenance lease. Never sourced from browser, model or settings JSON. */
 export interface QaCutoverAuthority {
-  capture(queuePath: string, cliGroups?: readonly number[]): QaCutoverInventory;
+  capture(queuePath: string, cliGroups?: readonly number[], recordedPids?: readonly number[]): QaCutoverInventory;
   /** Verify the same complete inventory generation remains exclusively held. */
   holds(inventory: QaCutoverInventory): boolean;
+  /** A bounded reason with no private command arguments or chat content. */
+  refusalReason?(): string | undefined;
   release?(): void;
 }
 export interface QaQueueCutover {
@@ -35,6 +37,10 @@ export interface QaQueueCutover {
 export class QaQueueCutoverRefused extends Error {}
 const fail = (message: string): never => { throw new QaQueueCutoverRefused(message); };
 const id = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 4096 && /\S/.test(value);
+const inventoryRefusal = (message: string, authority: QaCutoverAuthority): never => {
+  const reason = authority.refusalReason?.();
+  return fail(reason ? `${message}: ${reason}` : message);
+};
 const tables = ['messages', 'presence', 'meta', 'session_leases', 'qa_gates', 'qa_continuations', 'qa_attempts', 'qa_controls', 'qa_transfers'] as const;
 
 const schema = [
@@ -79,7 +85,7 @@ function verifyInventory(db: SqliteDatabase, queuePath: string, inventory: QaCut
   if (!inventory || resolve(inventory.queuePath) !== resolve(queuePath) || !id(inventory.generation) ||
       !['registered-inventory', 'controlled-cold-start'].includes(inventory.mode) || !id(inventory.hostRegistryProof) ||
       !id(inventory.sessionLockProof) || !id(inventory.headWriterProof) || !Array.isArray(inventory.writers) ||
-      !authority.holds(inventory)) fail('Q&A cutover requires a complete current host/session-lock/head-writer inventory or controlled cold-start proof');
+      !authority.holds(inventory)) inventoryRefusal('Q&A cutover requires a complete current host/session-lock/head-writer inventory or controlled cold-start proof', authority);
   const departed = (pid: unknown, start: unknown): void => {
     if (typeof pid !== 'number' || !Number.isSafeInteger(pid) || pid <= 0 ||
         start != null && (typeof start !== 'number' || !Number.isSafeInteger(start) || start < 0) ||
@@ -95,7 +101,7 @@ function verifyInventory(db: SqliteDatabase, queuePath: string, inventory: QaCut
     if (row['cli_pid'] != null) departed(row['cli_pid'], row['cli_started_at']);
     else fail('legacy lease has no complete CLI lifetime proof; references cannot prove no child');
   }
-  if (!authority.holds(inventory)) fail('Q&A cutover inventory ownership changed');
+  if (!authority.holds(inventory)) inventoryRefusal('Q&A cutover inventory ownership changed', authority);
 }
 
 export interface QaPreparedCutover {
@@ -115,7 +121,8 @@ export function prepareQaQueueCutover(db: SqliteDatabase, path: string, options:
   if (!release) return fail('another Q&A queue cutover owns this repository');
   try {
     const cliGroups = db.prepare('SELECT cli_pid FROM session_leases WHERE cli_pid IS NOT NULL').all().map(row => Number(row['cli_pid']));
-    const inventory = structuredClone(options.authority.capture(resolve(path), cliGroups));
+    const recordedPids = db.prepare('SELECT pid FROM presence UNION SELECT pid FROM session_leases').all().map(row => Number(row['pid']));
+    const inventory = structuredClone(options.authority.capture(resolve(path), cliGroups, recordedPids));
     verifyInventory(db, path, inventory, options.authority, observe);
     const version = db.prepare("SELECT value FROM meta WHERE key='schema_version'").get()?.['value'];
     if (version !== '3') return fail('Q&A cutover requires the current schema3 queue');
@@ -135,7 +142,7 @@ export function prepareQaQueueCutover(db: SqliteDatabase, path: string, options:
           db.prepare('INSERT OR REPLACE INTO meta(key,value) VALUES (?,?)').run(key, value);
         installQaStorageFences(db);
         installQaQueueFences(db);
-        if (!options.authority!.holds(inventory)) fail('Q&A cutover ownership changed before commit');
+        if (!options.authority!.holds(inventory)) inventoryRefusal('Q&A cutover ownership changed before commit', options.authority!);
       },
       finish() { syncAncestry(path); verifyQaQueueV4(db, path); },
     };

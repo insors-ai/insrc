@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "observedAt": "2026-12-23T04:48:02.220557+00:00",
+  "status": "approved-corrected-helper-qualified-offline-retry-prepared",
+  "approvedArtifact": "BUILD-04c4bdff636fc8b9-s1",
+  "approvedAt": "2026-12-22T16:49:59.908Z",
+  "candidateHash": "cce6bda927c8190c439e2a7cb31fe81086c4a81d38fa8873d714ca9e9a49a893",
+  "currentSourcePayloadAndProofVerification": true,
+  "storyAndEpicCompletion": "Registered approval followOn reported both complete.",
+  "trackerAttachment": {
+    "ok": false,
+    "reason": "the story is not bound to an issue yet (approve its document first)",
+    "disposition": "Known ISSUE-467db7a3ef5e87a1 workaround remains; no new workaround or fabricated tracker binding."
+  },
+  "daemon": {
+    "installedCommit": "9d983dc13726edfab35e89082feadde44205d067",
+    "updateMethod": "User-authorized git fast-forward sync plus exact qualified source overlays; npm ci and npm run build, retained verified owned Node22.22.1. Installer deferred.",
+    "pid": 4111430,
+    "previousPid": 1989045,
+    "releaseApprovalRead": {
+      "kind": "current",
+      "approval": {
+        "version": 1,
+        "buildId": "BUILD-04c4bdff636fc8b9-s1",
+        "revision": 36,
+        "contentHash": "45ba9cbf65934b5dd8334e7942fdbf4f58b362e0fcff9eb294c7c68b31f6cede",
+        "candidateHash": "cce6bda927c8190c439e2a7cb31fe81086c4a81d38fa8873d714ca9e9a49a893",
+        "integrity": true,
+        "status": "completed"
+      }
+    },
+    "frozenSourceHash": "7387836d1afb7213486bfcfe2c6e8d8f45428c35227466370a4f8b0ef7913376",
+    "evidenceRoot": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/daemon-git-sync-fm0mkbr6"
+  },
+  "operationalEffects": {
+    "daemonUpdated": true,
+    "daemonRestarted": true,
+    "approvalOverlayGenerated": true,
+    "userExtensionInstalled": true,
+    "realMigrationStarted": true,
+    "productionActivation": false
+  },
+  "nextRequirement": "Close native chat writers. Run the replacement offline wrapper, which reconciles exact archived abandoned turn locks through native lease acquisition before invoking the separately qualified census-fixed helper. Inspect the resulting real publication and reopen the original qualified installed extension for readback.",
+  "deferredIssue": "ISSUE-7b2ae9c9532c9c36 remains unfixed as explicitly instructed.",
+  "previousInstallerAttempt": {
+    "entry": "src/cli/services/maintenance.ts:update",
+    "options": {},
+    "ok": false,
+    "steps": [],
+    "error": "Obtain the current authenticated release installer for the configured channel from insors-ai/insrc GitHub Releases (or its release owner). Run it with --migrate-runtime --target \"/home/subho/.insrc/daemon\"; historical Linux recovery also needs --predecessor <known-good-full-commit> --rebuild-predecessor. The raw repository template has no release signing authority; unpublished signing/bootstrap material must be supplied before upgrading."
+  },
+  "installation": {
+    "verified": true,
+    "root": "/home/subho/.vscode/extensions/insors.insrc-vscode-0.5.24",
+    "payloadHash": "9db41da805f546425a095e069a87f01a854f3699044ada34de334f6ed3b71b3d",
+    "candidateHash": "cce6bda927c8190c439e2a7cb31fe81086c4a81d38fa8873d714ca9e9a49a893",
+    "overlayVsixSha256": "df0f259b36ea272e922078852058072b2a600f71d585d52bf869034556b9b3a0",
+    "originalVsixSha256": "e4a4bc113c524f27f09c2746b2474f0db8d00709ce5f25ad610eb9578807fbe6"
+  },
+  "handoff": {
+    "state": "prepared-only",
+    "script": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/census-helper-qualified-x1hq53p4/run-offline-migration.sh",
+    "prepared": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/census-helper-qualified-x1hq53p4/offline-handoff.json",
+    "helperHash": "1982a9b99bccfecb86eb4e7f26718353116792f63dc169eee33f8728135224d6",
+    "nodeHash": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
+    "sourceScopes": 2,
+    "scopeEvidence": "User explicitly excludes home-directory workspace; supported insrc and zyient-core workspace queues and default Code profile included. Global chat files remain included in shared read-only custody.",
+    "primaryWorkspace": "/home/subho/work/dev/insors/insrc",
+    "otherWorkspaces": "Retained read-only in this primary migration; not separately activated.",
+    "migrationId": "86cb7f7e-412f-44ba-a26b-e66085f0036e",
+    "generationId": "abefad75-1f77-4e5f-8df6-676b6df83b2a"
+  },
+  "priorMigrationAttempt": {
+    "migrationId": "ad690dbe-4df6-4913-bde2-6f8682dee37f",
+    "generationId": "152fa1c4-77b9-4ea0-a2e3-508fcfaa105b",
+    "result": "refused: source-scope-vector",
+    "retirementTableOrFencesPresent": false,
+    "activePointerPresent": false,
+    "stagedJournalPresent": false,
+    "generationPhase": "staging",
+    "errorLog": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/daemon-git-sync-fm0mkbr6/offline-error.log",
+    "disposition": "Retain snapshot and incomplete staging; user excluded home-directory workspace on 2026-12-23 and requested deletion of unapproved local issue ISSUE-e1c73e44c671858e. No source or evidence deleted."
+  },
+  "secondMigrationAttempt": {
+    "migrationId": "88d5b42c-3a85-4989-867b-d5e2645c3499",
+    "generationId": "363dc35a-606b-4e1e-8128-bfc51fdcabde",
+    "result": "refused: Q&A cutover inventory ownership changed",
+    "destinationSchema": 3,
+    "stagedJournalPresent": false,
+    "activePointerPresent": false,
+    "retirementTableOrFencesPresent": false,
+    "errorLog": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/daemon-git-sync-fm0mkbr6/offline-retry-rwmxd2qo/offline-error.log",
+    "disposition": "Retained snapshot and incomplete generation; no original queue retirement or publication."
+  },
+  "censusFix": {
+    "artifact": "BUILD-97bc4f704d1d9b4f-s1",
+    "approval": "completed 2026-12-23",
+    "commit": "7345b828f353ad24338e1593a21daf30a2c3a482",
+    "targetedTests": 11,
+    "registeredValidation": "passed, 6 tests and clean typecheck",
+    "sourceHash": "fc2fe7f1cad9b5deb011dc765cbb27bb49b7188a97f34aa113ac832b5bad7008",
+    "helperHash": "1982a9b99bccfecb86eb4e7f26718353116792f63dc169eee33f8728135224d6",
+    "helperQualification": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/census-helper-qualified-x1hq53p4/native-helper-qualification.json",
+    "sourceInventory": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/census-helper-qualified-x1hq53p4/sources.json",
+    "finalVerification": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/census-helper-qualified-x1hq53p4/final-verification.json",
+    "qualificationScope": "Canonical standalone maintenance bundle from exact previously qualified source plus the three approved census-fix files. Actual bundled CLI refused a live writer and published two private registered source queues during background process churn. Original source messages and heads preserved, imported primary row held, foreign queue unchanged, original frozen reader reopened publication. Existing installed VSIX retains its exact prior approved payload and original current approval; no updated VSIX qualification or deployment claimed. Initial bundle refused linked plugin dependencies; independent copy passed. Initial native trial published and reopened correctly but an assertion incorrectly expected zero held messages; corrected independent trial verified one held message and zero processing or attempts."
+  },
+  "staleLockRecovery": {
+    "knownPairs": 2,
+    "verification": "Both original hosts and holder CLI PIDs positively absent with zero process-group members; exact four lock bytes match retained prior snapshot. Offline operation rechecks native census, scope, absence, group membership, file hashes, and exclusive native admission before using the existing legacy lease recovery. No chat dispatch or process signaling; archive stays intact. Disposable recovery tests passed live-owner and changed-evidence refusal, successful stale lease reclamation and retained archives. Empty routing directories tolerated.",
+    "qualifiedAdapter": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/census-helper-qualified-x1hq53p4/recover-stale-turn-locks.cjs",
+    "adapterHash": "48f81a6449ec5e8023dd956013e909f6b6386abaaa8d28454fbce7f07a101fe0",
+    "qualification": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/census-helper-qualified-x1hq53p4/stale-lock-recovery-qualification.json"
+  }
+}

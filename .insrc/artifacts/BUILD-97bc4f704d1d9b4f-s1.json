@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "4ca9fd195eb3a0f0e59b0530d8723cb51932e5ca798bd0aa5799f5469f5f55c3",
+        "at": "2026-12-23T04:36:41.568Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T04:39:12.167Z",
+        "override": {
+          "reason": "Human approved the validated census fix; automated code review is being rewritten."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-103f2b94-46d7-4f67-9ee4-6a818c3246de",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T04:32:05.724Z",
+    "epicCreatedAt": "2026-12-23T04:19:25.929Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "97bc4f704d1d9b4f",
+    "storyId": "s1",
+    "revision": 2,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "epicSlug": "stabilize-q-cutover-census-against-unrelated",
+    "updatedAt": "2026-12-23T04:36:11.086Z"
+  },
+  "body": {
+    "focus": "Stabilize Q&A cutover census against unrelated process churn while preserving complete writer and storage checks.",
+    "producesLld": false,
+    "commit": "7345b828f",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "Full fresh native census retained, with permit digest restricted to supported writer identities, recorded SQL/head/lock PIDs and CLI groups; unrelated process starts/exits no longer invalidate ownership. Refusal messages distinguish admission, inventory, writer/storage and lock/head drift. Targeted VS Code test-harness run fc3f5607-f42c-4f3c-9ec2-6ab93ec58c57 passed 11 tests (0 failures or skips), including unrelated-process start/exit during the actual schema4 backup, new IDE writers, recorded host PIDs and group changes. A disposable real native two-source publication under repeated unrelated process churn also passed with both original queue row sets preserved and only primary source retired. Both failed production attempts remain untouched. Code is committed in 7345b828f; corrected release requalification and actual production retry remain separate operational gates because the product inputs changed.",
+    "testRecord": {
+      "md": "docs/standalone/stabilize-q-cutover-census-against-unrelated-E2026122397bc4f70/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-97bc4f704d1d9b4f.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-23T04:36:11.086Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-97bc4f704d1d9b4f.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-23T04:36:11.086Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/stabilize-q-cutover-census-against-unrelated-E2026122397bc4f70/ISSUE.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-23T04:36:11.086Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-queue-schema.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-23T04:36:11.086Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-cutover-census.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-23T04:36:11.086Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-queue-schema.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-23T04:36:11.086Z"
+      }
+    ]
+  },
+  "citations": []
+}

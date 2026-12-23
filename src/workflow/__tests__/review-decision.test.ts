@@ -629,9 +629,9 @@ test('review-decision: approve with overrideReason records approval.override.rea
 	try {
 		const r = await decide(pane, { decision: 'approve', overrideReason: '  Epic impact covered in chat  ' });
 		assert.equal(r.outcome, 'approved');
-		const viaChat = await approveTarget({ repoPath: chat.repo, artifactPath: chat.jsonPath, overrideReview: 'Epic impact covered in chat' });
+		const viaChat = await approveTarget({ repoPath: chat.repo, artifactPath: chat.jsonPath, overrideReview: '  Epic impact covered in chat  ' });
 		assert.equal(viaChat.approved.length, 1);
-		assert.equal(overrideOf(pane.jsonPath), 'Epic impact covered in chat', 'trimmed, recorded on the approval');
+		assert.equal(overrideOf(pane.jsonPath), '  Epic impact covered in chat  ', 'recorded on the approval verbatim');
 		assert.equal(overrideOf(pane.jsonPath), overrideOf(chat.jsonPath), 'the same record as an approval with overrideReview from chat');
 	} finally { cleanup(pane.repo); cleanup(chat.repo); }
 
@@ -651,6 +651,9 @@ test('review-decision: overrideReason with reject/feedback or blank is refused a
 		const before = readFileSync(fx.jsonPath, 'utf8');
 		const cases: [string, Record<string, unknown>, RegExp][] = [
 			['reject', { decision: 'reject', overrideReason: 'x' }, /only accepted with decision approve/],
+			['reject with null', { decision: 'reject', overrideReason: null }, /only accepted with decision approve/],
+			['feedback with null', { decision: 'feedback', comments: [WHOLE], overrideReason: null }, /only accepted with decision approve/],
+			['approve with null', { decision: 'approve', overrideReason: null }, /overrideReason`? is blank/],
 			['feedback', { decision: 'feedback', comments: [WHOLE], overrideReason: 'x' }, /only accepted with decision approve/],
 			['blank', { decision: 'approve', overrideReason: '   ' }, /overrideReason`? is blank/],
 			['not a string', { decision: 'approve', overrideReason: 7 }, /overrideReason`? is blank/],

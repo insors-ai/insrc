@@ -135,10 +135,11 @@ export async function handleReviewDecision(
 	}
 	const decision = p.decision as FeedbackDecision;
 	let overrideReason: string | undefined;
-	if (p.overrideReason !== undefined && p.overrideReason !== null) {
+	// Any value given, null included, is checked; the reason is passed on verbatim, exactly as insrc_workflow_approve passes overrideReview.
+	if (p.overrideReason !== undefined) {
 		if (decision !== 'approve') return { error: `${P}: \`overrideReason\` is only accepted with decision approve` };
 		if (typeof p.overrideReason !== 'string' || p.overrideReason.trim().length === 0) return { error: `${P}: \`overrideReason\` is blank` };
-		overrideReason = p.overrideReason.trim();
+		overrideReason = p.overrideReason;
 	}
 
 	const located = resolveDocsMarkdown(repoPath, p.mdPath);

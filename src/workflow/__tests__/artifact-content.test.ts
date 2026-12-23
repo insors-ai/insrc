@@ -625,3 +625,15 @@ test('artifact-content: first-Story BUILD, BUILD with Epic impact and non-BUILD 
 		assert.equal(v.overridable, undefined);
 	} finally { cleanup(lld.repo); }
 });
+
+test('artifact-content: a BUILD whose Epic impact paragraph the approval gate refuses (too short) reads withheld with the gate\'s reason, so the pane never offers a plain approve the gate would withhold', async () => {
+	const fx = impactRepo({ summary: 'Epic impact: s1 s2\n\nBuilt the writer.' });
+	try {
+		const gate = checkBuildEpicImpact(fx.repo, artifactJsonPath(fx.repo, fx.buildId));
+		assert.ok(gate.applies && !gate.ok, 'the gate refuses a paragraph under the minimum');
+		const v = asView(await handleArtifactContent({ repo: fx.repo, mdPath: fx.mdRel }, undefined));
+		assert.equal(v.approvable, false);
+		assert.equal(v.overridable, true);
+		assert.equal(v.blockReason, gate.reason);
+	} finally { cleanup(fx.repo); }
+});

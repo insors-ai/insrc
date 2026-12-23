@@ -6,8 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { QaNativeFiles } from '../qa-migration-files.js';
-import { createQaRetainedFs, loadQaRetainedHistory, readQaRetainedRoots, RETAINED_ROW_PLACEHOLDER, retainedRow } from '../qa-retained-history.js';
+import { createQaRetainedFs, isQaRetainedChat, loadQaRetainedHistory, readQaRetainedRoots, RETAINED_ROW_PLACEHOLDER, retainedRow } from '../qa-retained-history.js';
 import { createInMemoryChatSessionStore, createMergedChatSessionStore, WriteRefusedError } from '../session-store.js';
 import { buildGeneration, ledgerRows, REPO_KEY, treeHash, userRow } from './qa-retained-fixture.js';
 
@@ -28,6 +27,10 @@ test('a ledger of 300 read-only rows is read completely', async () => {
   assert.equal(roots.get('r1')!.length, 2); // head and rows
   const history = await load(g);
   assert.equal(history!.store.list().length, 1);
+  // 150 sessions are 300 selected ledger rows, past one page of 256: every one is still listed.
+  const many = buildGeneration({ roots: [{ id: 'r1' }], sessions: Array.from({ length: 150 }, (_, i) => ({ root: 'r1', rows: [userRow(i)] })) });
+  assert.equal((await readQaRetainedRoots({ location: many, repoKey: REPO_KEY })).get('r1')!.length, 300);
+  assert.equal((await load(many))!.store.list().length, 150);
 });
 
 test('only chat-sessions, workspace and profile roots for the active repo key are selected', async () => {
@@ -53,32 +56,30 @@ test('a repo with no retained roots has no retained history', async () => {
 
 test('every mutator including copyRange throws and leaves the custody folder and ledger byte-identical', async () => {
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }] });
-  const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY }), files = new QaNativeFiles();
+  const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
   const before = treeHash(g.base);
-  const fs = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, files);
+  const fs = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, logger);
   for (const m of MUTATORS) assert.throws(() => (fs[m] as (...a: unknown[]) => unknown)('/d/x', '/d/y', 0), /read-only/, m);
-  files.close();
   assert.deepEqual(treeHash(g.base), before);
 });
 
 test('head, rows and rows.previous names resolve to the ledger row and an unknown name is not found', async () => {
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }], extraRowsFile: true });
-  const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY }), files = new QaNativeFiles();
-  const fs = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, files);
+  const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
+  const fs = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, logger);
   const names = fs.list('/d');
   assert.equal(names.length, 3);
   for (const n of names) assert.ok(fs.readText('/d/' + n)!.length > 0 && fs.stat('/d/' + n)!.size === fs.readText('/d/' + n)!.length);
   assert.equal(fs.readText('/d/unknown.head.json'), undefined);
   assert.equal(fs.stat('/other/' + names[0]), undefined);
   assert.deepEqual(fs.list('/elsewhere'), []);
-  files.close();
 });
 
 test('a rows file over 16 MB is verified once, read by range and refused once it changes', async () => {
   const big = 'x'.repeat(17 * 1024 * 1024);
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [{ role: 'user', text: big, at: 'a' }] }] });
-  const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY }), files = new QaNativeFiles();
-  const fs = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, files);
+  const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
+  const fs = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, logger);
   const rowsName = fs.list('/d').find(n => n.endsWith('.rows.ndjson'))!;
   assert.ok(fs.stat('/d/' + rowsName)!.size > 16 * 1024 * 1024);
   assert.equal(Buffer.from(fs.readBytes('/d/' + rowsName, 20, 10)!).toString(), '"x'.repeat(0) + readFileSync(join(g.chatHome, 'migration', 'retained', g.itemKeys.get('r1/' + rowsName)!)).subarray(20, 30).toString());
@@ -87,16 +88,18 @@ test('a rows file over 16 MB is verified once, read by range and refused once it
   const file = join(g.chatHome, 'migration', 'retained', g.itemKeys.get('r1/' + rowsName)!);
   writeFileSync(file, readFileSync(file)); // same bytes, new modification time
   assert.throws(() => fs.readBytes('/d/' + rowsName, 0, 10), /changed after verification/);
-  files.close();
 });
 
 test('a custody copy whose bytes or size differ from its row is refused while other sessions still read', async () => {
   let bad: string | undefined; // the first session's rows file
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }, { root: 'r1', rows: [userRow(2)] }], corrupt: (_k, name) => { if (!name.endsWith('.rows.ndjson')) return false; bad ??= name; return name === bad; } });
+  warnings.length = 0;
   const history = (await load(g))!;
-  const read = history.store.list().map(x => { try { return history.store.get(x.id); } catch { return undefined; } });
-  assert.equal(read.filter(x => x !== undefined && x.transcript.length === 1).length, 1);
-  assert.equal(read.filter(x => x !== undefined && x.transcript.length > 0).length, 1);
+  await history.verifyAll(); await history.verifyAll();
+  assert.equal(warnings.filter(w => w.includes('failed verification')).length, 1, 'logged once');
+  const fed = history.store.list().filter(x => history.store.hasMessages(x.id));
+  assert.equal(fed.length, 1, 'the damaged chat leaves the history feed');
+  assert.equal(history.store.get(fed[0]!.id)!.transcript.length, 1);
 });
 
 test('a file store over this fs refuses save, append and setStatus with WriteRefusedError and a torn rows file is not repaired', async () => {
@@ -121,13 +124,16 @@ test('more sessions than maxSessions are all listed and none is evicted', async 
   const history = (await load(g))!;
   assert.equal(history.store.list().length, 205);
   assert.equal(history.sessionCount, 205);
+  const fresh = history.store.draft('claude'); fresh.transcript.push(userRow(1));
+  assert.throws(() => history.store.save(fresh), WriteRefusedError, 'a save that would evict is refused instead');
+  assert.equal(history.store.list().length, 205);
 });
 
 test('isRetainedChat is true only when the retained store has the head and no generation store does', async () => {
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }] });
   const history = (await load(g))!, id = g.ids[0]!;
   const current = createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z', genId: () => id });
-  const isRetained = (x: string) => history.hasHead(x) && !current.list().some(c => c.id === x);
+  const isRetained = (x: string) => isQaRetainedChat(history, [{ hasHead: (i) => current.list().some(c => c.id === i) }], x);
   assert.equal(isRetained(id), true);
   assert.equal(isRetained('nope'), false);
   const c = current.create('claude'); current.append(c.id, userRow(9));
@@ -156,6 +162,9 @@ test('a retained row of an unsupported kind becomes a labelled marker in its pla
   assert.equal(odd.role, 'marker');
   assert.equal((odd as { text: string }).text, RETAINED_ROW_PLACEHOLDER);
   assert.equal(retainedRow(null as never).role, 'marker');
+  assert.equal(retainedRow({ role: 'qa', at: 'x' } as never).role, 'marker', 'a qa row with no identity');
+  const qa = { role: 'qa', identity: { requestId: 'r' }, at: 'x' } as never;
+  assert.equal(retainedRow(qa), qa);
   assert.equal(retainedRow({ role: 'user', at: 'x' } as never).role, 'marker');
 });
 

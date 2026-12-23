@@ -9,7 +9,7 @@
  * This module imports no migration, publication or maintenance code.
  */
 import { createHash } from 'node:crypto';
-import { closeSync, constants, openSync, readSync, statSync } from 'node:fs';
+import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { QaNativeFiles } from './qa-migration-files.js';
 import { readQaVerifiedLedger } from './qa-custody-ledger.js';
@@ -36,6 +36,8 @@ export interface QaRetainedHistory {
   /** Whether a retained store holds the session. */
   hasHead(sessionId: string): boolean;
   readonly sessionCount: number;
+  /** Hashes every retained copy in the background, so a damaged one leaves history; failures are logged once. */
+  verifyAll(): Promise<void>;
 }
 interface LedgerRow { readonly key: string; readonly source: string; readonly sha256: string; readonly bytes: number }
 
@@ -69,44 +71,77 @@ export async function readQaRetainedRoots(deps: QaRetainedHistoryDeps): Promise<
   return byRoot;
 }
 
+/** What the verifying read saw of one custody copy: any change since makes it unreadable. */
+interface Seen { readonly ino: bigint; readonly size: bigint; readonly mtimeNs: bigint; readonly ctimeNs: bigint }
+const seenOf = (fd: number): Seen => { const s = fstatSync(fd, { bigint: true }); return { ino: s.ino, size: s.size, mtimeNs: s.mtimeNs, ctimeNs: s.ctimeNs }; };
+const sameSeen = (a: Seen, b: Seen) => a.ino === b.ino && a.size === b.size && a.mtimeNs === b.mtimeNs && a.ctimeNs === b.ctimeNs;
+const SLICE = 4 * 1024 * 1024;
+
+export interface QaRetainedFs extends SessionFilesFs {
+  /** Verifies every copy of this root without blocking the host for long; failures are logged once. */
+  verifyAll(): Promise<void>;
+}
+
 /**
  * A read-only session directory for one snapshot root, backed by the verified custody copies.
  * `<rootDir>/<name>` is the ledger row whose source is `<rootId>/<encodeURIComponent(name)>`.
- * A copy is verified against its row's sha256 and size on first read; one that fails is unreadable.
+ * A copy is hashed whole (streamed, so a very large rows file is never held) against its row's
+ * sha256 and size, either by `verifyAll` or on its first read; one that fails, or that changes
+ * afterwards, is unreadable and looks absent.
  */
-export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], chatHome: string, files: QaNativeFiles): SessionFilesFs {
+export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], chatHome: string, logger?: FileStoreLogger | undefined): QaRetainedFs {
   const byName = new Map<string, LedgerRow>();
   for (const r of rows) { const name = decodeURIComponent(r.source.slice(r.source.indexOf('/') + 1)); if (!name.includes('/')) byName.set(name, r); }
-  // A copy is hashed whole on its first read (streamed, so a very large rows file is never held),
-  // then read by range; any change to it since that check makes it unreadable.
-  const verified = new Map<string, { ino: number; size: number; mtimeMs: number } | null>();
+  const verified = new Map<string, Seen | null>();
   const custody = (row: LedgerRow) => join(chatHome, 'migration', 'retained', row.key);
   const rowOf = (path: string): LedgerRow | undefined => dirname(path) === rootDir ? byName.get(basename(path)) : undefined;
-  const check = (row: LedgerRow): void => {
-    let known = verified.get(row.key);
-    if (known === undefined) {
-      try { files.verifiedRange(custody(row), row.sha256, row.bytes, 0, 0); const st = statSync(custody(row)); known = { ino: st.ino, size: st.size, mtimeMs: st.mtimeMs }; }
-      catch { known = null; }
-      verified.set(row.key, known);
-    }
-    if (known === null) throw Error(`Retained item ${row.key} failed verification`);
-    const st = statSync(custody(row));
-    if (st.ino !== known.ino || st.size !== known.size || st.mtimeMs !== known.mtimeMs) { verified.set(row.key, null); throw Error(`Retained item ${row.key} changed after verification`); }
-  };
-  const range = (row: LedgerRow, offset: number, length: number): Uint8Array => {
-    check(row);
-    const fd = openSync(custody(row), constants.O_RDONLY | constants.O_NOFOLLOW);
+  const open = (row: LedgerRow): number => openSync(custody(row), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  /** Hashes the copy slice by slice, yielding between slices; the result is recorded once. */
+  function* verifyRow(row: LedgerRow): Generator<void, Seen | null> {
+    let result: Seen | null = null, fd: number | undefined;
     try {
+      fd = open(row);
+      const before = fstatSync(fd, { bigint: true });
+      if (before.isFile() && before.nlink === 1n && process.getuid !== undefined && before.uid === BigInt(process.getuid()) && before.size === BigInt(row.bytes)) {
+        const hash = createHash('sha256'), buf = Buffer.alloc(256 * 1024); let at = 0;
+        for (let n = readSync(fd, buf, 0, buf.length, at); n > 0; n = readSync(fd, buf, 0, buf.length, at)) {
+          hash.update(buf.subarray(0, n)); at += n;
+          if (at % SLICE < buf.length) yield;
+        }
+        const after = seenOf(fd);
+        if (at === row.bytes && hash.digest('hex') === row.sha256 && sameSeen(seenOf(fd), after) && after.ino === before.ino && after.size === before.size && after.mtimeNs === before.mtimeNs) result = after;
+      }
+    } catch { result = null; } finally { if (fd !== undefined) closeSync(fd); }
+    if (result === null) logger?.warn(`retained item ${row.key} failed verification; its chat is not shown`);
+    verified.set(row.key, result);
+    return result;
+  }
+  const verifyNow = (row: LedgerRow): Seen | null => { const known = verified.get(row.key); if (known !== undefined) return known; const g = verifyRow(row); for (;;) { const n = g.next(); if (n.done) return n.value; } };
+  const range = (row: LedgerRow, offset: number, length: number): Uint8Array => {
+    const known = verifyNow(row);
+    if (known === null) throw Error(`Retained item ${row.key} failed verification`);
+    const fd = open(row);
+    try {
+      if (!sameSeen(seenOf(fd), known)) { verified.set(row.key, null); throw Error(`Retained item ${row.key} changed after verification`); }
       const out = Buffer.alloc(Math.max(0, Math.min(length, row.bytes - offset))); let got = 0;
       while (got < out.length) { const n = readSync(fd, out, got, out.length - got, offset + got); if (!n) break; got += n; }
+      if (!sameSeen(seenOf(fd), known)) { verified.set(row.key, null); throw Error(`Retained item ${row.key} changed during the read`); }
       return out.subarray(0, got);
     } finally { closeSync(fd); }
   };
   return {
     readText: (path) => { const r = rowOf(path); return r === undefined ? undefined : r.bytes > READ_WHOLE_BYTES ? refused('a file this large is read by range only') : Buffer.from(range(r, 0, r.bytes)).toString('utf8'); },
     readBytes: (path, offset, length) => { const r = rowOf(path); return r === undefined ? undefined : range(r, offset, length); },
-    stat: (path) => { const r = rowOf(path); return r === undefined ? undefined : { size: r.bytes, mtimeMs: 0 }; },
-    list: (dir) => dir === rootDir ? [...byName.keys()] : [],
+    // A copy that failed verification looks absent: a head without rows has no messages, a missing head is no session.
+    stat: (path) => { const r = rowOf(path); return r === undefined || verified.get(r.key) === null ? undefined : { size: r.bytes, mtimeMs: 0 }; },
+    list: (dir) => dir === rootDir ? [...byName.entries()].filter(([, r]) => verified.get(r.key) !== null).map(([n]) => n) : [],
+    async verifyAll() {
+      for (const row of byName.values()) {
+        if (verified.has(row.key)) continue;
+        const g = verifyRow(row);
+        for (let n = g.next(); !n.done; n = g.next()) await new Promise<void>(r => setImmediate(r));
+      }
+    },
     mkdir: () => refused('mkdir'),
     copyRange: () => refused('copyRange'),
     writeText: () => refused('writeText'),
@@ -126,7 +161,7 @@ export function retainedRow(row: TranscriptEntry): TranscriptEntry {
   const r = row as unknown as Record<string, unknown> | null;
   const at = typeof r?.['at'] === 'string' ? r['at'] : '';
   const ok = r !== null && typeof r === 'object' && (
-    r['role'] === 'qa' ||
+    (r['role'] === 'qa' && typeof r['identity'] === 'object' && r['identity'] !== null) ||
     (TEXT_ROLES.has(String(r['role'])) && typeof r['text'] === 'string') ||
     (r['role'] === 'tool-result' && typeof r['output'] === 'string') ||
     (r['role'] === 'permission-outcome' && typeof r['toolName'] === 'string') ||
@@ -140,17 +175,24 @@ const showable = (s: ChatSession | undefined): ChatSession | undefined => s === 
 export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promise<QaRetainedHistory | undefined> {
   const roots = await readQaRetainedRoots(deps);
   if (roots.size === 0) return undefined;
-  const files = new QaNativeFiles();
   const heads: { id: string; has(id: string): boolean }[] = [];
   const stores: ChatSessionStore[] = [];
+  const fses: QaRetainedFs[] = [];
   for (const [rootId, rows] of roots) {
     const rootDir = join(deps.location.chatHome, 'migration', 'retained-roots', rootId);
-    const fs = createQaRetainedFs(rootDir, rows, deps.location.chatHome, files);
+    const fs = createQaRetainedFs(rootDir, rows, deps.location.chatHome, deps.logger);
+    fses.push(fs);
     const inner = createFileChatSessionStore({ root: rootDir, fs, repoKey: deps.repoKey, writeGuard: () => false, repairOnRead: () => false, maxSessions: Number.MAX_SAFE_INTEGER, evictGuard: () => false, ...(deps.logger ? { logger: deps.logger } : {}) });
     heads.push({ id: rootId, has: (id) => inner.hasHead(id) });
     stores.push({ ...inner, get: (id) => { try { return showable(inner.get(id)); } catch (e) { deps.logger?.warn(`retained chat ${id} not shown: ${String(e)}`); return undefined; } } });
   }
   // The first root wins on a shared id, as the merged store's first store does.
   const store = stores.reduceRight<ChatSessionStore | undefined>((rest, first) => rest === undefined ? first : createMergedChatSessionStore(first, rest), undefined)!;
-  return { store, hasHead: (id) => heads.some(h => h.has(id)), sessionCount: stores.reduce((n, s) => n + s.list().length, 0) };
+  return { store, hasHead: (id) => heads.some(h => h.has(id)), sessionCount: stores.reduce((n, s) => n + s.list().length, 0),
+    verifyAll: async () => { for (const f of fses) await f.verifyAll(); } };
+}
+
+/** A chat is retained when a retained store holds it and no store of the generation does. */
+export function isQaRetainedChat(retained: Pick<QaRetainedHistory, 'hasHead'> | undefined, generationStores: readonly { hasHead(id: string): boolean }[], id: string): boolean {
+  return retained !== undefined && retained.hasHead(id) && !generationStores.some(s => s.hasHead(id));
 }

@@ -24,7 +24,7 @@ import type { ApprovalResult, FollowOnOutcome, WorkflowApproveResult } from '../
 import { resolveGithubConfig } from '../workflow/config/github.js';
 import { FileSidecarStore } from '../workflow/artifact-core/sidecar-store.js';
 import {
-	ARTIFACTS_DIR, buildArtifactPaths, defineArtifactId, defineArtifactPaths, extendArtifactPaths, hldArtifactPaths, issueArtifactPaths,
+	ARTIFACTS_DIR, buildArtifactPaths, defineArtifactId, defineArtifactPaths, extendArtifactPaths, hldArtifactPaths, issueArtifactPaths, testsArtifactPaths,
 	lldArtifactPaths, planArtifactPaths, workItemAnchorCreatedAt, workItemKindOf,
 } from '../workflow/storage.js';
 import { ArtifactIds } from '../workflow/artifact-ids.js';
@@ -35,6 +35,10 @@ import type { AttachUnitResult } from '../workflow/tracker/attach-unit.js';
 import { commitAndPush } from '../workflow/tracker/commit-and-push-registry.js';
 import type { CommitArtifactsResult } from '../workflow/tracker/github.js';
 import { isToolDenied } from '../workflow/tracker/tool-denied.js';
+
+/** The registry's reason for a check-in with nothing staged: the one no-op that counts as success. */
+const NOTHING_TO_COMMIT = 'nothing to commit (already up to date)';
+const checkedIn = (c: CommitArtifactsResult): boolean => c.committed || c.reason === NOTHING_TO_COMMIT;
 import { unitHeadId } from '../workflow/tracker/unit-head.js';
 import { isPlanJson, reconcilePlanFollowOn } from './tasks-sync.js';
 
@@ -84,7 +88,10 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	else if (artifactKind === 'ISSUE') { add(issueArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); }
 	else if (artifactKind === 'BUILD' && story !== undefined) {
 		add(buildArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug));
-		// a BUILD approval can complete the Epic too: its head and change log
+		add(testsArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug));
+		// completing the Story writes its PLAN and TESTS heads, and can complete the Epic too
+		addHead(ArtifactIds.make({ kind: 'TESTS', epicHash, story }));
+		addHead(ArtifactIds.make({ kind: 'PLAN', epicHash, story }));
 		addHead(unitHeadId({ unit: 'epic', epicHash }));
 	}
 	else { withDefine(); }
@@ -157,7 +164,7 @@ async function checkInEntry(result: ApprovalResult, path: string): Promise<Follo
 		return deniedEntry('artifact-commit', path, 'the check-in commit', err);
 	}
 	if (commit === undefined) return undefined;
-	return { kind: 'artifact-commit', artifactPath: path, ok: commit.committed || /nothing to commit/.test(commit.reason ?? ''), commit, ...(commit.reason !== undefined ? { note: commit.reason } : {}) };
+	return { kind: 'artifact-commit', artifactPath: path, ok: checkedIn(commit), commit, ...(commit.reason !== undefined ? { note: commit.reason } : {}) };
 }
 
 const deniedEntry = (kind: FollowOnOutcome['kind'], artifactPath: string, step: string, err: { toolId: string; reason: string }): FollowOnOutcome => ({
@@ -207,7 +214,7 @@ export async function approvePipelineFollowOn(approved: WorkflowApproveResult['a
 			}
 			continue;
 		}
-		if (commit !== undefined) out.push({ kind: 'artifact-commit', artifactPath: path, ok: commit.committed || /nothing to commit/.test(commit.reason ?? ''), commit, ...(commit.reason !== undefined ? { note: commit.reason } : {}) });
+		if (commit !== undefined) out.push({ kind: 'artifact-commit', artifactPath: path, ok: checkedIn(commit), commit, ...(commit.reason !== undefined ? { note: commit.reason } : {}) });
 
 		let attached: { attach: AttachUnitResult | { skipped: string }; commit?: CommitArtifactsResult } | undefined;
 		try { attached = await attachApprovedDocuments(result, commit); }
@@ -219,7 +226,7 @@ export async function approvePipelineFollowOn(approved: WorkflowApproveResult['a
 		if (attached === undefined) continue;
 		const failed = 'error' in attached.attach || ('failed' in attached.attach && attached.attach.failed.length > 0);
 		out.push({ kind: 'document-attach', artifactPath: path, ok: !failed, attach: attached.attach, ...('error' in attached.attach ? { note: attached.attach.error } : 'skipped' in attached.attach && typeof attached.attach.skipped === 'string' ? { note: attached.attach.skipped } : {}) });
-		if (attached.commit !== undefined) out.push({ kind: 'attach-commit', artifactPath: path, ok: attached.commit.committed || /nothing to commit/.test(attached.commit.reason ?? ''), commit: attached.commit, ...(attached.commit.reason !== undefined ? { note: attached.commit.reason } : {}) });
+		if (attached.commit !== undefined) out.push({ kind: 'attach-commit', artifactPath: path, ok: checkedIn(attached.commit), commit: attached.commit, ...(attached.commit.reason !== undefined ? { note: attached.commit.reason } : {}) });
 	}
 	return out;
 }

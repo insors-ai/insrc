@@ -166,6 +166,15 @@ test('approve-pipeline: a stored ISSUE (issueHash, no epicHash) is checked in, a
 		assert.ok(calls[0]!.includes(relative(fx.repo, issue)) && calls[0]!.includes(relative(fx.repo, issueArtifactPaths(fx.repo, issueHash, CREATED, 'standalone', 'a-bug').md)), calls[0]!.join(', '));
 		assert.equal(readFileSync(issue, 'utf8'), before, 'the deferral is unchanged');
 		assert.ok(calls[1]!.includes(relative(fx.repo, epicHead)), 'the BUILD check-in includes the Epic head');
+		assert.ok(calls[1]!.includes(relative(fx.repo, fx.plan)), 'the BUILD check-in includes the PLAN head the completion writes');
+
+		// a failure whose text merely mentions "nothing to commit" is a failure; only the registry's no-op reason is success
+		recordCommits({ committed: false, pushed: false, reason: 'git commit failed: nothing to commit, working tree has conflicts' });
+		const bad = await approvePipelineFollowOn([{ path: build, result: approval('build', build) }], { withTracker: true });
+		assert.equal(bad[0]!.ok, false);
+		recordCommits({ committed: false, pushed: false, reason: 'nothing to commit (already up to date)' });
+		const noop = await approvePipelineFollowOn([{ path: build, result: approval('build', build) }], { withTracker: true });
+		assert.equal(noop[0]!.ok, true);
 
 		recordCommits(() => { throw new Error('git exploded'); });
 		const lld = await approveJson(fx.lld);

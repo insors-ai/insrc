@@ -82,7 +82,11 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	const story = typeof storyId === 'string' ? storyId : undefined;
 	const withDefine = (): void => { add(defineArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); addHead(defineArtifactId(epicHash)); };
 	if (approval.workflow === 'design.epic') { add(hldArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); withDefine(); }
-	else if (approval.workflow === 'design.story' && story !== undefined) { add(lldArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug)); withDefine(); }
+	else if (approval.workflow === 'design.story' && story !== undefined) {
+		add(lldArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug)); withDefine();
+		// publishing the Story ensures its parent Epic issue, which can write the Epic head
+		addHead(unitHeadId({ unit: 'epic', epicHash }));
+	}
 	else if (approval.workflow === 'plan' && story !== undefined) { add(planArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug)); }
 	else if (artifactKind === 'EXT' && story !== undefined) { add(extendArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug)); withDefine(); }
 	else if (artifactKind === 'ISSUE') { add(issueArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); }
@@ -226,7 +230,7 @@ export async function approvePipelineFollowOn(approved: WorkflowApproveResult['a
 		if (attached === undefined) continue;
 		const failed = 'error' in attached.attach || ('failed' in attached.attach && attached.attach.failed.length > 0);
 		out.push({ kind: 'document-attach', artifactPath: path, ok: !failed, attach: attached.attach, ...('error' in attached.attach ? { note: attached.attach.error } : 'skipped' in attached.attach && typeof attached.attach.skipped === 'string' ? { note: attached.attach.skipped } : {}) });
-		if (attached.commit !== undefined) out.push({ kind: 'attach-commit', artifactPath: path, ok: checkedIn(attached.commit), commit: attached.commit, ...(attached.commit.reason !== undefined ? { note: attached.commit.reason } : {}) });
+		if (attached.commit !== undefined) out.push({ kind: 'attach-commit', artifactPath: path, ok: attached.commit.committed || /nothing to commit/.test(attached.commit.reason ?? ''), commit: attached.commit, ...(attached.commit.reason !== undefined ? { note: attached.commit.reason } : {}) });
 	}
 	return out;
 }

@@ -66,6 +66,7 @@ test('approve-pipeline: design.story approval commits LLD json/md, head files, u
 		touch(join(fx.repo, 'docs/x/S001/sequence-diagram.html'));   // the ux mock is not on disk
 		touch(join(fx.repo, logOf(fx.repo, defineArtifactId(HASH))), '{}\n');
 		head(fx.repo, `STORY-${HASH}-s1`, { workflow: 'story', storyId: 's1' });
+		const epicHead = head(fx.repo, `EPIC-${HASH}`, { workflow: 'epic' });
 		const calls = recordCommits();
 		await commitApprovedArtifacts(approval('design.story', fx.lld));
 		assert.equal(calls.length, 1);
@@ -76,6 +77,7 @@ test('approve-pipeline: design.story approval commits LLD json/md, head files, u
 			assert.ok(files.includes(relative(fx.repo, f)), `checks in ${relative(fx.repo, f)}: ${files.join(', ')}`);
 		}
 		assert.ok(!files.includes('docs/x/S001/ux-mock.html'), 'a companion missing on disk is left out');
+		assert.ok(files.includes(relative(fx.repo, epicHead)), 'the Epic head the Story publication can write');
 	} finally { fx.cleanup(); }
 });
 

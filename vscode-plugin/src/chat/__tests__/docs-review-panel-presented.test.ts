@@ -70,9 +70,9 @@ function renderShellFor(nonce: string): string {
 // same commit that changes the shell, as that file's header requires.
 const SHELL_PIN = {
   nonce: 'FIXED-NONCE',
-  chars: 138040,
-  bytes: 138106,
-  sha256: 'e0371ae908ac77d7a7a1e4e00e06a125122e74801cb7f845a490f1cf59de0c60',
+  chars: 140999,
+  bytes: 141070,
+  sha256: '331c15dd1c25bb760c495fddadcfaea70e47efc63dadcb3b75d983b415bbaada',
 } as const;
 
 test('e48813af5ed4f9e0/s1: the emitted shell matches the pinned baseline (sha256/chars/bytes)', () => {

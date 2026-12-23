@@ -114,6 +114,8 @@ interface PanelCtx {
   /** undefined for the legacy presentKey-less single panel. */
   readonly presentKey: string | undefined;
   opened: OpenDocument | undefined;
+  /** Story e1bfe4a4 s2 (sc3): the last withhold reason shown for the open document, for Ask in chat. */
+  withheldReason?: { readonly artifactId: string; readonly reason: string } | undefined;
   reviewProgressKnown?:boolean|undefined;
   progressPolling?:boolean|undefined;
   openSeq: number;
@@ -1557,6 +1559,7 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
    */
   function setOpened(ctx: PanelCtx, next: OpenDocument | undefined): void {
     if(ctx.opened?.artifactId!==next?.artifactId)ctx.reviewProgressKnown=false;
+    if (ctx.withheldReason !== undefined && ctx.withheldReason.artifactId !== next?.artifactId) ctx.withheldReason = undefined;
     ctx.opened = next;
     const key = next !== undefined && next.docPath !== undefined ? `${next.artifactId}\n${next.docPath}` : undefined;
     if (key === ctx.watch?.key) return;
@@ -1640,6 +1643,7 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       const resolveAnchor = createSectionResolver(sections);
       const diagramAnchorSlug = resolveAnchor(diagramRef?.ofSectionId);
       const experienceAnchorSlug = resolveAnchor(uxRef?.ofSectionId);
+      if (content.blockReason !== undefined) ctx.withheldReason = { artifactId, reason: content.blockReason };
       post(ctx, {
         type: 'docs-content',
         artifactId,
@@ -1648,6 +1652,7 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
         ...(content.reviewProgress?{reviewProgress:content.reviewProgress,reviewProgressText:reviewProgressLabel(content.reviewProgress)}:{}),
         openQuestions: content.openQuestions,
         blocked: content.blocked,
+        ...(content.blockReason !== undefined ? { blockReason: content.blockReason, overridable: content.overridable === true } : {}),
         commentable,
         ...readOnly,
         sections,
@@ -1768,6 +1773,23 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
     post(ctx, { type: 'docs-decision-result', artifactId, ok: false, message });
   }
 
+  /**
+   * Story e1bfe4a4 s2 (sc3): a withheld document no recorded reason can pass is decided in the chat. The
+   * chat is told which document, where it is and why it is withheld; nothing is recorded here.
+   */
+  function askInChat(ctx: PanelCtx, artifactId: string): void {
+    const o = ctx.opened;
+    if (o === undefined || o.artifactId !== artifactId) {
+      refuse(ctx, artifactId, 'Nothing was sent: open the document first.');
+      return;
+    }
+    const reason = ctx.withheldReason?.artifactId === artifactId ? ctx.withheldReason.reason : undefined;
+    const where = o.docPath !== undefined ? ` (${o.docPath})` : '';
+    const chat = handOver(`The approval of ${artifactId}${where} is withheld${reason !== undefined ? `: ${noFullStop(reason)}` : ''}. It cannot be approved with a reason from the review pane. Please look at it with me and decide how to proceed.`);
+    const sent = chat === 'queued' ? 'Sent to the chat.' : chat === 'none' ? 'No chat is open to send this to.' : typeof chat === 'object' ? `The chat could not take it: ${chat.note}` : 'The chat could not be told.';
+    post(ctx, { type: 'docs-decision-result', artifactId, ok: chat === 'queued', message: sent });
+  }
+
   /** Hand the chat a decision message; whatever happens, the decision stays recorded. */
   function handOver(text: string): ChatHandOver {
     if (deps.notifyChat === undefined) return 'none';
@@ -1785,12 +1807,12 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
    * on for the open document only; approve and reject also need it to be awaiting review,
    * and send feedback does not.
    */
-  async function decide(ctx: PanelCtx, artifactId: string, decision: ReviewDecision, comments: readonly ReviewDecisionComment[]): Promise<void> {
+  async function decide(ctx: PanelCtx, artifactId: string, decision: ReviewDecision, comments: readonly ReviewDecisionComment[], overrideReason?: string): Promise<void> {
     // A change to THIS panel's document while this runs is remembered and acted on when it
     // settles, on every path: some of them do not read the document again themselves.
     ctx.deciding += 1;
     try {
-      await decideNow(ctx, artifactId, decision, comments);
+      await decideNow(ctx, artifactId, decision, comments, overrideReason);
     } finally {
       ctx.deciding -= 1;
       if (ctx.deciding === 0 && ctx.changedWhileDeciding) {
@@ -1800,7 +1822,7 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
     }
   }
 
-  async function decideNow(ctx: PanelCtx, artifactId: string, decision: ReviewDecision, comments: readonly ReviewDecisionComment[]): Promise<void> {
+  async function decideNow(ctx: PanelCtx, artifactId: string, decision: ReviewDecision, comments: readonly ReviewDecisionComment[], overrideReason?: string): Promise<void> {
     const o = ctx.opened;
     if (o === undefined || o.artifactId !== artifactId) {
       log.warn(`[docs-review] docs-decision: ${artifactId} is not this panel's open document`);
@@ -1821,7 +1843,9 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
     }
     let res: ReviewDecisionResult;
     try {
-      res = await deps.client.decide(o.docPath, decision, comments);
+      res = overrideReason !== undefined
+        ? await deps.client.decide(o.docPath, decision, comments, overrideReason)
+        : await deps.client.decide(o.docPath, decision, comments);
     } catch (err) {
       log.warn(`[docs-review] decision ${artifactId} failed: ${String(err)}`);
       refuse(ctx, artifactId, `Nothing was recorded: ${errText(err)}`);
@@ -1833,6 +1857,7 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       if (pending.has(artifactId) !== was) await reopen(ctx);
       return;
     }
+    if (res.outcome === 'withheld' && res.reason !== undefined) ctx.withheldReason = { artifactId, reason: res.reason };
     const chat = handOver(decisionChatMessage(o, res, comments));
     post(ctx, {
       type: 'docs-decision-result',
@@ -1841,6 +1866,8 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       outcome: res.outcome,
       recorded: res.recorded,
       message: decisionResultLine(res, comments.length, chat),
+      // Story e1bfe4a4 s2 (sc3): a withheld approval reopens the pane's reason field when a reason passes it.
+      ...(res.outcome === 'withheld' ? { overridable: res.overridable === true, ...(res.reason !== undefined ? { reason: res.reason } : {}) } : {}),
     });
     await refreshPending();
     await reopen(ctx);
@@ -1973,6 +2000,11 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       `.rv-ic.rv-reject{background:none;color:var(--vscode-errorForeground);border-color:var(--vscode-errorForeground);}` +
       `.rv-result{margin-top:6px;font-size:12px;min-height:18px;color:var(--vscode-descriptionForeground);}` +
       `.rv-result.rv-ok{color:var(--vscode-charts-green);}.rv-result.rv-err{color:var(--vscode-errorForeground);}` +
+      // Story e1bfe4a4 s2 (sc3): the withhold reason with approve-with-reason, or the chat hand-off.
+      `.rv-override{display:none;flex-direction:column;gap:4px;margin-top:6px;}` +
+      `.rv-override .rv-why{font-size:12px;color:var(--vscode-errorForeground);}` +
+      `.rv-override .rv-orow{display:flex;gap:6px;align-items:center;}` +
+      `.rv-override input{flex:1;min-width:0;}` +
       // Inline comments. A marked passage, dashed while its comment is a draft; the round
       // button a selection offers; and the thread card under the passage's block.
       `mark.rv-anno{background:var(--vscode-editor-findMatchHighlightBackground);color:inherit;border-bottom:2px solid var(--vscode-editorWarning-foreground);border-radius:2px;cursor:pointer;}` +
@@ -2155,6 +2187,9 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       `const whoEl=document.getElementById('insrc-rv-who');` +
       `const fieldEl=document.getElementById('insrc-rv-field');` +
       `const resultEl=document.getElementById('insrc-rv-result');` +
+      `const ovEl=document.getElementById('insrc-rv-override');const whyEl=document.getElementById('insrc-rv-why');` +
+      `const reasonEl=document.getElementById('insrc-rv-reason');const reasonBtn=document.getElementById('insrc-rv-approve-reason');` +
+      `const askBtn=document.getElementById('insrc-rv-askchat');` +
       `const scrollEl=document.getElementById('insrc-rv-scroll');` +
       `const btn={approve:document.getElementById('insrc-rv-approve'),reject:document.getElementById('insrc-rv-reject'),feedback:document.getElementById('insrc-rv-feedback')};` +
       // The tabs, and the two views of the region: the markdown document's hosts, and an
@@ -2194,6 +2229,9 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       // busy: a decision was posted and its result has not arrived. sent: how many
       // comments that decision carried.
       `var items=[];var shown=null;var busy=false;var sent=0;` +
+      // Story e1bfe4a4 s2 (sc3): a withhold the daemon answered to a decision, kept for its document
+      // until that document is approved or another one is shown.
+      `var withheld=null;` +
       panelKey +
       // docs: the documents of the artifact shown. tab: the repo-relative path of the HTML
       // document on show, or '' for the markdown.
@@ -2204,22 +2242,34 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       // Awaiting review: the document can be approved or rejected. A read-only open, or one
       // the daemon says is approved or rejected, takes feedback only.
       `function rvAwaiting(m){return !!m&&!!m.artifactId&&!m.readOnly&&(m.state===undefined||m.state==='pending');}` +
+      // Story e1bfe4a4 s2 (sc3), as approvalControl in docs-review-client.ts: 'approve', 'reason' (a reason passes
+      // the withhold), 'chat' (it does not) or 'blocked' (no reason: a load failure or a correction preview).
+      `function rvControl(m){if(!m)return {kind:'blocked'};var w=(withheld&&withheld.artifactId===m.artifactId)?withheld:null;` +
+      `var why=(typeof m.blockReason==='string'&&m.blockReason.trim())?m.blockReason.trim():(w?w.reason:'');` +
+      `var ov=(typeof m.blockReason==='string'&&m.blockReason.trim())?m.overridable===true:(w?w.overridable===true:false);` +
+      `if(!m.blocked&&!w)return {kind:'approve'};if(!why)return {kind:'blocked'};return {kind:ov?'reason':'chat',reason:why};}` +
       `function renderBar(){var m=shown;var has=!!(m&&m.artifactId);var pend=rvAwaiting(m);` +
       `btn.feedback.disabled=busy||!has;` +
       `btn.reject.disabled=busy||!pend;` +
       // A blocked document was not seen in full, or its review stands against it: it is
       // not approvable from here.
-      `btn.approve.disabled=busy||!pend||!!m.blocked;` +
+      `var ctl=rvControl(m);` +
+      `btn.approve.disabled=busy||!pend||ctl.kind!=='approve';` +
+      `var showOv=has&&pend&&(ctl.kind==='reason'||ctl.kind==='chat');ovEl.style.display=showOv?'flex':'none';` +
+      `whyEl.textContent=showOv?('Not approvable: '+ctl.reason):'';` +
+      `reasonEl.style.display=ctl.kind==='reason'?'':'none';reasonBtn.style.display=ctl.kind==='reason'?'':'none';` +
+      `reasonEl.disabled=busy||ctl.kind!=='reason';reasonBtn.disabled=busy||ctl.kind!=='reason'||!String(reasonEl.value||'').trim();` +
+      `askBtn.style.display=ctl.kind==='chat'?'':'none';askBtn.disabled=busy||ctl.kind!=='chat';` +
       `btn.reject.style.display=(has&&!pend)?'none':'';btn.approve.style.display=(has&&!pend)?'none':'';` +
       `fieldEl.disabled=!has;` +
       `kindEl.textContent=has?rvKind(m.artifactId):'';kindEl.style.display=has?'':'none';` +
-      `stateEl.textContent=!has?'':pend?(m.blocked?'pending review · blocked: it cannot be approved':'pending review'):` +
+      `stateEl.textContent=!has?'':pend?(ctl.kind==='blocked'?'pending review · blocked: it cannot be approved':ctl.kind==='approve'?'pending review':'pending review · approval withheld'):` +
       `((m.state==='approved'?'approved':m.state==='rejected'?'rejected':'not awaiting review')+' · feedback only');` +
       `var r=m&&m.reviewer;whoEl.textContent=(r&&typeof r.name==='string')?('as '+r.name+(r.source==='git'?' (git user)':r.source==='os'?' (OS user)':'')):'';}` +
       // One decision: the button pressed, every inline draft, and the comment on the whole
       // document when there is one. Nothing is posted while an earlier decision is
       // unanswered, and send feedback with no comment at all posts nothing.
-      `function rvSend(decision){if(busy||!shown||!shown.artifactId)return;` +
+      `function rvSend(decision,overrideReason){if(busy||!shown||!shown.artifactId)return;` +
       // Every draft goes with the decision, then the comment on the whole document.
       `var text=String(fieldEl.value||'').trim();var comments=rvDraftComments();` +
       // On an HTML document's tab the comment is on that file: it names the file and has
@@ -2228,10 +2278,14 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       `if(text){var c={comment:text};if(tab)c.file=tab;else if(typeof shown.contentVersion==='string')c.version=shown.contentVersion;comments.push(c);}` +
       `if(decision==='feedback'&&!comments.length){rvSetResult('Write a comment before sending feedback.','rv-err');return;}` +
       `busy=true;sent=comments.length;renderBar();rvSetResult('Sending…','');` +
-      `vs.postMessage({v:1,payload:{type:'docs-decision',artifactId:shown.artifactId,decision:decision,comments:comments}});}` +
+      `var pl={type:'docs-decision',artifactId:shown.artifactId,decision:decision,comments:comments};if(overrideReason)pl.overrideReason=overrideReason;` +
+      `vs.postMessage({v:1,payload:pl});}` +
       `btn.approve.addEventListener('click',function(){rvSend('approve');});` +
       `btn.reject.addEventListener('click',function(){rvSend('reject');});` +
       `btn.feedback.addEventListener('click',function(){rvSend('feedback');});` +
+      `reasonEl.addEventListener('input',function(){renderBar();});` +
+      `reasonBtn.addEventListener('click',function(){var r=String(reasonEl.value||'').trim();if(!r){rvSetResult('Write the reason for approving anyway.','rv-err');return;}rvSend('approve',r);});` +
+      `askBtn.addEventListener('click',function(){if(busy||!shown||!shown.artifactId)return;rvSetResult('Sending to the chat…','');vs.postMessage({v:1,payload:{type:'docs-ask-chat',artifactId:shown.artifactId}});});` +
       // ISSUE-7fa297efd4bd1c59 — the presented strip: with more than one document presented
       // for review, show them all so none is silently replaced by a later one; each button
       // re-opens that document through the same open-doc path a list row uses. One (or no)
@@ -2291,6 +2345,9 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       `vs.postMessage({v:1,payload:d.line===undefined?{type:'open-code-ref',path:d.path}:{type:'open-code-ref',path:d.path,line:d.line}});}` +
       // The result of a decision: the buttons work again and the line says what happened.
       `function rvResult(m){if(!shown||m.artifactId!==shown.artifactId)return;busy=false;` +
+      // Story e1bfe4a4 s2 (sc3): a withheld approval (re)opens the reason field when a reason passes it.
+      `if(m.outcome==='withheld'&&typeof m.reason==='string'&&m.reason.trim())withheld={artifactId:m.artifactId,reason:m.reason.trim(),overridable:m.overridable===true};` +
+      `if(m.outcome==='approved'){withheld=null;reasonEl.value='';}` +
       // Recorded with every comment: the drafts and the field are done with. Otherwise
       // (not recorded, or the comments were not saved) they are all kept, to send again.
       `if(m.ok&&m.recorded===sent){rvClearDrafts();fieldEl.value='';rvSync();}` +
@@ -2412,6 +2469,7 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       // The document shown changed: an unanswered decision and the result line belonged to
       // the earlier one. A re-post of the SAME document (after a decision, or to a rebuilt
       // shell) keeps them, and the field and the drafts with them.
+      `if(!shown||shown.artifactId!==m.artifactId){if(withheld&&withheld.artifactId!==m.artifactId)withheld=null;reasonEl.value='';}` +
       `shown=m;` +
       // Its field and its drafts come from the saved state, where they are kept per artifact.
       `if(!same){busy=false;rvSetResult('','');rvLoad();}` +
@@ -2530,6 +2588,11 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
       `<button id="insrc-rv-approve" type="button" class="rv-ic rv-approve" aria-label="Approve" title="Approve: sends the comment and approves">` +
       `<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3.2L13 5"/></svg></button>` +
       `</div>` +
+      `<div id="insrc-rv-override" class="rv-override" role="group" aria-label="Approval withheld">` +
+      `<div id="insrc-rv-why" class="rv-why"></div>` +
+      `<div class="rv-orow"><input id="insrc-rv-reason" type="text" maxlength="2000" aria-label="Reason for approving anyway" placeholder="Reason for approving anyway (recorded on the approval)…">` +
+      `<button id="insrc-rv-approve-reason" type="button" disabled>Approve with reason</button>` +
+      `<button id="insrc-rv-askchat" type="button">Ask in chat</button></div></div>` +
       `<div id="insrc-rv-result" class="rv-result" aria-live="polite"></div>` +
       `</div>` +
       `</div>` +
@@ -2560,9 +2623,20 @@ export function createDocsReviewHost(deps: DocsReviewHostDeps): DocsReviewHost {
           void refreshPending();
         }
         return;
-      case 'docs-decision':
+      case 'docs-decision': {
         if (typeof msg.artifactId !== 'string' || !isReviewDecision(msg.decision) || !Array.isArray(msg.comments)) return;
-        void decide(ctx, msg.artifactId, msg.decision, msg.comments);
+        // Story e1bfe4a4 s2 (sc3): an override reason only with an approval, and never blank.
+        const reason = msg.decision === 'approve' && typeof msg.overrideReason === 'string' && msg.overrideReason.trim() !== '' ? msg.overrideReason : undefined;
+        if (msg.overrideReason !== undefined && reason === undefined) {
+          refuse(ctx, msg.artifactId, 'Nothing was recorded: an approval with a reason needs a reason.');
+          return;
+        }
+        void decide(ctx, msg.artifactId, msg.decision, msg.comments, reason);
+        return;
+      }
+      case 'docs-ask-chat':
+        if (typeof msg.artifactId !== 'string') return;
+        askInChat(ctx, msg.artifactId);
         return;
       case 'open-companion':
         if (typeof msg.artifactId !== 'string' || typeof msg.relPath !== 'string') return;

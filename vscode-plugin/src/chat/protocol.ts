@@ -206,6 +206,10 @@ export type HostToWebview =
       // still shows the full document and stays approvable; `blocked` means the
       // reviewer never saw the body at all.
       readonly degradation?: RenderDegradation | undefined;
+      // Story e1bfe4a4 s2 (sc3): why the approval is withheld, and whether a recorded reason passes it.
+      // Absent with blocked:true on a load failure: no reason, so no reason field.
+      readonly blockReason?: string | undefined;
+      readonly overridable?: boolean | undefined;
       readonly reviewProgress?:import('../../../src/workflow/review-history/shared/worker-progress.js').ReviewWorkerStatus|undefined;
       readonly reviewProgressText?:string|undefined;
       // S002 (additive, SAME message — no new message type, exactly as t5 added
@@ -320,6 +324,9 @@ export type HostToWebview =
       readonly outcome?: ReviewDecisionOutcome | undefined;
       readonly recorded?: number | undefined;
       readonly message: string;
+      // Story e1bfe4a4 s2 (sc3): on a withheld approval, its reason and whether a recorded reason passes it.
+      readonly reason?: string | undefined;
+      readonly overridable?: boolean | undefined;
     }
   // Story E202610138d4b90c9:S001: the answer to an 'open-companion'. `html` is the file's
   // text for the frame; absent when the file is not one of the document's or could not be read.
@@ -359,7 +366,9 @@ export type WebviewToHost =
   | { readonly type: 'edit-decision'; readonly path: string; readonly accept: boolean; readonly target?: SessionActionTarget | undefined }
   // Story E202610138d4b90c9:S001: the button the reviewer pressed in the review pane, with
   // every comment written since the last send (replaces the earlier accept/note shape).
-  | { readonly type: 'docs-decision'; readonly artifactId: string; readonly decision: ReviewDecision; readonly comments: readonly ReviewDecisionComment[] }
+  | { readonly type: 'docs-decision'; readonly artifactId: string; readonly decision: ReviewDecision; readonly comments: readonly ReviewDecisionComment[]; readonly overrideReason?: string | undefined }
+  // Story e1bfe4a4 s2 (sc3): a withheld document no reason can pass is handed to the chat to decide there.
+  | { readonly type: 'docs-ask-chat'; readonly artifactId: string }
   // Story E202610138d4b90c9:S001: the review pane asks for the text of one HTML document of
   // the open artifact, by its repo-relative path. Answered with 'docs-companion'.
   | { readonly type: 'open-companion'; readonly artifactId: string; readonly relPath: string }
@@ -488,6 +497,7 @@ export const WEBVIEW_TO_HOST_TYPES = [
   'set-edit-mode',
   'edit-decision',
   'docs-decision',
+  'docs-ask-chat',
   'open-doc',
   'cancel-turn',
   'permission-decision',

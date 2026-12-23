@@ -1254,9 +1254,11 @@ const SHELL_BASELINE = {
   // STORY-e48813af5ed4f9e0/s1: the presented strip becomes a details/summary disclosure
   // collapsed by default (markup + CSS + rvPresented summary/list split + open reset +
   // focus restore to the summary) (+572/+572 bytes).
-  chars:  138040,
-  bytes:  138106,
-  sha256: 'e0371ae908ac77d7a7a1e4e00e06a125122e74801cb7f845a490f1cf59de0c60',
+  // Story e1bfe4a4 s2/t6: the withhold reason with a reason field and Approve with reason, or
+  // Ask in chat (markup + CSS + rvControl + handlers + withheld tracking) (+2959 chars/+2964 bytes).
+  chars:  140999,
+  bytes:  141070,
+  sha256: '331c15dd1c25bb760c495fddadcfaea70e47efc63dadcb3b75d983b415bbaada',
 } as const;
 
 function renderShellFor(nonce: string): string {
@@ -1903,6 +1905,8 @@ function runWebview(opts: { markedMissing?: boolean | undefined; breakPlacement?
     // The header and the comment panel of the rebuilt shell (E202610138d4b90c9:S001).
     'insrc-rv-kind', 'insrc-rv-state', 'insrc-rv-who', 'insrc-rv-field', 'insrc-rv-result',
     'insrc-rv-approve', 'insrc-rv-reject', 'insrc-rv-feedback',
+    // The withhold reason, approve-with-reason and the chat hand-off (Story e1bfe4a4 s2).
+    'insrc-rv-override', 'insrc-rv-why', 'insrc-rv-reason', 'insrc-rv-approve-reason', 'insrc-rv-askchat',
     'insrc-rv-tabs', 'insrc-rv-md', 'insrc-rv-html', 'insrc-rv-html-path', 'insrc-rv-html-note', 'insrc-rv-frame',
     'insrc-rv-pop', 'insrc-rv-pop-btn', 'insrc-rv-drafts',
     'insrc-rv-hist', 'insrc-rv-hist-sum', 'insrc-rv-hist-list',

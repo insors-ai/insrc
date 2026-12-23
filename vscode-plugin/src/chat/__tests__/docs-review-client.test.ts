@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createDocsReviewClient } from '../docs-review-client.js';
+import { approvalControl, createDocsReviewClient } from '../docs-review-client.js';
 
 interface Call { method: string; params: unknown }
 
@@ -523,4 +523,48 @@ test('a correction target never affects content(): an ordinary id with mdPath se
   await c.correctionPresentable(['DEF-abc-s1']);
   const out = await c.content('DEF-abc-s1');
   assert.equal(out.markdown, '# ordinary current content', 'content() always takes the ordinary path -- it has no notion of a correction target at all');
+});
+
+test('docs-review-client: overridable withhold maps to the reason control; non-overridable to the chat hand-off; load failure stays blocked with no reason control', async () => {
+  const views: Record<string, unknown> = {
+    'docs/a/BUILD.md': { renderedMarkdown: '# a', openQuestions: [], approvable: false, blockReason: 'the BUILD summary has no Epic impact paragraph', overridable: true },
+    'docs/b/LLD.md': { renderedMarkdown: '# b', openQuestions: [], approvable: false, blockReason: 'a HIGH review finding stands', overridable: false },
+    'docs/c/LLD.md': { renderedMarkdown: '# c', openQuestions: [], approvable: true },
+  };
+  const { client } = fakeIpc((m, params) => (m === 'workflow.artifactContent' ? views[(params as { mdPath: string }).mdPath] : { error: 'x' }));
+  const c = createDocsReviewClient(client, { repo: () => '/repo' });
+
+  const over = await c.content('docs/a/BUILD.md');
+  assert.equal(over.blocked, true);
+  assert.equal(over.blockReason, 'the BUILD summary has no Epic impact paragraph');
+  assert.equal(over.overridable, true);
+  assert.deepEqual(approvalControl(over), { kind: 'reason', reason: 'the BUILD summary has no Epic impact paragraph' });
+
+  const chat = await c.content('docs/b/LLD.md');
+  assert.equal(chat.overridable, false);
+  assert.deepEqual(approvalControl(chat), { kind: 'chat', reason: 'a HIGH review finding stands' });
+
+  const plain = await c.content('docs/c/LLD.md');
+  assert.equal('blockReason' in plain, false, 'an approvable document carries no reason');
+  assert.deepEqual(approvalControl(plain), { kind: 'approve' });
+
+  // A content-load failure (what the pane posts: blocked, no reason) and a correction preview stay blocked, no reason field.
+  assert.deepEqual(approvalControl({ blocked: true }), { kind: 'blocked' });
+  assert.deepEqual(approvalControl({ blocked: true, blockReason: '   ', overridable: true }), { kind: 'blocked' });
+  // A daemon older than s2 (approvable:false, no reason) maps to blocked as before.
+  const { client: old } = fakeIpc(() => ({ renderedMarkdown: '# d', openQuestions: [], approvable: false }));
+  assert.deepEqual(approvalControl(await createDocsReviewClient(old, { repo: () => '/repo' }).content('docs/d/LLD.md')), { kind: 'blocked' });
+});
+
+test('docs-review-client: approve with reason sends overrideReason', async () => {
+  const result = { artifactId: 'BUILD-abc-s2', decision: 'approve', outcome: 'approved', recorded: 0, entryIds: [], author: 'me' };
+  const { client, calls } = fakeIpc(() => result);
+  const c = createDocsReviewClient(client, { repo: () => '/repo' });
+  await c.decide('docs/a/BUILD.md', 'approve', [], '  code review is unavailable  ');
+  assert.deepEqual(calls[0], { method: 'workflow.reviewDecision', params: { repo: '/repo', mdPath: 'docs/a/BUILD.md', decision: 'approve', comments: [], overrideReason: 'code review is unavailable' } });
+  // No reason, a blank reason, or a reason with anything but an approval sends none.
+  await c.decide('docs/a/BUILD.md', 'approve', []);
+  await c.decide('docs/a/BUILD.md', 'approve', [], '  ');
+  await c.decide('docs/a/BUILD.md', 'reject', [], 'why');
+  for (const call of calls.slice(1)) assert.equal('overrideReason' in (call.params as Record<string, unknown>), false);
 });

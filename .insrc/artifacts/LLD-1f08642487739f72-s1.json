@@ -56,7 +56,16 @@
       "references": [],
       "attachments": []
     },
-    "rangeBase": "4867fa0fa89530e6b3c0c4ad02965f252f127fc2"
+    "rangeBase": "4867fa0fa89530e6b3c0c4ad02965f252f127fc2",
+    "questionResolutions": {
+      "q4be6566c": {
+        "question": "The ledger rows carry only a root id, not the root's kind or repoKeys. Those come from the snapshot file migration/source-snapshot.json, which the staged receipt binds by hash; the plan must confirm it is readable from the generation and that its hash is checked before the roots are chosen.",
+        "status": "resolved",
+        "choice": "Verify snapshot before selection",
+        "rationale": "User chose the recommended option: no ledger schema change.",
+        "resolvedAt": "2026-12-23T08:41:02.098Z"
+      }
+    }
   },
   "body": {
     "summary": {

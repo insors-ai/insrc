@@ -318,3 +318,19 @@ Extend the retained-items list in the migration panel so a head plus rows pair i
 - listQaStagedRecovery is written for the migration panel; whether the new fs reads the ledger through it, through a new read-only helper beside it, or through the same query is a plan decision, and its return type is approximated here.
 - The placeholder row for an unrenderable retained row needs a wording and a place in the renderer; the plan must find where the panel and webview reject row shapes today.
 - Invariant citations map to the synthesized citation list by position, because the s1 bundles carry no ids; confirm the mapping when the plan is written.
+
+## Resolved questions
+
+- `q4be6566c` — The ledger rows carry only a root id, not the root's kind or repoKeys. Those come from the snapshot file migration/source-snapshot.json, which the staged receipt binds by hash; the plan must confirm it is readable from the generation and that its hash is checked before the roots are chosen.
+  - **resolved**: Verify snapshot before selection — User chose the recommended option: no ledger schema change. _(2026-12-23T08:41:02.098Z)_
+
+## Citations
+
+- **[[c1]]** `code` `vscode-plugin/src/extension.ts:862`
+- **[[c2]]** `code` `vscode-plugin/src/chat/qa-generation-stage.ts:176-200`
+- **[[c3]]** `code` `vscode-plugin/src/chat/session-file-store.ts:746-754`
+- **[[c4]]** `code` `vscode-plugin/src/chat/chat-panel.ts:1462-1475`
+- **[[c5]]** `code` `vscode-plugin/src/chat/chat-panel.ts:414-421`
+- **[[c6]]** `code` `vscode-plugin/src/chat/qa-migration-ui.ts:27`
+- **[[c7]]** `doc` `docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T19-ROLLOUT-RUNBOOK.md`
+- **[[c8]]** `code` `vscode-plugin/src/chat/qa-generation-stage.ts:96-139`

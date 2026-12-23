@@ -18,6 +18,12 @@ import ai.insors.insrc.jetbrains.daemon.ArtifactReviewViewDto
 object ApproveDecision {
     fun enabled(view: ArtifactReviewViewDto): Boolean = view.approvable
 
+    /**
+     * Story e1bfe4a4 s2 (sc3): 'Approve anyway…' is offered only for a withheld artifact the daemon says a
+     * recorded reason passes. A withhold no reason passes is decided in chat, not here.
+     */
+    fun overrideOffered(view: ArtifactReviewViewDto): Boolean = !view.approvable && view.overridable
+
     fun normalizeOverride(reason: String?): String? = reason?.trim()?.ifEmpty { null }
 
     fun shouldRefresh(result: ApproveResult): Boolean = result is ApproveResult.Approved

@@ -80,6 +80,8 @@ data class ArtifactReviewViewDto(
     val reviewProgress: ReviewWorkerProgressDto? = null,
     val designReview: Map<String, Any?>? = null,
     val designFindings: List<Map<String, Any?>>? = null,
+    /** Story e1bfe4a4 s2 (sc3): when not [approvable], whether an approval with a recorded reason passes the withhold. */
+    val overridable: Boolean = false,
 )
 
 /**
@@ -1919,6 +1921,8 @@ class DaemonGatewayImpl(private val rpc: DaemonRpc) : DaemonGateway {
                 designReview = data["designReview"] as? Map<String, Any?>,
                 designFindings = (data["designFindings"] as? List<*>)?.mapNotNull { it as? Map<String, Any?> },
                 blockReason = (data["blockReason"] as? String)?.takeIf { it.isNotEmpty() },
+                // Story e1bfe4a4 s2 (sc3): absent (an older daemon) reads false -- no override offered.
+                overridable = data["overridable"] as? Boolean ?: false,
             )
         }
     }

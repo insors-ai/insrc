@@ -232,35 +232,46 @@ internal class ArtifactContentPane(
     }
 
     /** Enable normal Approve only for an approvable artifact with a resolvable
-     *  path; show the blockReason when a review verdict withholds it. The
-     *  override ('Approve anyway') stays available as the explicit power path. */
+     *  path; show the blockReason when the approval is withheld. 'Approve anyway…'
+     *  is offered only when the daemon says a recorded reason passes the withhold
+     *  (Story e1bfe4a4 s2); otherwise the reason says to decide it in chat. */
     private fun updateApproveControls() {
         val view = currentView
         val hasTarget = view != null && !currentMdPath.isNullOrEmpty() && !project.basePath.isNullOrEmpty()
         val actionable = hasTarget && !approving && !approvedTarget
         approveButton.isEnabled = actionable && ApproveDecision.enabled(view!!)
-        overrideButton.isEnabled = actionable
+        val offered = view != null && ApproveDecision.overrideOffered(view)
+        overrideButton.isVisible = offered
+        overrideButton.isEnabled = actionable && offered
         blockLabel.text = when {
             approvedTarget -> "Approved ✓"
-            view != null && !view.approvable -> view.blockReason ?: "Approval is blocked by the review verdict."
+            view != null && !view.approvable -> {
+                val reason = view.blockReason ?: "Approval is blocked by the review verdict."
+                if (offered) reason else "$reason Decide it in chat."
+            }
             else -> ""
         }
     }
 
     private fun promptOverrideAndApprove() {
         val view = currentView ?: return
+        if (!ApproveDecision.overrideOffered(view)) return
         val reason = Messages.showInputDialog(
             project,
-            "Reason to approve past the review block (leave empty for a normal approve):",
+            "Why approve past this withhold? The reason is recorded on the approval.\n\n${view.blockReason ?: ""}",
             "Approve Anyway",
             Messages.getWarningIcon(),
-            view.blockReason ?: "",
+            "",
             null,
         )
         if (reason == null) return   // dialog cancelled
-        // A blank reason normalizes to no override -> a normal approve (the block
-        // gate still applies), matching the daemon's overrideReview semantics.
-        doApprove(ApproveDecision.normalizeOverride(reason))
+        // A blank reason approves nothing: the withhold stands without a recorded reason.
+        val override = ApproveDecision.normalizeOverride(reason)
+        if (override == null) {
+            notifyUser("Not approved: a reason is required to approve past the withhold.", true)
+            return
+        }
+        doApprove(override)
     }
 
     private fun doApprove(overrideReason: String?) {

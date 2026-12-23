@@ -1,6 +1,7 @@
 package ai.insors.insrc.jetbrains.review
 
 import ai.insors.insrc.jetbrains.daemon.ApproveResult
+import ai.insors.insrc.jetbrains.daemon.ArtifactContentResult
 import ai.insors.insrc.jetbrains.daemon.ArtifactReviewViewDto
 import ai.insors.insrc.jetbrains.daemon.DaemonGatewayImpl
 import ai.insors.insrc.jetbrains.daemon.DaemonResult
@@ -147,5 +148,45 @@ class ApproveTest {
         // a mid-flight switch: A's reply lands while B is shown -> do NOT latch B
         assertFalse(ApproveDecision.latchApproved("/r/docs/A.md", "/r/docs/B.md"))
         assertFalse(ApproveDecision.latchApproved("/r/docs/A.md", null))
+    }
+
+    // ---- Story e1bfe4a4 s2 (sc3): the withhold reason and approve-with-reason ----
+
+    @Test
+    fun `DaemonGateway maps overridable and blockReason and sends overrideReason`() {
+        val calls = mutableListOf<Pair<String, Map<String, Any?>>>()
+        val rpc = FakeDaemonRpc { method, params ->
+            calls += method to params
+            when (method) {
+                "workflow.artifactContent" -> DaemonResult(ok = true, data = mapOf(
+                    "artifactId" to "BUILD-h-s2", "kind" to "BUILD", "renderedMarkdown" to "# B", "openQuestions" to emptyList<Any?>(),
+                    "approvable" to false, "blockReason" to "no Epic impact paragraph", "overridable" to true,
+                ))
+                else -> DaemonResult(ok = true, data = mapOf("approved" to listOf(mapOf("path" to "p"))))
+            }
+        }
+        val gateway = DaemonGatewayImpl(rpc)
+        val loaded = assertInstanceOf(ArtifactContentResult.Loaded::class.java, gateway.artifactReviewView("/home/dev/proj", "docs/x/BUILD.md"))
+        assertFalse(loaded.view.approvable)
+        assertEquals("no Epic impact paragraph", loaded.view.blockReason)
+        assertTrue(loaded.view.overridable)
+        assertTrue(ApproveDecision.overrideOffered(loaded.view))
+        assertFalse(ApproveDecision.enabled(loaded.view))
+
+        gateway.approve("/home/dev/proj", "docs/x/BUILD.md", ApproveDecision.normalizeOverride("  review is unavailable  "))
+        assertEquals("workflow.approve", calls.last().first)
+        assertEquals("review is unavailable", calls.last().second["overrideReview"])
+    }
+
+    @Test
+    fun `Approve anyway is offered only for an overridable withhold`() {
+        assertTrue(ApproveDecision.overrideOffered(view(approvable = false, blockReason = "r").copy(overridable = true)))
+        assertFalse(ApproveDecision.overrideOffered(view(approvable = false, blockReason = "r")), "not overridable: decide it in chat")
+        assertFalse(ApproveDecision.overrideOffered(view(approvable = true).copy(overridable = true)), "approvable: plain approve")
+        // An older daemon sends no overridable: no override offered.
+        val rpc = FakeDaemonRpc { _, _ -> DaemonResult(ok = true, data = mapOf("artifactId" to "LLD-h-s5", "approvable" to false, "blockReason" to "r")) }
+        val old = assertInstanceOf(ArtifactContentResult.Loaded::class.java, DaemonGatewayImpl(rpc).artifactReviewView("/p", "x.md"))
+        assertFalse(old.view.overridable)
+        assertNull(ApproveDecision.normalizeOverride("   "), "a blank reason is no override")
     }
 }

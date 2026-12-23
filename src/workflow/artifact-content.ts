@@ -32,6 +32,7 @@ import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { approvalStateOf, lifecycleReviewOf } from './artifact-core/approval-view.js';
 import { FileSidecarStore } from './artifact-core/sidecar-store.js';
 import type { ChangeLogEntry, Feedback, Review } from './artifact-core/types.js';
+import { checkBuildEpicImpact } from './epic-impact-build-check.js';
 import { jsonPathForMd } from './gates.js';
 import { openQuestions, type OpenQuestionStatus } from './questions.js';
 import { reviewRecordOf, isStoredDesignReview } from './review-history/review/report-log.js';
@@ -65,6 +66,8 @@ export interface ArtifactReviewView {
 	readonly openQuestions:    readonly OpenQuestionRef[];
 	readonly approvable:       boolean;  // false when a review block-verdict stands
 	readonly blockReason?:     string | null;
+	/** Story e1bfe4a4 s2 (sc3): when approvable is false, whether an approval with an override reason passes the withhold. */
+	readonly overridable?:     boolean | undefined;
 	// sc1 (Epic build-vs-code-plugin-ui-integration, S001/t1) — the artifact's
 	// STRUCTURED body records, projected verbatim alongside the rendered markdown
 	// so a review surface can present them as identified items / diagrams / mocks
@@ -234,6 +237,8 @@ export async function handleArtifactContent(
 	const stored = reviewRecordOfLog(repoPath, artifactId, lifecycleReview);
 
 	const feedback = feedbackLinesOf(repoPath, artifactId);
+	const state = approvalStateOf(meta);
+	const withheld = withheldApproval(repoPath, jsonPath, kind, state);
 
 	return {
 		artifactId,
@@ -241,14 +246,26 @@ export async function handleArtifactContent(
   ...(stored&&isStoredDesignReview(stored)?{designReview:stored.report,designFindings:designFindingViews(stored.history)}:{}),
 		renderedMarkdown,
 		openQuestions: oq,
-		approvable: true,
+		approvable: withheld === undefined,
+		...(withheld !== undefined ? { blockReason: withheld, overridable: true } : {}),
 		...structuredRecords(body),
 		docPath: docPathOf(repoPath, realMd),
 		contentVersion: contentVersionOf(renderedMarkdown),
 		...(feedback.length > 0 ? { feedback } : {}),
 		reviewer: await resolveReviewer(repoPath, deps),
-		state: approvalStateOf(meta),
+		state,
 	};
+}
+
+/**
+ * Story e1bfe4a4 s2 (sc3): why approving this pending document would be withheld in a way a recorded reason passes,
+ * or undefined. Today that is a later Story's BUILD without its "Epic impact:" paragraph, checked with the same
+ * predicate the approval gate refuses it with (checkBuildEpicImpact), so the pane and the gate cannot disagree.
+ */
+function withheldApproval(repoPath: string, jsonPath: string, kind: string, state: string): string | undefined {
+	if (kind !== 'BUILD' || state !== 'pending') return undefined;
+	const impact = checkBuildEpicImpact(repoPath, jsonPath);
+	return impact.applies && !impact.ok ? impact.reason : undefined;
 }
 
 /** The Feedback lines of an artifact, read from its sidecar (synchronously, as the content view is built in one pass); none when the file cannot be read. */

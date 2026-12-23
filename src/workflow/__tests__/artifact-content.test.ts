@@ -26,8 +26,9 @@ import { join } from 'node:path';
 import { handleArtifactContent, type ArtifactReviewView } from '../artifact-content.js';
 import { reviewReference } from '../review-history/review/report-log.js';
 import type { ReviewReport } from '../review-history/review/types.js';
-import { ARTIFACTS_DIR } from '../storage.js';
-import { approvedMeta, blockedMeta, draftMeta, lifecycleMeta, recordReview, rejectedMeta } from './lifecycle-fixtures.js';
+import { ARTIFACTS_DIR, artifactJsonPath, buildArtifactId, lldArtifactId } from '../storage.js';
+import { approvedMeta, blockedMeta, draftMeta, lifecycleMeta, recordReview, rejectedMeta, writeHead } from './lifecycle-fixtures.js';
+import { checkBuildEpicImpact } from '../epic-impact-build-check.js';
 import { FileSidecarStore } from '../artifact-core/sidecar-store.js';
 
 const HASH = '1703991c69967193';
@@ -557,4 +558,70 @@ test("handleArtifactContent serves a BUILD record's markdown by the path the pen
 		assert.equal(view.approvable, true, 'no design review blocks a build record; its code-review rule is enforced at approval');
 		assert.deepEqual(view.openQuestions, []);
 	} finally { cleanup(repo); }
+});
+
+// ---------------------------------------------------------------------------
+// Story e1bfe4a4e63b6e95 s2 t2 — a withheld approval reported by the content call (sc3)
+// ---------------------------------------------------------------------------
+
+const IMPACT_HASH = 'c1d2e3f4a5b6c7d8';
+const IMPACT_AT = '2026-01-01T00:00:00.000Z';
+const IMPACT_GOOD = 'Epic impact: s1 changed the store this Story reads and s2 added the writer it reuses; both keep working and the root keys are unchanged.';
+
+/** A Story's BUILD (pending unless `buildMeta` says otherwise) with its .md, and an approved LLD whose Epic impact analysis applies (or none). */
+function impactRepo(opts: { story?: string; summary: string; lldImpact?: boolean; buildMeta?: Record<string, unknown> }): { repo: string; mdRel: string; buildId: string } {
+	const story = opts.story ?? 's3';
+	const repo = mkdtempSync(join(tmpdir(), 'insrc-artcontent-impact-'));
+	if (opts.lldImpact !== false) {
+		writeHead(repo, lldArtifactId(IMPACT_HASH, story), {
+			meta: { workflow: 'design.story', storyId: story, epicHash: IMPACT_HASH, createdAt: IMPACT_AT, ...approvedMeta() },
+			body: { epicImpact: { applies: true, storiesCovered: ['s1', 's2'], findings: 'x', sources: ['y'] } },
+		});
+	}
+	const buildId = buildArtifactId(IMPACT_HASH, story);
+	writeHead(repo, buildId, {
+		meta: { workflow: 'build', storyId: story, epicHash: IMPACT_HASH, createdAt: IMPACT_AT, ...(opts.buildMeta ?? draftMeta()) },
+		body: { summary: opts.summary, tasks: [], changeLog: [] },
+	});
+	const mdRel = `docs/epics/demo-E20260101${IMPACT_HASH.slice(0, 8)}/S00${story.slice(1)}/BUILD.md`;
+	mkdirSync(join(repo, mdRel, '..'), { recursive: true });
+	writeFileSync(join(repo, mdRel), `<!-- insrc:artifact ${buildId} -->\n\n# Build\n`);
+	return { repo, mdRel, buildId };
+}
+
+test('artifact-content: a pending later-Story BUILD without Epic impact reads approvable false, overridable true, blockReason set', async () => {
+	const fx = impactRepo({ summary: 'Built the writer.' });
+	try {
+		const v = asView(await handleArtifactContent({ repo: fx.repo, mdPath: fx.mdRel }, undefined));
+		assert.equal(v.kind, 'BUILD');
+		assert.equal(v.approvable, false);
+		assert.equal(v.overridable, true);
+		assert.match(String(v.blockReason), /no "Epic impact:" paragraph/);
+		const gate = checkBuildEpicImpact(fx.repo, artifactJsonPath(fx.repo, fx.buildId));
+		assert.ok(gate.applies && !gate.ok);
+		assert.equal(v.blockReason, gate.reason, 'the same predicate and reason the approval gate refuses with');
+	} finally { cleanup(fx.repo); }
+});
+
+test('artifact-content: first-Story BUILD, BUILD with Epic impact and non-BUILD documents read approvable true', async () => {
+	const cases = [
+		['a BUILD whose LLD has no Epic impact analysis (a first Story)', impactRepo({ story: 's1', summary: 'Built it.', lldImpact: false })],
+		['a BUILD with its Epic impact paragraph', impactRepo({ summary: `${IMPACT_GOOD}\n\nBuilt the writer.` })],
+		['an approved BUILD without the paragraph', impactRepo({ summary: 'Built it.', buildMeta: approvedMeta() })],
+	] as const;
+	for (const [label, fx] of cases) {
+		try {
+			const v = asView(await handleArtifactContent({ repo: fx.repo, mdPath: fx.mdRel }, undefined));
+			assert.equal(v.approvable, true, label);
+			assert.equal(v.blockReason, undefined, label);
+			assert.equal(v.overridable, undefined, label);
+		} finally { cleanup(fx.repo); }
+	}
+	const lld = makeFixture();
+	try {
+		const v = asView(await handleArtifactContent({ repo: lld.repo, mdPath: lld.mdRel }, undefined));
+		assert.equal(v.approvable, true, 'a non-BUILD document');
+		assert.equal(v.blockReason, undefined);
+		assert.equal(v.overridable, undefined);
+	} finally { cleanup(lld.repo); }
 });

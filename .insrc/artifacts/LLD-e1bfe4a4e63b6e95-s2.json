@@ -1,0 +1,733 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1798010237590-g8qcym",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T07:21:41.290Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 262223,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "epicHash": "e1bfe4a4e63b6e95",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "storyId": "s2",
+    "hldBaseRunId": "wf-1797921684890-qs7qhd",
+    "hldEffectiveHash": "a43a397fc83e836657eda04efcfd7c54ad33592b895195a3ce05fce068274c8e",
+    "hldAmendmentsApplied": [
+      "AMD-e1bfe4a4e63b6e95-1",
+      "AMD-e1bfe4a4e63b6e95-2",
+      "AMD-e1bfe4a4e63b6e95-3"
+    ],
+    "storyTitle": "Approval surfaces that do what they say",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "519869e2ef4972a54ccbdb805be7620cba231c8eea81ea0bd34bcc49da7bdeff",
+        "at": "2026-12-23T07:21:41.881Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T08:17:57.464Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "summary": {
+      "prose": "Approval surfaces stop failing silently. When the daemon will withhold an approval that a recorded reason can pass (today: a later Story's BUILD without its Epic impact paragraph), the review pane says why and lets the reviewer approve with a reason, recorded exactly as a chat approval with an override reason; a withhold no reason can pass is explained and handed to chat. An approval's check-in commits every file the approval touched, including the Define's change log and every companion the tracker link step will attach, and define, extend, issue and build approvals are checked in too. A new human-gated revision call lets a session replace an approved record's content: it returns to draft with a new revision and must be presented and approved again.",
+      "audience": "technical"
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Extend the existing lifecycle surfaces per story (alternative a1). Story s1 adds a human-gated record-ending tool and daemon call modelled on insrc_workflow_correct, and owns the confirmation-binding rule that later human-gated actions in s2 and s3 reuse. Story s2 extends the existing review-decision call with an optional override reason, widens the approval check-in to every file the approval changed, and adds a supported revision path. Story s3 drives the existing mark-stale and ack-stale operations from the points where amendments, build deviations and bugfix approvals complete. Story s4 makes repository registration detect the older format and run or offer the existing converter, extended for flat legacy amendments. Story s5 places a daemon-owned durable store behind the existing shared step-state interface, keeping tokens and the LRU and idle TTL rules.",
+      "ownedContracts": [
+        {
+          "id": "sc3",
+          "name": "Review decision override",
+          "purpose": "An optional reason on the existing review-decision approval so a reviewer can approve a review-blocked document from the pane, recorded exactly like an approval with an override reason made from chat, plus the blocked reason the pane shows.",
+          "interfaceSketch": "interface ReviewDecisionApproveParams {\n  repo: string;\n  artifactPath: string;\n  decision: 'approve';\n  /** New, optional: required only when the document is review-blocked. */\n  overrideReason?: string | undefined;\n}\ninterface ReviewDecisionStatus {\n  approvable: boolean;\n  /** New, optional: why approval is blocked, for display. */\n  blockedReason?: string | undefined;\n}",
+          "ownedByStory": "s2",
+          "consumedByStories": [],
+          "assumptions": [
+            "c7"
+          ]
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "Human confirmation binding",
+          "purpose": "Every human-gated action that changes a record's lifecycle on an agent's request acts only on the exact record revision the user was shown through insrc_present in the same turn, and refuses otherwise with a reason that says confirmation is needed.",
+          "interfaceSketch": "interface ConfirmationBinding {\n  /** Repo-relative path or artifact id of the record the user was shown. */\n  artifactPath: string;\n  /** headHash returned by insrc_present for that record; must match the current head. */\n  expectedHeadHash: string;\n}\ntype ConfirmationRefusal =\n  | { error: 'confirmation-required'; detail: string }\n  | { error: 'head-changed'; detail: string; currentHeadHash: string };",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3"
+          ],
+          "assumptions": [
+            "c1"
+          ]
+        }
+      ],
+      "boundary": {
+        "storyId": "s2",
+        "owns": [
+          "sc3"
+        ],
+        "depends": [
+          "sc1"
+        ],
+        "internal": "The review-pane rendering of the blocked state and the override control in the VS Code and JetBrains clients, the widened file set the approve follow-on commits, and how the supported revision path reuses the correction tool's draft-return behaviour."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2"
+          ],
+          "depends": [],
+          "internal": "The MCP tool's argument validation and description text, the new handler module, its audit and thread-routing rows, and the rewrite of the insrc_workflow_step tool description so it names only insrc_workflow_approve and supported tools. Closing the four named ISSUE records with the new tool, each on the user's confirmation, is the story's last step."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "How a later approved change determines which earlier records it contradicts, where the flag is shown, and the acknowledgement flow, which applies the existing ack-stale operation only on the user's confirmation."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [],
+          "internal": "Older-format detection during repo.add, the converter extension for flat legacy amendments, and leaving original records intact when conversion fails part-way."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [],
+          "internal": "The on-disk layout and write path of the durable store under the daemon's own directory, reload on start, and pruning by the existing 100-entry LRU and 1-hour idle TTL."
+        },
+        {
+          "storyId": "s6",
+          "owns": [],
+          "depends": [],
+          "internal": "Private implementation of s6: Note a changed or retired definition constraint or criterion"
+        },
+        {
+          "storyId": "s7",
+          "owns": [],
+          "depends": [],
+          "internal": "Private implementation of s7: Judge a Task on its own work, not the Story's later approval"
+        }
+      ],
+      "rolloutPhase": "Phase B — approval surfaces and drift flagging",
+      "nonFunctional": {
+        "performance": "Ending a record, overriding a review block and flagging drift are single lifecycle writes per record. Durable step state adds one small daemon-local write per step turn, bounded by the existing 100-entry cap per kind.",
+        "security": "Every agent-initiated lifecycle change binds to a record the user was shown in the same turn (sc1). No new approval path: approval remains only insrc_workflow_approve and the existing review-decision call. Only the daemon reads and writes the durable step store.",
+        "observability": "Each refusal returns a structured error naming the reason. Ending, overriding and drift flagging each leave a lifecycle history entry with actor and reason.",
+        "durability": "Ended records are never deleted. A failed conversion leaves original records untouched. In-progress step runs survive a daemon restart until their existing TTL."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "public",
+      "api": [
+        {
+          "name": "handleReviewDecision",
+          "signature": "(params: ReviewDecisionRequest & { overrideReason?: string | undefined } | undefined, repoEnv: string | undefined, deps?: ReviewDecisionDeps) => Promise<ReviewDecisionResult | ReviewDecisionError>",
+          "parameters": [
+            {
+              "name": "overrideReason",
+              "type": "string | undefined",
+              "purpose": "sc3: a reason recorded on the approval; passed to approveWorkflowTarget as overrideReview. Only meaningful with decision 'approve'.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "ReviewDecisionResult & { overridable?: boolean }",
+            "meaning": "As today; a 'withheld' outcome also says whether an approval with a reason would pass the withhold (overridable)."
+          },
+          "errors": [
+            {
+              "type": "{ error }",
+              "condition": "overrideReason given with a decision other than approve, or blank after trimming"
+            }
+          ],
+          "preconditions": [
+            "the document is pending (approvalStateOf === 'pending')"
+          ],
+          "postconditions": [
+            "an approval with overrideReason carries approval.override.reason exactly as insrc_workflow_approve with overrideReview does",
+            "without overrideReason behaviour is unchanged"
+          ]
+        },
+        {
+          "name": "readArtifactContent",
+          "signature": "(...) => Promise<ArtifactContent & { approvable: boolean; blockReason?: string | null; overridable?: boolean }>",
+          "parameters": [],
+          "returns": {
+            "type": "ArtifactContent",
+            "meaning": "sc3 ReviewDecisionStatus: approvable is false and blockReason states why when approval would be withheld for a pending document; overridable says whether a reason passes it."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "a pending later Story's BUILD without its Epic impact paragraph reads approvable false, overridable true, blockReason naming the missing paragraph",
+            "every other document reads approvable true as today"
+          ]
+        },
+        {
+          "name": "commitApprovedArtifacts",
+          "signature": "(approval: ApprovalResult) => Promise<CommitArtifactsResult | undefined>",
+          "parameters": [],
+          "returns": {
+            "type": "CommitArtifactsResult | undefined",
+            "meaning": "The check-in commit, now over the approved artifact's own files (json, md), its head files, the unit head files, the Define json, md and change log where the workflow adds the Define, and every companion the attach step links."
+          },
+          "errors": [],
+          "preconditions": [
+            "a github tracker with commitArtifacts, as today"
+          ],
+          "postconditions": [
+            "no file the attach step links is left uncommitted by the approval"
+          ]
+        },
+        {
+          "name": "approvePipelineFollowOn",
+          "signature": "(approved: WorkflowApproveResult['approved'], opts: { readonly withTracker: boolean }) => Promise<FollowOnOutcome[]>",
+          "parameters": [],
+          "returns": {
+            "type": "FollowOnOutcome[]",
+            "meaning": "As today for design.epic, design.story and plan; define, extend, issue and build approvals now get an 'artifact-commit' entry (check-in only: no publication, no attach)."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "an approval's follow-on never fails the approval"
+          ]
+        },
+        {
+          "name": "companionsOf",
+          "signature": "(repoPath: string, artifactId: string) => string[]",
+          "parameters": [],
+          "returns": {
+            "type": "string[]",
+            "meaning": "Exported from src/workflow/tracker/attach-unit.ts so the check-in and the attach use one list."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": []
+        },
+        {
+          "name": "workflow.revise",
+          "signature": "(params: { repo: string; artifactPath: string; expectedHeadHash: string; body: Record<string, unknown>; citations?: Citation[] | undefined; reason: string; actor?: unknown }) => Promise<{ artifactId: string; status: 'draft'; revision: number; headHash: string } | { error: string; detail?: string; currentHeadHash?: string; currentStatus?: string }>",
+          "parameters": [
+            {
+              "name": "expectedHeadHash",
+              "type": "string",
+              "purpose": "sc1 binding: the headDigests entry insrc_present returned",
+              "optional": false
+            },
+            {
+              "name": "body",
+              "type": "Record<string, unknown>",
+              "purpose": "the record's complete new body, validated against its kind's schema",
+              "optional": false
+            },
+            {
+              "name": "citations",
+              "type": "Citation[]",
+              "purpose": "new citations; kept as they are when omitted",
+              "optional": true
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "purpose": "why the content changes, written to the change log",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "{ artifactId, status: 'draft', revision, headHash }",
+            "meaning": "The HLD boundary's supported revision path: the record now holds the new content as a draft revision and its page is re-rendered; it is approved only by a later insrc_workflow_approve."
+          },
+          "errors": [
+            {
+              "type": "confirmation-required",
+              "condition": "expectedHeadHash missing"
+            },
+            {
+              "type": "head-changed",
+              "condition": "the head differs from expectedHeadHash"
+            },
+            {
+              "type": "not-revisable",
+              "condition": "kind is BUILD, TESTS, TASKS, STORY, EPIC, CR or AMD (generated or ledger records), or status is terminal, in-signoff or signed-off"
+            },
+            {
+              "type": "invalid-body",
+              "condition": "body fails the kind's schema"
+            },
+            {
+              "type": "integrity",
+              "condition": "the head's content hash does not match its content; insrc_workflow_correct repairs that"
+            },
+            {
+              "type": "no-change",
+              "condition": "the new content hashes the same as the current"
+            }
+          ],
+          "preconditions": [
+            "the user was shown the record through insrc_present and said yes in chat to this revision"
+          ],
+          "postconditions": [
+            "status is draft with a new revision number; the change log has an 'update' entry with the reason and actor",
+            "the page (.md) is re-rendered from the new body",
+            "nothing else is written; approval is never recorded by this call"
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "WorkflowReviewDecision params",
+        "change": "field-add",
+        "details": "optional overrideReason (sc3)",
+        "callSites": [
+          "src/workflow/review-decision.ts",
+          "vscode-plugin/src/chat/docs-review-client.ts"
+        ]
+      },
+      {
+        "entity": "ArtifactContent",
+        "change": "field-add",
+        "details": "overridable?: boolean beside the existing approvable and blockReason (sc3's blockedReason is the existing blockReason field)",
+        "callSites": [
+          "src/workflow/artifact-content.ts",
+          "vscode-plugin/src/chat/docs-review-client.ts",
+          "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGateway.kt"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc3",
+        "role": "implements",
+        "howDetails": "overrideReason on workflow.reviewDecision; the status side uses the existing approvable and blockReason fields of the content call (the HLD's blockedReason) plus overridable. Names stay as the clients already read them (k6)."
+      },
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "workflow.revise and insrc_workflow_revise require expectedHeadHash from insrc_present and refuse confirmation-required / head-changed with s1's shapes; the MCP tool reuses s1's endTarget path handling."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Approve with a reason on a document whose withhold no reason passes (team refusal, lifecycle conflict, illegal transition)",
+          "detection": "approveWorkflowTarget still returns it in skipped[] with a non-overridable kind",
+          "response": "outcome 'withheld' with the reason and overridable false; the pane shows the reason and offers 'Ask in chat' instead of the reason field",
+          "userImpact": "The reviewer sees why and where to continue; nothing is recorded",
+          "recoverable": true
+        },
+        {
+          "scenario": "Pane approve without a reason on an overridable withhold",
+          "detection": "refuseEpicImpact skips it because overrideReview is undefined",
+          "response": "outcome 'withheld', overridable true; the pane opens the reason field",
+          "userImpact": "No silent no-op",
+          "recoverable": true
+        },
+        {
+          "scenario": "Check-in commit fails (git error, denied tool, nothing to commit)",
+          "detection": "commitAndPush returns committed false with a reason, or throws ToolDenied",
+          "response": "artifact-commit follow-on entry with ok false and the reason; the attach step reports 'not committed' as today",
+          "userImpact": "The approval stands; the user is told what was not checked in",
+          "recoverable": true
+        },
+        {
+          "scenario": "Revise with a stale or missing head fingerprint",
+          "detection": "expectedHeadHash missing, or the head hash read under the write lock differs",
+          "response": "confirmation-required or head-changed with currentHeadHash; nothing written",
+          "userImpact": "The agent must present the record again",
+          "recoverable": true
+        },
+        {
+          "scenario": "Revise a body that fails its kind's schema",
+          "detection": "the kind's artifact schema validation (the same schema its synthesize step uses) reports errors",
+          "response": "invalid-body with the first errors; nothing written",
+          "userImpact": "The agent fixes the body",
+          "recoverable": true
+        },
+        {
+          "scenario": "Revise a head whose stored hash does not match its content",
+          "detection": "lifecycle.inspect integrity.ok is false",
+          "response": "integrity refusal pointing at insrc_workflow_correct",
+          "userImpact": "Repair first, then revise",
+          "recoverable": true
+        },
+        {
+          "scenario": "Page re-render fails after the content write",
+          "detection": "the renderer throws or the md write fails",
+          "response": "the call returns an error naming the page; the head keeps the new draft revision, and the next revise or synthesize re-renders",
+          "userImpact": "The page may show old text until re-rendered; the head is authoritative and still needs approval",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "overrideReason on a document that would not be withheld",
+          "expected": "approved, with the reason recorded on the approval, as insrc_workflow_approve with overrideReview does"
+        },
+        {
+          "input": "overrideReason with decision reject or feedback",
+          "expected": "refused before anything is written"
+        },
+        {
+          "input": "A content-load failure in the pane",
+          "expected": "stays non-approvable with no reason field: the reviewer did not see the body"
+        },
+        {
+          "input": "A companion listed in body.companions that does not exist on disk",
+          "expected": "left out of the check-in, as the attach step leaves it out"
+        },
+        {
+          "input": "An issue approval with defer",
+          "expected": "checked in like any issue approval; the deferral is unchanged"
+        },
+        {
+          "input": "Revise an approved HLD",
+          "expected": "the HLD returns to draft; dependent LLDs' staleness follows the existing HLD-hash rule (s3 owns flagging)"
+        },
+        {
+          "input": "Revise a draft or rejected record",
+          "expected": "allowed: it stays or returns to draft with a new revision"
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Approval is recorded only by approveWorkflowTarget (insrc_workflow_approve or workflow.reviewDecision); the revise call never approves.",
+          "source": "c1"
+        },
+        {
+          "text": "The pane never offers approve on a body the reviewer has not seen (content-load failure) or on a correction target.",
+          "source": "c2"
+        },
+        {
+          "text": "The check-in stays gated on a github tracker with commitArtifacts, and a follow-on failure never fails the approval.",
+          "source": "c3"
+        },
+        {
+          "text": "A content change on a non-terminal head returns it to draft with a new revision; terminal heads refuse content changes.",
+          "source": "c4"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test via tsx (npx tsx --test), Node 22.22.1; VS Code webview logic tests under vscode-plugin/src/**/__tests__ with the same runner; JetBrains Kotlin tests via Gradle test",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Override reason flow, withhold status, check-in file set, revise refusals and draft return",
+          "subjects": [
+            "src/workflow/__tests__/review-decision.test.ts",
+            "src/workflow/__tests__/artifact-content.test.ts",
+            "src/daemon/__tests__/approve-pipeline.test.ts",
+            "src/daemon/__tests__/workflow-revise.test.ts",
+            "src/mcp/__tests__/workflow-revise-dispatch.test.ts",
+            "vscode-plugin/src/chat/__tests__/docs-review-client.test.ts"
+          ],
+          "fixturesNeeded": [
+            "temp repo with a tracked Epic whose later Story BUILD lacks the Epic impact paragraph",
+            "approved HLD with a companion file changed on disk",
+            "fake commitAndPush recording the file set"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Daemon call names and payload shapes stay aligned with the clients (k6)",
+          "subjects": [
+            "src/mcp/__tests__/tool-surface.golden.json",
+            "daemon handler registry and audit/routing rows for workflow.revise",
+            "jetbrains-plugin DaemonGateway content and approve mapping"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Live: pane shows a withheld reason and approves with a reason; revise an approved throwaway record back to draft",
+          "subjects": [
+            "installed VS Code extension against the running daemon",
+            "insrc_workflow_revise on a throwaway repo"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "artifact-content: a pending later-Story BUILD without Epic impact reads approvable false, overridable true, blockReason set; other documents approvable true",
+            "docs-review-client: overridable withhold maps to the reason control; non-overridable to the chat hand-off; load failure stays blocked with no reason control",
+            "smoke: pane shows the reason and both controls"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "review-decision: approve with overrideReason records approval.override.reason equal to insrc_workflow_approve with overrideReview on an identical fixture",
+            "review-decision: overrideReason with reject/feedback or blank is refused and writes nothing",
+            "review-decision: withheld outcome carries overridable"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "approve-pipeline: design.story approval commits LLD json/md, head files, unit head, Define json/md/log and every existing companion from companionsOf",
+            "approve-pipeline: define, extend, issue and build approvals produce an artifact-commit entry without publish or attach",
+            "approve-pipeline: a missing companion is left out; a commit failure leaves the approval standing"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "workflow-revise: approved record revised returns draft with revision+1, change log 'update' entry with reason, page re-rendered, no approval recorded",
+            "workflow-revise: missing/stale expectedHeadHash, terminal/signed-off/generated kinds, invalid body, integrity mismatch and no-change are refused and write nothing",
+            "workflow-revise-dispatch: MCP tool forwards with resolved path and requires expectedHeadHash"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "Per the s1 bundles: the pane's approve sends no reason and a withheld approval shows no cause; content always reads approvable true; the check-in runs only for design.epic, design.story and plan and leaves out the Define change log and companions; no call revises approved content.",
+      "stateAfter": "workflow.reviewDecision accepts overrideReason; content reports approvable, blockReason and overridable for overridable withholds; the VS Code pane shows the reason with approve-with-reason or a chat hand-off; JetBrains shows the same reason; the check-in covers every file the approval touched for all approval workflows; workflow.revise and insrc_workflow_revise revise a record back to draft under the sc1 binding.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add optional overrideReason to workflow.reviewDecision and pass it to approveWorkflowTarget as overrideReview; add overridable to the withheld result",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Compute approvable/blockReason/overridable in the content call for a pending later-Story BUILD without its Epic impact paragraph",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Widen the check-in file set and run the check-in for define, extend, issue and build approvals",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Add workflow.revise with its audit and routing rows, and the insrc_workflow_revise MCP tool; regenerate the tool-surface snapshot and steering catalog",
+          "rollbackable": true
+        },
+        {
+          "order": 5,
+          "action": "Update the VS Code pane (reason text, reason field, chat hand-off) and the JetBrains reason display; ship a new vsix",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "All new fields are optional: older clients that send no overrideReason and ignore overridable behave as today; older daemons ignore overrideReason (the approval is then withheld as before, never wrongly recorded). workflow.revise is a new call; nothing existing changes name or shape. The wider check-in only adds files to an existing, tracker-gated commit.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Extend the existing calls, plus one bound revise call",
+        "oneLineSummary": "overrideReason on workflow.reviewDecision and a withhold reason on content; check-in set derived from the approved artifact; a new workflow.revise call and insrc_workflow_revise tool bound by sc1.",
+        "approach": "(1) workflow.reviewDecision gains optional overrideReason, passed to approveWorkflowTarget as overrideReview; a withheld result also says whether a reason would pass it. readArtifactContent pre-checks the withholds that a reason passes (a later Story's BUILD without Epic impact) and returns approvable false with blockedReason; the VS Code pane shows the reason, a reason field and 'Approve with reason', or a hand-off to chat for a withhold no reason passes. JetBrains already offers 'Approve anyway', it only needs the reason text. (2) commitApprovedArtifacts derives its set from the approved artifact: its json and md, head files, the unit head, the Define and its change log where the workflow adds it, and every companion the attach step will link (attach-unit's companion list, exported); the follow-on runs the check-in (no publication, no attach) for define, extend, issue and build approvals. (3) workflow.revise {repo, artifactPath, expectedHeadHash, body, citations?, reason} validates the body against the kind's schema, writes it through LifecycleService.updateContent (approved -> draft, new revision, change log entry with the reason) and re-renders the page; insrc_workflow_revise requires insrc_present and the user's yes, and never approves.",
+        "pros": [
+          "Reuses approveWorkflowTarget, updateContent, reconcileLifecycle and attach-unit's companion list; no new lifecycle state",
+          "Override from the pane is recorded exactly as overrideReview from chat (ac2)",
+          "Revision is bound to the presented head like s1's tools"
+        ],
+        "cons": [
+          "A new MCP tool and daemon call to register, audit and route",
+          "Full-body replacement means the agent sends the whole body"
+        ],
+        "costEstimate": "L"
+      },
+      {
+        "id": "a2",
+        "name": "Revision as a field patch on workflow.correct",
+        "oneLineSummary": "Same pane and check-in changes; revision added to workflow.correct as a mode that patches named body fields.",
+        "approach": "Pane and check-in as in a1. workflow.correct gains mode 'revise' with a JSON patch of body fields, applied through the same correction write that returns the head to draft; insrc_workflow_correct carries the new mode.",
+        "pros": [
+          "No new tool; patches are small"
+        ],
+        "cons": [
+          "Mixes repair of a damaged head with ordinary revision in one tool whose description and gate say it repairs integrity only",
+          "Patch application needs its own validation and conflict rules"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Same pane and check-in; ac4 is partial because revision and repair share one gate and description."
+      },
+      {
+        "id": "a3",
+        "name": "Smallest: pane and check-in only, revision by re-running the stage",
+        "oneLineSummary": "Pane override and widened check-in; an approved document is revised by re-running its workflow stage, which writes a new draft revision.",
+        "approach": "Pane and check-in as in a1. No new revision call: to change an approved DEF/HLD/LLD/PLAN a session re-runs define/design.epic/design.story/plan, whose synthesize writes the record again (a new draft revision), and the user approves it again.",
+        "pros": [
+          "No new tool",
+          "Uses the full authoring and checklist path"
+        ],
+        "cons": [
+          "ISSUE, SPEC and other records have no stage to re-run",
+          "A re-run regenerates everything, so a one-line fix costs a full stage",
+          "Does not meet ac4's 'supported path' for every kind, and ISSUE-f2c92404's tool-only gap stays"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Smallest, but violates ac4: no supported path for ISSUE/SPEC and other kinds, and a stage re-run is not bound to a presented head."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "uxDefinition": {
+      "type": "AdaptiveCard",
+      "version": "1.5",
+      "narrative": "The VS Code review pane's decision area for a pending document whose approval would be withheld: the reason is stated, and the controls depend on whether a recorded reason can pass the withhold.",
+      "body": [
+        {
+          "type": "TextBlock",
+          "text": "pending review · approval withheld: this later Story's BUILD has no 'Epic impact:' paragraph",
+          "wrap": true,
+          "description": "State line built from blockReason; replaces 'blocked: it cannot be approved'"
+        },
+        {
+          "type": "Input.Text",
+          "id": "overrideReason",
+          "placeholder": "Reason for approving anyway (recorded on the approval)",
+          "isMultiline": true,
+          "description": "Shown only when overridable is true; a blank reason keeps the approve button disabled"
+        },
+        {
+          "type": "ActionSet",
+          "description": "Decision controls",
+          "actions": [
+            {
+              "type": "Action.Submit",
+              "title": "Approve with reason",
+              "description": "Sends workflow.reviewDecision approve with overrideReason; shown when overridable is true"
+            },
+            {
+              "type": "Action.Submit",
+              "title": "Ask in chat",
+              "description": "Shown when overridable is false: hands the decision to chat with the reason"
+            },
+            {
+              "type": "Action.Submit",
+              "title": "Request changes",
+              "description": "Existing reject/feedback control, unchanged"
+            }
+          ]
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1"
+      ],
+      "findings": "s1 built the confirmation binding (sc1) this Story consumes: insrc_present returns headDigests, and workflow.end / workflow.resumeDeferred refuse confirmation-required and head-changed (src/daemon/workflow-end.ts). The revision path reuses that binding and its refusal shapes. s1 also added defer to approval (src/workflow/gates.ts approveWorkflowTarget, src/daemon/workflow-approve.ts) and changed the pending list (headHash, deferred) that the panes read; overrideReason must flow through the same approveWorkflowTarget options without disturbing defer. s1's known limit ISSUE-60749d5c012580e7 (a late head-changed can still journal) applies to any new bound write here. ISSUE-b977a6ac8c921cd5 (outside the Epic) made tracked BUILDs listed without a CR record, so the pane now shows BUILDs whose Epic-impact withhold is the main remaining reason an approval is withheld. s1's t7 fixed bare-id handling in src/mcp/server.ts; new MCP tools must reuse that endTarget logic.",
+      "sources": [
+        ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s1.json",
+        "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S001/TESTS.md",
+        ".insrc/artifacts/LLD-e1bfe4a4e63b6e95-s1.json",
+        "src/daemon/workflow-end.ts",
+        "src/mcp/server.ts"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "ux-mock",
+        "relPath": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S002/ux-mock.html",
+        "title": "UX mock"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/review-decision.ts"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/docs-review-panel.ts"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/approve-pipeline.ts"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/lifecycle.ts"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/workflow/gates.ts"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/workflow/artifact-content.ts"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/workflow/tracker/attach-unit.ts"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/lifecycle-service.ts"
+    },
+    {
+      "id": "c9",
+      "kind": "prior-artifact",
+      "ref": ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s1.json"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/review/ArtifactContentPane.kt"
+    }
+  ]
+}

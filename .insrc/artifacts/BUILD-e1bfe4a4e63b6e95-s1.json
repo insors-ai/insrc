@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 15,
-        "contentHash": "1c9cfcd7dbcccb771178f63d5eaba909f6b034227852bf3eec1b90d65c7e0cf3",
-        "at": "2026-12-23T05:46:36.963Z",
+        "number": 16,
+        "contentHash": "f9b898a1bbaa91450a63e80c01b5b758e6f026e9d11dee2d185fd61acc83a6d0",
+        "at": "2026-12-23T06:49:20.394Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -29,8 +29,8 @@
     "schemaVersion": 1,
     "epicHash": "e1bfe4a4e63b6e95",
     "storyId": "s1",
-    "revision": 15,
-    "updatedAt": "2026-12-23T05:45:53.311Z",
+    "revision": 16,
+    "updatedAt": "2026-12-23T06:48:41.408Z",
     "authoredBy": "controller",
     "epicSlug": "close-workflow-lifecycle-approval-gaps"
   },
@@ -74,305 +74,319 @@
           "file": "src/workflow/artifact-core/__tests__/lifecycle-correct.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/__tests__/lifecycle-resignoff.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/__tests__/lifecycle-table.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/__tests__/lifecycle-transition.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/decode.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/history.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/lifecycle-service.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/lifecycle.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/types.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/store.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/mcp/__tests__/present-dispatch.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/mcp/server.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/__tests__/pending.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/approval-view.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/pending.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/workflow-approve-pipeline.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/daemon/workflow-approve.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/bugfix/__tests__/bugfix-mount.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/bugfix/mount.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/workflow/gates.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "docs/daemon.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/handler-runtime.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/repo-gate-dispatch.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/workflow-end.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/daemon/handler-runtime.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/daemon/repo-call-audit.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/daemon/threads/method-class.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/daemon/workflow-end.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/mcp/__tests__/fixtures/tool-surface.golden.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/mcp/__tests__/forward-step.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/mcp/__tests__/present-steering.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/mcp/__tests__/schema-registry.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/mcp/__tests__/workflow-end-dispatch.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/mcp/daemon-stream.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "src/prompts/steering-block.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/TASKS-e1bfe4a4e63b6e95-s1.log.jsonl"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/ISSUE-7fa297efd4bd1c59.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/ISSUE-7fa297efd4bd1c59.log.jsonl"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/ISSUE-9bf89afcc1bf58b1.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/ISSUE-9bf89afcc1bf58b1.log.jsonl"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/ISSUE-eec7696bfe221265.json"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": ".insrc/artifacts/ISSUE-eec7696bfe221265.log.jsonl"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
       },
       {
         "target": {
           "file": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S001/evidence/t7-smoke.md"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-23T05:45:53.311Z"
+        "timestamp": "2026-12-23T06:48:41.408Z"
+      },
+      {
+        "target": {
+          "file": "AGENTS.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-23T06:48:41.408Z"
+      },
+      {
+        "target": {
+          "file": "CLAUDE.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-23T06:48:41.408Z"
       }
     ],
-    "commit": "36842f614",
-    "summary": "Daemon rebuilt at 6d974b97d (v2 merged with origin/v2 and pushed) and restarted; the insrc MCP server reconnected. Earlier starts died from inotify exhaustion plus a watcher-addon segfault, now tracked as ISSUE-8839c82c6acf437e; the user raised fs.inotify.max_user_watches. Smoke on a throwaway registered repo: approve with defer, listed deferred, resume returned the nextCall, second resume refused not-deferred. Three records ended, one at a time, after insrc_present and the user's explicit yes naming each (B, C, D); the fourth, ISSUE-467db7a3ef5e87a1, was presented but the user chose to keep it open because another session still relies on it as a live defect, so that acceptance check holds for the three the user confirmed and the fourth is a recorded user decision, not a failure to end it. The live run found a real defect, fixed in this Task: a bare artifact id was refused by the daemon's repo gate (it treats artifactPath as a path in the repo); the MCP tools now send a bare id as <repo>/.insrc/artifacts/<id>.json; workflow-end-dispatch.test.ts updated and passing; tool descriptions unchanged, golden still matches."
+    "commit": "d4b560824",
+    "summary": "Story s1 adds insrc_workflow_end (withdraw with a reason, or supersede naming the replacement), approve with defer for a single ISSUE, and insrc_workflow_resume, each bound to the head fingerprint insrc_present returns; the insrc_workflow_step description no longer names removed CLI commands. Live smoke on a throwaway repo: defer, listed deferred, resume returned the nextCall, a second resume refused. Three records ended after insrc_present and one combined in-chat yes naming B, C and D (not one confirmation per record); ISSUE-467db7a3ef5e87a1 stays open by the user's decision. Known limits accepted by the user: the store can still journal a late head-changed write (ISSUE-60749d5c012580e7, t1 and t4); t4 also edited lifecycle-service.ts and docs/daemon.md; t7 fixed a bare-id defect in src/mcp/server.ts."
   },
   "citations": []
 }

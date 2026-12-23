@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 15,
-        "contentHash": "f406776a756bbb9a4b9d9a54ec7aa8d02410a5943b70ad4864e41d3bb73ac1d7",
-        "at": "2026-12-23T05:45:53.448Z",
+        "number": 16,
+        "contentHash": "a52b343be95192b9e39e0060f6b29505f5aa5bab47a05e168f21f59ad5597fe7",
+        "at": "2026-12-23T06:48:41.442Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "e1bfe4a4e63b6e95",
     "storyId": "s1",
     "createdAt": "2026-12-22T18:53:07.095Z",
-    "updatedAt": "2026-12-23T05:45:53.311Z",
+    "updatedAt": "2026-12-23T06:48:41.408Z",
     "epicCreatedAt": "2026-12-22T06:40:36.795Z",
     "epicSlug": "close-workflow-lifecycle-approval-gaps",
-    "revision": 15
+    "revision": 16
   },
   "body": {
     "tasks": [
@@ -831,8 +831,8 @@
       },
       {
         "taskId": "t7",
-        "commit": "36842f614",
-        "ranAt": "2026-12-23T05:45:53.311Z",
+        "commit": "fde5e5d97",
+        "ranAt": "2026-12-23T06:48:41.408Z",
         "testsPassed": true,
         "tests": [
           {

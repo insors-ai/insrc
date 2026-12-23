@@ -38,7 +38,7 @@ async function withRepo(fn: (repo: string, service: LifecycleService, store: Art
 	const { store, service } = createRepoLifecycle(repo);
 	try {
 		// the Define anchors the Epic whose BUILD and STORY heads are written after it
-		for (const [id, body] of [[ISSUE, BODY], [ENDED, BODY], ['DEF-3333333333333333', { problem: 'p', stories: [] }], [BUILD, { summary: 's' }], [STORY, {}]] as const) {
+		for (const [id, body] of [[ISSUE, BODY], [ENDED, BODY], ['DEF-3333333333333333', { flavor: 'enhancement', problem: 'p', nonGoals: [], assumptions: [], constraints: [], stories: [], openQuestions: [] }], [BUILD, { summary: 's' }], [STORY, {}]] as const) {
 			await store.write({ id, description: 'd', references: [], attachments: [], lifecycle: emptyLifecycle(0), payload: { body, citations: [] } }, alice);
 		}
 		await service.apply(ISSUE, 'approve', alice);
@@ -130,6 +130,16 @@ test('workflow-revise: missing/stale expectedHeadHash, not-revisable kinds and s
 		const badGraph = await handleWorkflowRevise({ repo, artifactPath: PLAN, expectedHeadHash: digest(repo, PLAN), body: { tasks: [task('t1', ['t9'])], testStrategyCoverage: [] }, reason: 'r' }, deps);
 		assert.equal((badGraph as { error: string }).error, 'invalid-body', JSON.stringify(badGraph));
 		expectUnchanged(PLAN, p0, 'plan task graph');
+
+		// a Define whose Story depends on a Story that does not exist fails the Define's story graph check
+		const DEF = 'DEF-3333333333333333';
+		const d0 = snapshot(DEF);
+		const defBody = JSON.parse(d0.head).body as Record<string, unknown>;
+		const badStories = { ...defBody, stories: [{ id: 's1', title: 'A', userValue: 'v', acceptanceCriteria: [], dependsOn: ['s9'] }] };
+		const badDef = await handleWorkflowRevise({ repo, artifactPath: DEF, expectedHeadHash: digest(repo, DEF), body: badStories, reason: 'r' }, deps);
+		assert.equal((badDef as { error: string }).error, 'invalid-body', JSON.stringify(badDef));
+		assert.match((badDef as { detail: string }).detail, /unknown story 's9'/);
+		expectUnchanged(DEF, d0, 'define story graph');
 
 		// a head whose stored hash does not match its content
 		const doc = JSON.parse(s0.head) as { body: Record<string, unknown> };

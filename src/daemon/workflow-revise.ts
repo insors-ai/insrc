@@ -21,7 +21,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { ArtifactIds } from '../workflow/artifact-ids.js';
 import type { ArtifactIdKind } from '../workflow/artifact-ids.js';
 import { renderExtendMarkdown } from '../workflow/artifacts/extend.js';
-import { isDefineBody } from '../workflow/artifacts/define.js';
+import { checkConstraintCoverage, checkStoryDependencyGraph, isDefineBody } from '../workflow/artifacts/define.js';
 import { isHldBody } from '../workflow/artifacts/hld.js';
 import { isLldBody } from '../workflow/artifacts/lld.js';
 import type { ExtendArtifact } from '../workflow/artifacts/extend.js';
@@ -96,7 +96,9 @@ interface Revisable {
 	readonly required: readonly string[];
 	/** The kind's own body type guard, the one its readers use. */
 	readonly guard:    (body: unknown) => boolean;
-	/** Further checks the kind's stage runs (a plan's task graph), as problems; none when empty. */
+	/** False for a kind whose stage does not run the synthesize-time scope/citation/path check (an extension). */
+	readonly stageCheck?: boolean | undefined;
+	/** Further checks the kind's stage runs (a plan's task graph, a Define's story graph and constraint coverage), as problems; none when empty. */
 	readonly extra?:   ((body: Record<string, unknown>, citations: readonly unknown[]) => readonly string[]) | undefined;
 	/** The page text, as the stage that writes the kind renders it. */
 	readonly page:     Page;
@@ -116,6 +118,7 @@ const REVISABLE: Readonly<Partial<Record<ArtifactIdKind, Revisable>>> = {
 	DEF: {
 		required: ['problem', 'stories'],
 		guard: isDefineBody,
+		extra: body => [...checkStoryDependencyGraph((body as unknown as DefineArtifact['body']).stories), ...checkConstraintCoverage(body as unknown as DefineArtifact['body'])],
 		page: a => renderDefinePage(a as unknown as DefineArtifact),
 		mdPath: (r, m) => { const f = folder(m); return defineArtifactPaths(r, str(m, 'epicHash'), f.anchor, f.kind, f.slug).md; },
 	},
@@ -147,6 +150,8 @@ const REVISABLE: Readonly<Partial<Record<ArtifactIdKind, Revisable>>> = {
 	EXT: {
 		required: ['scope', 'addedStory', 'amendmentId'],
 		guard: isExtendBody,
+		// the extend stage renders and writes its page without the synthesize-time check, which refuses the page's own code fence
+		stageCheck: false,
 		page: a => renderExtendMarkdown(a as unknown as ExtendArtifact),
 		mdPath: (r, m) => { const f = folder(m); return extendArtifactPaths(r, str(m, 'epicHash'), str(m, 'storyId'), f.anchor, f.kind, f.slug).md; },
 	},
@@ -181,6 +186,7 @@ function bodyProblem(spec: Revisable, meta: Readonly<Record<string, unknown>>, b
 	let rendered: string;
 	try { rendered = spec.page(artifact); }
 	catch (err) { return `the body does not render as its kind: ${(err as Error).message}`; }
+	if (spec.stageCheck === false) return undefined;
 	const check = validateBodyAndCitations(artifact, rendered);
 	return check.ok ? undefined : `the body fails its stage's check: ${'reason' in check ? String(check.reason) : JSON.stringify(check)}`;
 }

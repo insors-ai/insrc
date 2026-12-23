@@ -49,10 +49,11 @@ test('handleWorkflowEnd withdraw/supersede success and every refusal, head and l
 		const call = (over: Record<string, unknown>) => handleWorkflowEnd({ repo, artifactPath: OPEN, expectedHeadHash: digest(repo, OPEN), op: 'withdraw', reason: 'fixed elsewhere', ...over }, deps);
 
 		const headBefore = bytes(repo, OPEN);
-		const logBefore = (await store.readWithHistory(OPEN)).changeLog.length;
+		const logOf = async (id: string): Promise<string> => JSON.stringify((await store.readWithHistory(id)).changeLog);
+		const logBefore = await logOf(OPEN);
 		const unchanged = async (why: string): Promise<void> => {
 			assert.equal(bytes(repo, OPEN), headBefore, `${why}: head unchanged`);
-			assert.equal((await store.readWithHistory(OPEN)).changeLog.length, logBefore, `${why}: log unchanged`);
+			assert.equal(await logOf(OPEN), logBefore, `${why}: log byte-identical`);
 		};
 
 		for (const [over, why] of [
@@ -79,12 +80,16 @@ test('handleWorkflowEnd withdraw/supersede success and every refusal, head and l
 
 		const missing = await handleWorkflowEnd({ repo, artifactPath: 'ISSUE-8888888888888888', expectedHeadHash: 'x', op: 'withdraw', reason: 'r' }, deps);
 		assert.match((missing as { error: string }).error, /^workflow\.end: ArtifactNotFoundError: /);
+		await unchanged('missing record');
 
 		const approvedBefore = bytes(repo, APPROVED);
+		const approvedLog = await logOf(APPROVED);
 		const notEndable = await handleWorkflowEnd({ repo, artifactPath: APPROVED, expectedHeadHash: digest(repo, APPROVED), op: 'withdraw', reason: 'r' }, deps);
 		assert.equal((notEndable as { error: string }).error, 'not-endable');
 		assert.equal((notEndable as { currentStatus: string }).currentStatus, 'approved');
 		assert.equal(bytes(repo, APPROVED), approvedBefore);
+		assert.equal(await logOf(APPROVED), approvedLog, 'not-endable: log byte-identical');
+		await unchanged('not-endable on another record');
 
 		// An integrity conflict: the head's content changed by hand without its log.
 		const tampered = JSON.parse(headBefore) as { body: unknown };
@@ -94,7 +99,7 @@ test('handleWorkflowEnd withdraw/supersede success and every refusal, head and l
 		const conflict = await call({ expectedHeadHash: headHashOf(tamperedBytes) });
 		assert.match((conflict as { error: string }).error, /^workflow\.end: LifecycleConflictError: /);
 		assert.equal(bytes(repo, OPEN), tamperedBytes, 'integrity refusal: head unchanged');
-		assert.equal((await store.readWithHistory(OPEN)).changeLog.length, logBefore, 'integrity refusal: log unchanged');
+		assert.equal(await logOf(OPEN), logBefore, 'integrity refusal: log byte-identical');
 		writeFileSync(artifactJsonPath(repo, OPEN), headBefore);
 
 		// Withdraw: status withdrawn, the reason in the change log, nothing else changed.
@@ -108,11 +113,13 @@ test('handleWorkflowEnd withdraw/supersede success and every refusal, head and l
 		assert.deepEqual(last?.outcome, { result: 'withdrawn', summary: 'fixed elsewhere' });
 
 		// A retry after a successful end is refused not-endable, with no second entry.
-		const logAfter = after.changeLog.length;
+		const logAfter = await logOf(OPEN);
+		const headAfter = bytes(repo, OPEN);
 		const retry = await call({ expectedHeadHash: headHashOf(headBefore) });
 		assert.equal((retry as { error: string }).error, 'not-endable');
 		assert.equal((retry as { currentStatus: string }).currentStatus, 'withdrawn');
-		assert.equal((await store.readWithHistory(OPEN)).changeLog.length, logAfter);
+		assert.equal(await logOf(OPEN), logAfter, 'retry: log byte-identical');
+		assert.equal(bytes(repo, OPEN), headAfter, 'retry: head unchanged');
 
 		// Supersede: status superseded, the supersedes reference added, the note logged.
 		const superseded = await handleWorkflowEnd({ repo, artifactPath: `.insrc/artifacts/${NEW}.json`, expectedHeadHash: digest(repo, NEW), op: 'supersede', supersededBy: APPROVED, reason: 'replaced' }, deps);

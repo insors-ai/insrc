@@ -164,7 +164,36 @@ A person part-way through a workflow stage or an analysis can continue after the
 - **ac2:** Given an analysis part-way through, holding its continuation token, when the daemon restarts and the next turn is sent with the same token, then the analysis continues from where it stopped. _(operationalizes `k3`, `k4`)_
 - **ac3:** Given a run that has completed or been abandoned past its retention period, when its token is sent again, then the reply says plainly that the run is finished or expired, not that the daemon restarted. _(operationalizes `k4`)_
 
+### 6.6 STORY-e1bfe4a4e63b6e95-s6 — Note a changed or retired definition constraint or criterion
+
+**User value:**
+
+When an approved Epic definition's constraint or acceptance criterion goes out of date, a person can approve a typed note that rewords or retires it with a reason, and every stage that reads the definition shows the original text with the note beside it, without reopening the definition or disturbing approved designs.
+
+**Acceptance criteria:**
+
+- **ac1:** Given an approved Epic definition with a constraint or acceptance criterion that no longer holds, when a session proposes a note that rewords or retires it with a reason, then the note is recorded as a pending amendment, presented through insrc_present, and takes effect only after a person approves it through insrc_workflow_approve.
+- **ac2:** Given an approved note on a definition item, when design.story, design.epic, plan, build, the tracker or the definition page reads that item, then it shows the original text with the note's new wording or retirement and its reason beside it.
+- **ac3:** Given an approved note, when it is applied, then the HLD's hash does not change and no design record is marked stale because of it.
+- **ac4:** Given a proposed note naming a constraint or criterion that does not exist in the definition, when it is proposed, then it is refused with a reason naming the missing target and nothing is written.
+- **ac5:** Given this Story's BUILD approved, when the records are reviewed, then EPIC-a9c381c41406d482 can be ended as superseded by this Story through insrc_workflow_end.
+
 ## 7. References
+
+- **[[c1]]** `code` `src/workflow/artifact-core/lifecycle.ts:261-266` — "case 'withdraw': need(detail.reason, op, 'a reason'); ... case 'supersede': needReference(detail.supersededBy, op, 'the superseding reference');"
+- **[[c2]]** `code` `src/workflow/tasks/task-set.ts:294` — "await this.deps.service.apply(have.id, 'withdraw', by, { reason: `dropped by the re-plan (${planId} at revision ${plan.revision})` });"
+- **[[c3]]** `code` `src/mcp/server.ts:546-548` — "'Each gate requires human approval via `insrc workflow approve <path>`.\n' + ... 'review with `insrc workflow amend <slug> --list`."
+- **[[c4]]** `doc` `CLAUDE.md#hard-gates--never-skipped-whatever-the-host-agent` — "Never approve via raw daemon IPC/socket — only through the registered `insrc_workflow_approve` MCP tool."
+- **[[c5]]** `prior-artifact` `ISSUE-525d36b5d84c68bb` — "Approve does nothing on a review-blocked document in the VS Code review pane"
+- **[[c6]]** `prior-artifact` `ISSUE-c7db4ef8b4f270bb` — "Check in every approved artifact's files and attached companions before attaching"
+- **[[c7]]** `prior-artifact` `ISSUE-f2c92404fe4d50a6` — "Expose safe artifact revision and integrity recovery to tool sessions"
+- **[[c8]]** `doc` `https://github.com/insors-ai/insrc/issues/96` — "When an artifact changes during any workflow stage (an amendment, a build deviation, a bugfix), the upstream artifacts that describe the same thing are not corrected afterwards."
+- **[[c9]]** `doc` `https://github.com/insors-ai/insrc/issues/608` — "Adding or re-adding a v1 repository can complete a full code index while its workflow artifacts stay on v1. Analyze and triage then return `repo-schema-unconverted`."
+- **[[c10]]** `code` `src/daemon/steps/workflow-step/state-store.ts:88` — "export class StateTokenNotFound extends Error {"
+- **[[c11]]** `code` `src/workflow/gates.ts:643-645` — "await lifecycle.apply(id, 'mark-stale', actor, { upstream: ... }); const done = await lifecycle.apply(id, 'ack-stale', actor, { reason });"
+- **[[c12]]** `doc` `CLAUDE.md#key-architectural-rules` — "Daemon owns all DB access — CLI, MCP, and the IDE workbench communicate via IPC only."
+
+## Citations
 
 - **[[c1]]** `code` `src/workflow/artifact-core/lifecycle.ts:261-266` — "case 'withdraw': need(detail.reason, op, 'a reason'); ... case 'supersede': needReference(detail.supersededBy, op, 'the superseding reference');"
 - **[[c2]]** `code` `src/workflow/tasks/task-set.ts:294` — "await this.deps.service.apply(have.id, 'withdraw', by, { reason: `dropped by the re-plan (${planId} at revision ${plan.revision})` });"

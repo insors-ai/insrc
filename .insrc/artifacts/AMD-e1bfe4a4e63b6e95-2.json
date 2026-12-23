@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "workflow": "design.epic",
+    "runId": "store-06f5b7f8-8f3b-4288-839b-48f67e345bdd",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T06:52:54.771Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "b58227968e65dc54387505e248e1c80e06aa522055f1ab61750525e2ac8a52ec",
+        "at": "2026-12-23T06:52:54.772Z",
+        "by": {
+          "id": "insrc:define",
+          "kind": "agent",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T07:03:21.465Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "id": "AMD-e1bfe4a4e63b6e95-2",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "hldBaseRunId": "wf-1797921684890-qs7qhd",
+    "amendment": {
+      "type": "storyBoundary.addStory",
+      "storyId": "s6",
+      "internal": "Private implementation of s6: Note a changed or retired definition constraint or criterion"
+    },
+    "rationale": "Extends Epic `close-workflow-lifecycle-approval-gaps` (e1bfe4a4e63b6e95) with a Story that takes over EPIC-a9c381c41406d482: typed definition notes through the amendment lifecycle, building on src/workflow/amendments/*.",
+    "proposedBy": {
+      "workflow": "define",
+      "runId": "wf-1798008744241-ka6bxz",
+      "storyId": "s6",
+      "stepId": "scope.assess"
+    },
+    "proposedAt": "2026-12-23T06:52:54.770Z"
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "analyze-bundle",
+      "ref": ".insrc/artifacts/EPIC-a9c381c41406d482.json",
+      "quotedText": "draft Epic for definition amendments"
+    },
+    {
+      "id": "c2",
+      "kind": "analyze-bundle",
+      "ref": ".insrc/artifacts/LLD-a9c381c41406d482-s1.json",
+      "quotedText": "This Story adds a typed note, the definition.supersede amendment, that says a constraint or criterion is now worded differently or is retired, with the reason."
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/amendments/types.ts:118",
+      "quotedText": "readonly type:      'storyBoundary.addStory';"
+    },
+    {
+      "id": "c4",
+      "kind": "analyze-bundle",
+      "ref": ".insrc/artifacts/DEF-e1bfe4a4e63b6e95.json",
+      "quotedText": "s2: an approved document whose content needs to change can be revised through a supported path"
+    }
+  ]
+}

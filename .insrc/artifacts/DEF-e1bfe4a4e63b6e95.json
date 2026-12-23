@@ -24,9 +24,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 1,
-        "contentHash": "3c1d281920bd355f8a1dd726453d88acd1b8c2170570c0e96f7d66b63471abc9",
-        "at": "2026-12-22T06:40:36.803Z",
+        "number": 2,
+        "contentHash": "858255f077b7253d3cb72301050af9a9ad3ac2232079ad5185fe9fc93116b0a9",
+        "at": "2026-12-23T06:52:54.761Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -35,16 +35,16 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 1,
+        "revision": 2,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-22T06:41:20.105Z"
+        "at": "2026-12-23T07:03:22.213Z"
       }
     },
-    "revision": 1,
+    "revision": 2,
     "envelope": {
       "description": "",
       "references": [],
@@ -432,6 +432,48 @@
           },
           {
             "statement": "A finished or expired run is reported as such."
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "title": "Note a changed or retired definition constraint or criterion",
+        "userValue": "When an approved Epic definition's constraint or acceptance criterion goes out of date, a person can approve a typed note that rewords or retires it with a reason, and every stage that reads the definition shows the original text with the note beside it, without reopening the definition or disturbing approved designs.",
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "an approved Epic definition with a constraint or acceptance criterion that no longer holds",
+            "when": "a session proposes a note that rewords or retires it with a reason",
+            "then": "the note is recorded as a pending amendment, presented through insrc_present, and takes effect only after a person approves it through insrc_workflow_approve",
+            "operationalizes": []
+          },
+          {
+            "id": "ac2",
+            "given": "an approved note on a definition item",
+            "when": "design.story, design.epic, plan, build, the tracker or the definition page reads that item",
+            "then": "it shows the original text with the note's new wording or retirement and its reason beside it",
+            "operationalizes": []
+          },
+          {
+            "id": "ac3",
+            "given": "an approved note",
+            "when": "it is applied",
+            "then": "the HLD's hash does not change and no design record is marked stale because of it",
+            "operationalizes": []
+          },
+          {
+            "id": "ac4",
+            "given": "a proposed note naming a constraint or criterion that does not exist in the definition",
+            "when": "it is proposed",
+            "then": "it is refused with a reason naming the missing target and nothing is written",
+            "operationalizes": []
+          },
+          {
+            "id": "ac5",
+            "given": "this Story's BUILD approved",
+            "when": "the records are reviewed",
+            "then": "EPIC-a9c381c41406d482 can be ended as superseded by this Story through insrc_workflow_end",
+            "operationalizes": []
           }
         ]
       }

@@ -109,6 +109,10 @@ test('a file store over this fs refuses save, append and setStatus with WriteRef
   assert.throws(() => history.store.save(s), WriteRefusedError);
   assert.throws(() => history.store.setStatus(id, 'done'), WriteRefusedError);
   assert.deepEqual(treeHash(g.base), before);
+  const torn = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1), userRow(2)] }], tornRows: true });
+  const tornBefore = treeHash(torn.base), t = (await load(torn))!;
+  assert.equal(t.store.get(torn.ids[0]!)!.transcript.length, 2, 'the rows that parse are shown');
+  assert.deepEqual(treeHash(torn.base), tornBefore, 'the torn file is not repaired');
 });
 
 test('more sessions than maxSessions are all listed and none is evicted', async () => {
@@ -128,6 +132,9 @@ test('isRetainedChat is true only when the retained store has the head and no ge
   assert.equal(isRetained('nope'), false);
   const c = current.create('claude'); current.append(c.id, userRow(9));
   assert.equal(isRetained(id), false); // the generation copy wins and is an ordinary chat
+  const chain = createMergedChatSessionStore(current, history.store);
+  assert.equal(chain.get(id)!.transcript[0]!.text, 'row 9');
+  assert.equal(chain.list().filter(x => x.id === id).length, 1);
 });
 
 test('a merged chain with an empty generation store lists, opens and counts the retained sessions in the history feed', async () => {

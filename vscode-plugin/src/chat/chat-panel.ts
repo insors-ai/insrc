@@ -270,6 +270,8 @@ export interface ChatPanelHostDeps {
    * read-only here. Absent -> every chat is writable.
    */
   readonly chatLocks?: ChatLocks | undefined;
+  /** Whether `sessionId` is an earlier chat kept read-only by the chat-storage upgrade. Absent: none is. */
+  readonly isRetainedChat?: ((sessionId: string) => boolean) | undefined;
   /** How often a read-only chat is re-read, and its lock tried. Default 2000 ms. */
   readonly viewerTimerMs?: number | undefined;
   /** How often a failed, needed save is retried (Story E20261211a21e8a34:S001 t7). */
@@ -412,6 +414,8 @@ export function attr(v: string): string {
 /** ISSUE-f90ce6f9ae6ea9c2: why a shown chat cannot be changed in this window. */
 export const OPEN_ELSEWHERE_NOTICE = 'This chat is open in another window. You can read it here but not send messages.';
 export const UNLOCKABLE_NOTICE = 'This chat could not be locked for this window, so it is read-only. See the insrc log.';
+/** An earlier chat kept by the chat-storage upgrade: a transcript that is never written or continued. */
+export const RETAINED_NOTICE = 'This chat was kept from before the chat-storage upgrade. You can read it here but not send messages.';
 /** The webview messages a read-only chat still answers: none of them changes it. Everything else is refused. */
 const READ_ONLY_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
   'migration-query', 'migration-copy', 'migration-command', 'migration-action', 'migration-retained',
@@ -1462,7 +1466,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   /** Gives up the chat shown before and takes `id`; false when `id` is read-only here. */
   const takeShown = (id: string): boolean => {
     const locks = deps.chatLocks;
-    if (locks === undefined) return true;
+    if (deps.isRetainedChat?.(id) === true) { // checked first: its lock is free, so it would open writable
+      if (shownLock !== undefined) locks?.drop(shownLock, 'shown');
+      shownLock = undefined;
+      readOnly = RETAINED_NOTICE;
+      return false;
+    }
+    if (locks === undefined) { readOnly = undefined; return true; }
     if (shownLock !== undefined && shownLock !== id) { locks.drop(shownLock, 'shown'); shownLock = undefined; }
     if (locks.hold(id, 'shown')) { shownLock = id; readOnly = undefined; return true; }
     shownLock = undefined;
@@ -1503,7 +1513,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   };
   /** Starts or stops the timer to match the chat just shown. */
   const watchShown = (s: ChatSession): void => {
-    if (readOnly === undefined) return stopViewing();
+    if (readOnly === undefined || readOnly === RETAINED_NOTICE) return stopViewing(); // a retained chat is a fixed snapshot
     viewed = viewOf(s);
     if (viewerTimer !== undefined) return;
     viewerTimer = setInterval(viewTick, deps.viewerTimerMs ?? 2_000);

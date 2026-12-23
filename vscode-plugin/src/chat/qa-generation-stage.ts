@@ -17,6 +17,7 @@ import type { QaLegacySnapshot } from './qa-legacy-snapshot.js';
 import { QA_MIGRATION_LIMITS, readQaMigrationManifest } from './qa-migration-metadata.js';
 import type { QaMigrationItem } from './qa-migration-metadata.js';
 import { QaNativeFiles } from './qa-migration-files.js';
+import { readQaVerifiedLedger } from './qa-custody-ledger.js';
 import { inspectQaSession, readQaTranscriptRef } from './qa-session-state.js';
 import { parseQaProtectedHead } from './qa-session-guards.js';
 import { sessionFileName } from './session-output.js';
@@ -180,7 +181,7 @@ export async function listQaStagedRecovery(stage: QaStagedGeneration, offset = 0
   const { paths } = readQaCreatedGeneration(stage.generation), { DatabaseSync } = await import('node:sqlite');
   const db = new DatabaseSync(paths.queuePath, { readOnly: true });
   try {
-    if (hash(JSON.stringify(db.prepare('SELECT * FROM qa_import_items ORDER BY key').all())) !== stage.ledgerHash) throw Error('Staged custody ledger changed');
+    readQaVerifiedLedger(db, stage.ledgerHash);
     return db.prepare("SELECT key,source,sha256,bytes,disposition FROM qa_import_items WHERE disposition='read-only' ORDER BY key LIMIT 256 OFFSET ?").all(offset);
   } finally { db.close(); }
 }
@@ -191,7 +192,7 @@ export async function readQaStagedRecoveryContent(stage: QaStagedGeneration, key
   if (!/^[a-f0-9]{64}$/.test(key) || !Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(length) || length < 1 || length > 256 * 1024) throw Error('Invalid recovery read');
   const { paths } = readQaCreatedGeneration(stage.generation), { DatabaseSync } = await import('node:sqlite'), db = new DatabaseSync(paths.queuePath, { readOnly: true }), fs = new QaNativeFiles();
   try {
-    if (hash(JSON.stringify(db.prepare('SELECT * FROM qa_import_items ORDER BY key').all())) !== stage.ledgerHash) throw Error('Staged custody ledger changed');
+    readQaVerifiedLedger(db, stage.ledgerHash);
     const item = db.prepare('SELECT sha256,bytes FROM qa_import_items WHERE key=?').get(key);
     if (!item || typeof item['sha256'] !== 'string' || typeof item['bytes'] !== 'number') throw Error('Unknown retained item');
     return fs.verifiedRange(join(paths.chatHome, 'migration', 'retained', key), item['sha256'], item['bytes'], offset, length);

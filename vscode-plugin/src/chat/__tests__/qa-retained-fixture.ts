@@ -1,0 +1,81 @@
+/**
+ * A temp chat generation with a staged custody ledger, its receipt, a source snapshot and the
+ * custody copies of session files, laid out as the Q&A cutover stages them.
+ */
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, writeFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { createFileChatSessionStore } from '../session-file-store.js';
+import type { TranscriptEntry } from '../session-store.js';
+
+export const REPO_KEY = 'repo-key-1';
+const sha = (v: string | Uint8Array) => createHash('sha256').update(v).digest('hex');
+
+export interface FixtureSession { readonly root: string; readonly rows: readonly unknown[]; readonly title?: string }
+export interface FixtureRoot { readonly id: string; readonly kind?: string; readonly repoKeys?: readonly string[] }
+export interface RetainedFixture {
+  readonly base: string; readonly chatHome: string; readonly queuePath: string;
+  readonly ids: string[]; readonly itemKeys: Map<string, string>;
+}
+
+export const userRow = (n: number): TranscriptEntry => ({ role: 'user', text: `row ${n}`, at: new Date(Date.UTC(2026, 0, 1, 0, 0, n)).toISOString() });
+
+/** Every file under a directory, as `relative path -> sha256`, for before/after comparisons. */
+export function treeHash(dir: string, prefix = ''): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const name of readdirSync(dir).sort()) {
+    const p = join(dir, name), s = statSync(p);
+    if (s.isDirectory()) Object.assign(out, treeHash(p, prefix + name + '/'));
+    else out[prefix + name] = sha(readFileSync(p));
+  }
+  return out;
+}
+
+export function buildGeneration(opts: {
+  readonly roots: readonly FixtureRoot[];
+  readonly sessions: readonly FixtureSession[];
+  /** Extra ledger rows that are not session files (queue backup etc.), one per count. */
+  readonly noise?: number;
+  readonly corrupt?: (key: string, name: string) => boolean;
+  readonly dropReceiptHash?: boolean;
+  readonly extraRowsFile?: boolean;
+}): RetainedFixture {
+  const base = mkdtempSync(join(tmpdir(), 'qa-retained-')), chatHome = join(base, 'home'), retained = join(chatHome, 'migration', 'retained');
+  mkdirSync(retained, { recursive: true }); mkdirSync(join(chatHome, 'chat-queue'), { recursive: true });
+  const queuePath = join(chatHome, 'chat-queue', 'q.sqlite');
+  const ids: string[] = [], itemKeys = new Map<string, string>(), items: Record<string, unknown>[] = [];
+  const addItem = (rootId: string, name: string, content: string) => {
+    const source = `${rootId}/${encodeURIComponent(name)}`, key = sha(source);
+    writeFileSync(join(retained, key), opts.corrupt?.(key, name) ? content + 'X' : content);
+    items.push({ key, source, retained: join(retained, key), sha256: sha(content), bytes: Buffer.byteLength(content), disposition: 'read-only', active_path: null });
+    itemKeys.set(`${rootId}/${name}`, key);
+  };
+  for (const [i, s] of opts.sessions.entries()) {
+    const scratch = join(base, 'scratch', String(i));
+    const store = createFileChatSessionStore({ root: scratch, lockRoot: join(base, 'scratch-locks'), repoKey: REPO_KEY });
+    const chat = store.create('claude');
+    for (const r of s.rows) store.append(chat.id, r as TranscriptEntry);
+    ids.push(chat.id);
+    for (const name of readdirSync(scratch)) if (/\.(head\.json|rows\.ndjson|rows\.previous\.ndjson)$/.test(name)) addItem(s.root, name, readFileSync(join(scratch, name), 'utf8'));
+    if (opts.extraRowsFile) addItem(s.root, readdirSync(scratch).find(n => n.endsWith('.head.json'))!.replace('.head.json', '.rows.previous.ndjson'), s.rows.map(r => JSON.stringify(r)).join('\n') + '\n');
+  }
+  for (let n = 0; n < (opts.noise ?? 0); n++) addItem('other', `noise-${n}.bin`, `noise ${n}`);
+  items.sort((a, b) => String(a['key']).localeCompare(String(b['key'])));
+  const db = new DatabaseSync(queuePath);
+  db.exec('CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT); CREATE TABLE qa_import_items (key TEXT PRIMARY KEY, source TEXT NOT NULL, retained TEXT NOT NULL, sha256 TEXT NOT NULL, bytes INTEGER NOT NULL, disposition TEXT NOT NULL, active_path TEXT)');
+  for (const i of items) db.prepare('INSERT INTO qa_import_items VALUES(?,?,?,?,?,?,?)').run(...(['key', 'source', 'retained', 'sha256', 'bytes', 'disposition', 'active_path'].map(c => i[c] as string | number | null)));
+  const snapshot = JSON.stringify({ kind: 'retained-legacy-snapshot', roots: opts.roots.map(r => ({ id: r.id, path: '/x/' + r.id, kind: r.kind ?? 'chat-sessions', repoKeys: r.repoKeys ?? [REPO_KEY], disposition: 'read-only' })) });
+  writeFileSync(join(chatHome, 'migration', 'source-snapshot.json'), snapshot);
+  const ledgerHash = sha(JSON.stringify(db.prepare('SELECT * FROM qa_import_items ORDER BY key').all()));
+  db.prepare('INSERT INTO meta VALUES(?,?)').run('qa_migration_staged_receipt', JSON.stringify({ ledgerHash: opts.dropReceiptHash ? 'f'.repeat(64) : ledgerHash, sourceSnapshotHash: sha(snapshot) }));
+  db.close();
+  return { base, chatHome, queuePath, ids, itemKeys };
+}
+
+/** The ledger row count and the table's own hash, as the staged receipt records them. */
+export function ledgerRows(queuePath: string): number {
+  const db = new DatabaseSync(queuePath, { readOnly: true });
+  try { return Number(db.prepare('SELECT COUNT(*) AS n FROM qa_import_items').get()?.['n']); } finally { db.close(); }
+}

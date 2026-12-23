@@ -83,6 +83,8 @@ import { captureOwnerIdentity, chatIsOffered, createQueueFactory, defaultIdentit
 import { captureQaGenerationScope } from './chat/qa-generation-paths.js';
 import { selectQaHostGeneration, readQaVerifiedGeneration, resolveQaPublishedAttachment } from './chat/qa-generation-selection.js';
 import type { QaHostSelection } from './chat/qa-generation-selection.js';
+import { loadQaRetainedHistory } from './chat/qa-retained-history.js';
+import type { QaRetainedHistory } from './chat/qa-retained-history.js';
 import { createQaGenerationImportAdmission } from './chat/qa-import-guards.js';
 import { createQaStorageRegistration } from './chat/qa-storage-inventory.js';
 import type { SqliteDatabase } from './chat/chat-queue-store.js';
@@ -863,8 +865,19 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       void chatOutput.remove(id).catch((e: unknown) => panelLog.warn(`chat output of ${id} not removed: ${String(e)}`));
       void chatAttachments.removeSession(id).catch((e: unknown) => panelLog.warn(`chat attachments of ${id} not removed: ${String(e)}`));
     };
-    // Write target first (wins duplicates), then the private fallback, then legacy global.
-    const chatStore = createMergedChatSessionStore(noteIds(writeStore), createMergedChatSessionStore(noteIds(fallbackChatStore), legacyChatStore));
+    // Earlier chats the cutover kept: read-only, from the generation's verified custody copies, below
+    // every store that can be written. No retained store joins the retention or eviction lists:
+    // nothing in it is ever written or removed.
+    let retainedHistory: QaRetainedHistory | undefined;
+    if (chatGeneration && generationPaths) {
+      try {
+        retainedHistory = await loadQaRetainedHistory({ location: { queuePath: generationPaths.queuePath, chatHome: generationPaths.chatHome }, repoKey: readQaVerifiedGeneration(chatGeneration).identity.repoKey, logger: panelLog });
+      } catch (e) { panelLog.warn(`Earlier chats are not shown: ${e instanceof Error ? e.message : String(e)}`); }
+    }
+    // Write target first (wins duplicates), then the private fallback, then legacy global, then retained.
+    const currentChats = createMergedChatSessionStore(noteIds(writeStore), createMergedChatSessionStore(noteIds(fallbackChatStore), legacyChatStore));
+    const chatStore = retainedHistory ? createMergedChatSessionStore(currentChats, retainedHistory.store) : currentChats;
+    const isRetainedChat = (id: string): boolean => retainedHistory !== undefined && retainedHistory.hasHead(id) && !currentChats.list().some(c => c.id === id);
     chatQaCapability = chatStore.qa;
     const qaRelease = await openQaInstalledPolicy({ extensionRoot: context.extensionPath,
       extensionMode: context.extensionMode, vscodeVersion: vscode.version, generation: chatGeneration,
@@ -1184,6 +1197,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       presenter: reviewPresenter,
       ...(chatQueue !== undefined ? { queue: chatQueue } : {}),
       chatLocks,
+      isRetainedChat,
       sessionLocks: generationSessionLocks,
       turnLockTimeoutMs: () =>
         Math.max(1000, vscode.workspace.getConfiguration().get<number>('insrc.chat.turnLockTimeoutMs') ?? DEFAULT_TURN_LOCK_TIMEOUT_MS),

@@ -161,6 +161,7 @@ test('approve-pipeline: a stored ISSUE (issueHash, no epicHash) is checked in, a
 		writeFileSync(issue, JSON.stringify({ meta: { workflow: 'issue', repoPath: fx.repo, issueHash, epicSlug: 'a-bug', createdAt: CREATED, epicCreatedAt: CREATED, standalone: true, schemaVersion: 1, ...issueMeta }, body: {}, citations: [] }, null, 2) + '\n');
 		const before = readFileSync(issue, 'utf8');
 		const epicHead = head(fx.repo, `EPIC-${HASH}`, { workflow: 'epic' });
+		const sibling = head(fx.repo, `STORY-${HASH}-s2`, { workflow: 'story', storyId: 's2' });
 		const build = head(fx.repo, buildArtifactId(HASH, 's1'), { workflow: 'build', storyId: 's1' });
 		const calls = recordCommits();
 		const out = await approvePipelineFollowOn([{ path: issue, result: approval('issue', issue) }, { path: build, result: approval('build', build) }], { withTracker: true });
@@ -168,6 +169,7 @@ test('approve-pipeline: a stored ISSUE (issueHash, no epicHash) is checked in, a
 		assert.ok(calls[0]!.includes(relative(fx.repo, issue)) && calls[0]!.includes(relative(fx.repo, issueArtifactPaths(fx.repo, issueHash, CREATED, 'standalone', 'a-bug').md)), calls[0]!.join(', '));
 		assert.equal(readFileSync(issue, 'utf8'), before, 'the deferral is unchanged');
 		assert.ok(calls[1]!.includes(relative(fx.repo, epicHead)), 'the BUILD check-in includes the Epic head');
+		assert.ok(calls[1]!.includes(relative(fx.repo, sibling)), 'and the sibling Story heads the completion ensures');
 		assert.ok(calls[1]!.includes(relative(fx.repo, fx.plan)), 'the BUILD check-in includes the PLAN head the completion writes');
 
 		// a failure whose text merely mentions "nothing to commit" is a failure; only the registry's no-op reason is success

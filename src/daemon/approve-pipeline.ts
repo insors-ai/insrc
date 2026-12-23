@@ -16,7 +16,7 @@
  * A denial is caught only here, at a step boundary; an ordinary failure keeps its old handling inside the step.
  */
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 import { getLogger } from '../shared/logger.js';
@@ -97,6 +97,8 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 		addHead(ArtifactIds.make({ kind: 'TESTS', epicHash, story }));
 		addHead(ArtifactIds.make({ kind: 'PLAN', epicHash, story }));
 		addHead(unitHeadId({ unit: 'epic', epicHash }));
+		// the completion ensures a STORY head for every Story the Define declares
+		for (const sid of storyHeadIds(repoPath, epicHash)) addHead(sid);
 	}
 	else { withDefine(); }
 
@@ -106,6 +108,14 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	const result = await commitImpl(repoPath, [...files], `chore(workflow): ${approval.workflow} approved — check in artifacts + tracker refs`);
 	log.info({ workflow: approval.workflow, committed: result.committed, pushed: result.pushed, reason: result.reason }, 'approve: artifact check-in');
 	return result;
+}
+
+/** The STORY heads of the Epic `epicHash` on disk. */
+function storyHeadIds(repoPath: string, epicHash: string): string[] {
+	try {
+		const prefix = `STORY-${epicHash}-`;
+		return readdirSync(join(repoPath, ARTIFACTS_DIR)).filter(n => n.startsWith(prefix) && n.endsWith('.json')).map(n => n.slice(0, -'.json'.length));
+	} catch { return []; }
 }
 
 /** The files of the head `id` that exist: its json and its change log and feedback lines. */

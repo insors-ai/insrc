@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-1cd51f86-16ca-4d26-9bed-266f42f51845",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T08:27:41.345Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Accept an override reason on the pane's approve decision",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "f3949cf9711f15571227bd329afa2f4488c23091fe00f97f9038b2eb013fdff1",
+        "at": "2026-12-23T08:27:41.345Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T08:27:41.346Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Accept an override reason on the pane's approve decision",
+    "summary": "workflow.reviewDecision (src/workflow/review-decision.ts) accepts optional overrideReason, refuses it with reject/feedback or when blank, and passes it to approveWorkflowTarget as overrideReview without disturbing s1's defer. A withheld outcome carries overridable, derived from the skip kind approveWorkflowTarget already reports (true for the Epic-impact withhold, false for team, lifecycle-conflict and transition withholds), so the classification has one source.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "An approve with overrideReason records approval.override.reason identical to insrc_workflow_approve with overrideReview on the same fixture",
+      "overrideReason with reject or feedback, or blank after trimming, is refused and writes nothing",
+      "A withheld outcome carries overridable true for a later Story BUILD missing Epic impact and false for a non-overridable withhold, taken from approveWorkflowTarget's skip kind",
+      "Without overrideReason the decision behaves exactly as before"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "review-decision: approve with overrideReason records approval.override.reason equal to insrc_workflow_approve with overrideReview"
+      },
+      {
+        "level": "unit",
+        "name": "review-decision: overrideReason with reject/feedback or blank is refused and writes nothing"
+      },
+      {
+        "level": "unit",
+        "name": "review-decision: withheld outcome carries overridable"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

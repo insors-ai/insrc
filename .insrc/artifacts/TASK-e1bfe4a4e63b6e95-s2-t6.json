@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-52ef15a2-372d-4282-8360-31d266510050",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T08:27:41.360Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Show the withhold reason and approve-with-reason in the VS Code pane",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s2-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s2-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "2d453e8a530d7f9bfc109c6cc3616415c3fb097f4483f91ad551b7fecc7698bb",
+        "at": "2026-12-23T08:27:41.360Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T08:27:41.362Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Show the withhold reason and approve-with-reason in the VS Code pane",
+    "summary": "docs-review-client.ts maps approvable, blockReason and overridable; decide() sends overrideReason. docs-review-panel.ts replaces 'blocked: it cannot be approved' with the reason, shows a reason field and 'Approve with reason' (disabled while blank) when overridable, or 'Ask in chat' when not. A content-load failure stays non-approvable with no reason field. A withheld result from the daemon reopens the reason field.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "An overridable withhold shows the reason, a reason field and Approve with reason, disabled while the reason is blank",
+      "A non-overridable withhold shows the reason and Ask in chat, with no reason field",
+      "A content-load failure stays blocked with no reason field",
+      "Approve with reason sends workflow.reviewDecision approve with overrideReason"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "docs-review-client: overridable withhold maps to the reason control; non-overridable to the chat hand-off; load failure stays blocked with no reason control"
+      },
+      {
+        "level": "unit",
+        "name": "docs-review-client: approve with reason sends overrideReason"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

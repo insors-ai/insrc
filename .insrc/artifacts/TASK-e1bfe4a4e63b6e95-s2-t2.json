@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-1cf897ec-afc9-46c5-bfbd-e89e7ce0d357",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T08:27:41.348Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Report a withheld approval in the content call",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "33c1764d06e80cd1d495c2dc31188c4cab396900a232259095766f6f8e7674ca",
+        "at": "2026-12-23T08:27:41.348Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T08:27:41.349Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Report a withheld approval in the content call",
+    "summary": "readArtifactContent (src/workflow/artifact-content.ts) returns approvable false, a blockReason naming the missing paragraph and overridable true for a pending later-Story BUILD without its 'Epic impact:' paragraph; every other document reads approvable true as today. The check reuses the same predicate the approval gate uses.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "A pending later-Story BUILD without Epic impact reads approvable false, overridable true and a blockReason naming the paragraph",
+      "A first-Story BUILD, a BUILD with the paragraph, and non-BUILD documents read approvable true with no blockReason",
+      "The content check and the approval gate use one shared predicate"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "artifact-content: a pending later-Story BUILD without Epic impact reads approvable false, overridable true, blockReason set"
+      },
+      {
+        "level": "unit",
+        "name": "artifact-content: first-Story BUILD, BUILD with Epic impact and non-BUILD documents read approvable true"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

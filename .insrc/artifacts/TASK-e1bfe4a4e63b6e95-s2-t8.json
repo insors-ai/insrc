@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-175d882b-f489-46a5-a0f3-f6a083dd78ec",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T08:27:41.368Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Live check and release",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s2-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s2-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s2-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s2-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "8b33419e9be10795b022421b18ef1363b455c807aee5432e00bb11ddb7dc59af",
+        "at": "2026-12-23T08:27:41.368Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T08:27:41.371Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Live check and release",
+    "summary": "Rebuild and restart the daemon, package and install the VS Code extension, then on a throwaway repo: show a withheld later-Story BUILD in the pane and approve it with a reason; revise an approved throwaway record back to draft with insrc_workflow_revise after insrc_present and the user's yes; confirm an approval's check-in includes the Define log and companions.",
+    "size": "S",
+    "order": 8,
+    "acceptanceChecks": [
+      "The pane shows the withhold reason and approves with a recorded reason",
+      "insrc_workflow_revise returns an approved throwaway record to draft with a new revision",
+      "Evidence is recorded under S002/evidence"
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "smoke: pane shows the withhold reason and approves with a recorded reason"
+      },
+      {
+        "level": "smoke",
+        "name": "smoke: insrc_workflow_revise returns an approved throwaway record to draft"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-1fc1b908-4bf4-487c-9516-85b9ae01a1ea",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T08:27:41.350Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Check in every file an approval touched, for every approval workflow",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "8263875d405eefc1dffc305b427e85a036b012c8c22ec305ac5a5c3b6de09f3a",
+        "at": "2026-12-23T08:27:41.350Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T08:27:41.351Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Check in every file an approval touched, for every approval workflow",
+    "summary": "Export companionsOf from src/workflow/tracker/attach-unit.ts; commitApprovedArtifacts (src/daemon/approve-pipeline.ts) commits the approved json and md, head files, the unit head, the Define json, md and change log where the workflow touches it, and every existing companion. approvePipelineFollowOn adds an artifact-commit entry (no publish, no attach) for define, extend, issue and build approvals. Still gated on a github tracker with commitArtifacts; a failure never fails the approval.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "A design.story approval's commit includes the LLD json/md, head files, unit head, Define json/md/log and every existing companion from companionsOf",
+      "define, extend, issue and build approvals produce an artifact-commit entry without publish or attach",
+      "An issue approved with defer gets the artifact-commit entry and its deferral is unchanged",
+      "A companion missing on disk is left out; a commit failure is reported with ok false and the approval stands",
+      "With no github tracker or commitArtifacts off, nothing is committed, as today"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "approve-pipeline: design.story approval commits LLD json/md, head files, unit head, Define json/md/log and every existing companion"
+      },
+      {
+        "level": "unit",
+        "name": "approve-pipeline: define, extend, issue and build approvals produce an artifact-commit entry without publish or attach"
+      },
+      {
+        "level": "unit",
+        "name": "approve-pipeline: a missing companion is left out; a commit failure leaves the approval standing"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

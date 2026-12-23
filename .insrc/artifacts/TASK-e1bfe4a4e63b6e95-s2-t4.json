@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-40543f3a-e94e-4524-97c7-0d1a9a5ae9d8",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T08:27:41.353Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s2",
+    "envelope": {
+      "description": "Add the workflow.revise daemon call",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s2",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s2",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "29e3e55d604132a0f3da94a6309c6679c94a379791ef7e7081898e7526663bb3",
+        "at": "2026-12-23T08:27:41.353Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T08:27:41.355Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add the workflow.revise daemon call",
+    "summary": "New src/daemon/workflow-revise.ts modelled on workflow-end.ts: resolves the path, binds to expectedHeadHash under the write lock (sc1 shapes), refuses not-revisable kinds and statuses, validates the body against the kind's schema, refuses an integrity mismatch and no-change, writes through LifecycleService.updateContent (draft, new revision, change-log update entry with reason and actor) and re-renders the md. Registered in handler-runtime, repo-call-audit, thread routing and docs/daemon.md. Never approves.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "Revising an approved record returns draft with revision+1, a change-log update entry with the reason, a re-rendered page and no approval",
+      "Missing expectedHeadHash is refused confirmation-required; a stale one head-changed with currentHeadHash; nothing written",
+      "BUILD/TESTS/TASKS/STORY/EPIC/CR/AMD kinds and terminal, in-signoff or signed-off records are refused not-revisable",
+      "An invalid body, an integrity mismatch and an unchanged body are refused invalid-body, integrity and no-change; nothing written",
+      "A page re-render failure returns an error naming the page while the head keeps the new draft revision",
+      "workflow.revise is registered in the handler, audit and routing tables and documented"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "workflow-revise: approved record revised returns draft with revision+1, change log update entry with reason, page re-rendered, no approval recorded"
+      },
+      {
+        "level": "unit",
+        "name": "workflow-revise: missing/stale expectedHeadHash, not-revisable kinds and statuses, invalid body, integrity mismatch and no-change are refused and write nothing"
+      },
+      {
+        "level": "unit",
+        "name": "workflow-revise: handler, audit and routing rows registered for workflow.revise"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

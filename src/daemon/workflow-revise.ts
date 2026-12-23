@@ -27,7 +27,7 @@ import { isLldBody } from '../workflow/artifacts/lld.js';
 import type { ExtendArtifact } from '../workflow/artifacts/extend.js';
 import { isIssueBody, renderIssueMarkdown } from '../workflow/artifacts/issue.js';
 import type { IssueArtifact } from '../workflow/artifacts/issue.js';
-import { isPlanBody, renderPlanMarkdown } from '../workflow/artifacts/plan.js';
+import { checkPlanTaskGraph, isPlanBody, renderPlanMarkdown } from '../workflow/artifacts/plan.js';
 import type { PlanArtifact } from '../workflow/artifacts/plan.js';
 import { isSpecBody, renderSpecMarkdown } from '../workflow/artifacts/spec.js';
 import type { SpecArtifact } from '../workflow/artifacts/spec.js';
@@ -96,6 +96,8 @@ interface Revisable {
 	readonly required: readonly string[];
 	/** The kind's own body type guard, the one its readers use. */
 	readonly guard:    (body: unknown) => boolean;
+	/** Further checks the kind's stage runs (a plan's task graph), as problems; none when empty. */
+	readonly extra?:   ((body: Record<string, unknown>, citations: readonly unknown[]) => readonly string[]) | undefined;
 	/** The page text, as the stage that writes the kind renders it. */
 	readonly page:     Page;
 	/** The page's path, from the head's meta. */
@@ -132,6 +134,7 @@ const REVISABLE: Readonly<Partial<Record<ArtifactIdKind, Revisable>>> = {
 	PLAN: {
 		required: ['tasks'],
 		guard: isPlanBody,
+		extra: (body, citations) => checkPlanTaskGraph((body as unknown as PlanArtifact['body']).tasks, citations as PlanArtifact['citations']),
 		page: a => renderPlanMarkdown(a as unknown as PlanArtifact),
 		mdPath: (r, m) => { const f = folder(m); return planArtifactPaths(r, str(m, 'epicHash'), str(m, 'storyId'), f.anchor, f.kind, f.slug).md; },
 	},
@@ -160,7 +163,7 @@ function isExtendBody(v: unknown): boolean {
 	if (typeof v !== 'object' || v === null) return false;
 	const r = v as Record<string, unknown>;
 	const story = r['addedStory'] as Record<string, unknown> | undefined;
-	return typeof r['scope'] === 'object' && r['scope'] !== null && typeof r['amendmentId'] === 'string' && r['amendmentId'].length > 0
+	return ['XS', 'S', 'M', 'L', 'XL'].includes(r['scope'] as string) && typeof r['amendmentId'] === 'string' && r['amendmentId'].length > 0
 		&& typeof story === 'object' && story !== null && typeof story['id'] === 'string' && typeof story['title'] === 'string';
 }
 
@@ -172,6 +175,8 @@ function bodyProblem(spec: Revisable, meta: Readonly<Record<string, unknown>>, b
 	const missing = spec.required.filter(k => body[k] === undefined || body[k] === null);
 	if (missing.length > 0) return `the body is missing ${missing.map(k => `\`${k}\``).join(', ')}`;
 	if (!spec.guard(body)) return 'the body does not match its kind\'s shape (a field has the wrong type or is empty)';
+	const extra = spec.extra?.(body, citations) ?? [];
+	if (extra.length > 0) return extra.join('; ');
 	const artifact = { meta, body, citations } as unknown as WorkflowArtifact<Record<string, unknown>>;
 	let rendered: string;
 	try { rendered = spec.page(artifact); }
@@ -224,14 +229,15 @@ export async function handleWorkflowRevise(params: unknown, deps: WorkflowRevise
 		return { error: `workflow.revise: ${(err as Error).name}: ${(err as Error).message}` };
 	}
 
+	// Checked first and again under the lock, so a stale call is refused (a record ended after it was presented reads head-changed)
+	// before anything else is judged.
+	if (headHashOf(bytes) !== expectedHeadHash) {
+		return { error: 'head-changed', detail: `${id} changed after it was presented; present it again`, currentHeadHash: headHashOf(bytes) };
+	}
 	const kind = ArtifactIds.parse(id)?.kind;
 	const spec = kind === undefined ? undefined : REVISABLE[kind];
 	if (spec === undefined) return { error: 'not-revisable', detail: `${id} is a ${kind ?? 'unknown'} record, which is generated or bookkeeping and is not revised by hand` };
 	if (NOT_REVISABLE_STATUSES.includes(status)) return { error: 'not-revisable', detail: `${id} is ${status}; an ended, completed or signoff-held record cannot be revised`, currentStatus: status };
-	// Checked here as well as under the lock, so a stale call is refused before anything else is judged.
-	if (headHashOf(bytes) !== expectedHeadHash) {
-		return { error: 'head-changed', detail: `${id} changed after it was presented; present it again`, currentHeadHash: headHashOf(bytes) };
-	}
 	const seen = await lifecycle.inspect(id);
 	if (seen !== undefined && !seen.integrity.ok) {
 		return { error: 'integrity', detail: `${id}'s stored hash does not match its content (${seen.integrity.reason}); repair it with insrc_workflow_correct first` };

@@ -77,7 +77,7 @@ test('workflow-revise: approved record revised returns draft with revision+1, ch
 });
 
 test('workflow-revise: missing/stale expectedHeadHash, not-revisable kinds and statuses, invalid body, integrity mismatch and no-change are refused and write nothing', async () => {
-	await withRepo(async (repo, service) => {
+	await withRepo(async (repo, service, store) => {
 		const deps = { lifecycleFor: () => service };
 		const snapshot = (id: string) => ({ head: bytes(repo, id), log: logOf(repo, id) });
 		const expectUnchanged = (id: string, before: { head: string; log: string }, why: string): void => {
@@ -98,6 +98,11 @@ test('workflow-revise: missing/stale expectedHeadHash, not-revisable kinds and s
 			assert.equal((r as { error: string }).error, 'not-revisable', id);
 			expectUnchanged(id, before, id);
 		}
+		// a record ended after it was presented: the stale digest is judged first
+		const presented = digest(repo, ISSUE);
+		const endedLater = await handleWorkflowRevise({ repo, artifactPath: ENDED, expectedHeadHash: presented, body: revised, reason: 'r' }, deps);
+		assert.equal((endedLater as { error: string }).error, 'head-changed');
+		assert.equal((endedLater as { currentHeadHash: string }).currentHeadHash, digest(repo, ENDED));
 		const ended = snapshot(ENDED);
 		const r = await handleWorkflowRevise({ repo, artifactPath: ENDED, expectedHeadHash: digest(repo, ENDED), body: revised, reason: 'r' }, deps);
 		assert.deepEqual({ error: (r as { error: string }).error, status: (r as { currentStatus?: string }).currentStatus }, { error: 'not-revisable', status: 'withdrawn' });
@@ -115,6 +120,16 @@ test('workflow-revise: missing/stale expectedHeadHash, not-revisable kinds and s
 
 		assert.equal((await call({ body: BODY }) as { error: string }).error, 'no-change');
 		expectUnchanged(ISSUE, s0, 'no change');
+
+		// a plan whose task depends on a task that does not exist fails the plan's task-graph check
+		const PLAN = 'PLAN-3333333333333333-s1';
+		const task = (id: string, dependsOn: string[]) => ({ id, title: id, summary: 's', size: 'S', order: 1, dependsOn, acceptanceChecks: ['a'], derivedFrom: ['c1'], tests: [] });
+		const planCitations = [{ id: 'c1', kind: 'prior-artifact', ref: 'LLD s1' }];
+		await store.write({ id: PLAN, description: 'd', references: [], attachments: [], lifecycle: emptyLifecycle(0), payload: { body: { tasks: [task('t1', [])], testStrategyCoverage: [] }, citations: planCitations } }, alice);
+		const p0 = snapshot(PLAN);
+		const badGraph = await handleWorkflowRevise({ repo, artifactPath: PLAN, expectedHeadHash: digest(repo, PLAN), body: { tasks: [task('t1', ['t9'])], testStrategyCoverage: [] }, reason: 'r' }, deps);
+		assert.equal((badGraph as { error: string }).error, 'invalid-body', JSON.stringify(badGraph));
+		expectUnchanged(PLAN, p0, 'plan task graph');
 
 		// a head whose stored hash does not match its content
 		const doc = JSON.parse(s0.head) as { body: Record<string, unknown> };

@@ -1,0 +1,123 @@
+{
+  "meta": {
+    "workflow": "define",
+    "runId": "wf-1798009409516-56kgoh",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T07:03:49.280Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "client"
+        }
+      ]
+    },
+    "elapsedMs": 19362,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "storyId": "s7",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "d90c865d634f3ceaa3cf8f5fb271a2ee3007b30367a7a7e66c8a4a448cf0ea42",
+        "at": "2026-12-23T07:03:49.280Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T07:17:07.215Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "scope": "S",
+    "notify": "Extends Epic `close-workflow-lifecycle-approval-gaps` (e1bfe4a4e63b6e95) with a Story that takes over ISSUE-e6fb9375e217de64: the build validate judge assesses only the current Task, building on src/daemon/steps/build-step/phases/validate.ts.",
+    "addedStory": {
+      "id": "s7",
+      "title": "Judge a Task on its own work, not the Story's later approval",
+      "userValue": "When a Story's last Task is technically done, its validation passes on the Task's own evidence, so the Story's BUILD reaches the reviewer for the human approval that completes it, instead of the Task being failed because that approval has not happened yet.",
+      "acceptanceCriteria": [
+        {
+          "id": "ac1",
+          "given": "a Task whose code, typecheck and tests pass and whose acceptance wording also mentions the Story's later presentation or human approval",
+          "when": "the Task is validated",
+          "then": "the verdict judges the Task's own technical checks and does not fail it because the Story's BUILD is still awaiting human approval",
+          "operationalizes": []
+        },
+        {
+          "id": "ac2",
+          "given": "a Task with a failing test, typecheck error or unmet technical check",
+          "when": "the Task is validated",
+          "then": "the verdict still fails it",
+          "operationalizes": []
+        },
+        {
+          "id": "ac3",
+          "given": "every Task of a Story validated",
+          "when": "the Story is completed",
+          "then": "its BUILD still needs presentation and a person's explicit approval, exactly as today",
+          "operationalizes": []
+        },
+        {
+          "id": "ac4",
+          "given": "this Story's BUILD approved",
+          "when": "the records are reviewed",
+          "then": "ISSUE-e6fb9375e217de64 can be ended as superseded by this Story through insrc_workflow_end",
+          "operationalizes": []
+        }
+      ]
+    },
+    "amendmentId": "AMD-e1bfe4a4e63b6e95-3",
+    "evidence": [
+      {
+        "kind": "prior-artifact",
+        "ref": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/artifacts/ISSUE-e6fb9375e217de64.json",
+        "quote": "The judge refuses the task solely because the later human approval is pending, so BUILD does not appear in the presentation queue."
+      },
+      {
+        "kind": "code",
+        "ref": "src/daemon/steps/build-step/phases/validate.ts"
+      }
+    ],
+    "nextAction": {
+      "command": "insrc_workflow_step phase=start workflow=design.story params={\"epicHash\":\"e1bfe4a4e63b6e95\",\"storyId\":\"s7\"}",
+      "description": "Approve the HLD amendment (`AMD-e1bfe4a4e63b6e95-3`) and the updated Epic, then run `design.story` for the new Story `s7` to produce its LLD."
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "analyze-bundle",
+      "ref": "/home/subho/work/dev/insors/insrc/.insrc/tmp/worktrees/wsl-s1/.insrc/artifacts/ISSUE-e6fb9375e217de64.json",
+      "quotedText": "The judge refuses the task solely because the later human approval is pending, so BUILD does not appear in the presentation queue."
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/steps/build-step/phases/validate.ts"
+    }
+  ]
+}

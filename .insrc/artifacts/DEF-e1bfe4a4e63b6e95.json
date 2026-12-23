@@ -24,9 +24,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 2,
-        "contentHash": "858255f077b7253d3cb72301050af9a9ad3ac2232079ad5185fe9fc93116b0a9",
-        "at": "2026-12-23T06:52:54.761Z",
+        "number": 3,
+        "contentHash": "9351eda845d1f24275dc5641c75d9078a5396dc22fe76afcb769265bde69d379",
+        "at": "2026-12-23T07:03:49.270Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -35,16 +35,16 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 2,
+        "revision": 3,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-23T07:03:22.213Z"
+        "at": "2026-12-23T07:17:06.733Z"
       }
     },
-    "revision": 2,
+    "revision": 3,
     "envelope": {
       "description": "",
       "references": [],
@@ -473,6 +473,41 @@
             "given": "this Story's BUILD approved",
             "when": "the records are reviewed",
             "then": "EPIC-a9c381c41406d482 can be ended as superseded by this Story through insrc_workflow_end",
+            "operationalizes": []
+          }
+        ]
+      },
+      {
+        "id": "s7",
+        "title": "Judge a Task on its own work, not the Story's later approval",
+        "userValue": "When a Story's last Task is technically done, its validation passes on the Task's own evidence, so the Story's BUILD reaches the reviewer for the human approval that completes it, instead of the Task being failed because that approval has not happened yet.",
+        "acceptanceCriteria": [
+          {
+            "id": "ac1",
+            "given": "a Task whose code, typecheck and tests pass and whose acceptance wording also mentions the Story's later presentation or human approval",
+            "when": "the Task is validated",
+            "then": "the verdict judges the Task's own technical checks and does not fail it because the Story's BUILD is still awaiting human approval",
+            "operationalizes": []
+          },
+          {
+            "id": "ac2",
+            "given": "a Task with a failing test, typecheck error or unmet technical check",
+            "when": "the Task is validated",
+            "then": "the verdict still fails it",
+            "operationalizes": []
+          },
+          {
+            "id": "ac3",
+            "given": "every Task of a Story validated",
+            "when": "the Story is completed",
+            "then": "its BUILD still needs presentation and a person's explicit approval, exactly as today",
+            "operationalizes": []
+          },
+          {
+            "id": "ac4",
+            "given": "this Story's BUILD approved",
+            "when": "the records are reviewed",
+            "then": "ISSUE-e6fb9375e217de64 can be ended as superseded by this Story through insrc_workflow_end",
             "operationalizes": []
           }
         ]

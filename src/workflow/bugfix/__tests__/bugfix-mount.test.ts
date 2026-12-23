@@ -163,14 +163,18 @@ test("deferred ISSUE yields one 'bugfix-deferred' outcome and no advance spy cal
 	const held = '/repo/.insrc/artifacts/ISSUE-1111111111111111.json';
 	const plain = '/repo/.insrc/artifacts/ISSUE-2222222222222222.json';
 	const approval = { revision: 1, by: { id: 'github:alice', kind: 'person', properties: {} }, at: '2026-12-23T00:00:00.000Z' };
+	const bare = '/repo/.insrc/artifacts/ISSUE-3333333333333333.json';
 	const { deps, advanceCalls } = harness({ meta: {
 		[held]:  { workflow: 'issue', issueHash: '1111111111111111', lifecycle: { status: 'approved', approval: { ...approval, deferral: { reason: 'not now' } } } },
 		[plain]: { workflow: 'issue', issueHash: '2222222222222222', lifecycle: { status: 'approved', approval } },
+		// a deferred ISSUE whose meta carries no issueHash still reports its deferral
+		[bare]:  { lifecycle: { status: 'approved', approval: { ...approval, deferral: { reason: 'parked' } } } },
 	} });
-	const out = await advanceApprovedBugfixes([{ path: held }, { path: plain }], deps);
+	const out = await advanceApprovedBugfixes([{ path: held }, { path: plain }, { path: bare }], deps);
 	assert.deepEqual(out, [
 		{ kind: 'bugfix-deferred', artifactPath: held, ok: true, note: 'not now' },
 		{ kind: 'bugfix-advance', artifactPath: plain, ok: true },
+		{ kind: 'bugfix-deferred', artifactPath: bare, ok: true, note: 'parked' },
 	]);
 	assert.equal(advanceCalls.length, 1, 'only the undeferred ISSUE advances');
 	assert.equal(advanceCalls[0]!.input.issueHash, '2222222222222222');

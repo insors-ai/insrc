@@ -132,13 +132,14 @@ export async function advanceApprovedBugfixes(
 		if (meta === null) continue;
 
 		// --- post-issue advance -------------------------------------------------
+		// A deferred ISSUE is approved but its chain waits on a confirmed resume: nothing is located, stamped or advanced.
+		// Checked before the issueHash guard, so every deferred ISSUE reports its deferral (only an ISSUE can carry one).
+		const deferral = basename(path).startsWith('ISSUE-') ? approvalDeferralReasonOf(meta) : undefined;
+		if (deferral !== undefined) {
+			out.push({ kind: 'bugfix-deferred', artifactPath: path, ok: true, note: deferral });
+			continue;
+		}
 		if (meta.workflow === 'issue' && typeof meta.issueHash === 'string' && meta.issueHash.length > 0) {
-			// A deferred ISSUE is approved but its chain waits on a confirmed resume: nothing is located, stamped or advanced.
-			const deferral = approvalDeferralReasonOf(meta);
-			if (deferral !== undefined) {
-				out.push({ kind: 'bugfix-deferred', artifactPath: path, ok: true, note: deferral });
-				continue;
-			}
 			try {
 				const res = await runAdvance(
 					{ repoPath, issueHash: meta.issueHash, repo: repoPath },

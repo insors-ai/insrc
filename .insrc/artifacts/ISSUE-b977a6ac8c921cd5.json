@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1798005483061-da4n21",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T05:58:25.902Z",
+    "epicCreatedAt": "2026-12-23T05:58:25.902Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 22841,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "b977a6ac8c921cd5",
+    "epicSlug": "list-tracked-story-s-build-approval",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "e7a41d938df95bfcc308f7e71f48d5d02c186a7bec484eeb144e7e60c3308b13",
+        "at": "2026-12-23T05:58:25.907Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "List a tracked Story's BUILD for approval without a code-review record",
+    "reproduction": "Build every task of a Story that belongs to an Epic, so its BUILD record exists as a draft. Call insrc_present with the BUILD's id or its BUILD.md path. Observed on 2026-12-23 with BUILD-e1bfe4a4e63b6e95-s1: insrc_present answers notPending for both names, and workflow.pending does not list the record, so it cannot be presented and, under the approval rules, cannot be approved. Expected: the BUILD is listed as pending and insrc_present reports it presented, as it already does for a standalone Story's BUILD.",
+    "rootCause": "listPendingArtifacts in src/workflow/pending.ts skips a BUILD record that is not standalone unless its Story's code-review record (the same name under the CR prefix) is in the artifacts directory. Automated code review has been removed: its endpoint returns an error without starting work, and the daemon tells callers that no automated review is required. So no CR record is ever written for a new Story, and every tracked Story's BUILD stays hidden from the pending list.",
+    "fixIntent": "A tracked Story's BUILD record that awaits approval is listed as pending whether or not a code-review record exists, so it can be presented and approved by a human; a BUILD that already has a code-review record is listed as before."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/pending.ts:158-164",
+      "quotedText": "if (kind === 'BUILD' && meta['standalone'] !== true && !names.has(`CR${file.slice('BUILD'.length)}`)) continue;"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/mcp/server.ts:771",
+      "quotedText": "Code review functionality is being rewritten. This compatibility endpoint always returns an error without starting work."
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/workflow-rpc.ts:115",
+      "quotedText": "Automated design and code review functionality is being rewritten. No automated review is required. Present the artifact for explicit human approval."
+    },
+    {
+      "id": "c4",
+      "kind": "step-output",
+      "ref": "insrc_present",
+      "quotedText": "{\"presented\":[],\"notPending\":[\"BUILD-e1bfe4a4e63b6e95-s1\"]}"
+    }
+  ]
+}

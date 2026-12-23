@@ -186,7 +186,7 @@ test('lifecycle-backed AMD decisions take precedence over stale flat status fiel
 	} finally { cleanup(repo); }
 });
 
-test('ISSUE-16b8d3d50f14fc1d: a standalone BUILD record is listed WITHOUT a CR sibling, and resolves its BUILD.md path; the CR-sibling gate still binds non-standalone BUILDs', () => {
+test('ISSUE-16b8d3d50f14fc1d: a standalone BUILD record is listed WITHOUT a CR sibling, and resolves its BUILD.md path; ISSUE-b977a6ac8c921cd5: so is a tracked-epic one', () => {
 	// Standalone, no CR sibling: listed, with its md path resolved via the marker.
 	const solo = fixtureRepo({
 		[`BUILD-${HASH}-s1.json`]: buildRecord({ storyId: 's1', standalone: true }),
@@ -206,21 +206,21 @@ test('ISSUE-16b8d3d50f14fc1d: a standalone BUILD record is listed WITHOUT a CR s
 	try {
 		assert.deepEqual(listPendingArtifacts(done), [], 'an approved standalone BUILD is not pending');
 	} finally { cleanup(done); }
-	// Non-standalone with no CR sibling: still gated out (the tracked-epic rule is intact).
+	// ISSUE-b977a6ac8c921cd5: a tracked-epic BUILD with no CR sibling is listed too (code review no longer writes one).
 	const epic = fixtureRepo({ [`${BUILD_ID}.json`]: buildRecord() });
 	try {
-		assert.deepEqual(listPendingArtifacts(epic), [], 'a non-standalone BUILD without a CR sibling stays unlisted');
+		assert.deepEqual(listPendingArtifacts(epic).map(a => a.artifactId), [BUILD_ID], 'a tracked-epic BUILD without a CR sibling is listed');
 	} finally { cleanup(epic); }
 });
 
-test('listPendingArtifacts leaves out a tracked-epic BUILD record with no code review record, an approved or a rejected one, and EXT, STUB and AMD records as before', () => {
-	// No code review record: a Story still being built.
+test('listPendingArtifacts lists a tracked-epic BUILD record with no code review record, and leaves out an approved or a rejected one, and STUB and TESTS records', () => {
+	// ISSUE-b977a6ac8c921cd5: no code review record is written any more, so a pending BUILD is listed beside the LLD.
 	const building = fixtureRepo({
 		[`${BUILD_ID}.json`]: buildRecord(),
 		'LLD-238917216d8fd532-s1.json': pendingLld(),
 	});
 	try {
-		assert.deepEqual(listPendingArtifacts(building).map(a => a.kind), ['LLD']);
+		assert.deepEqual(listPendingArtifacts(building).map(a => a.kind), ['BUILD', 'LLD']);
 	} finally { cleanup(building); }
 	// Approved, and rejected: not pending, code review or not.
 	for (const stamp of [approvedMeta(), rejectedMeta()]) {

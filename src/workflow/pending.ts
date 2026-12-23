@@ -35,11 +35,11 @@ const log = getLogger('workflow-pending');
 // sc1 contract types
 // ---------------------------------------------------------------------------
 
-/** The reviewer-approvable artifact kinds the pending list surfaces. A
- *  tracked-epic BUILD record is listed once its Story's code review has run
- *  (Story E20261013dd277f9c:S001): its approval is the Story's completion. A
- *  standalone Story's BUILD record has no CR sibling and is listed on its own
- *  meta.standalone marker (ISSUE-16b8d3d50f14fc1d). EXT (a Story extension,
+/** The reviewer-approvable artifact kinds the pending list surfaces. A BUILD
+ *  record is listed while it is pending, tracked-epic or standalone, with or
+ *  without a code review record: automated code review has been removed, so a
+ *  Story's CR record is no longer written (ISSUE-b977a6ac8c921cd5; earlier a
+ *  tracked-epic BUILD waited for one, Story E20261013dd277f9c:S001). EXT (a Story extension,
  *  document-backed by EXT.md) and AMD (an HLD amendment, a JSON record with no
  *  document of its own) are listed too, so every artifact awaiting the user's
  *  decision can be presented and decided in the review pane
@@ -124,7 +124,6 @@ export function listPendingArtifacts(repoPath: string): readonly PendingArtifact
 
 	// Sorted, so the list's order is the names' order on every platform.
 	const files = readdirSync(dir).filter(f => f.endsWith('.json')).sort();
-	const names: ReadonlySet<string> = new Set(files);
 	const out: PendingArtifact[] = [];
 
 	for (const file of files) {
@@ -154,14 +153,6 @@ export function listPendingArtifacts(repoPath: string): readonly PendingArtifact
 			if (art['status'] !== 'pending') continue;
 		} else if (approvalStateOf(meta) !== 'pending') continue;
 
-
-		// A tracked-epic BUILD record exists from its Story's first validated
-		// task, but awaits approval only once the Story's code review has run:
-		// its CR record, the same name under the CR prefix, is then in this
-		// directory. A STANDALONE Story's build never writes a CR sibling (the
-		// automated code-review path does not run for it), so its BUILD record
-		// is listed on its own meta.standalone marker (ISSUE-16b8d3d50f14fc1d).
-		if (kind === 'BUILD' && meta['standalone'] !== true && !names.has(`CR${file.slice('BUILD'.length)}`)) continue;
 
 		out.push({ ...toDescriptor(repoPath, file, kind as PendingKind, art), headHash: headHashOf(bytes) });
 	}

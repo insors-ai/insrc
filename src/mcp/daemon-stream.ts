@@ -343,6 +343,15 @@ export function endWorkflowRecord(
 	return unaryRpc<Record<string, unknown>>('workflow.end', req, deps);
 }
 
+/** Forward a revise request to the daemon `workflow.revise` IPC (Story e1bfe4a4e63b6e95/s2). Pure forward -- the daemon's
+ *  handleWorkflowRevise answers the record's new draft revision or a structured refusal (`{ error, detail, ... }`). */
+export function reviseWorkflowRecord(
+	req: { repo: string; artifactPath: string; expectedHeadHash: string; body: Record<string, unknown>; citations?: unknown[]; reason: string },
+	deps: UnaryRpcDeps = {},
+): Promise<Record<string, unknown>> {
+	return unaryRpc<Record<string, unknown>>('workflow.revise', req, deps);
+}
+
 /** Forward a resume request to the daemon `workflow.resumeDeferred` IPC (Story e1bfe4a4e63b6e95/s1). Pure forward --
  *  the daemon clears the deferral and answers the bugfix advance's followOn and nextCall, or a structured refusal. */
 export function resumeDeferredWorkflow(

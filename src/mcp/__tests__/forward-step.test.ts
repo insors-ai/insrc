@@ -200,9 +200,10 @@ test('MCP forwarder: a forwarded insrc_analyze_step with a progressToken emits n
 
 test('MCP tool surface matches the recorded names, descriptions and input schemas', async () => {
 	// The golden file was captured from the server before the tools became forwarders (at e30638e5); re-captured for insrc_workflow_correct (s1), and for
-	// insrc_workflow_end, insrc_workflow_resume, approve's defer and the insrc_workflow_step description (Story e1bfe4a4e63b6e95/s1).
+	// insrc_workflow_end, insrc_workflow_resume, approve's defer and the insrc_workflow_step description (Story e1bfe4a4e63b6e95/s1),
+	// and for insrc_workflow_revise (Story e1bfe4a4e63b6e95/s2).
 	const golden = JSON.parse(readFileSync(join(HERE, 'fixtures', 'tool-surface.golden.json'), 'utf8')) as { name: string }[];
-	assert.equal(golden.length, 26);
+	assert.equal(golden.length, 27);
 	const { client, close } = await mcpClient('surface-check');
 	try {
 		const { tools } = await client.listTools();

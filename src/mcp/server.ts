@@ -43,7 +43,7 @@ import type { StepMcpEnvelope } from './forward-step.js';
 import { mcpProgressSink } from './progress-forward.js';
 import type { ProgressEvent } from '../shared/types.js';
 import { ArtifactIds } from '../workflow/artifact-ids.js';
-import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, endWorkflowRecord, resumeDeferredWorkflow, correctionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
+import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, endWorkflowRecord, reviseWorkflowRecord, resumeDeferredWorkflow, correctionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
 import { MANAGED_TEMP_INPUT, MANAGED_TEMP_READINESS_INPUT } from '../shared/managed-temp-ipc.js';
 import type { ManagedTempReadiness } from '../shared/managed-temp-ipc.js';
 import { probeManagedTempSupervisor } from '../shared/managed-temp-launch.js';
@@ -1069,6 +1069,48 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 	);
 
 	registerAndRecord(
+		'insrc_workflow_revise',
+		{
+			title: 'insrc workflow revise (revise an authored record back to draft)',
+			description:
+				'Revise ONE authored record (Define, HLD, LLD, PLAN, ISSUE, extension or spec) with its complete new ' +
+				'`body` (and optionally `citations`) and a `reason`. The body is checked as the stage that writes the ' +
+				'kind checks it; the record returns to draft with a new revision, the reason goes in its change log, and ' +
+				'its page is re-rendered. It NEVER approves: the revised record needs insrc_present and the user\'s yes ' +
+				'again, then insrc_workflow_approve. Call this ONLY after insrc_present has opened the record and the user ' +
+				'gave an explicit in-chat yes naming this revision. REQUIRED: `expectedHeadHash`, the record\'s entry in ' +
+				'insrc_present\'s `headDigests` answer. Refusals come back as `{ error, detail, ... }`: ' +
+				'`confirmation-required`, `head-changed` (with `currentHeadHash`), `not-revisable` (a generated kind, or ' +
+				'an ended, completed or signoff-held record), `invalid-body`, `integrity` (repair with ' +
+				'insrc_workflow_correct first), `no-change` or `invalid-request`; `page-render-failed` means the revision ' +
+				'was stored but its page is stale. `repo` falls back to the registered repo that contains the session ' +
+				'workspace. A relative `artifactPath` is taken relative to the repo; a bare artifact id is accepted.',
+			annotations: {
+				readOnlyHint:   false,   // writes a new draft revision
+				idempotentHint: false,   // a second identical revise is refused no-change, a different one writes again
+				openWorldHint:  false,
+			},
+			inputSchema: {
+				artifactPath: z.string().min(1)
+					.describe('The record to revise: an artifact id, or its .md/.json path.'),
+				body: z.record(z.string(), z.unknown())
+					.describe('The record\'s complete new body (not a patch).'),
+				citations: z.array(z.unknown())
+					.describe('Optional complete new citations; the current ones are kept when omitted.')
+					.optional(),
+				reason: z.string().min(1)
+					.describe('Why the record is revised; recorded in its change log.'),
+				expectedHeadHash: z.string().min(1)
+					.describe('REQUIRED: the headDigests entry insrc_present returned for this record.'),
+				repo: z.string()
+					.describe('Absolute path of a registered repo; defaults to the registered repo that contains the session workspace.')
+					.optional(),
+			},
+		},
+		async (rawArgs) => handleInsrcWorkflowRevise(rawArgs),
+	);
+
+	registerAndRecord(
 		'insrc_workflow_correct',
 		{
 			title: 'insrc workflow correct (repair a hash-mismatched artifact)',
@@ -1468,6 +1510,35 @@ export async function handleInsrcWorkflowEnd(args: WorkflowEndArgs, deps: Workfl
 		}, deps));
 	} catch (e) {
 		return { content: [{ type: 'text', text: `insrc_workflow_end: ${e instanceof Error ? e.message : String(e)}` }], isError: true };
+	}
+}
+
+export interface WorkflowReviseArgs {
+	readonly artifactPath:      string;
+	readonly expectedHeadHash?: string | undefined;
+	readonly body?:             unknown;
+	readonly citations?:        unknown;
+	readonly reason?:           string | undefined;
+	readonly repo?:             string | undefined;
+}
+
+/** insrc_workflow_revise (Story e1bfe4a4e63b6e95/s2): the record's whole new body back to draft, bound like insrc_workflow_end. */
+export async function handleInsrcWorkflowRevise(args: WorkflowReviseArgs, deps: WorkflowEndDeps = {}): Promise<ToolEnvelope> {
+	const err = (msg: string): ToolEnvelope => ({ content: [{ type: 'text', text: `insrc_workflow_revise: ${msg}` }], isError: true });
+	if (typeof args.body !== 'object' || args.body === null || Array.isArray(args.body)) return err('`body` is required: the record\'s complete new body, an object.');
+	if (args.citations !== undefined && !Array.isArray(args.citations)) return err('`citations` must be an array when given.');
+	if (typeof args.reason !== 'string' || args.reason.trim().length === 0) return err('`reason` is required: why the record is revised (recorded in its change log).');
+	const target = await endTarget('insrc_workflow_revise', args, deps);
+	if ('content' in target) return target;
+	try {
+		return relay(await reviseWorkflowRecord({
+			...target,
+			body: args.body as Record<string, unknown>,
+			...(Array.isArray(args.citations) ? { citations: args.citations as unknown[] } : {}),
+			reason: args.reason,
+		}, deps));
+	} catch (e) {
+		return err(e instanceof Error ? e.message : String(e));
 	}
 }
 

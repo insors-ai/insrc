@@ -67,3 +67,13 @@ test('tool-surface golden: insrc_workflow_end, insrc_workflow_resume and approve
 		assert.ok(step.includes(name), `insrc_workflow_step names ${name}`);
 	}
 });
+
+test('tool-surface golden snapshot lists insrc_workflow_revise', () => {
+	const golden = JSON.parse(readFileSync(join(HERE, 'fixtures', 'tool-surface.golden.json'), 'utf8')) as { name: string; description?: string; inputSchema: { required?: string[] } }[];
+	const revise = golden.find(t => t.name === 'insrc_workflow_revise');
+	assert.ok(revise, 'insrc_workflow_revise is registered');
+	for (const field of ['artifactPath', 'body', 'reason', 'expectedHeadHash']) assert.ok(revise.inputSchema.required?.includes(field), `${field} is required`);
+	assert.match(revise.description ?? '', /insrc_present/);
+	assert.match(revise.description ?? '', /NEVER approves/);
+	assert.match(readSteeringBlock(), /\| `insrc_workflow_revise` \|/, 'the steering catalog lists it');
+});

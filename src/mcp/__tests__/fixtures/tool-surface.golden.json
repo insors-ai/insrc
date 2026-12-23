@@ -2916,6 +2916,55 @@
     }
   },
   {
+    "name": "insrc_workflow_revise",
+    "title": "insrc workflow revise (revise an authored record back to draft)",
+    "description": "Revise ONE authored record (Define, HLD, LLD, PLAN, ISSUE, extension or spec) with its complete new `body` (and optionally `citations`) and a `reason`. The body is checked as the stage that writes the kind checks it; the record returns to draft with a new revision, the reason goes in its change log, and its page is re-rendered. It NEVER approves: the revised record needs insrc_present and the user's yes again, then insrc_workflow_approve. Call this ONLY after insrc_present has opened the record and the user gave an explicit in-chat yes naming this revision. REQUIRED: `expectedHeadHash`, the record's entry in insrc_present's `headDigests` answer. Refusals come back as `{ error, detail, ... }`: `confirmation-required`, `head-changed` (with `currentHeadHash`), `not-revisable` (a generated kind, or an ended, completed or signoff-held record), `invalid-body`, `integrity` (repair with insrc_workflow_correct first), `no-change` or `invalid-request`; `page-render-failed` means the revision was stored but its page is stale. `repo` falls back to the registered repo that contains the session workspace. A relative `artifactPath` is taken relative to the repo; a bare artifact id is accepted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "artifactPath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The record to revise: an artifact id, or its .md/.json path."
+        },
+        "body": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {},
+          "description": "The record's complete new body (not a patch)."
+        },
+        "citations": {
+          "type": "array",
+          "items": {},
+          "description": "Optional complete new citations; the current ones are kept when omitted."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why the record is revised; recorded in its change log."
+        },
+        "expectedHeadHash": {
+          "type": "string",
+          "minLength": 1,
+          "description": "REQUIRED: the headDigests entry insrc_present returned for this record."
+        },
+        "repo": {
+          "type": "string",
+          "description": "Absolute path of a registered repo; defaults to the registered repo that contains the session workspace."
+        }
+      },
+      "required": [
+        "artifactPath",
+        "body",
+        "reason",
+        "expectedHeadHash"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
     "name": "insrc_workflow_run",
     "title": "insrc workflow (async start/poll, daemon-driven)",
     "description": "Run a full workflow SERVER-SIDE in the daemon, ASYNC. The daemon drives every phase (decompose → steps → synthesize → review) via its configured LLM provider; a long run no longer blocks this call.\n\nLoop: START → POLL* → done.\n\n  1. START — call with { workflow, focus, params?, repo? } (no poll/abort). Returns { runId, next:'poll', guidance } IMMEDIATELY; the run is now executing detached.\n  2. POLL — call with { poll: <runId>, cursor: <n> } repeatedly (start cursor at 0). Each returns { status, progress:[short lines], cursor:<next> }. RELAY each `progress` batch to the user, then poll again with the returned cursor to get only NEW frames. Space polls a few seconds apart.\n  3. DONE — when status is 'done' the response also carries { artifact, runId, model, review? }; when 'error' it carries { error }; 'aborted' ends the loop. Stop polling on any terminal status.\n\nABORT — call with { abort: <runId> } to cancel a run mid-flight (returns { aborted:true, runId }); the daemon run is really aborted.\n\nUse this for a hands-off run you watch by polling. Use insrc_workflow_step instead when YOU want to drive each turn.\n\n`repo` is the absolute path of a registered repo (default: the registered repo that contains the session workspace, sent explicitly); the daemon refuses a run without one.",

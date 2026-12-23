@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { rmSync } from 'node:fs';
 
-import { handleInsrcWorkflowEnd, handleInsrcWorkflowResume, handleWorkflowApprove } from '../server.js';
+import { handleInsrcWorkflowEnd, handleInsrcWorkflowResume, handleInsrcWorkflowRevise, handleWorkflowApprove } from '../server.js';
 
 const text = (env: { content: { type: 'text'; text: string }[] }): string => env.content[0]!.text;
 
@@ -106,4 +106,36 @@ test('argument validation, repo fallback, forwarding and error text for insrc_wo
 		assert.equal(out.isError, true);
 		assert.match(text(out), /^insrc_workflow_resume: .*ArtifactNotFoundError/);
 	} finally { await failing.close(); }
+});
+
+test('workflow-revise-dispatch: MCP tool forwards with resolved path and requires expectedHeadHash', async () => {
+	const silent = await fakeDaemon({ result: {} });
+	try {
+		const base = { artifactPath: 'LLD-1111111111111111-s1', body: { chosenAlternative: 'a1' }, reason: 'tighten', repo: '/x' };
+		assert.match(text(await handleInsrcWorkflowRevise({ ...base }, silent.deps)), /^insrc_workflow_revise: `expectedHeadHash` is required/);
+		assert.match(text(await handleInsrcWorkflowRevise({ ...base, expectedHeadHash: 'h', body: undefined }, silent.deps)), /`body` is required/);
+		assert.match(text(await handleInsrcWorkflowRevise({ ...base, expectedHeadHash: 'h', body: [1] }, silent.deps)), /`body` is required/);
+		assert.match(text(await handleInsrcWorkflowRevise({ ...base, expectedHeadHash: 'h', reason: ' ' }, silent.deps)), /`reason` is required/);
+		assert.deepEqual(silent.seen, [], 'nothing reached the daemon');
+	} finally { await silent.close(); }
+
+	const answer = { artifactId: 'LLD-1111111111111111-s1', status: 'draft', revision: 3, headHash: 'h2' };
+	const ok = await fakeDaemon({ result: answer });
+	try {
+		const out = await handleInsrcWorkflowRevise({ artifactPath: 'LLD-1111111111111111-s1', body: { chosenAlternative: 'a2' }, reason: 'tighten', expectedHeadHash: 'h1' }, { ...ok.deps, resolveRepo: async () => '/repo' });
+		assert.notEqual(out.isError, true);
+		assert.deepEqual(JSON.parse(text(out)), answer);
+		await handleInsrcWorkflowRevise({ artifactPath: 'docs/x/LLD.md', body: { a: 1 }, citations: [{ id: 'c1' }], reason: 'r', expectedHeadHash: 'h3', repo: '/repo' }, ok.deps);
+		assert.deepEqual(ok.seen, [
+			{ method: 'workflow.revise', params: { repo: '/repo', artifactPath: '/repo/.insrc/artifacts/LLD-1111111111111111-s1.json', expectedHeadHash: 'h1', body: { chosenAlternative: 'a2' }, reason: 'tighten' } },
+			{ method: 'workflow.revise', params: { repo: '/repo', artifactPath: '/repo/docs/x/LLD.md', expectedHeadHash: 'h3', body: { a: 1 }, citations: [{ id: 'c1' }], reason: 'r' } },
+		]);
+	} finally { await ok.close(); }
+
+	const refused = await fakeDaemon({ result: { error: 'head-changed', detail: 'd', currentHeadHash: 'h9' } });
+	try {
+		const out = await handleInsrcWorkflowRevise({ artifactPath: 'LLD-1111111111111111-s1', body: { a: 1 }, reason: 'r', expectedHeadHash: 'h1', repo: '/repo' }, refused.deps);
+		assert.equal(out.isError, true, 'a structured refusal is an error result');
+		assert.equal(JSON.parse(text(out)).error, 'head-changed');
+	} finally { await refused.close(); }
 });

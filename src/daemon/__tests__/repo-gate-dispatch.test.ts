@@ -134,3 +134,14 @@ test('workflow.resumeDeferred registered, audited as modifying with pathParams a
 	const reply = await (runtime.rpcHandlers['workflow.resumeDeferred'] as (p: unknown) => Promise<{ code?: string }>)({});
 	assert.equal(reply.code, 'repo-missing', 'a call with no repo is refused by the gate before the handler runs');
 });
+
+test('workflow-revise: handler, audit and routing rows registered for workflow.revise', async () => {
+	const { methodClasses } = await import('../threads/method-class.js');
+	assert.equal(typeof runtime.rpcHandlers['workflow.revise'], 'function', 'registered in the handler table');
+	const row = RPC_AUDIT['workflow.revise'];
+	assert.deepEqual({ kind: row?.kind, repoParam: row?.repoParam, pathParams: row?.pathParams }, { kind: 'modifying', repoParam: 'repo', pathParams: ['artifactPath'] });
+	assert.ok('workflow.revise' in FILE_MODIFYING_METHODS, 'behind the repo gate');
+	assert.equal(methodClasses.classOf('workflow.revise'), 'session');
+	const reply = await (runtime.rpcHandlers['workflow.revise'] as (p: unknown) => Promise<{ code?: string }>)({});
+	assert.equal(reply.code, 'repo-missing', 'a call with no repo is refused by the gate before the handler runs');
+});

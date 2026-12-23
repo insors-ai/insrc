@@ -579,6 +579,12 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 			const { handleWorkflowEnd } = await import('./workflow-end.js');
 			return handleWorkflowEnd(params);
 		},
+		// Revises an authored record's content back to draft (Story e1bfe4a4e63b6e95/s2). Gated by its 'modifying'
+		// repo-call-audit.ts entry; bound to the head digest insrc_present returned. Never approves.
+		'workflow.revise': async (params) => {
+			const { handleWorkflowRevise } = await import('./workflow-revise.js');
+			return handleWorkflowRevise(params);
+		},
 		// Clears a deferred ISSUE's deferral and runs the bugfix advance its approval skipped (Story e1bfe4a4e63b6e95/s1).
 		// Parent inference is bound to this daemon's graph handle, as approveFollowOn binds it.
 		'workflow.resumeDeferred': async (params) => {

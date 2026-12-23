@@ -1,0 +1,142 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Procix Software India. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/**
+ * Story e1bfe4a4e63b6e95/s2, t4: the workflow.revise handler over a real, file-based LifecycleService.
+ * Run: npx tsx --test src/daemon/__tests__/workflow-revise.test.ts
+ */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { handleWorkflowRevise } from '../workflow-revise.js';
+import { artifactJsonPath, issueArtifactPaths } from '../../workflow/storage.js';
+import { createRepoLifecycle } from '../../workflow/artifact-core/repo-lifecycle.js';
+import { decodeArtifactHead, emptyLifecycle } from '../../workflow/artifact-core/decode.js';
+import { headHashOf } from '../../workflow/artifact-core/journal.js';
+import { approvalStateOf } from '../../workflow/artifact-core/approval-view.js';
+import { FileSidecarStore } from '../../workflow/artifact-core/sidecar-store.js';
+import type { Actor } from '../../workflow/artifact-core/types.js';
+import type { LifecycleService } from '../../workflow/artifact-core/lifecycle-service.js';
+import type { ArtifactStore } from '../../workflow/artifact-core/store.js';
+
+const alice: Actor = { id: 'github:alice', kind: 'person', properties: {} };
+const ISSUE = 'ISSUE-1111111111111111';
+const ENDED = 'ISSUE-2222222222222222';
+const BUILD = 'BUILD-3333333333333333-s1';
+const STORY = 'STORY-3333333333333333-s1';
+const BODY = { title: 'A crash', reproduction: 'run it', rootCause: 'a null', fixIntent: 'guard the null' };
+
+async function withRepo(fn: (repo: string, service: LifecycleService, store: ArtifactStore) => Promise<void>): Promise<void> {
+	const repo = mkdtempSync(join(tmpdir(), 'insrc-workflow-revise-'));
+	const { store, service } = createRepoLifecycle(repo);
+	try {
+		// the Define anchors the Epic whose BUILD and STORY heads are written after it
+		for (const [id, body] of [[ISSUE, BODY], [ENDED, BODY], ['DEF-3333333333333333', { problem: 'p', stories: [] }], [BUILD, { summary: 's' }], [STORY, {}]] as const) {
+			await store.write({ id, description: 'd', references: [], attachments: [], lifecycle: emptyLifecycle(0), payload: { body, citations: [] } }, alice);
+		}
+		await service.apply(ISSUE, 'approve', alice);
+		await service.apply(ENDED, 'withdraw', alice, { reason: 'not needed' });
+		await fn(repo, service, store);
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+}
+
+const bytes = (repo: string, id: string): string => readFileSync(artifactJsonPath(repo, id), 'utf8');
+const digest = (repo: string, id: string): string => headHashOf(bytes(repo, id));
+const logOf = (repo: string, id: string): string => {
+	const path = join(repo, new FileSidecarStore(repo).filesOf(id).log);
+	return existsSync(path) ? readFileSync(path, 'utf8') : '';
+};
+const revised = { ...BODY, fixIntent: 'guard the null and log it' };
+
+test('workflow-revise: approved record revised returns draft with revision+1, change log update entry with reason, page re-rendered, no approval recorded', async () => {
+	await withRepo(async (repo, service) => {
+		const before = decodeArtifactHead(ISSUE, bytes(repo, ISSUE)).artifact.lifecycle;
+		assert.equal(before.status, 'approved');
+		const r = await handleWorkflowRevise({ repo, artifactPath: ISSUE, expectedHeadHash: digest(repo, ISSUE), body: revised, reason: 'the fix also needs a log line' }, { lifecycleFor: () => service });
+		assert.deepEqual(r, { artifactId: ISSUE, status: 'draft', revision: before.revision.number + 1, headHash: digest(repo, ISSUE) });
+		const after = decodeArtifactHead(ISSUE, bytes(repo, ISSUE));
+		assert.equal(after.artifact.lifecycle.status, 'draft');
+		// the earlier approval stays as history, for the revision it covered; nothing approves the new one
+		assert.notEqual(after.artifact.lifecycle.approval?.revision, after.artifact.lifecycle.revision.number, 'no approval covers the revised content');
+		assert.equal(approvalStateOf(after.head.meta as Record<string, unknown>), 'pending', 'awaiting a new approval');
+		assert.deepEqual(after.artifact.payload.body, revised);
+		const last = logOf(repo, ISSUE).trim().split('\n').map(l => JSON.parse(l) as { operation: string; outcome?: { summary: string } }).at(-1)!;
+		assert.equal(last.operation, 'update');
+		assert.equal(last.outcome?.summary, 'the fix also needs a log line');
+		const meta = after.head.meta as { epicCreatedAt: string; standalone?: boolean; epicSlug?: string };
+		const md = issueArtifactPaths(repo, '1111111111111111', meta.epicCreatedAt, meta.standalone === true ? 'standalone' : 'epic', meta.epicSlug).md;
+		assert.match(readFileSync(md, 'utf8'), /guard the null and log it/, 'the page is re-rendered from the new body');
+	});
+});
+
+test('workflow-revise: missing/stale expectedHeadHash, not-revisable kinds and statuses, invalid body, integrity mismatch and no-change are refused and write nothing', async () => {
+	await withRepo(async (repo, service) => {
+		const deps = { lifecycleFor: () => service };
+		const snapshot = (id: string) => ({ head: bytes(repo, id), log: logOf(repo, id) });
+		const expectUnchanged = (id: string, before: { head: string; log: string }, why: string): void => {
+			assert.equal(bytes(repo, id), before.head, `${why}: head unchanged`);
+			assert.equal(logOf(repo, id), before.log, `${why}: log unchanged`);
+		};
+		const call = (over: Record<string, unknown>) => handleWorkflowRevise({ repo, artifactPath: ISSUE, expectedHeadHash: digest(repo, ISSUE), body: revised, reason: 'r', ...over }, deps);
+		const s0 = snapshot(ISSUE);
+
+		assert.equal((await call({ expectedHeadHash: undefined }) as { error: string }).error, 'confirmation-required');
+		expectUnchanged(ISSUE, s0, 'no digest');
+		assert.deepEqual(await call({ expectedHeadHash: '0'.repeat(64) }), { error: 'head-changed', detail: `${ISSUE} changed after it was presented; present it again`, currentHeadHash: headHashOf(s0.head) });
+		expectUnchanged(ISSUE, s0, 'stale digest');
+
+		for (const id of [BUILD, STORY]) {
+			const before = snapshot(id);
+			const r = await handleWorkflowRevise({ repo, artifactPath: id, expectedHeadHash: digest(repo, id), body: { x: 1 }, reason: 'r' }, deps);
+			assert.equal((r as { error: string }).error, 'not-revisable', id);
+			expectUnchanged(id, before, id);
+		}
+		const ended = snapshot(ENDED);
+		const r = await handleWorkflowRevise({ repo, artifactPath: ENDED, expectedHeadHash: digest(repo, ENDED), body: revised, reason: 'r' }, deps);
+		assert.deepEqual({ error: (r as { error: string }).error, status: (r as { currentStatus?: string }).currentStatus }, { error: 'not-revisable', status: 'withdrawn' });
+		expectUnchanged(ENDED, ended, 'withdrawn');
+
+		const invalid = await call({ body: { title: 'only a title' } });
+		assert.equal((invalid as { error: string }).error, 'invalid-body');
+		assert.match((invalid as { detail: string }).detail, /missing `reproduction`/);
+		expectUnchanged(ISSUE, s0, 'invalid body');
+		assert.equal((await call({ body: 'not an object' }) as { error: string }).error, 'invalid-body');
+		expectUnchanged(ISSUE, s0, 'body not an object');
+
+		assert.equal((await call({ body: BODY }) as { error: string }).error, 'no-change');
+		expectUnchanged(ISSUE, s0, 'no change');
+
+		// a head whose stored hash does not match its content
+		const doc = JSON.parse(s0.head) as { body: Record<string, unknown> };
+		doc.body['rootCause'] = 'edited by hand';
+		const tampered = JSON.stringify(doc, null, 2) + '\n';
+		writeFileSync(artifactJsonPath(repo, ISSUE), tampered);
+		const t = { head: tampered, log: s0.log };
+		const integ = await call({ expectedHeadHash: headHashOf(tampered) });
+		assert.equal((integ as { error: string }).error, 'integrity');
+		expectUnchanged(ISSUE, t, 'integrity mismatch');
+	});
+});
+
+test('workflow-revise: a page re-render failure returns an error naming the page while the head keeps the new draft revision', async () => {
+	await withRepo(async (repo, service) => {
+		const before = decodeArtifactHead(ISSUE, bytes(repo, ISSUE)).artifact.lifecycle.revision.number;
+		const r = await handleWorkflowRevise({ repo, artifactPath: ISSUE, expectedHeadHash: digest(repo, ISSUE), body: revised, reason: 'r' }, {
+			lifecycleFor: () => service, writePage: () => { throw new Error('disk full'); },
+		}) as { error: string; page: string; revision: number; detail: string };
+		assert.equal(r.error, 'page-render-failed');
+		assert.match(r.page, /ISSUE\.md$/);
+		assert.match(r.detail, /disk full/);
+		assert.equal(r.revision, before + 1);
+		const head = decodeArtifactHead(ISSUE, bytes(repo, ISSUE)).artifact;
+		assert.equal(head.lifecycle.status, 'draft');
+		assert.equal(head.lifecycle.revision.number, before + 1);
+		assert.deepEqual(head.payload.body, revised);
+	});
+});

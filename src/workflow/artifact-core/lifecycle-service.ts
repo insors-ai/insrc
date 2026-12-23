@@ -53,6 +53,8 @@ export interface ContentWriteOptions {
 	readonly create?:     boolean | undefined;
 	/** The feedback roots this revision addresses; absent means all of them when the revision moves. */
 	readonly addresses?:  'all' | readonly string[] | undefined;
+	/** Bind the write to these head bytes (sc1): a head that moved on is refused with head-changed-after-stage. */
+	readonly expectedHeadHash?: string | undefined;
 }
 
 export interface ApplyResult {
@@ -301,7 +303,7 @@ export class LifecycleService {
 			return await this.deps.store.update(id, by, current => {
 				const { changeLog: _log, ...head } = current;
 				return { next: { ...head, payload }, options };
-			});
+			}, opts.expectedHeadHash !== undefined ? { expectedHeadHash: opts.expectedHeadHash } : {});
 		} catch (err) {
 			if (!(err instanceof ArtifactNotFoundError) || opts.create !== true) throw err;
 		}

@@ -28,6 +28,7 @@
  * Wiring the tracker create leg + the build→issue linkage is a tracked follow-up.
  */
 
+import { approvalDeferralReasonOf } from '../artifact-core/approval-view.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 
@@ -51,6 +52,7 @@ const LOCATE_THRESHOLDS = { graph: 2, semantic: 0.75 } as const;
 interface ApprovedMetaLite {
 	readonly workflow?:  string;
 	readonly issueHash?: string;
+	readonly lifecycle?: unknown;
 }
 
 /** Injected collaborators. `inferCandidates` is the only REQUIRED one (the daemon
@@ -131,6 +133,12 @@ export async function advanceApprovedBugfixes(
 
 		// --- post-issue advance -------------------------------------------------
 		if (meta.workflow === 'issue' && typeof meta.issueHash === 'string' && meta.issueHash.length > 0) {
+			// A deferred ISSUE is approved but its chain waits on a confirmed resume: nothing is located, stamped or advanced.
+			const deferral = approvalDeferralReasonOf(meta);
+			if (deferral !== undefined) {
+				out.push({ kind: 'bugfix-deferred', artifactPath: path, ok: true, note: deferral });
+				continue;
+			}
 			try {
 				const res = await runAdvance(
 					{ repoPath, issueHash: meta.issueHash, repo: repoPath },

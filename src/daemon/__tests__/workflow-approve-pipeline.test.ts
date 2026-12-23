@@ -81,3 +81,44 @@ describe('workflow-approve-pipeline.test.ts: withTracker false stops after appro
 		} finally { fx.cleanup(); }
 	});
 });
+
+describe('workflow.approve with a defer reason', () => {
+	it("defer rejected with epicHash, on a non-ISSUE and when blank; accepted defer records outcome { result: 'deferred' }", async () => {
+		const { mkdtempSync, rmSync } = await import('node:fs');
+		const { tmpdir } = await import('node:os');
+		const { handleWorkflowApprove } = await import('../workflow-approve.js');
+		const { createRepoLifecycle } = await import('../../workflow/artifact-core/repo-lifecycle.js');
+		const { seedIssue } = await import('../../workflow/__tests__/helpers/approved-issue.js');
+		const { draftMeta, writeHead } = await import('../../workflow/__tests__/lifecycle-fixtures.js');
+		const repo = mkdtempSync(join(tmpdir(), 'insrc-approve-defer-'));
+		try {
+			const { service, store } = createRepoLifecycle(repo);
+			const deps = { lifecycleFor: () => service };
+			const ISSUE = 'ISSUE-1111111111111111';
+			const issuePath = join(repo, ARTIFACTS_DIR, `${ISSUE}.json`);
+			seedIssue(repo, '1111111111111111', { approved: false });
+			const PLAN = 'PLAN-2222222222222222-s1';
+			writeHead(repo, PLAN, { meta: { workflow: 'plan', epicHash: '2222222222222222', storyId: 's1', ...draftMeta() }, body: { title: 'p' } });
+			const issueBefore = readFileSync(issuePath, 'utf8');
+
+			assert.deepEqual(await handleWorkflowApprove({ repo, epicHash: '1111111111111111', defer: 'later' }, deps),
+				{ error: 'workflow.approve: defer applies only to a single ISSUE' });
+			assert.deepEqual(await handleWorkflowApprove({ repo, artifactPath: join(repo, ARTIFACTS_DIR, `${PLAN}.json`), defer: 'later' }, deps),
+				{ error: 'workflow.approve: defer applies only to a single ISSUE' });
+			assert.deepEqual(await handleWorkflowApprove({ repo, artifactPath: issuePath, defer: '   ' }, deps),
+				{ error: 'workflow.approve: defer reason is blank' });
+			assert.equal(readFileSync(issuePath, 'utf8'), issueBefore, 'a refused defer approves nothing');
+			assert.match(readFileSync(join(repo, ARTIFACTS_DIR, `${PLAN}.json`), 'utf8'), /"draft"/, 'the PLAN stays a draft');
+
+			const ok = await handleWorkflowApprove({ repo, artifactPath: issuePath, defer: 'not now' }, deps);
+			assert.ok(!('error' in ok), JSON.stringify(ok));
+			assert.equal(ok.approved.length, 1, JSON.stringify(ok.skipped));
+			const head = await store.readWithHistory(ISSUE);
+			assert.equal(head.lifecycle.status, 'approved');
+			assert.deepEqual(head.lifecycle.approval?.deferral, { reason: 'not now' });
+			const last = head.changeLog[head.changeLog.length - 1];
+			assert.equal(last?.operation, 'approve');
+			assert.deepEqual(last?.outcome, { result: 'deferred', summary: 'not now' });
+		} finally { rmSync(repo, { recursive: true, force: true }); }
+	});
+});

@@ -713,6 +713,8 @@ export async function headFullSha(cwd: string): Promise<string | undefined> {
 export interface ApproveOptions {
 	readonly afterBuildApproval?: ((repo: string, hash: string, story: string) => Promise<CleanupResult>) | undefined;
 	readonly overrideReview?: string | undefined;
+	/** For a single ISSUE: approve it but hold its bugfix chain until a confirmed resume (lifecycle.approval.deferral). */
+	readonly defer?:          string | undefined;
 	readonly lifecycle:       LifecycleService;
 	/** The actor the service records; the approval gate itself when absent. */
 	readonly actor?:          Actor | undefined;
@@ -767,6 +769,10 @@ export async function approveArtifactByJsonPath(jsonPath: string, opts: ApproveO
 		: stampsRangeBase(artifact.meta) ? (await headFullSha(dirname(jsonPath))) : undefined;
 
 	let approvedAt: string;
+	const defer = opts.defer;
+	if (defer !== undefined && seen !== undefined && seen.status !== 'draft') {
+		throw new IllegalTransitionError(`${id} cannot be approved and deferred from ${seen.status}`);
+	}
 	if (seen !== undefined && APPROVED_OR_BEYOND.includes(seen.status)) {
 		// A later override of a standing BUILD approval is recorded on that approval, so it outlives this request.
 		if (overridden && override.trim().length > 0 && ArtifactIds.parse(id)?.kind === 'BUILD' && seen.lifecycle.approval?.override?.reason !== override) {
@@ -776,7 +782,10 @@ export async function approveArtifactByJsonPath(jsonPath: string, opts: ApproveO
 	} else {
 		if (seen !== undefined && seen.status !== 'draft') throw new IllegalTransitionError(`${id} cannot be approved from ${seen.status}`);
 		// an override the caller gave is recorded on the approval, whether or not this artifact needed it
-		const done = await lifecycle.apply(id, 'approve', actor, overridden ? { override: { reason: override as string } } : {}, { overrideReview: overridden ? override : undefined });
+		const done = await lifecycle.apply(id, 'approve', actor, {
+			...(overridden ? { override: { reason: override as string } } : {}),
+			...(defer !== undefined ? { defer: { reason: defer } } : {}),
+		}, { overrideReview: overridden ? override : undefined });
 		approvedAt = done.lifecycle.approval?.at ?? new Date().toISOString();
 	}
 	if (rangeBase !== undefined && priorBase !== rangeBase) {
@@ -813,6 +822,8 @@ export interface WorkflowApproveRequest {
 	readonly artifactPath?:  string;
 	readonly epicHash?:      string;
 	readonly overrideReview?: string;
+	/** A defer reason for a single ISSUE `artifactPath` (the daemon handler refuses it otherwise). */
+	readonly defer?:         string | undefined;
 	/** Name the cause of a review block or a team refusal on each skipped entry (`kind`); absent, the entries are exactly as before. */
 	readonly skipKinds?:     boolean | undefined;
 	/**
@@ -851,7 +862,7 @@ export interface CodeReviewApprovalOutcome {
  *  seam AFTER this function returns and attaches the outcomes here. */
 export interface FollowOnOutcome {
 	/** `tracker-push`, `artifact-commit`, `document-attach` and `attach-commit` are the steps of the approve pipeline after the Task reconciliation (Story s10). */
-	readonly kind:        'bugfix-advance' | 'bugfix-complete' | 'tracker-attach' | 'tasks-sync' | 'tracker-push' | 'artifact-commit' | 'document-attach' | 'attach-commit' | 'story-completion';
+	readonly kind:        'bugfix-advance' | 'bugfix-deferred' | 'bugfix-complete' | 'tracker-attach' | 'tasks-sync' | 'tracker-push' | 'artifact-commit' | 'document-attach' | 'attach-commit' | 'story-completion';
 	readonly artifactPath: string;
 	readonly ok:          boolean;
 	readonly note?:       string;
@@ -1160,7 +1171,9 @@ const APPROVED_OR_BEYOND: readonly string[] = ['approved', 'in-signoff', 'change
 export async function approveWorkflowTarget(
 	req: WorkflowApproveRequest,
 ): Promise<WorkflowApproveResult> {
-	const approveOpts = req.overrideReview !== undefined ? { overrideReview: req.overrideReview } : undefined;
+	const approveOpts = req.overrideReview !== undefined || req.defer !== undefined
+		? { ...(req.overrideReview !== undefined ? { overrideReview: req.overrideReview } : {}), ...(req.defer !== undefined ? { defer: req.defer } : {}) }
+		: undefined;
 	const approved:   { path: string; result: ApprovalResult }[] = [];
 	const skipped:    { path: string; reason: string; kind?: 'review-blocked' | 'team-refused' | 'epic-impact-missing' }[] = [];
 	const codeReview: CodeReviewApprovalOutcome[] = [];

@@ -37,7 +37,7 @@ interface AdvanceCall { readonly input: { repoPath: string; issueHash: string; r
 interface CompleteCall { readonly input: { repoPath: string; issueHash: string }; readonly opts: unknown }
 
 function harness(over: Partial<AdvanceApprovedDeps> & {
-	readonly meta: Record<string, { workflow?: string; issueHash?: string } | null>;
+	readonly meta: Record<string, { workflow?: string; issueHash?: string; lifecycle?: unknown } | null>;
 }): {
 	deps: { repoPath: string } & AdvanceApprovedDeps;
 	advanceCalls: AdvanceCall[];
@@ -157,4 +157,21 @@ test('an unreadable / meta-less artifact is skipped (no seam, no throw)', async 
 	const { deps } = harness({ meta: { [p]: null } });
 	const out = await advanceApprovedBugfixes([{ path: p }], deps);
 	assert.deepEqual(out, []);
+});
+
+test("deferred ISSUE yields one 'bugfix-deferred' outcome and no advance spy call; undeferred ISSUE unchanged", async () => {
+	const held = '/repo/.insrc/artifacts/ISSUE-1111111111111111.json';
+	const plain = '/repo/.insrc/artifacts/ISSUE-2222222222222222.json';
+	const approval = { revision: 1, by: { id: 'github:alice', kind: 'person', properties: {} }, at: '2026-12-23T00:00:00.000Z' };
+	const { deps, advanceCalls } = harness({ meta: {
+		[held]:  { workflow: 'issue', issueHash: '1111111111111111', lifecycle: { status: 'approved', approval: { ...approval, deferral: { reason: 'not now' } } } },
+		[plain]: { workflow: 'issue', issueHash: '2222222222222222', lifecycle: { status: 'approved', approval } },
+	} });
+	const out = await advanceApprovedBugfixes([{ path: held }, { path: plain }], deps);
+	assert.deepEqual(out, [
+		{ kind: 'bugfix-deferred', artifactPath: held, ok: true, note: 'not now' },
+		{ kind: 'bugfix-advance', artifactPath: plain, ok: true },
+	]);
+	assert.equal(advanceCalls.length, 1, 'only the undeferred ISSUE advances');
+	assert.equal(advanceCalls[0]!.input.issueHash, '2222222222222222');
 });

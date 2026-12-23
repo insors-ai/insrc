@@ -13,6 +13,8 @@ import { approveWorkflowTarget, jsonPathForMd } from '../workflow/gates.js';
 import type { WorkflowApproveResult } from '../workflow/gates.js';
 import type { LifecycleService } from '../workflow/artifact-core/lifecycle-service.js';
 import { approvalActorOf } from '../workflow/artifact-core/approval-actor.js';
+import { ArtifactIds } from '../workflow/artifact-ids.js';
+import { basename } from 'node:path';
 import { lifecycleFor } from './lifecycle-registry.js';
 
 export interface WorkflowApproveDeps {
@@ -27,7 +29,13 @@ export async function handleWorkflowApprove(
 	params: unknown,
 	deps: WorkflowApproveDeps = {},
 ): Promise<WorkflowApproveResult | { error: string }> {
-	const p = (params ?? {}) as { repo?: string; artifactPath?: string; epicHash?: string; overrideReview?: string; actor?: unknown; skipKinds?: boolean };
+	const p = (params ?? {}) as { repo?: string; artifactPath?: string; epicHash?: string; overrideReview?: string; defer?: unknown; actor?: unknown; skipKinds?: boolean };
+	// A deferral holds ONE ISSUE's bugfix chain; it is never applied to a batch or to any other kind.
+	if (p.defer !== undefined) {
+		if (typeof p.defer !== 'string' || p.defer.trim().length === 0) return { error: 'workflow.approve: defer reason is blank' };
+		const kind = typeof p.artifactPath === 'string' ? ArtifactIds.parse(basename(jsonPathForMd(p.artifactPath)).replace(/\.json$/, ''))?.kind : undefined;
+		if (p.epicHash !== undefined || kind !== 'ISSUE') return { error: 'workflow.approve: defer applies only to a single ISSUE' };
+	}
 	// The repository whose store is written is the one the call names (the daemon's dispatcher has checked it is absolute and registered
 	// and that artifactPath is inside it). It is never the daemon's INSRC_REPO and never found by walking up from the path.
 	const repoPath = p.repo ?? '';
@@ -46,6 +54,7 @@ export async function handleWorkflowApprove(
 		...(p.artifactPath !== undefined ? { artifactPath: p.artifactPath } : {}),
 		...(p.epicHash !== undefined ? { epicHash: p.epicHash } : {}),
 		...(p.overrideReview !== undefined ? { overrideReview: p.overrideReview } : {}),
+		...(typeof p.defer === 'string' ? { defer: p.defer } : {}),
 		...(p.skipKinds === true ? { skipKinds: true } : {}),
 		lifecycle,
 		actor,

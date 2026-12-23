@@ -21,12 +21,15 @@ import { isDeepStrictEqual } from 'node:util';
 import { ArtifactIds } from '../workflow/artifact-ids.js';
 import type { ArtifactIdKind } from '../workflow/artifact-ids.js';
 import { renderExtendMarkdown } from '../workflow/artifacts/extend.js';
+import { isDefineBody } from '../workflow/artifacts/define.js';
+import { isHldBody } from '../workflow/artifacts/hld.js';
+import { isLldBody } from '../workflow/artifacts/lld.js';
 import type { ExtendArtifact } from '../workflow/artifacts/extend.js';
-import { renderIssueMarkdown } from '../workflow/artifacts/issue.js';
+import { isIssueBody, renderIssueMarkdown } from '../workflow/artifacts/issue.js';
 import type { IssueArtifact } from '../workflow/artifacts/issue.js';
-import { renderPlanMarkdown } from '../workflow/artifacts/plan.js';
+import { isPlanBody, renderPlanMarkdown } from '../workflow/artifacts/plan.js';
 import type { PlanArtifact } from '../workflow/artifacts/plan.js';
-import { renderSpecMarkdown } from '../workflow/artifacts/spec.js';
+import { isSpecBody, renderSpecMarkdown } from '../workflow/artifacts/spec.js';
 import type { SpecArtifact } from '../workflow/artifacts/spec.js';
 import type { DefineArtifact } from '../workflow/artifacts/define.js';
 import type { HldArtifact } from '../workflow/artifacts/hld.js';
@@ -89,8 +92,10 @@ const NOT_REVISABLE_STATUSES: readonly Status[] = ['completed', 'withdrawn', 'su
 type Page = (artifact: WorkflowArtifact<Record<string, unknown>>) => string;
 
 interface Revisable {
-	/** The top-level body fields the kind's readers and renderer rely on. */
+	/** The top-level body fields the kind's readers and renderer rely on (named in a refusal). */
 	readonly required: readonly string[];
+	/** The kind's own body type guard, the one its readers use. */
+	readonly guard:    (body: unknown) => boolean;
 	/** The page text, as the stage that writes the kind renders it. */
 	readonly page:     Page;
 	/** The page's path, from the head's meta. */
@@ -108,40 +113,56 @@ const folder = (meta: Readonly<Record<string, unknown>>) => ({
 const REVISABLE: Readonly<Partial<Record<ArtifactIdKind, Revisable>>> = {
 	DEF: {
 		required: ['problem', 'stories'],
+		guard: isDefineBody,
 		page: a => renderDefinePage(a as unknown as DefineArtifact),
 		mdPath: (r, m) => { const f = folder(m); return defineArtifactPaths(r, str(m, 'epicHash'), f.anchor, f.kind, f.slug).md; },
 	},
 	HLD: {
 		required: ['frameworkSummary', 'sharedContracts'],
+		guard: isHldBody,
 		page: a => renderHldPage(a as unknown as HldArtifact),
 		mdPath: (r, m) => { const f = folder(m); return hldArtifactPaths(r, str(m, 'epicHash'), f.anchor, f.kind, f.slug).md; },
 	},
 	LLD: {
 		required: ['chosenAlternative'],
+		guard: isLldBody,
 		page: a => renderLldPage(a as unknown as LldArtifact),
 		mdPath: (r, m) => { const f = folder(m); return lldArtifactPaths(r, str(m, 'epicHash'), str(m, 'storyId'), f.anchor, f.kind, f.slug).md; },
 	},
 	PLAN: {
 		required: ['tasks'],
+		guard: isPlanBody,
 		page: a => renderPlanMarkdown(a as unknown as PlanArtifact),
 		mdPath: (r, m) => { const f = folder(m); return planArtifactPaths(r, str(m, 'epicHash'), str(m, 'storyId'), f.anchor, f.kind, f.slug).md; },
 	},
 	ISSUE: {
 		required: ['title', 'reproduction', 'rootCause', 'fixIntent'],
+		guard: isIssueBody,
 		page: a => renderIssueMarkdown(a as unknown as IssueArtifact) + renderCitationBlock((a as unknown as IssueArtifact).citations),
 		mdPath: (r, m) => { const f = folder(m); return issueArtifactPaths(r, str(m, 'issueHash'), f.anchor, f.kind, f.slug).md; },
 	},
 	EXT: {
 		required: ['scope', 'addedStory', 'amendmentId'],
+		guard: isExtendBody,
 		page: a => renderExtendMarkdown(a as unknown as ExtendArtifact),
 		mdPath: (r, m) => { const f = folder(m); return extendArtifactPaths(r, str(m, 'epicHash'), str(m, 'storyId'), f.anchor, f.kind, f.slug).md; },
 	},
 	SPEC: {
 		required: ['category', 'intent', 'scopeBoundary', 'nonGoals', 'decisions'],
+		guard: isSpecBody,
 		page: a => renderSpecMarkdown(a as unknown as SpecArtifact) + renderCitationBlock((a as unknown as SpecArtifact).citations),
 		mdPath: (r, m) => { const f = folder(m); return specArtifactPaths(r, str(m, 'specHash'), f.anchor, f.kind, f.slug).md; },
 	},
 };
+
+/** An extension's body: there is no exported guard for it, so the fields its readers use are checked here. */
+function isExtendBody(v: unknown): boolean {
+	if (typeof v !== 'object' || v === null) return false;
+	const r = v as Record<string, unknown>;
+	const story = r['addedStory'] as Record<string, unknown> | undefined;
+	return typeof r['scope'] === 'object' && r['scope'] !== null && typeof r['amendmentId'] === 'string' && r['amendmentId'].length > 0
+		&& typeof story === 'object' && story !== null && typeof story['id'] === 'string' && typeof story['title'] === 'string';
+}
 
 const nonBlank = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -150,6 +171,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 function bodyProblem(spec: Revisable, meta: Readonly<Record<string, unknown>>, body: Record<string, unknown>, citations: readonly unknown[]): string | undefined {
 	const missing = spec.required.filter(k => body[k] === undefined || body[k] === null);
 	if (missing.length > 0) return `the body is missing ${missing.map(k => `\`${k}\``).join(', ')}`;
+	if (!spec.guard(body)) return 'the body does not match its kind\'s shape (a field has the wrong type or is empty)';
 	const artifact = { meta, body, citations } as unknown as WorkflowArtifact<Record<string, unknown>>;
 	let rendered: string;
 	try { rendered = spec.page(artifact); }

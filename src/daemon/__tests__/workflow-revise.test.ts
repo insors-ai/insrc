@@ -108,6 +108,9 @@ test('workflow-revise: missing/stale expectedHeadHash, not-revisable kinds and s
 		assert.match((invalid as { detail: string }).detail, /missing `reproduction`/);
 		expectUnchanged(ISSUE, s0, 'invalid body');
 		assert.equal((await call({ body: 'not an object' }) as { error: string }).error, 'invalid-body');
+		const typed = await call({ body: { ...revised, title: 123 } });
+		assert.equal((typed as { error: string }).error, 'invalid-body', 'a field of the wrong type fails the kind\'s guard');
+		expectUnchanged(ISSUE, s0, 'wrong field type');
 		expectUnchanged(ISSUE, s0, 'body not an object');
 
 		assert.equal((await call({ body: BODY }) as { error: string }).error, 'no-change');

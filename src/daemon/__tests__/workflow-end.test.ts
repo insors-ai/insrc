@@ -10,7 +10,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -19,6 +19,7 @@ import { artifactJsonPath } from '../../workflow/storage.js';
 import { createRepoLifecycle } from '../../workflow/artifact-core/repo-lifecycle.js';
 import { emptyLifecycle } from '../../workflow/artifact-core/decode.js';
 import { headHashOf } from '../../workflow/artifact-core/journal.js';
+import { FileSidecarStore } from '../../workflow/artifact-core/sidecar-store.js';
 import type { Actor } from '../../workflow/artifact-core/types.js';
 import type { LifecycleService } from '../../workflow/artifact-core/lifecycle-service.js';
 import type { ArtifactStore } from '../../workflow/artifact-core/store.js';
@@ -49,8 +50,13 @@ test('handleWorkflowEnd withdraw/supersede success and every refusal, head and l
 		const call = (over: Record<string, unknown>) => handleWorkflowEnd({ repo, artifactPath: OPEN, expectedHeadHash: digest(repo, OPEN), op: 'withdraw', reason: 'fixed elsewhere', ...over }, deps);
 
 		const headBefore = bytes(repo, OPEN);
-		const logOf = async (id: string): Promise<string> => JSON.stringify((await store.readWithHistory(id)).changeLog);
+		// The raw bytes of the record's change-log sidecar file, as stored on disk.
+		const logOf = async (id: string): Promise<string> => {
+			const path = join(repo, new FileSidecarStore(repo).filesOf(id).log);
+			return existsSync(path) ? readFileSync(path, 'utf8') : '';
+		};
 		const logBefore = await logOf(OPEN);
+		assert.ok(logBefore.length > 0, 'the record has a change-log file to compare');
 		const unchanged = async (why: string): Promise<void> => {
 			assert.equal(bytes(repo, OPEN), headBefore, `${why}: head unchanged`);
 			assert.equal(await logOf(OPEN), logBefore, `${why}: log byte-identical`);

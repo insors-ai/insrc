@@ -85,6 +85,13 @@
         "choice": "Shared fallback contract",
         "rationale": "User chose the recommended option: panel produces the placeholder, webview renders it.",
         "resolvedAt": "2026-12-23T08:43:04.206Z"
+      },
+      "q8e7c397f": {
+        "question": "Invariant citations map to the synthesized citation list by position, because the s1 bundles carry no ids; confirm the mapping when the plan is written.",
+        "status": "resolved",
+        "choice": "Create an explicit crosswalk",
+        "rationale": "User chose the recommended option: auditable table in the plan.",
+        "resolvedAt": "2026-12-23T08:43:19.243Z"
       }
     }
   },

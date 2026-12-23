@@ -329,6 +329,8 @@ Extend the retained-items list in the migration panel so a head plus rows pair i
   - **resolved**: Share the underlying query — User chose the recommended option: one hash-checked ledger read shared by both consumers. _(2026-12-23T08:42:37.132Z)_
 - `q1acaf2ed` — The placeholder row for an unrenderable retained row needs a wording and a place in the renderer; the plan must find where the panel and webview reject row shapes today.
   - **resolved**: Shared fallback contract — User chose the recommended option: panel produces the placeholder, webview renders it. _(2026-12-23T08:43:04.206Z)_
+- `q8e7c397f` — Invariant citations map to the synthesized citation list by position, because the s1 bundles carry no ids; confirm the mapping when the plan is written.
+  - **resolved**: Create an explicit crosswalk — User chose the recommended option: auditable table in the plan. _(2026-12-23T08:43:19.243Z)_
 
 ## Citations
 

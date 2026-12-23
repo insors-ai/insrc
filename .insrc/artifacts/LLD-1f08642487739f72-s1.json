@@ -1,0 +1,627 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1798013928059-4dfjdk",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T08:21:39.805Z",
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 168286,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1f08642487739f72",
+    "epicSlug": "show-migrated-chat-sessions-vs-code",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1798013928059-4dfjdk",
+    "hldEffectiveHash": "9e6b447a5ddbc356327f7927535a75a2f57021d4b6179a9125a76e111bd9621f",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "REVISION 2 of LLD-1f08642487739f72-s1 (ISSUE-1f08642487739f72): show migrated chat sessions in the VS Code history dropdown after the Q&A cutover. Keep alternative a1 (read-only retained store, permanently read-only chat) and apply these corrections from code review. (1) SOURCE: read retained sessions from the generation's own verified custody copies at <chatHome>/migration/retained/<key> (flat, by key), not the archive folders. Trust chain: staged receipt ledgerHash over SELECT * FROM qa_import_items ORDER BY key (as qa-generation-stage.ts:176-200 listQaStagedRecovery/readQaStagedRecoveryContent already do), then per-item sha256/bytes via QaNativeFiles.verifiedRange. Ledger row: key, source = <rootId>/<encodeURIComponent(relative path)>, sha256, bytes, disposition. Because the copies are flat, the injected read-only SessionFilesFs is ledger-backed: it maps <stem>.head.json / <stem>.rows.ndjson / <stem>.rows.previous.ndjson under a root id to keys, reads only verified bytes, and rejects every mutator; writeGuard and repairOnRead are false as a second layer. Roots included: kinds chat-sessions, workspace, profile whose repoKeys include the active repo key. 17 sessions on this machine (15 chat-sessions root a99824cd, 2 workspace root 452c6636), all 295 ledger items are disposition read-only with no active_path (the migration promoted none). (2) OWNERSHIP: no merged-store accessor is needed; the file store already exposes hasHead(id) (session-file-store.ts:1199), so extension.ts builds isRetainedChat(id) = retained store hasHead(id) and no generation store has it. (3) PANEL: takeShown (chat-panel.ts ~1462) sets readOnly only when the chat lock cannot be taken; a retained chat has a free lock so it would become WRITABLE, and with deps.chatLocks undefined takeShown returns true at once. The design must check deps.isRetainedChat FIRST in takeShown (before the chatLocks early return), set readOnly to a new RETAINED_NOTICE, and watchShown must NOT start the viewer timer for a retained chat (viewTick calls showSession every 2s when the lock is not held elsewhere, which would re-render a static snapshot repeatedly). Only READ_ONLY_MESSAGES are answered. (4) NEW RISK: the migration promoted none of the 17 (it only activates sessions whose rows are user/assistant/marker text or supported qa refs), so some rows may be widget or qa types the panel cannot render; add an error case for unsupported rows (degrade to a visible placeholder, never throw) and have the smoke test open all 17. Keep earlier corrections: WriteRefusedError (session-store.ts:888, thrown session-file-store.ts:750) is the refusal type and nothing outside the file store handles it; point-in-time snapshot (2026-12-23 10:43); readQaVerifiedGeneration returns { scope, identity, paths, generationId }; acceptance criteria ac1-ac4 are derived from the issue and flagged for user confirmation (ac1 list and open all retained chats; ac2 no source or custody rewrite; ac3 no new migration; ac4 no queued send or native continuation). Open questions to leave: how to page/limit the ledger read (256 per page in listQaStagedRecovery), and ac1-ac4 confirmation.",
+    "standalone": true,
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 3,
+        "contentHash": "b1b33c09eff6b1a643ce4dafe2f29787b1695c2f9f396ffc58ef200a4e01ac85",
+        "at": "2026-12-23T08:21:41.052Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 3,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T08:27:54.467Z"
+      }
+    },
+    "revision": 3,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "4867fa0fa89530e6b3c0c4ad02965f252f127fc2"
+  },
+  "body": {
+    "summary": {
+      "prose": "After the chat-storage upgrade the history dropdown lists only chats stored in the new generation, which starts empty, so earlier chats seem lost. This Story shows the 17 chats the upgrade retained in the history dropdown, read from the generation's own verified copies of them. They open as read-only transcripts: you can read them but not send in them. Nothing is copied, rewritten or deleted, no new migration runs, and queued messages stay in the migration panel.",
+      "audience": "product"
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "REVISION 2 of LLD-1f08642487739f72-s1 (ISSUE-1f08642487739f72): show migrated chat sessions in the VS Code history dropdown after the Q&A cutover. Keep alternative a1 (read-only retained store, permanently read-only chat) and apply these corrections from code review. (1) SOURCE: read retained sessions from the generation's own verified custody copies at <chatHome>/migration/retained/<key> (flat, by key), not the archive folders. Trust chain: staged receipt ledgerHash over SELECT * FROM qa_import_items ORDER BY key (as qa-generation-stage.ts:176-200 listQaStagedRecovery/readQaStagedRecoveryContent already do), then per-item sha256/bytes via QaNativeFiles.verifiedRange. Ledger row: key, source = <rootId>/<encodeURIComponent(relative path)>, sha256, bytes, disposition. Because the copies are flat, the injected read-only SessionFilesFs is ledger-backed: it maps <stem>.head.json / <stem>.rows.ndjson / <stem>.rows.previous.ndjson under a root id to keys, reads only verified bytes, and rejects every mutator; writeGuard and repairOnRead are false as a second layer. Roots included: kinds chat-sessions, workspace, profile whose repoKeys include the active repo key. 17 sessions on this machine (15 chat-sessions root a99824cd, 2 workspace root 452c6636), all 295 ledger items are disposition read-only with no active_path (the migration promoted none). (2) OWNERSHIP: no merged-store accessor is needed; the file store already exposes hasHead(id) (session-file-store.ts:1199), so extension.ts builds isRetainedChat(id) = retained store hasHead(id) and no generation store has it. (3) PANEL: takeShown (chat-panel.ts ~1462) sets readOnly only when the chat lock cannot be taken; a retained chat has a free lock so it would become WRITABLE, and with deps.chatLocks undefined takeShown returns true at once. The design must check deps.isRetainedChat FIRST in takeShown (before the chatLocks early return), set readOnly to a new RETAINED_NOTICE, and watchShown must NOT start the viewer timer for a retained chat (viewTick calls showSession every 2s when the lock is not held elsewhere, which would re-render a static snapshot repeatedly). Only READ_ONLY_MESSAGES are answered. (4) NEW RISK: the migration promoted none of the 17 (it only activates sessions whose rows are user/assistant/marker text or supported qa refs), so some rows may be widget or qa types the panel cannot render; add an error case for unsupported rows (degrade to a visible placeholder, never throw) and have the smoke test open all 17. Keep earlier corrections: WriteRefusedError (session-store.ts:888, thrown session-file-store.ts:750) is the refusal type and nothing outside the file store handles it; point-in-time snapshot (2026-12-23 10:43); readQaVerifiedGeneration returns { scope, identity, paths, generationId }; acceptance criteria ac1-ac4 are derived from the issue and flagged for user confirmation (ac1 list and open all retained chats; ac2 no source or custody rewrite; ac3 no new migration; ac4 no queued send or native continuation). Open questions to leave: how to page/limit the ledger read (256 per page in listQaStagedRecovery), and ac1-ac4 confirmation."
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "createFileChatSessionStore",
+          "signature": "createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStore & { hasHead(id: string): boolean; log(id: string): TranscriptLog | undefined }",
+          "parameters": [
+            {
+              "name": "deps",
+              "type": "FileStoreDeps",
+              "purpose": "For a retained root: fs is a read-only SessionFilesFs backed by the verified ledger, writeGuard returns false and repairOnRead returns false.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ChatSessionStore & { hasHead(id: string): boolean; log(id: string): TranscriptLog | undefined }",
+            "meaning": "A store that lists and reads retained head and rows files and can never change them; hasHead tells whether it holds a session."
+          },
+          "errors": [
+            {
+              "type": "WriteRefusedError",
+              "condition": "save, append or setStatus is called on a retained session; append and setStatus roll back the in-memory change and rethrow."
+            }
+          ],
+          "preconditions": [
+            "The fs comes from a ledger whose hash matched the staged receipt."
+          ],
+          "postconditions": [
+            "No custody copy, ledger row or session file is created, modified, truncated or removed.",
+            "No session is evicted."
+          ]
+        },
+        {
+          "name": "ChatPanelHostDeps",
+          "signature": "interface ChatPanelHostDeps { readonly isRetainedChat?: ((sessionId: string) => boolean) | undefined }",
+          "parameters": [
+            {
+              "name": "isRetainedChat",
+              "type": "(sessionId: string) => boolean",
+              "purpose": "True when the retained store holds the session and no generation store does. Absent means no chat is retained, so existing behaviour is unchanged.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "meaning": "Whether the shown chat is permanently read-only."
+          },
+          "errors": [],
+          "preconditions": [
+            "extension.ts supplies it from the retained store's hasHead and the generation stores' hasHead."
+          ],
+          "postconditions": [
+            "takeShown checks it before the chatLocks early return and sets a retained-chat notice as the read-only reason.",
+            "watchShown never starts the viewer timer for a retained chat.",
+            "Only the messages in READ_ONLY_MESSAGES are answered."
+          ]
+        },
+        {
+          "name": "takeShown",
+          "signature": "takeShown(id: string): boolean",
+          "parameters": [
+            {
+              "name": "id",
+              "type": "string",
+              "purpose": "The session about to be shown.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "meaning": "True when the chat may be changed in this window; false for a retained chat."
+          },
+          "errors": [],
+          "preconditions": [
+            "Called by postRestored before anything is written for the chat."
+          ],
+          "postconditions": [
+            "For a retained chat it returns false without taking a chat lock, whether or not chatLocks is supplied.",
+            "For any other chat its behaviour is unchanged."
+          ]
+        },
+        {
+          "name": "listQaStagedRecovery",
+          "signature": "listQaStagedRecovery(stage: QaStagedGeneration, offset?: number): Promise<unknown[]>",
+          "parameters": [
+            {
+              "name": "stage",
+              "type": "QaStagedGeneration",
+              "purpose": "The staged generation whose ledger hash is rechecked before rows are read.",
+              "optional": false
+            },
+            {
+              "name": "offset",
+              "type": "number",
+              "purpose": "Page offset; rows come 256 at a time.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<unknown[]>",
+            "meaning": "Ledger rows of disposition read-only: key, source, sha256, bytes, disposition."
+          },
+          "errors": [
+            {
+              "type": "Error",
+              "condition": "Staged custody ledger changed, or the page offset is invalid."
+            }
+          ],
+          "preconditions": [
+            "The stage is the one the staged receipt names."
+          ],
+          "postconditions": [
+            "Consumed as the trust anchor; this Story does not change it."
+          ]
+        },
+        {
+          "name": "readQaStagedRecoveryContent",
+          "signature": "readQaStagedRecoveryContent(stage: QaStagedGeneration, key: string, offset?: number, length?: number): Promise<Buffer>",
+          "parameters": [
+            {
+              "name": "stage",
+              "type": "QaStagedGeneration",
+              "purpose": "The staged generation whose ledger hash is rechecked.",
+              "optional": false
+            },
+            {
+              "name": "key",
+              "type": "string",
+              "purpose": "A ledger key, 64 hex characters.",
+              "optional": false
+            },
+            {
+              "name": "offset",
+              "type": "number",
+              "purpose": "Byte offset into the item.",
+              "optional": true
+            },
+            {
+              "name": "length",
+              "type": "number",
+              "purpose": "Bytes to read, at most 256 KiB.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<Buffer>",
+            "meaning": "A range of the custody copy verified against the row's sha256 and size."
+          },
+          "errors": [
+            {
+              "type": "Error",
+              "condition": "Invalid recovery read, unknown retained item, or the ledger changed."
+            }
+          ],
+          "preconditions": [
+            "The key comes from a ledger row."
+          ],
+          "postconditions": [
+            "Consumed as the verified read path; the new fs reads whole items through the same check."
+          ]
+        },
+        {
+          "name": "readQaVerifiedGeneration",
+          "signature": "readQaVerifiedGeneration(token: QaVerifiedGeneration): { scope: QaGenerationScope; identity: ReturnType<typeof readQaGenerationScope>; paths: ReturnType<typeof qaGenerationPaths>; generationId: string }",
+          "parameters": [
+            {
+              "name": "token",
+              "type": "QaVerifiedGeneration",
+              "purpose": "The verified generation selected by the host.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "{ scope, identity, paths, generationId }",
+            "meaning": "Pinned generation identity and paths, from which the staged generation and its chat home are located."
+          },
+          "errors": [
+            {
+              "type": "QaGenerationRefused",
+              "condition": "The generation cannot be verified; no retained store is added."
+            }
+          ],
+          "preconditions": [
+            "The host selected a verified generation."
+          ],
+          "postconditions": [
+            "Unchanged; used only to locate the generation."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Retained history root",
+        "change": "new",
+        "details": "A virtual read-only sessions folder for one snapshot root id, built from the ledger rows whose source starts with that root id. Which roots: those of kind chat-sessions, workspace or profile whose repoKeys include the active repo key. A name <stem>.head.json, <stem>.rows.ndjson or <stem>.rows.previous.ndjson resolves to the row whose source is <rootId>/<encodeURIComponent(name)>, and its bytes come from the custody copy through the row's sha256 and size check. Relationship: one generation to many retained roots; a root holds many sessions, each a head plus up to two rows files; each file is exactly one ledger row (the migration owns the ledger, the plugin only reads). The ledger is read only after its hash matches the staged receipt. On this machine: 17 sessions, 15 in root a99824cd (chat-sessions) and 2 in root 452c6636 (workspace), with no overlap, from 295 ledger items. The data is a snapshot taken at migration time (2026-12-23 10:43), so later changes to the live folders do not appear. Compatibility: a root whose rows are missing is skipped and the others still load; the ledger is read in pages of 256.",
+        "callSites": [
+          "vscode-plugin/src/chat/qa-generation-stage.ts:71",
+          "vscode-plugin/src/chat/qa-generation-stage.ts:176-200",
+          "vscode-plugin/src/chat/qa-legacy-snapshot.ts:94-101"
+        ]
+      },
+      {
+        "entity": "ChatSessionStore chain",
+        "change": "field-modify",
+        "details": "In generation mode the chain gains the retained read-only stores at the lowest precedence, below the generation stores; legacy mode is unchanged. The existing merged store already lets the higher-precedence store win on a shared id and needs no new accessor, because isRetainedChat is built from each store's hasHead. The 5 sessions with queue custody keep their migration-panel handling and their transcripts also appear in history.",
+        "callSites": [
+          "vscode-plugin/src/extension.ts:862",
+          "vscode-plugin/src/chat/session-store.ts:797-870",
+          "vscode-plugin/src/chat/session-file-store.ts:1199",
+          "vscode-plugin/src/chat/chat-panel.ts:1005"
+        ]
+      },
+      {
+        "entity": "Chat panel read-only state",
+        "change": "field-modify",
+        "details": "The panel's readOnly state, today set only when a chat lock cannot be taken, can also be set permanently for a retained chat. Relationship: a shown chat has at most one read-only reason (open in another window, unlockable, or retained), and retained takes precedence because it is checked first. A retained chat never starts the viewer timer and is never promoted to writable. Retained rows the panel cannot render show a placeholder row.",
+        "callSites": [
+          "vscode-plugin/src/chat/chat-panel.ts:414-421",
+          "vscode-plugin/src/chat/chat-panel.ts:1462-1475",
+          "vscode-plugin/src/chat/chat-panel.ts:1479-1520"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The staged custody ledger no longer matches the staged receipt, or the staged generation cannot be read",
+          "detection": "The ledger hash recomputed over qa_import_items is compared with ledgerHash in the staged receipt, as listQaStagedRecovery already does, and the read throws Staged custody ledger changed.",
+          "response": "Add no retained store, log one warning, and leave history as it is today.",
+          "userImpact": "Earlier chats stay hidden; the migration panel still shows its retained items and reports the same ledger error.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A custody copy is missing or does not match its recorded sha256 or size",
+          "detection": "The verified read of that item fails its hash or size check, as QaNativeFiles.verifiedRange does.",
+          "response": "Leave that session out of history, log its id once, and keep the rest.",
+          "userImpact": "One earlier chat is missing from history; its retained item stays available in the migration panel for copy and export.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A session's head is present but a rows file is missing, or only one of the rows files exists",
+          "detection": "The ledger-backed fs finds no row for the expected <stem>.rows.ndjson name while the head is listed.",
+          "response": "Open the session with the rows that exist, as the file store already does for a head without rows; never create the missing file.",
+          "userImpact": "An old chat may show fewer messages; nothing on disk is changed.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A retained row has a kind the chat panel cannot render",
+          "detection": "The row's role is not user, assistant, marker or a valid qa reference, or the renderer rejects its shape.",
+          "response": "Show a visible placeholder row stating that the entry cannot be shown, and keep the rest of the transcript; never throw from the render path.",
+          "userImpact": "The chat opens with a marked gap instead of failing to open.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A rows file is torn or corrupt",
+          "detection": "The file store's row parse fails or finds an incomplete last line.",
+          "response": "No repair is attempted because the fs is read-only and repairOnRead refuses; the session opens with the rows that parse, or is omitted if its head is unreadable.",
+          "userImpact": "A damaged old chat may show fewer messages; nothing on disk is changed.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A write reaches a retained session despite the panel being read-only",
+          "detection": "The retained store's writeGuard returns false or its fs rejects the mutator, and the file store throws WriteRefusedError.",
+          "response": "The error propagates; append and setStatus roll back the in-memory change; the panel keeps its retained-chat notice.",
+          "userImpact": "No data changes; the user sees the notice rather than a save loop.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A retained session id also exists in a generation store",
+          "detection": "isRetainedChat compares the retained store's hasHead with the generation stores' hasHead, and the merged store resolves the id to the higher-precedence store.",
+          "response": "Serve the generation copy, treat the chat as an ordinary chat, and ignore the retained one.",
+          "userImpact": "None; the newer copy is shown and is writable under the normal rules.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A retained session has a nativeSessionId in its head",
+          "expected": "It is shown as a transcript only; because the chat is read-only, no native continuation is started."
+        },
+        {
+          "input": "A retained session has queued messages in the queue database (5 sessions here)",
+          "expected": "The transcript appears in history; queued messages remain held and act only through the migration panel."
+        },
+        {
+          "input": "The same session id appears in two retained roots",
+          "expected": "The root listed first wins, consistent with the merged store's first-wins rule."
+        },
+        {
+          "input": "The repo has no retained sessions (a fresh install)",
+          "expected": "No retained root exists and the chain is unchanged."
+        },
+        {
+          "input": "A retained chat is shown with chatLocks supplied, and with chatLocks absent",
+          "expected": "Both cases open it read-only with the retained notice and neither holds a lock."
+        },
+        {
+          "input": "A retained chat stays on screen for longer than the viewer timer interval",
+          "expected": "No timer runs for it, so it is not re-rendered and cannot be promoted."
+        },
+        {
+          "input": "More retained sessions than the file store's maxSessions",
+          "expected": "All are listed; nothing is evicted, because eviction is a write."
+        },
+        {
+          "input": "The ledger holds more than 256 read-only rows (295 here)",
+          "expected": "The ledger is read in successive pages of 256 until it is exhausted, so no row is missed."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Custody copies, ledger rows and the migration snapshot are never written, repaired, evicted or deleted by the plugin.",
+          "source": "c2"
+        },
+        {
+          "text": "History for the generation's own stores, and legacy-mode behaviour, is unchanged.",
+          "source": "c1"
+        },
+        {
+          "text": "Queued, held and uncertain messages act only through the migration panel and are never sent by this feature.",
+          "source": "c6"
+        },
+        {
+          "text": "The history list remains store.list() filtered by hasMessages, so a retained session with no messages is not listed.",
+          "source": "c1"
+        },
+        {
+          "text": "A chat that another window holds, or that cannot be locked, keeps its existing read-only behaviour, notices and viewer timer.",
+          "source": "c5"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Prove the ledger-backed fs reads only verified bytes and can never mutate, and that root selection and verification are correct.",
+          "subjects": [
+            "Ledger-backed fs: every mutator (mkdir, writeText, appendText, rename, remove, truncate, writeExclusive, syncFile, syncDirectory) throws and leaves the custody folder and ledger byte-identical",
+            "Name resolution: <stem>.head.json, <stem>.rows.ndjson and <stem>.rows.previous.ndjson map to the ledger row whose source is <rootId>/<encodeURIComponent(name)>; an unknown name is not found",
+            "Verified read: a custody copy whose bytes or size differ from its row is refused and that session is left out while the others load",
+            "Ledger gate: a ledger whose hash differs from the staged receipt adds no retained store",
+            "Paging: a ledger of more than 256 read-only rows (fixture of 300) is read completely",
+            "Root selection: only chat-sessions, workspace and profile roots whose repoKeys include the active repo key",
+            "A file store over this fs: save, append, setStatus and eviction throw WriteRefusedError; a torn rows file is not repaired",
+            "isRetainedChat: true only when the retained store has the head and no generation store does"
+          ],
+          "fixturesNeeded": [
+            "temp generation with a custody folder, a qa_import_items table and a staged receipt, including a torn rows file, a wrong-hash item and a missing rows file",
+            "a 300-row ledger fixture"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Prove the merged chain lists and opens retained chats and that the panel treats them as permanently read-only.",
+          "subjects": [
+            "createMergedChatSessionStore with an empty generation store over a retained store: list, hasMessages and get return all retained sessions",
+            "A shared id: the generation copy wins and is treated as an ordinary chat",
+            "A write routed to a retained session refuses with WriteRefusedError and the in-memory transcript is unchanged",
+            "Chat panel with isRetainedChat true and chatLocks supplied: takeShown returns false without holding a lock, the retained notice shows, and only READ_ONLY_MESSAGES are answered",
+            "Same with chatLocks absent: still read-only",
+            "Chat panel with a retained chat shown past the viewer timer interval: no timer runs, the view is not re-rendered and the chat never becomes writable",
+            "A send in a retained chat is refused, typed text is handed back and nothing is dispatched or continued natively",
+            "A retained row of an unsupported kind renders as a placeholder and the chat still opens",
+            "Chat panel with isRetainedChat absent or false: lock-based read-only behaviour and its timer are unchanged",
+            "History feed (store.list filtered by hasMessages) includes the retained sessions"
+          ],
+          "fixturesNeeded": [
+            "retained fixture of 17 sessions modelled on the real layout (15 in one root, 2 in another) including one with an unsupported row kind",
+            "a generation store holding one overlapping id",
+            "chat panel test harness used by existing panel tests"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Check the real installed extension against the real published generation without changing it.",
+          "subjects": [
+            "Reload VS Code on this machine: the history dropdown lists the 17 earlier chats",
+            "Open every one of the 17: each opens with the retained notice and none fails to open",
+            "Trying to send in a retained chat is refused and nothing is dispatched",
+            "Hashes of the custody folder and generation folders and the queue database row counts are identical before and after"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "integration: merged chain lists and opens retained sessions when the generation store is empty",
+            "smoke: dropdown lists the 17 earlier chats and each one opens"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "unit: ledger-backed fs leaves custody folder and ledger byte-identical for every mutator",
+            "smoke: custody and generation hashes identical before and after"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "unit: no migration or maintenance call is reachable from the retained store",
+            "smoke: queue database row counts unchanged after history load"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "integration: a send in a retained chat is refused, nothing is dispatched and no native continuation starts, with and without chatLocks",
+            "smoke: send refused in a retained chat"
+          ]
+        }
+      ],
+      "testFramework": "node:test with node:assert/strict, in vscode-plugin/src/chat/__tests__/*.test.ts alongside merged-session-store.test.ts and session-file-store.test.ts"
+    },
+    "migration": {
+      "stateBefore": "In generation mode the plugin builds its chat stores only over the generation's workspace, profile and global session folders, which are empty after the cutover. The 17 retained legacy sessions exist only as ledger-recorded custody copies inside the generation's migration folder (all 295 items disposition read-only, none activated) and are visible only as retained items in the migration panel. The chat panel's read-only mode is lock-based only, so a retained chat would open writable.",
+      "stateAfter": "In generation mode the plugin adds read-only retained stores, read from the ledger-verified custody copies, at the lowest precedence of the store chain. The panel treats a retained chat as permanently read-only: it checks the retained state first, never holds a lock for it and never starts the viewer timer. The history dropdown lists and opens all 17 earlier chats as transcripts. No data is written anywhere, the generation, ledger and queue are unchanged, and legacy-mode wiring is untouched.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Ship the plugin build with the retained stores added to the chain only when a verified generation is selected and its staged ledger hash matches the staged receipt. There is no data migration step.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Install the build and reload VS Code on the affected machine; confirm the dropdown lists the 17 earlier chats, that each opens, and that a send in one is refused.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No public API changes. ChatPanelHostDeps gains one optional field; absent, behaviour is unchanged. Legacy mode and the generation's own stores behave as before, and a generation without retained roots gets an unchanged chain. Installing an older plugin build hides the earlier chats again without any data change.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Ledger-backed read-only retained store with a permanent read-only chat mode",
+        "oneLineSummary": "Serve the retained sessions from the generation's verified custody copies through a read-only file store, and mark them permanently read-only in the panel.",
+        "approach": "In generation mode, after the staged receipt's ledger hash is rechecked, build one file store per retained sessions root (kinds chat-sessions, workspace and profile whose repoKeys include the active repo key). Each store gets an injected read-only fs that maps a root's <stem>.head.json, <stem>.rows.ndjson and <stem>.rows.previous.ndjson names to ledger keys, reads each item only through its verified sha256 and size, and rejects every mutator; writeGuard and repairOnRead refuse as a second layer. The stores are chained at the lowest precedence in extension.ts so generation stores win on a shared id. extension.ts supplies isRetainedChat(id) as the retained store holding the head and no generation store holding it, using the file store's existing hasHead. The chat panel checks isRetainedChat first in takeShown, before the chatLocks early return, sets a retained-chat notice, answers only the existing read-only messages and never starts the viewer timer for it. Rows the panel cannot render show a placeholder instead of failing.",
+        "pros": [
+          "Single trust chain: receipt, then ledger hash, then per-item sha256, already used by the migration panel",
+          "Independent of the archive folders under chat-migrations, which can be pruned",
+          "Reuses the file store, merged store and the panel's existing read-only message set; no merged-store change",
+          "The read-only fs makes mutation impossible even if a guard is missed",
+          "No migration, queue or generation change, so no forward-recovery operation",
+          "Covers all 17 retained sessions, not only the 5 with queue custody"
+        ],
+        "cons": [
+          "Needs a ledger-backed fs adapter, more code than reading a plain folder",
+          "Adds a small new panel concept (permanently read-only chat) beside the lock-based one",
+          "Old chats can be read but not continued",
+          "Shows the migration-time snapshot, so later edits to the live folders do not appear",
+          "Rows the migration did not qualify for rendering need a placeholder path"
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Materialize legacy sessions into the generation",
+        "oneLineSummary": "Add a verified forward-recovery step that copies each retained session into the generation's session roots.",
+        "approach": "A new maintenance mode, run as forward recovery, reads the retained source items from the generation's migration folder, verifies their hashes, and writes head and rows files into the generation's global, workspace and profile session roots, recording the operation in the migration journal. The plugin needs no change because its existing stores then see the sessions as ordinary writable chats.",
+        "pros": [
+          "History becomes self-contained in the generation",
+          "Chats could be continued like any other",
+          "Plugin store wiring stays unchanged"
+        ],
+        "cons": [
+          "Writes into a published generation, which the runbook allows only through qualified forward recovery",
+          "Needs a new offline maintenance mode with its own qualification, journal states and native quiescence",
+          "The migration already declined to promote these sessions because their rows are not qualified for rendering",
+          "Writable old chats would inherit native session ids the runbook says must not be inherited"
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Cost L: a new qualified offline operation that writes into a published generation, which the runbook allows only as forward recovery; partial on no source or custody rewrite, no new migration, and no queued send or native continuation. The migration also declined to promote these sessions because their rows are not qualified for rendering."
+      },
+      {
+        "id": "a3",
+        "name": "Migration panel lists retained sessions as chats",
+        "oneLineSummary": "Keep history unchanged and add a retained-chats section to the migration panel that opens a read-only transcript.",
+        "approach": "Extend the retained-items list in the migration panel so a head plus rows pair is grouped into a chat entry that opens a read-only transcript view, using the existing retained-item read path.",
+        "pros": [
+          "Stays inside the existing migration surface and its custody rules",
+          "No change to the session store chain"
+        ],
+        "cons": [
+          "The history dropdown still stays empty, which does not meet the ask",
+          "Adds a second place to look for old chats"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Leaves the history dropdown empty, so it violates the main ask."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [
+      "The ledger rows carry only a root id, not the root's kind or repoKeys. Those come from the snapshot file migration/source-snapshot.json, which the staged receipt binds by hash; the plan must confirm it is readable from the generation and that its hash is checked before the roots are chosen.",
+      "The Story carries no acceptance criteria; ac1-ac4 and the judged constraints are derived from the approved issue's fix intent and need the user's confirmation.",
+      "listQaStagedRecovery is written for the migration panel; whether the new fs reads the ledger through it, through a new read-only helper beside it, or through the same query is a plan decision, and its return type is approximated here.",
+      "The placeholder row for an unrenderable retained row needs a wording and a place in the renderer; the plan must find where the panel and webview reject row shapes today.",
+      "Invariant citations map to the synthesized citation list by position, because the s1 bundles carry no ids; confirm the mapping when the plan is written."
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/extension.ts:862"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/qa-generation-stage.ts:176-200"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/session-file-store.ts:746-754"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts:1462-1475"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/chat-panel.ts:414-421"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/qa-migration-ui.ts:27"
+    },
+    {
+      "id": "c7",
+      "kind": "doc",
+      "ref": "docs/standalone/activate-qualified-structured-q-vs-code-E2026122004c4bdff/S001/T19-ROLLOUT-RUNBOOK.md"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/qa-generation-stage.ts:96-139"
+    }
+  ]
+}

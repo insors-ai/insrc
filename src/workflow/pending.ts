@@ -23,7 +23,8 @@ import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync } 
 import { join } from 'node:path';
 
 import { getLogger } from '../shared/logger.js';
-import { approvalStateOf } from './artifact-core/approval-view.js';
+import { approvalDeferralReasonOf, approvalStateOf } from './artifact-core/approval-view.js';
+import { headHashOf } from './artifact-core/journal.js';
 import { ARTIFACTS_DIR } from './storage.js';
 import { ArtifactIds } from './artifact-ids.js';
 import { resolveArtifactMdPath, type ArtifactKind, type WorkItemKind } from './path-scheme.js';
@@ -54,6 +55,10 @@ export interface PendingArtifact {
 	readonly workItemId?:       string;    // the artifact id of the Epic or Story (SPEC / ISSUE id for a run with no Epic) when derivable
 	readonly openQuestionCount: number;
 	readonly state:             'pending'; // neither approved nor rejected in the lifecycle
+	/** The journal headHashOf of the head file bytes this scan read: what a confirmed end or resume binds to. */
+	readonly headHash?:         string;
+	/** An approved ISSUE whose bugfix chain is held by a deferral; listed so it is not forgotten. */
+	readonly deferred?:         true;
 }
 
 export interface WorkflowPendingRequest { readonly repo: string }
@@ -127,14 +132,21 @@ export function listPendingArtifacts(repoPath: string): readonly PendingArtifact
 		if (!PENDING_KIND_SET.has(kind)) continue;   // non-reviewer-approvable kind
 
 		let art: ArtifactShape;
+		let bytes: string;
 		try {
-			art = JSON.parse(readFileSync(join(dir, file), 'utf8')) as ArtifactShape;
+			bytes = readFileSync(join(dir, file), 'utf8');
+			art = JSON.parse(bytes) as ArtifactShape;
 		} catch (err) {
 			log.warn({ file, err: (err as Error).message }, 'workflow.pending: skipping malformed artifact file');
 			continue;   // one bad file must not drop the rest
 		}
 
 		const meta = art.meta ?? {};
+		// A deferred ISSUE is approved, but its bugfix chain waits on a confirmed resume: it stays in the list.
+		if (kind === 'ISSUE' && approvalDeferralReasonOf(meta) !== undefined) {
+			out.push({ ...toDescriptor(repoPath, file, kind, art), headHash: headHashOf(bytes), deferred: true });
+			continue;
+		}
 		// Pending = neither approved nor rejected in the lifecycle, the state approve and reject write.
 		// Current AMD heads use the same lifecycle as other artifacts. Only a
 		// legacy flat record (no meta) uses its top-level decision status.
@@ -151,7 +163,7 @@ export function listPendingArtifacts(repoPath: string): readonly PendingArtifact
 		// is listed on its own meta.standalone marker (ISSUE-16b8d3d50f14fc1d).
 		if (kind === 'BUILD' && meta['standalone'] !== true && !names.has(`CR${file.slice('BUILD'.length)}`)) continue;
 
-		out.push(toDescriptor(repoPath, file, kind as PendingKind, art));
+		out.push({ ...toDescriptor(repoPath, file, kind as PendingKind, art), headHash: headHashOf(bytes) });
 	}
 	return out;
 }

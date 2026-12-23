@@ -1411,11 +1411,21 @@ export async function handleInsrcPresent(
 		// already resolved is presented through THAT answer and never re-matched against the primary list.
 		const presented = names.filter((n) => correctedNames.has(n) || openable.filter((a) => namesPending(n, a)).length === 1);
 		const notPending = names.filter((n) => !presented.includes(n));
+		// name -> the headHash the daemon read for a name presented through the pending list (a pending
+		// record or a deferred ISSUE): what insrc_workflow_end / insrc_workflow_resume bind to. Additive and
+		// absent when no such entry carries a digest (an older daemon sends none).
+		const headDigests: Record<string, string> = {};
+		for (const n of presented) {
+			if (correctedNames.has(n)) continue;
+			const hash = openable.find((a) => namesPending(n, a))?.headHash;
+			if (typeof hash === 'string' && hash.length > 0) headDigests[n] = hash;
+		}
 		return {
 			content: [{
 				type: 'text',
 				text: JSON.stringify({
 					presented, notPending,
+					...(Object.keys(headDigests).length > 0 ? { headDigests } : {}),
 					...(Object.keys(correctionDigests).length > 0 ? { correctionDigests, correctionContent } : {}),
 				}),
 			}],

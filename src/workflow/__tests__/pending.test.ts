@@ -437,3 +437,29 @@ test('deriveMdPath resolves a SPEC artifact under docs/standalone/ with no stand
 		cleanup(repo);
 	}
 });
+
+test('pending list: entries carry headHash; deferred approved ISSUE listed with deferred:true; undeferred approved ISSUE absent', async () => {
+	const { createHash } = await import('node:crypto');
+	const deferredMeta = (): Record<string, unknown> => {
+		const meta = approvedMeta() as { lifecycle: { approval: Record<string, unknown> } };
+		return { ...meta, lifecycle: { ...meta.lifecycle, approval: { ...meta.lifecycle.approval, deferral: { reason: 'not now' } } } };
+	};
+	const files: Record<string, unknown> = {
+		'LLD-238917216d8fd532-s1.json': pendingLld(),
+		'ISSUE-1111111111111111.json': { meta: { issueHash: '1111111111111111', ...deferredMeta() }, body: { title: 'Deferred defect' } },
+		'ISSUE-2222222222222222.json': { meta: { issueHash: '2222222222222222', ...approvedMeta() }, body: { title: 'Approved defect' } },
+	};
+	const repo = fixtureRepo(files);
+	try {
+		const list = listPendingArtifacts(repo);
+		assert.deepEqual(list.map(a => a.artifactId), ['ISSUE-1111111111111111', 'LLD-238917216d8fd532-s1']);
+		for (const entry of list) {
+			const bytes = JSON.stringify(files[`${entry.artifactId}.json`]);
+			assert.equal(entry.headHash, createHash('sha256').update(bytes, 'utf8').digest('hex'), `${entry.artifactId}: headHash of its head file`);
+		}
+		assert.equal(list[0]?.deferred, true);
+		assert.equal(list[1]?.deferred, undefined, 'an ordinary pending entry is not marked deferred');
+	} finally {
+		cleanup(repo);
+	}
+});

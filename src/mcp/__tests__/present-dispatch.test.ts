@@ -83,7 +83,9 @@ test('writer-created AMD heads are presented only while their lifecycle is pendi
 		try {
 			const result = await handleInsrcPresent({ documents: ids }, { connect: daemon.connect, resolveRepo: repoIs(repo) });
 			assert.ok(!result.isError, text(result));
-			assert.deepEqual(JSON.parse(text(result)), { presented: [ids[0]], notPending: ids.slice(1) });
+			const amdHash = pending.artifacts.find(a => a.artifactId === ids[0])?.headHash;
+			assert.ok(amdHash, 'the pending AMD carries the digest of its head file');
+			assert.deepEqual(JSON.parse(text(result)), { presented: [ids[0]], notPending: ids.slice(1), headDigests: { [ids[0]!]: amdHash } });
 		} finally { await daemon.close(); }
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
@@ -269,4 +271,30 @@ test('insrc_present: a name BOTH on the ordinary pending list AND genuinely hash
 			correctionContent: { 'LLD-abc-s5': { description: '', body: {}, citations: [] } },
 		});
 	} finally { await daemon.close(); }
+});
+
+test('insrc_present: headDigests present for pending and deferred entries, absent when the daemon sends no headHash', async () => {
+	const withDigests = {
+		artifacts: [
+			{ artifactId: 'LLD-abc-s5', kind: 'LLD', title: 'lld', mdPath: '/repo/docs/standalone/x/S005/LLD.md', openQuestionCount: 0, state: 'pending', headHash: 'aaaa' },
+			{ artifactId: 'ISSUE-1111111111111111', kind: 'ISSUE', title: 'deferred', mdPath: '', openQuestionCount: 0, state: 'pending', headHash: 'bbbb', deferred: true },
+		],
+	};
+	const daemon = await fakeDaemonByMethod({ 'workflow.pending': withDigests, 'workflow.correctionPresentable': { presentable: [] } });
+	try {
+		const out = await handleInsrcPresent(
+			{ documents: ['LLD-abc-s5', 'ISSUE-1111111111111111', 'PLAN-abc-s9'] },
+			{ connect: daemon.connect, resolveRepo: repoIs('/repo') },
+		);
+		assert.deepEqual(JSON.parse(text(out)), {
+			presented: ['LLD-abc-s5', 'ISSUE-1111111111111111'], notPending: ['PLAN-abc-s9'],
+			headDigests: { 'LLD-abc-s5': 'aaaa', 'ISSUE-1111111111111111': 'bbbb' },
+		});
+	} finally { await daemon.close(); }
+
+	const older = await fakeDaemonByMethod({ 'workflow.pending': PENDING, 'workflow.correctionPresentable': { presentable: [] } });
+	try {
+		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5'] }, { connect: older.connect, resolveRepo: repoIs('/repo') });
+		assert.deepEqual(JSON.parse(text(out)), { presented: ['LLD-abc-s5'], notPending: [] }, 'no headHash from the daemon: no headDigests map');
+	} finally { await older.close(); }
 });

@@ -1,0 +1,140 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "abdd59a69da67b87fa4d0b8033764033141985f3fce7b2d5d42fd8f7abbd7fab",
+        "at": "2026-12-23T06:41:04.948Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "b977a6ac8c921cd5",
+    "storyId": "s1",
+    "createdAt": "2026-12-23T06:41:04.906Z",
+    "updatedAt": "2026-12-23T06:41:04.906Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-23T05:58:25.902Z",
+    "epicSlug": "list-tracked-story-s-build-approval",
+    "revision": 1
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "0055f3e55",
+        "ranAt": "2026-12-23T06:41:04.906Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/__tests__/pending.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/workflow/__tests__/pending.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/__tests__/pending.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 611,
+            "titles": [
+              {
+                "title": "listPendingArtifacts returns ONLY pending artifacts (an approved or rejected lifecycle excluded) — ac1",
+                "result": "pass"
+              },
+              {
+                "title": "listPendingArtifacts maps each descriptor field (kind/title/mdPath/workItemId/openQuestionCount/state)",
+                "result": "pass"
+              },
+              {
+                "title": "listPendingArtifacts lists a pending BUILD record whose Story has a code review record, with kind BUILD, its work item id and the path of its BUILD.md",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-6dbf14435972af7a: EXT and legacy flat AMD records are listed while pending",
+                "result": "pass"
+              },
+              {
+                "title": "lifecycle-backed AMD decisions take precedence over stale flat status fields",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-16b8d3d50f14fc1d: a standalone BUILD record is listed WITHOUT a CR sibling, and resolves its BUILD.md path; ISSUE-b977a6ac8c921cd5: so is a tracked-epic one",
+                "result": "pass"
+              },
+              {
+                "title": "listPendingArtifacts lists a tracked-epic BUILD record with no code review record, and leaves out an approved or a rejected one, and STUB and TESTS records",
+                "result": "pass"
+              },
+              {
+                "title": "listPendingArtifacts gives a BUILD record an empty path when the BUILD.md its fields derive does not exist or does not carry this record's artifact marker, and lists the records in file-name order",
+                "result": "pass"
+              },
+              {
+                "title": "listPendingArtifacts returns [] for an absent .insrc/artifacts dir (not a throw)",
+                "result": "pass"
+              },
+              {
+                "title": "listPendingArtifacts skips a single malformed JSON file and still returns the rest",
+                "result": "pass"
+              },
+              {
+                "title": "listPendingArtifacts defaults: no openQuestions -> 0; no derivable workItemId -> omitted",
+                "result": "pass"
+              },
+              {
+                "title": "listPendingArtifacts falls back title to workItemId then artifactId when body has none",
+                "result": "pass"
+              },
+              {
+                "title": "handleWorkflowPending: fixture repo with pending artifacts -> { artifacts } (ac1)",
+                "result": "pass"
+              },
+              {
+                "title": "handleWorkflowPending: all-approved / absent store -> { artifacts: [] } (ac3, distinct from error)",
+                "result": "pass"
+              },
+              {
+                "title": "handleWorkflowPending: repo-unresolved (no param, no env) -> { error }, NOT { artifacts: [] } (ac2)",
+                "result": "pass"
+              },
+              {
+                "title": "handleWorkflowPending: store-unreadable (artifacts path is a file) -> { error } (ac2)",
+                "result": "pass"
+              },
+              {
+                "title": "pending.test.ts: pending approvals read the lifecycle",
+                "result": "pass"
+              },
+              {
+                "title": "deriveMdPath resolves a SPEC artifact under docs/standalone/ with no standalone flag on meta",
+                "result": "pass"
+              },
+              {
+                "title": "pending list: entries carry headHash; deferred approved ISSUE listed with deferred:true; undeferred approved ISSUE absent",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

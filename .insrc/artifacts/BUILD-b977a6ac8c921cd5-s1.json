@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "208e52591070035f1d030881f594b71e593920458cd28dc85d2871e947982a03",
+        "at": "2026-12-23T06:41:38.772Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-c59ed901-3c88-4b95-a087-bded4fab6f0b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T06:40:01.254Z",
+    "epicCreatedAt": "2026-12-23T05:58:25.902Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "b977a6ac8c921cd5",
+    "storyId": "s1",
+    "revision": 2,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "epicSlug": "list-tracked-story-s-build-approval",
+    "updatedAt": "2026-12-23T06:41:04.906Z"
+  },
+  "body": {
+    "focus": "List a tracked Story's BUILD for approval without a code-review record. listPendingArtifacts in src/workflow/pending.ts skips a non-standalone BUILD record unless its Story's CR record exists; automated code review has been removed, so no CR record is ever written. Fix intent: a tracked Story's BUILD record that awaits approval is listed as pending whether or not a code-review record exists; a BUILD that already has a code-review record is listed as before.",
+    "producesLld": false,
+    "commit": "0055f3e55",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "listPendingArtifacts no longer requires a CR sibling for a tracked-epic BUILD: any pending BUILD is listed, and one with a CR record is listed as before. Two tests that asserted the old gate now assert the new rule. Consequence: a tracked Story's BUILD is listed from its first validated task, as a standalone one already was.",
+    "testRecord": {
+      "md": "docs/standalone/list-tracked-story-s-build-approval-E20261223b977a6ac/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/workflow/__tests__/pending.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-23T06:41:04.906Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/pending.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-23T06:41:04.906Z"
+      }
+    ]
+  },
+  "citations": []
+}

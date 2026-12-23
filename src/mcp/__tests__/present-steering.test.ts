@@ -50,3 +50,20 @@ test('the steering block, the steering template and the guide tell the controlle
 	const template = flat(readFileSync(join(HERE, '../steering-template.md'), 'utf8'));
 	assert.ok(!/pendingApproval|artifactPath/.test(template), 'the template holds no approval text of its own');
 });
+
+test('tool-surface golden: insrc_workflow_end, insrc_workflow_resume and approve\'s defer are present, and no tool description names `insrc workflow approve`, `amend` or `chain`', () => {
+	const golden = JSON.parse(readFileSync(join(HERE, 'fixtures', 'tool-surface.golden.json'), 'utf8')) as { name: string; description?: string; inputSchema: { properties?: Record<string, unknown>; required?: string[] } }[];
+	const tool = (name: string) => golden.find(t => t.name === name);
+	assert.ok(tool('insrc_workflow_end'), 'insrc_workflow_end is registered');
+	assert.ok(tool('insrc_workflow_resume'), 'insrc_workflow_resume is registered');
+	assert.ok(tool('insrc_workflow_end')!.inputSchema.required?.includes('expectedHeadHash'));
+	assert.ok(tool('insrc_workflow_resume')!.inputSchema.required?.includes('expectedHeadHash'));
+	assert.ok('defer' in (tool('insrc_workflow_approve')!.inputSchema.properties ?? {}), 'approve takes defer');
+	for (const t of golden) {
+		assert.doesNotMatch(t.description ?? '', /insrc workflow (approve|amend|chain)/, `${t.name} names a CLI command that no longer exists`);
+	}
+	const step = tool('insrc_workflow_step')!.description ?? '';
+	for (const name of ['insrc_present', 'insrc_workflow_approve', 'insrc_workflow_end', 'insrc_workflow_resume', 'insrc_guide']) {
+		assert.ok(step.includes(name), `insrc_workflow_step names ${name}`);
+	}
+});

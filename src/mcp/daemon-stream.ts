@@ -319,7 +319,7 @@ export function managedTempCall<T = unknown>(operation: ManagedTempOperation, ar
  *  (single artifact by path, or batch by epicHash). Pure forward — approval
  *  logic lives daemon-side in approveWorkflowTarget. */
 export function approveWorkflow(
-	req: { repo: string; artifactPath?: string; epicHash?: string; overrideReview?: string },
+	req: { repo: string; artifactPath?: string; epicHash?: string; overrideReview?: string; defer?: string },
 	deps: UnaryRpcDeps = {},
 ): Promise<WorkflowApproveResult> {
 	return unaryRpc<WorkflowApproveResult>('workflow.approve', req, deps);
@@ -332,6 +332,24 @@ export function correctWorkflow(
 	deps: UnaryRpcDeps = {},
 ): Promise<WorkflowCorrectResult | { error: string }> {
 	return unaryRpc<WorkflowCorrectResult | { error: string }>('workflow.correct', req, deps);
+}
+
+/** Forward an end-record request to the daemon `workflow.end` IPC (Story e1bfe4a4e63b6e95/s1). Pure forward -- the
+ *  daemon's handleWorkflowEnd answers the record's end or a structured refusal (`{ error, detail, ... }`). */
+export function endWorkflowRecord(
+	req: { repo: string; artifactPath: string; expectedHeadHash: string; op: 'withdraw' | 'supersede'; reason?: string; supersededBy?: string },
+	deps: UnaryRpcDeps = {},
+): Promise<Record<string, unknown>> {
+	return unaryRpc<Record<string, unknown>>('workflow.end', req, deps);
+}
+
+/** Forward a resume request to the daemon `workflow.resumeDeferred` IPC (Story e1bfe4a4e63b6e95/s1). Pure forward --
+ *  the daemon clears the deferral and answers the bugfix advance's followOn and nextCall, or a structured refusal. */
+export function resumeDeferredWorkflow(
+	req: { repo: string; artifactPath: string; expectedHeadHash: string },
+	deps: UnaryRpcDeps = {},
+): Promise<Record<string, unknown>> {
+	return unaryRpc<Record<string, unknown>>('workflow.resumeDeferred', req, deps);
 }
 
 /** Forward a pending-list request to the daemon `workflow.pending` IPC: the

@@ -115,6 +115,8 @@ a multi-turn tool). Call `insrc_guide({ workflow })` for a workflow's procedure.
 | `insrc_security_review_step` | Run a dedicated two-round, dependency-advisory-aware security review over given targets; pauses with `confirm_wait` on a stale index. |
 | `insrc_workflow_approve` | Approve a pending artifact by `artifactPath` (or `epicHash` to batch) — only on the user's explicit yes. |
 | `insrc_workflow_correct` | Repair ONE lifecycle-managed artifact's stale `revision.contentHash` via the governed `'correct'` operation — only after `insrc_present` has opened it and the user gave an explicit in-chat yes naming this correction. Returns the artifact to `draft` (any stale approval/review no longer covers unverified content) rather than preserving it. |
+| `insrc_workflow_end` | End ONE open record (draft, pending-review or rejected) as withdrawn (with a reason) or superseded (naming its replacement) — only after `insrc_present` has opened it and the user gave an explicit in-chat yes naming this end. Pass the record's `headDigests` entry as `expectedHeadHash`. Nothing follows an end. |
+| `insrc_workflow_resume` | Start the bugfix chain of an ISSUE approved with `defer` — only after `insrc_present` has opened it and the user gave an explicit in-chat yes to resume. Pass its `headDigests` entry as `expectedHeadHash`; returns the chain's `nextCall`. |
 | `insrc_present` | Declare the documents (artifact ids or repo-relative paths) you are asking the user to review, so the chat opens them — call it before asking for approval. |
 | `insrc_temp_resolve` | Resolve the managed temp root and hash of a registered checkout. |
 | `insrc_temp_readiness` | Check managed temp support and checkout admission without creating files. |

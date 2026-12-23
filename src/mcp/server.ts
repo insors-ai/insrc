@@ -42,7 +42,8 @@ import { errorEnvelope, forwardStep } from './forward-step.js';
 import type { StepMcpEnvelope } from './forward-step.js';
 import { mcpProgressSink } from './progress-forward.js';
 import type { ProgressEvent } from '../shared/types.js';
-import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, correctionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
+import { ArtifactIds } from '../workflow/artifact-ids.js';
+import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, endWorkflowRecord, resumeDeferredWorkflow, correctionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
 import { MANAGED_TEMP_INPUT, MANAGED_TEMP_READINESS_INPUT } from '../shared/managed-temp-ipc.js';
 import type { ManagedTempReadiness } from '../shared/managed-temp-ipc.js';
 import { probeManagedTempSupervisor } from '../shared/managed-temp-launch.js';
@@ -543,10 +544,12 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'  - `tracker.post`  — post HLD/LLD/amendment summary as issue comment\n' +
 				'  - `stub`          — Phase A test workflow (echo/echo/echo)\n\n' +
 				'Chain: define → design.epic → design.story (per Story) → tracker.*.\n' +
-				'Each gate requires human approval via `insrc workflow approve <path>`.\n' +
-				'Amendments to the HLD are typed proposals from downstream steps; ' +
-				'review with `insrc workflow amend <slug> --list`. Use `insrc workflow ' +
-				'chain <slug>` at any time to see status + the exact next command.\n\n' +
+				'Each gate requires human approval: declare the documents with `insrc_present`, ask the user, ' +
+				'and only on their explicit yes call `insrc_workflow_approve` (pass `defer` to approve an ISSUE ' +
+				'without starting its bugfix chain; `insrc_workflow_resume` starts it later). End a record that ' +
+				'will not proceed with `insrc_workflow_end` (withdraw or supersede), after the same present-and-ask. ' +
+				'Amendments to the HLD are typed proposals from downstream steps, presented and approved the same way. ' +
+				'For a workflow\'s full procedure call `insrc_guide`.\n\n' +
 				'Multi-turn loop:\n\n' +
 				'  1. phase=\'start\' with { workflow, focus, params? }. Server returns\n' +
 				'     { next: \'emit_plan\', prompt, schema, state }.\n' +
@@ -962,7 +965,9 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'`approved[]` — relay both arrays to the user. An ISSUE, SPEC or PLAN needs no ' +
 				'review. Approval only: it does NOT ' +
 				'gh-push or commit (that stays with the TUI approve). Pass `overrideReview` ' +
-				'to approve past a missing, same-party or blocking review with a recorded reason. `repo` falls back ' +
+				'to approve past a missing, same-party or blocking review with a recorded reason. Pass `defer` with a reason ' +
+				'to approve a single ISSUE without starting its bugfix chain: the deferral is recorded on the approval, and ' +
+				'insrc_workflow_resume starts the chain later. `defer` is refused with `epicHash`. `repo` falls back ' +
 				'to the registered repo that contains the session workspace and is always sent to the daemon as an absolute path; the daemon ' +
 				'refuses an approval whose repo is missing, not registered, or whose artifactPath is outside it. A relative `artifactPath` is ' +
 				'taken relative to the repo.',
@@ -984,9 +989,83 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				overrideReview: z.string()
 					.describe('Optional review-override reason — approves past a HIGH/MED review block and records the reason on the artifact.')
 					.optional(),
+				defer: z.string()
+					.describe('Optional deferral reason for a single ISSUE: approves it without starting its bugfix chain. Refused with epicHash or for any other kind.')
+					.optional(),
 			},
 		},
 		async (rawArgs) => handleWorkflowApprove(rawArgs),
+	);
+
+	registerAndRecord(
+		'insrc_workflow_end',
+		{
+			title: 'insrc workflow end (withdraw or supersede an open record)',
+			description:
+				'End ONE open record (draft, pending-review or rejected) that will not proceed: `op: \'withdraw\'` with a ' +
+				'`reason`, or `op: \'supersede\'` naming the replacing artifact id in `supersededBy`. The record stays ' +
+				'readable and says why it ended; nothing follows (no approval, commit or chain advance). Call this ONLY ' +
+				'after insrc_present has opened the record and the user gave an explicit in-chat yes naming this end. ' +
+				'REQUIRED: `expectedHeadHash`, the record\'s entry in insrc_present\'s `headDigests` answer; the daemon ' +
+				'refuses if the record changed since it was shown. Refusals come back as `{ error, detail, ... }`: ' +
+				'`confirmation-required`, `head-changed` (with `currentHeadHash`), `not-endable` (with `currentStatus`), ' +
+				'`replacement-not-found` or `invalid-request`. `repo` falls back to the registered repo that contains the ' +
+				'session workspace. A relative `artifactPath` is taken relative to the repo; a bare artifact id is accepted.',
+			annotations: {
+				readOnlyHint:   false,   // ends the record in its lifecycle
+				idempotentHint: true,    // a second end of an ended record is refused not-endable
+				openWorldHint:  false,
+			},
+			inputSchema: {
+				artifactPath: z.string().min(1)
+					.describe('The record to end: an artifact id, or its .md/.json path.'),
+				op: z.enum(['withdraw', 'supersede'])
+					.describe('withdraw (needs reason) or supersede (needs supersededBy).'),
+				reason: z.string()
+					.describe('Why the record ends. Required for withdraw; recorded in the change log.')
+					.optional(),
+				supersededBy: z.string()
+					.describe('For supersede: the artifact id of the record that replaces this one.')
+					.optional(),
+				expectedHeadHash: z.string().min(1)
+					.describe('REQUIRED: the headDigests entry insrc_present returned for this record.'),
+				repo: z.string()
+					.describe('Absolute path of a registered repo; defaults to the registered repo that contains the session workspace.')
+					.optional(),
+			},
+		},
+		async (rawArgs) => handleInsrcWorkflowEnd(rawArgs),
+	);
+
+	registerAndRecord(
+		'insrc_workflow_resume',
+		{
+			title: 'insrc workflow resume (start a deferred ISSUE\'s bugfix chain)',
+			description:
+				'Resume ONE approved ISSUE whose approval was deferred: clears the deferral and starts the bugfix chain ' +
+				'its approval skipped, returning the advance\'s `followOn` and, when admitted, the `nextCall` to drive. ' +
+				'Call this ONLY after insrc_present has opened the deferred ISSUE and the user gave an explicit in-chat yes ' +
+				'to resume it. REQUIRED: `expectedHeadHash`, the ISSUE\'s entry in insrc_present\'s `headDigests` answer. ' +
+				'Refusals come back as `{ error, detail, ... }`: `confirmation-required`, `head-changed`, `not-deferred` ' +
+				'(not a deferred approved ISSUE, or already resumed) or `invalid-request`. An advance failure after the ' +
+				'deferral is cleared is reported in `followOn` (ok:false); the deferral stays cleared. `repo` falls back ' +
+				'to the registered repo that contains the session workspace.',
+			annotations: {
+				readOnlyHint:   false,   // clears the deferral and runs the bugfix advance
+				idempotentHint: true,    // a second resume is refused not-deferred
+				openWorldHint:  false,
+			},
+			inputSchema: {
+				artifactPath: z.string().min(1)
+					.describe('The deferred ISSUE: an artifact id, or its .md/.json path.'),
+				expectedHeadHash: z.string().min(1)
+					.describe('REQUIRED: the headDigests entry insrc_present returned for this ISSUE.'),
+				repo: z.string()
+					.describe('Absolute path of a registered repo; defaults to the registered repo that contains the session workspace.')
+					.optional(),
+			},
+		},
+		async (rawArgs) => handleInsrcWorkflowResume(rawArgs),
 	);
 
 	registerAndRecord(
@@ -1218,6 +1297,8 @@ export interface WorkflowApproveArgs {
 	readonly epicHash?:      string | undefined;
 	readonly repo?:          string | undefined;
 	readonly overrideReview?: string | undefined;
+	/** A deferral reason: approve a single ISSUE without starting its bugfix chain (Story e1bfe4a4e63b6e95/s1). */
+	readonly defer?:          string | undefined;
 }
 
 /** Normalize the flat tool input to exactly-one-of target, resolve the repo,
@@ -1239,6 +1320,12 @@ export async function handleWorkflowApprove(
 	if (hasPath === hasEpic) {   // neither, or both
 		return err('insrc_workflow_approve: exactly one of `artifactPath` or `epicHash` is required.');
 	}
+	if (args.defer !== undefined && hasEpic) {
+		return err('insrc_workflow_approve: `defer` applies only to a single ISSUE `artifactPath`, never to an `epicHash` batch.');
+	}
+	if (args.defer !== undefined && args.defer.trim().length === 0) {
+		return err('insrc_workflow_approve: `defer` needs a non-blank reason.');
+	}
 	// The daemon is always told an absolute repo and an absolute path: it never resolves either against its own directory or environment.
 	const repo = await (deps.resolveRepo ?? resolveRepoPath)(args.repo);
 	if (repo === undefined || !isAbsolute(repo)) {
@@ -1252,6 +1339,7 @@ export async function handleWorkflowApprove(
 			...(hasPath ? { artifactPath: isAbsolute(args.artifactPath!) ? args.artifactPath! : join(repo, args.artifactPath!) } : {}),
 			...(hasEpic ? { epicHash: args.epicHash } : {}),
 			...(args.overrideReview !== undefined ? { overrideReview: args.overrideReview } : {}),
+			...(args.defer !== undefined ? { defer: args.defer } : {}),
 		}, deps);
 		return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
 	} catch (e) {
@@ -1314,6 +1402,81 @@ export async function handleWorkflowCorrect(
 		return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
 	} catch (e) {
 		return err(`insrc_workflow_correct: ${e instanceof Error ? e.message : String(e)}`);
+	}
+}
+
+// ---------------------------------------------------------------------------
+// insrc_workflow_end / insrc_workflow_resume dispatch (Story e1bfe4a4e63b6e95/s1).
+// ---------------------------------------------------------------------------
+
+export interface WorkflowEndArgs {
+	readonly artifactPath:      string;
+	readonly op:                'withdraw' | 'supersede';
+	readonly reason?:           string | undefined;
+	readonly supersededBy?:     string | undefined;
+	readonly expectedHeadHash?: string | undefined;
+	readonly repo?:             string | undefined;
+}
+
+export interface WorkflowResumeArgs {
+	readonly artifactPath:      string;
+	readonly expectedHeadHash?: string | undefined;
+	readonly repo?:             string | undefined;
+}
+
+export interface WorkflowEndDeps extends UnaryRpcDeps {
+	/** Test seam: the repo resolver (default: the session-aware resolveRepoPath). */
+	readonly resolveRepo?: ((explicit: string | undefined) => Promise<string | undefined>) | undefined;
+}
+
+type ToolEnvelope = { content: { type: 'text'; text: string }[]; isError?: boolean };
+
+/** Resolve the repo and target shared by both tools; refuse before any daemon call when the digest or repo is missing. */
+async function endTarget(tool: string, args: { artifactPath?: unknown; expectedHeadHash?: unknown; repo?: string | undefined }, deps: WorkflowEndDeps): Promise<{ repo: string; artifactPath: string; expectedHeadHash: string } | ToolEnvelope> {
+	const err = (msg: string): ToolEnvelope => ({ content: [{ type: 'text', text: `${tool}: ${msg}` }], isError: true });
+	if (typeof args.artifactPath !== 'string' || args.artifactPath.length === 0) return err('`artifactPath` is required.');
+	if (typeof args.expectedHeadHash !== 'string' || args.expectedHeadHash.length === 0) {
+		return err('`expectedHeadHash` is required -- call insrc_present first and pass the headDigests entry it returned for this record.');
+	}
+	const repo = await (deps.resolveRepo ?? resolveRepoPath)(args.repo);
+	if (repo === undefined || !isAbsolute(repo)) {
+		return err('no absolute repo (pass `repo` as an absolute path of a registered repository, or run in a registered repo).');
+	}
+	const refusal = repoSchemaRefusal(repo);
+	if (refusal !== undefined) return err(refusal);
+	// A bare artifact id is forwarded as is; a path is made absolute against the repo.
+	const target = ArtifactIds.parse(args.artifactPath) !== undefined ? args.artifactPath
+		: isAbsolute(args.artifactPath) ? args.artifactPath : join(repo, args.artifactPath);
+	return { repo, artifactPath: target, expectedHeadHash: args.expectedHeadHash };
+}
+
+/** Relay the daemon's answer verbatim; a structured refusal (`{ error }`) is marked as an error result. */
+function relay(result: Record<string, unknown>): ToolEnvelope {
+	return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], ...(typeof result['error'] === 'string' ? { isError: true } : {}) };
+}
+
+export async function handleInsrcWorkflowEnd(args: WorkflowEndArgs, deps: WorkflowEndDeps = {}): Promise<ToolEnvelope> {
+	const target = await endTarget('insrc_workflow_end', args, deps);
+	if ('content' in target) return target;
+	try {
+		return relay(await endWorkflowRecord({
+			...target,
+			op: args.op,
+			...(args.reason !== undefined ? { reason: args.reason } : {}),
+			...(args.supersededBy !== undefined ? { supersededBy: args.supersededBy } : {}),
+		}, deps));
+	} catch (e) {
+		return { content: [{ type: 'text', text: `insrc_workflow_end: ${e instanceof Error ? e.message : String(e)}` }], isError: true };
+	}
+}
+
+export async function handleInsrcWorkflowResume(args: WorkflowResumeArgs, deps: WorkflowEndDeps = {}): Promise<ToolEnvelope> {
+	const target = await endTarget('insrc_workflow_resume', args, deps);
+	if ('content' in target) return target;
+	try {
+		return relay(await resumeDeferredWorkflow(target, deps));
+	} catch (e) {
+		return { content: [{ type: 'text', text: `insrc_workflow_resume: ${e instanceof Error ? e.message : String(e)}` }], isError: true };
 	}
 }
 

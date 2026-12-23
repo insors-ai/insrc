@@ -45,6 +45,8 @@ const EXPECTED_TOOLS = [
 	'insrc_triage',
 	'insrc_workflow_approve',
 	'insrc_workflow_correct',
+	'insrc_workflow_end',
+	'insrc_workflow_resume',
 	'insrc_workflow_run',
 	'insrc_workflow_step',
 ];
@@ -64,7 +66,7 @@ const EXPECTED_PHASES: Record<string, string[]> = {
 	insrc_workflow_run: ['start', 'poll', 'abort'],
 };
 
-const PHASELESS_TOOLS = [ 'insrc_analyze', 'insrc_workflow_approve', 'insrc_workflow_correct', 'insrc_docgen', 'insrc_schema', 'insrc_guide', 'insrc_present',
+const PHASELESS_TOOLS = [ 'insrc_analyze', 'insrc_workflow_approve', 'insrc_workflow_correct', 'insrc_workflow_end', 'insrc_workflow_resume', 'insrc_docgen', 'insrc_schema', 'insrc_guide', 'insrc_present',
 	...EXPECTED_TOOLS.filter(name => name.startsWith('insrc_temp_')) ];
 
 test('registry key set matches the registered tool set', () => {

@@ -33,8 +33,12 @@ export async function handleWorkflowApprove(
 	// A deferral holds ONE ISSUE's bugfix chain; it is never applied to a batch or to any other kind.
 	if (p.defer !== undefined) {
 		if (typeof p.defer !== 'string' || p.defer.trim().length === 0) return { error: 'workflow.approve: defer reason is blank' };
-		const kind = typeof p.artifactPath === 'string' ? ArtifactIds.parse(basename(jsonPathForMd(p.artifactPath)).replace(/\.json$/, ''))?.kind : undefined;
-		if (p.epicHash !== undefined || kind !== 'ISSUE') return { error: 'workflow.approve: defer applies only to a single ISSUE' };
+		const single = 'workflow.approve: defer applies only to a single ISSUE';
+		if (p.epicHash !== undefined || typeof p.artifactPath !== 'string') return { error: single };
+		let kind: string | undefined;
+		try { kind = ArtifactIds.parse(basename(jsonPathForMd(p.artifactPath)).replace(/\.json$/, ''))?.kind; }
+		catch { kind = undefined; }
+		if (kind !== 'ISSUE') return { error: single };
 	}
 	// The repository whose store is written is the one the call names (the daemon's dispatcher has checked it is absolute and registered
 	// and that artifactPath is inside it). It is never the daemon's INSRC_REPO and never found by walking up from the path.

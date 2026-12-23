@@ -103,6 +103,10 @@ describe('workflow.approve with a defer reason', () => {
 
 			assert.deepEqual(await handleWorkflowApprove({ repo, epicHash: '1111111111111111', defer: 'later' }, deps),
 				{ error: 'workflow.approve: defer applies only to a single ISSUE' });
+			assert.deepEqual(await handleWorkflowApprove({ repo, epicHash: '1111111111111111', artifactPath: 'not/a/record.md', defer: 'later' }, deps),
+				{ error: 'workflow.approve: defer applies only to a single ISSUE' }, 'a batch is refused before the path is resolved');
+			assert.deepEqual(await handleWorkflowApprove({ repo, artifactPath: 'not/a/record.md', defer: 'later' }, deps),
+				{ error: 'workflow.approve: defer applies only to a single ISSUE' }, 'an unresolvable path is refused, not thrown');
 			assert.deepEqual(await handleWorkflowApprove({ repo, artifactPath: join(repo, ARTIFACTS_DIR, `${PLAN}.json`), defer: 'later' }, deps),
 				{ error: 'workflow.approve: defer applies only to a single ISSUE' });
 			assert.deepEqual(await handleWorkflowApprove({ repo, artifactPath: issuePath, defer: '   ' }, deps),

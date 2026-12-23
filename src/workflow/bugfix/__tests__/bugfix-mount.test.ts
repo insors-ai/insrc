@@ -179,3 +179,16 @@ test("deferred ISSUE yields one 'bugfix-deferred' outcome and no advance spy cal
 	assert.equal(advanceCalls.length, 1, 'only the undeferred ISSUE advances');
 	assert.equal(advanceCalls[0]!.input.issueHash, '2222222222222222');
 });
+
+test('the deferral is read from the canonical ISSUE head, not from a stale copy the caller named', async () => {
+	const copy = '/repo/docs/elsewhere/ISSUE-4444444444444444.json';
+	const canonical = '/repo/.insrc/artifacts/ISSUE-4444444444444444.json';
+	const approval = { revision: 1, by: { id: 'github:alice', kind: 'person', properties: {} }, at: '2026-12-23T00:00:00.000Z' };
+	const { deps, advanceCalls } = harness({ meta: {
+		[copy]:      { workflow: 'issue', issueHash: '4444444444444444' },
+		[canonical]: { workflow: 'issue', issueHash: '4444444444444444', lifecycle: { status: 'approved', approval: { ...approval, deferral: { reason: 'held' } } } },
+	} });
+	const out = await advanceApprovedBugfixes([{ path: copy }], deps);
+	assert.deepEqual(out, [{ kind: 'bugfix-deferred', artifactPath: copy, ok: true, note: 'held' }]);
+	assert.equal(advanceCalls.length, 0);
+});

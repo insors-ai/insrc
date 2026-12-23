@@ -28,6 +28,7 @@
  * Wiring the tracker create leg + the build→issue linkage is a tracked follow-up.
  */
 
+import { artifactJsonPath } from '../storage.js';
 import { approvalDeferralReasonOf } from '../artifact-core/approval-view.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
@@ -134,7 +135,9 @@ export async function advanceApprovedBugfixes(
 		// --- post-issue advance -------------------------------------------------
 		// A deferred ISSUE is approved but its chain waits on a confirmed resume: nothing is located, stamped or advanced.
 		// Checked before the issueHash guard, so every deferred ISSUE reports its deferral (only an ISSUE can carry one).
-		const deferral = basename(path).startsWith('ISSUE-') ? approvalDeferralReasonOf(meta) : undefined;
+		// Read from the record's canonical head, never from the copy the caller named, which may be stale.
+		const issueId = basename(path).startsWith('ISSUE-') ? basename(path).replace(/\.json$/, '') : undefined;
+		const deferral = issueId !== undefined ? approvalDeferralReasonOf(readMeta(artifactJsonPath(repoPath, issueId))) : undefined;
 		if (deferral !== undefined) {
 			out.push({ kind: 'bugfix-deferred', artifactPath: path, ok: true, note: deferral });
 			continue;

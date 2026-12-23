@@ -327,6 +327,8 @@ Extend the retained-items list in the migration panel so a head plus rows pair i
   - **resolved**: Confirm derived criteria — User confirmed ac1-ac4 in chat on 2026-12-23. _(2026-12-23T08:41:54.383Z)_
 - `q845f36b5` — listQaStagedRecovery is written for the migration panel; whether the new fs reads the ledger through it, through a new read-only helper beside it, or through the same query is a plan decision, and its return type is approximated here.
   - **resolved**: Share the underlying query — User chose the recommended option: one hash-checked ledger read shared by both consumers. _(2026-12-23T08:42:37.132Z)_
+- `q1acaf2ed` — The placeholder row for an unrenderable retained row needs a wording and a place in the renderer; the plan must find where the panel and webview reject row shapes today.
+  - **resolved**: Shared fallback contract — User chose the recommended option: panel produces the placeholder, webview renders it. _(2026-12-23T08:43:04.206Z)_
 
 ## Citations
 

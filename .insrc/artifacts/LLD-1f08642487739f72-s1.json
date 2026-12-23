@@ -78,6 +78,13 @@
         "choice": "Share the underlying query",
         "rationale": "User chose the recommended option: one hash-checked ledger read shared by both consumers.",
         "resolvedAt": "2026-12-23T08:42:37.132Z"
+      },
+      "q1acaf2ed": {
+        "question": "The placeholder row for an unrenderable retained row needs a wording and a place in the renderer; the plan must find where the panel and webview reject row shapes today.",
+        "status": "resolved",
+        "choice": "Shared fallback contract",
+        "rationale": "User chose the recommended option: panel produces the placeholder, webview renders it.",
+        "resolvedAt": "2026-12-23T08:43:04.206Z"
       }
     }
   },

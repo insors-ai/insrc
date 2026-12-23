@@ -14,7 +14,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { handleWorkflowEnd } from '../workflow-end.js';
+import { handleWorkflowEnd, handleWorkflowResumeDeferred } from '../workflow-end.js';
 import { artifactJsonPath } from '../../workflow/storage.js';
 import { createRepoLifecycle } from '../../workflow/artifact-core/repo-lifecycle.js';
 import { emptyLifecycle } from '../../workflow/artifact-core/decode.js';
@@ -134,5 +134,77 @@ test('handleWorkflowEnd withdraw/supersede success and every refusal, head and l
 		assert.equal(replaced.lifecycle.status, 'superseded');
 		assert.ok(replaced.references.some(r => r.entityId === APPROVED && r.type === 'ISSUE' && r.relation === 'supersedes'));
 		assert.deepEqual(replaced.changeLog[replaced.changeLog.length - 1]?.outcome, { result: 'superseded', summary: 'replaced', data: { supersededBy: APPROVED } });
+	});
+});
+
+test('handleWorkflowResumeDeferred resume success with nextCall, not-deferred, confirmation-required, head-changed and advance-failure paths', async () => {
+	await withRepo(async (repo, service, store) => {
+		const DEFERRED = 'ISSUE-4444444444444444';
+		const SECOND = 'ISSUE-5555555555555555';
+		for (const id of [DEFERRED, SECOND]) {
+			await store.write({ id, description: 'd', references: [], attachments: [], lifecycle: emptyLifecycle(0), payload: { body: { text: id }, citations: [] } }, alice);
+			await service.apply(id, 'approve', alice, { defer: { reason: 'not now' } });
+		}
+		const logOf = (id: string): string => {
+			const path = join(repo, new FileSidecarStore(repo).filesOf(id).log);
+			return existsSync(path) ? readFileSync(path, 'utf8') : '';
+		};
+		const advanced: string[] = [];
+		const nextCall = { tool: 'insrc_workflow_step' as const, params: { workflow: 'design.story' } };
+		const deps = (fail = false) => ({
+			lifecycleFor: () => service,
+			advance: async (jsonPath: string) => {
+				advanced.push(jsonPath);
+				if (fail) throw new Error('locate failed');
+				return { followOn: { kind: 'bugfix-advance' as const, artifactPath: jsonPath, ok: true }, nextCall };
+			},
+		});
+		const resume = (id: string, over: Record<string, unknown> = {}, fail = false) =>
+			handleWorkflowResumeDeferred({ repo, artifactPath: id, expectedHeadHash: digest(repo, id), ...over }, deps(fail));
+		const frozen = (id: string) => ({ head: bytes(repo, id), log: logOf(id) });
+
+		const before = frozen(DEFERRED);
+		assert.ok(before.log.length > 0);
+		assert.equal((await resume(DEFERRED, { repo: '' }) as { error: string }).error, 'invalid-request');
+		assert.equal((await resume(DEFERRED, { artifactPath: '' }) as { error: string }).error, 'invalid-request');
+		assert.equal((await resume(DEFERRED, { expectedHeadHash: undefined }) as { error: string }).error, 'confirmation-required');
+		assert.deepEqual(await resume(DEFERRED, { expectedHeadHash: '0'.repeat(64) }),
+			{ error: 'head-changed', detail: `${DEFERRED} changed after it was presented; present it again`, currentHeadHash: headHashOf(before.head) });
+		assert.deepEqual(frozen(DEFERRED), before, 'refusals write nothing');
+
+		// A record that is not deferred: a plain approved ISSUE and an open draft.
+		for (const [id, status] of [[APPROVED, 'approved'], [OPEN, 'draft']] as const) {
+			const was = frozen(id);
+			const r = await resume(id);
+			assert.equal((r as { error: string }).error, 'not-deferred', id);
+			assert.equal((r as { currentStatus: string }).currentStatus, status);
+			assert.deepEqual(frozen(id), was, `${id}: no write`);
+		}
+		assert.deepEqual(advanced, [], 'no refusal runs the advance');
+
+		// Success: the deferral is cleared once, the change log records the resume, and the advance's nextCall is returned.
+		const ok = await resume(DEFERRED);
+		const jsonPath = artifactJsonPath(repo, DEFERRED);
+		assert.deepEqual(ok, { artifactId: DEFERRED, revision: 1, followOn: { kind: 'bugfix-advance', artifactPath: jsonPath, ok: true }, nextCall });
+		assert.deepEqual(advanced, [jsonPath], 'the advance ran once');
+		const after = await store.readWithHistory(DEFERRED);
+		assert.equal(after.lifecycle.status, 'approved');
+		assert.equal(after.lifecycle.approval?.deferral, undefined, 'deferral cleared');
+		const last = after.changeLog[after.changeLog.length - 1];
+		assert.equal(last?.operation, 'resume');
+		assert.equal(last?.outcome?.result, 'resumed');
+
+		// A second resume is refused not-deferred with no write and no second advance.
+		const once = frozen(DEFERRED);
+		const again = await resume(DEFERRED);
+		assert.equal((again as { error: string }).error, 'not-deferred');
+		assert.deepEqual(frozen(DEFERRED), once);
+		assert.equal(advanced.length, 1);
+
+		// An advance failure after the deferral is cleared is reported in followOn; the deferral stays cleared.
+		const failed = await resume(SECOND, {}, true);
+		assert.deepEqual((failed as { followOn: unknown }).followOn, { kind: 'bugfix-advance', artifactPath: artifactJsonPath(repo, SECOND), ok: false, note: 'locate failed' });
+		assert.equal((failed as { nextCall?: unknown }).nextCall, undefined);
+		assert.equal((await store.readWithHistory(SECOND)).lifecycle.approval?.deferral, undefined, 'deferral stays cleared');
 	});
 });

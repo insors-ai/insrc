@@ -275,6 +275,7 @@ const TABLE: readonly (readonly [string, MethodClass, boolean])[] = [
 	['workflow.correct', 'session', false],
 	['workflow.correctionPresentable', 'session', false],
 	['workflow.end', 'session', false],
+	['workflow.resumeDeferred', 'session', false],
 	['workflow.delivery', 'session', false],
 	['workflow.deliveryEvidence', 'session', false],
 	['workflow.releaseApproval', 'session', false],

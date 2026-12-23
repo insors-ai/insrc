@@ -579,6 +579,19 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 			const { handleWorkflowEnd } = await import('./workflow-end.js');
 			return handleWorkflowEnd(params);
 		},
+		// Clears a deferred ISSUE's deferral and runs the bugfix advance its approval skipped (Story e1bfe4a4e63b6e95/s1).
+		// Parent inference is bound to this daemon's graph handle, as approveFollowOn binds it.
+		'workflow.resumeDeferred': async (params) => {
+			const { handleWorkflowResumeDeferred } = await import('./workflow-end.js');
+			const { advanceResumedIssue } = await import('../workflow/bugfix/mount.js');
+			return handleWorkflowResumeDeferred(params, {
+				advance: (jsonPath, repoPath) => advanceResumedIssue(jsonPath, {
+					repoPath,
+					inferCandidates: async (req: InferParentsRequest) =>
+						inferParentCandidates(daemonInferencePorts(db, req.repoPath), buildOwnershipIndex(req.repoPath), req),
+				}),
+			});
+		},
 
 		// Read-only: which of insrc_present's declared names identify a hash-mismatched artifact, for a
 		// name its own pending-approval list does not recognize (a TASK, or an already-approved head).

@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "observedAt": "2026-12-22T17:13:05.557379+00:00",
-  "status": "approved-installed-awaiting-real-offline-migration",
+  "observedAt": "2026-12-23T04:14:32.234633+00:00",
+  "status": "approved-installed-retry-prepared",
   "approvedArtifact": "BUILD-04c4bdff636fc8b9-s1",
   "approvedAt": "2026-12-22T16:49:59.908Z",
   "candidateHash": "cce6bda927c8190c439e2a7cb31fe81086c4a81d38fa8873d714ca9e9a49a893",
@@ -37,10 +37,10 @@
     "daemonRestarted": true,
     "approvalOverlayGenerated": true,
     "userExtensionInstalled": true,
-    "realMigrationStarted": false,
+    "realMigrationStarted": true,
     "productionActivation": false
   },
-  "nextRequirement": "Close all supported VS Code/Claude/Codex/Vibe sessions including this chat; run the exact prepared script outside applications; then verify real publication, readback and activation. No actual migration run.",
+  "nextRequirement": "Close active VS Code/Claude/Codex/Vibe sessions and execute exact replacement offline script. It displays stdout, stderr and exit status. Verify publication and actual host readback before declaring activation.",
   "deferredIssue": "ISSUE-7b2ae9c9532c9c36 remains unfixed as explicitly instructed.",
   "previousInstallerAttempt": {
     "entry": "src/cli/services/maintenance.ts:update",
@@ -59,13 +59,26 @@
   },
   "handoff": {
     "state": "prepared-only",
-    "script": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/daemon-git-sync-fm0mkbr6/run-offline-migration.sh",
-    "prepared": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/daemon-git-sync-fm0mkbr6/offline-handoff.json",
+    "script": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/daemon-git-sync-fm0mkbr6/offline-retry-rwmxd2qo/run-offline-migration.sh",
+    "prepared": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/daemon-git-sync-fm0mkbr6/offline-retry-rwmxd2qo/offline-handoff.json",
     "helperHash": "b25cb76e4dfddc565e74b9ad3626c650951a1e1c5a9bde7a40514f8d40d79c23",
     "nodeHash": "243fd8938011479f41b3de101842150fa990f33fbbb3f7aabd330857f2d79e1d",
-    "sourceScopes": 3,
-    "scopeEvidence": "Three physical queue identities match native real workspace paths (insrc, zyient-core and home); Code default-profile extension storage exists; no named profiles or other profile stores found. Legacy queues have no qa_storage_host registrations.",
+    "sourceScopes": 2,
+    "scopeEvidence": "User explicitly excludes home-directory workspace; supported insrc and zyient-core workspace queues and default Code profile included. Global chat files remain included in shared read-only custody.",
     "primaryWorkspace": "/home/subho/work/dev/insors/insrc",
-    "otherWorkspaces": "Retained read-only in this primary migration; not separately activated."
+    "otherWorkspaces": "Retained read-only in this primary migration; not separately activated.",
+    "migrationId": "88d5b42c-3a85-4989-867b-d5e2645c3499",
+    "generationId": "363dc35a-606b-4e1e-8128-bfc51fdcabde"
+  },
+  "priorMigrationAttempt": {
+    "migrationId": "ad690dbe-4df6-4913-bde2-6f8682dee37f",
+    "generationId": "152fa1c4-77b9-4ea0-a2e3-508fcfaa105b",
+    "result": "refused: source-scope-vector",
+    "retirementTableOrFencesPresent": false,
+    "activePointerPresent": false,
+    "stagedJournalPresent": false,
+    "generationPhase": "staging",
+    "errorLog": "/home/subho/.cache/insrc-qa-native/87a91f92d2c4ef0a/daemon-git-sync-fm0mkbr6/offline-error.log",
+    "disposition": "Retain snapshot and incomplete staging; user excluded home-directory workspace on 2026-12-23 and requested deletion of unapproved local issue ISSUE-e1c73e44c671858e. No source or evidence deleted."
   }
 }

@@ -323,6 +323,8 @@ Extend the retained-items list in the migration panel so a head plus rows pair i
 
 - `q4be6566c` — The ledger rows carry only a root id, not the root's kind or repoKeys. Those come from the snapshot file migration/source-snapshot.json, which the staged receipt binds by hash; the plan must confirm it is readable from the generation and that its hash is checked before the roots are chosen.
   - **resolved**: Verify snapshot before selection — User chose the recommended option: no ledger schema change. _(2026-12-23T08:41:02.098Z)_
+- `qd77c547a` — The Story carries no acceptance criteria; ac1-ac4 and the judged constraints are derived from the approved issue's fix intent and need the user's confirmation.
+  - **resolved**: Confirm derived criteria — User confirmed ac1-ac4 in chat on 2026-12-23. _(2026-12-23T08:41:54.383Z)_
 
 ## Citations
 

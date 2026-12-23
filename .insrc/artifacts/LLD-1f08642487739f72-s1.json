@@ -64,6 +64,13 @@
         "choice": "Verify snapshot before selection",
         "rationale": "User chose the recommended option: no ledger schema change.",
         "resolvedAt": "2026-12-23T08:41:02.098Z"
+      },
+      "qd77c547a": {
+        "question": "The Story carries no acceptance criteria; ac1-ac4 and the judged constraints are derived from the approved issue's fix intent and need the user's confirmation.",
+        "status": "resolved",
+        "choice": "Confirm derived criteria",
+        "rationale": "User confirmed ac1-ac4 in chat on 2026-12-23.",
+        "resolvedAt": "2026-12-23T08:41:54.383Z"
       }
     }
   },

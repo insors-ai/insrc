@@ -180,7 +180,9 @@ function bodyProblem(spec: Revisable, meta: Readonly<Record<string, unknown>>, b
 	const missing = spec.required.filter(k => body[k] === undefined || body[k] === null);
 	if (missing.length > 0) return `the body is missing ${missing.map(k => `\`${k}\``).join(', ')}`;
 	if (!spec.guard(body)) return 'the body does not match its kind\'s shape (a field has the wrong type or is empty)';
-	const extra = spec.extra?.(body, citations) ?? [];
+	let extra: readonly string[];
+	try { extra = spec.extra?.(body, citations) ?? []; }
+	catch (err) { return `the body fails its stage's checks: ${(err as Error).message}`; }
 	if (extra.length > 0) return extra.join('; ');
 	const artifact = { meta, body, citations } as unknown as WorkflowArtifact<Record<string, unknown>>;
 	let rendered: string;

@@ -140,6 +140,9 @@ test('workflow-revise: missing/stale expectedHeadHash, not-revisable kinds and s
 		assert.equal((badDef as { error: string }).error, 'invalid-body', JSON.stringify(badDef));
 		assert.match((badDef as { detail: string }).detail, /unknown story 's9'/);
 		expectUnchanged(DEF, d0, 'define story graph');
+		const nullStory = await handleWorkflowRevise({ repo, artifactPath: DEF, expectedHeadHash: digest(repo, DEF), body: { ...defBody, stories: [null] }, reason: 'r' }, deps);
+		assert.equal((nullStory as { error: string }).error, 'invalid-body', JSON.stringify(nullStory));
+		expectUnchanged(DEF, d0, 'malformed story');
 
 		// a head whose stored hash does not match its content
 		const doc = JSON.parse(s0.head) as { body: Record<string, unknown> };

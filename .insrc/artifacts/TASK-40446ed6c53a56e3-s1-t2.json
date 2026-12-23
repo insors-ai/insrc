@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-f901b351-ac3f-44e6-861a-dfb2acda8fd4",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-22T17:41:26.097Z",
+    "epicCreatedAt": "2026-12-22T05:33:57.219Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "40446ed6c53a56e3",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Verify native cleanup from a fresh sealed candidate",
+      "parent": {
+        "entityId": "STORY-40446ed6c53a56e3-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-40446ed6c53a56e3-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-40446ed6c53a56e3-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "6000c2dac8f09d7c7abdc3914a6dab46e98ee57136720458d96b80e74dfeccda",
+        "at": "2026-12-22T17:41:26.097Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T17:41:26.099Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Verify native cleanup from a fresh sealed candidate",
+    "summary": "Use existing candidate staging and guest runners to verify the live phase boundary with the exact updated source. Verify old retained outcomes separately. Run macOS UTM and Linux OrbStack serially on the shared USB disk, covering one supported native scenario per guest and preserving evidence for the full release gate.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Preflight and runner use the source and runtime that match the newly sealed candidate. Old outcomes can still replay with the original evidence.",
+      "Each guest positively closes its selected phase, retires the disposable workspace and retains the outcome and owner evidence.",
+      "The configured reserve is unchanged, and macOS and Linux do not run together on the shared USB disk.",
+      "Record exact candidate identity and before/after available space per guest. A preflight result or unavailable guest remains pending as live evidence. The full S8 matrix is a separate release-gate run."
+    ],
+    "tests": [
+      {
+        "level": "live",
+        "name": "macOS UTM sealed-candidate native phase and post-close workspace retirement"
+      },
+      {
+        "level": "live",
+        "name": "Linux OrbStack sealed-candidate native phase and post-close workspace retirement"
+      },
+      {
+        "level": "integration",
+        "name": "scripts/__tests__/installer-qualification-cycle.test.ts: an older exact guest phase cannot advance with unverified files in its workspace"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

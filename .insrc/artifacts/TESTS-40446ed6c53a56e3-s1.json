@@ -1,0 +1,1028 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 54,
+        "contentHash": "175a1d4575a7f03583806236679b8e2595fc3319a40e85dad6039eeed57e9685",
+        "at": "2026-12-22T20:02:20.097Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "40446ed6c53a56e3",
+    "storyId": "s1",
+    "createdAt": "2026-12-22T06:10:59.982Z",
+    "updatedAt": "2026-12-22T20:02:20.077Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-22T05:33:57.219Z",
+    "epicSlug": "reclaim-disposable-installer-qualification-files-after",
+    "revision": 54
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "fe8809880",
+        "ranAt": "2026-12-22T17:15:30.220Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "scripts/__tests__/installer-exact-manual-qualification.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "scripts/__tests__/installer-exact-manual-qualification.test.ts"
+            ]
+          },
+          {
+            "name": "scripts/__tests__/installer-qualification-cycle.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "scripts/__tests__/installer-qualification-cycle.test.ts"
+            ]
+          },
+          {
+            "name": "src/installer/__tests__/lifetime-receipts.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/installer/__tests__/lifetime-receipts.test.ts"
+            ]
+          },
+          {
+            "name": "src/installer/__tests__/ollama-production-worker.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/installer/__tests__/ollama-production-worker.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/installer-exact-manual-qualification.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4299,
+            "titles": [
+              {
+                "title": "qualification retains the verified original shutdown frame after runtime cleanup",
+                "result": "pass"
+              },
+              {
+                "title": "manual qualification carries coordinator input into a native terminal and closes its owned group",
+                "result": "pass"
+              },
+              {
+                "title": "evidence assessment requires actual transitions and positive actor closure",
+                "result": "pass"
+              },
+              {
+                "title": "native-receipt-rejects-preflight-only-execution-and-unclosed-actor",
+                "result": "pass"
+              },
+              {
+                "title": "private-delivery-capability-rejects-other-owner-and-candidate-roles",
+                "result": "pass"
+              },
+              {
+                "title": "uncertain private transport startup survives cleanup without a broker handle",
+                "result": "pass"
+              },
+              {
+                "title": "private control timing requires a live broker and survives a fresh Node process",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 8418,
+            "titles": [
+              {
+                "title": "retained cycle preserves unavailable and deferred rows and refuses changed or out-of-order admission",
+                "result": "pass"
+              },
+              {
+                "title": "retained cycle never reopens an interrupted phase without positive closure",
+                "result": "pass"
+              },
+              {
+                "title": "phase closure requires exact sentinels, owned disposal and intact evidence",
+                "result": "pass"
+              },
+              {
+                "title": "completed native phases retire read-only generated files before the next phase and preserve evidence",
+                "result": "pass"
+              },
+              {
+                "title": "retained native outcomes resume interrupted retirement without running the phase again",
+                "result": "pass"
+              },
+              {
+                "title": "interrupted retirement preserves a staged file edited with its original size and mtime",
+                "result": "pass"
+              },
+              {
+                "title": "interrupted retirement preserves a changed hard link after its sibling was removed",
+                "result": "pass"
+              },
+              {
+                "title": "retirement refuses same-user files added or replaced after the recorded phase closure",
+                "result": "pass"
+              },
+              {
+                "title": "native supervisor replays a completed phase without reopening its original supervisor records",
+                "result": "pass"
+              },
+              {
+                "title": "later phases recover an interrupted outcome only with matching admission and positive native release",
+                "result": "pass"
+              },
+              {
+                "title": "after blocked retirement the next phase supervisor can start and record its fresh child exit",
+                "result": "pass"
+              },
+              {
+                "title": "the direct native CLI remains eligible for retry after a preflight rejection",
+                "result": "pass"
+              },
+              {
+                "title": "the standalone native API retires and replays a completed phase through the retained cycle",
+                "result": "pass"
+              },
+              {
+                "title": "replay and later phase admission reject outcome status that conflicts with the exact receipt",
+                "result": "pass"
+              },
+              {
+                "title": "an exact unavailable outcome needs independent proof that the phase never started",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves phase files when detached Ollama closure cannot be proved",
+                "result": "pass"
+              },
+              {
+                "title": "retirement refuses an Ollama lock that has no matching attempt record",
+                "result": "pass"
+              },
+              {
+                "title": "replay retains finite Ollama preparation and disposal proof without a service launch",
+                "result": "pass"
+              },
+              {
+                "title": "Ollama worker exit needs a released worker lock even when the binary never started",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves a late service log when the Ollama supervisor never started",
+                "result": "pass"
+              },
+              {
+                "title": "retirement refreshes only the original Ollama log after a worker launch",
+                "result": "pass"
+              },
+              {
+                "title": "retirement refuses a byte-identical replacement for an inventoried Ollama exit record",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves a new Ollama log whose identity is not bound to the worker after rotation",
+                "result": "pass"
+              },
+              {
+                "title": "retirement reclaims rotated Ollama logs only when they match the closed worker receipt",
+                "result": "pass"
+              },
+              {
+                "title": "a passed upgrade cannot retire with a contradictory never-opened broker",
+                "result": "pass"
+              },
+              {
+                "title": "cleanup cannot mistake a late file for qualified Ollama output without a service admission",
+                "result": "pass"
+              },
+              {
+                "title": "the dependency inventory extension authorizes only the specified late record",
+                "result": "pass"
+              },
+              {
+                "title": "Ollama retirement distinguishes a supervisor that never started from conflicting service facts",
+                "result": "pass"
+              },
+              {
+                "title": "retired outcomes require the durable Ollama closure proof to stay verified",
+                "result": "pass"
+              },
+              {
+                "title": "an interrupted Ollama closure write leaves the final record available for retry",
+                "result": "pass"
+              },
+              {
+                "title": "native retirement preserves a workspace with unconfirmed owners, changed evidence or a replaced directory",
+                "result": "pass"
+              },
+              {
+                "title": "an existing outcome requires the original cycle start before retirement or advancement",
+                "result": "pass"
+              },
+              {
+                "title": "retirement accepts a positively closed failed spawn only with matching launch evidence",
+                "result": "pass"
+              },
+              {
+                "title": "native retirement waits for the coordinator lease and rejects incomplete diagnostics",
+                "result": "pass"
+              },
+              {
+                "title": "legacy fixture outcomes leave the borrowed installation and scratch roots intact",
+                "result": "pass"
+              },
+              {
+                "title": "an older exact guest phase cannot advance with unverified files in its workspace",
+                "result": "pass"
+              },
+              {
+                "title": "an older exact guest phase cannot replay success against its verified failure receipt",
+                "result": "pass"
+              },
+              {
+                "title": "a native row cannot replay or advance with retained fixture evidence",
+                "result": "pass"
+              },
+              {
+                "title": "exact retirement refuses changed owner journals and a candidate alias inside the phase workspace",
+                "result": "pass"
+              },
+              {
+                "title": "a passed native control receipt needs its raw probe, matching child exit and candidate consumption",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves an exact candidate artifact in the workspace even when its candidate root is outside",
+                "result": "pass"
+              },
+              {
+                "title": "manual upgrade cleanup requires actual exit receipts for both observed daemon instances",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves a workspace if its original journal changed or a later phase uses its scratch path",
+                "result": "pass"
+              },
+              {
+                "title": "retired outcomes still require intact owner evidence before a later phase can start",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves a scratch link used by a later fixture even when the target is outside the workspace",
+                "result": "pass"
+              },
+              {
+                "title": "retirement requires the original coordinator preparation and both admission records",
+                "result": "pass"
+              },
+              {
+                "title": "a nested phase root can retire but a mismatched planned environment cannot",
+                "result": "pass"
+              },
+              {
+                "title": "directory-handle disposal keeps both a moved workspace and its replacement intact",
+                "result": "pass"
+              },
+              {
+                "title": "workspace disposal leaves a foreign-owned leaf intact",
+                "result": "pass"
+              },
+              {
+                "title": "cleanup stops before using staging or a nested directory moved after opening",
+                "result": "pass"
+              },
+              {
+                "title": "nested staging preserves replacements at the source and refuses to overwrite the destination",
+                "result": "pass"
+              },
+              {
+                "title": "retirement rejects missing actor records and a marker for a workspace that still contains generated files",
+                "result": "pass"
+              },
+              {
+                "title": "the guest JetBrains driver uses a disposable project including Gradle and plugin state",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/lifetime-receipts.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 510,
+            "titles": [
+              {
+                "title": "migration receipt recovery requires immutable exact identity and exclusive publication",
+                "result": "pass"
+              },
+              {
+                "title": "interrupted receipt publication fails closed until the exact single-link receipt is durable",
+                "result": "pass"
+              },
+              {
+                "title": "file fsync failure prevents receipt publication",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/ollama-production-worker.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 149813,
+            "titles": [
+              {
+                "title": "production-worker-dispatch-argv-path-and-sanitized-environment-with-seeded-sentinels",
+                "result": "pass"
+              },
+              {
+                "title": "supervisor-control-entrypoint-link-check-is-identical-before-and-after-admission",
+                "result": "pass"
+              },
+              {
+                "title": "supervisor-death-does-not-imply-retained-service-death-or-authorize-replay",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t1",
+        "commit": "e48821c11",
+        "ranAt": "2026-12-22T17:56:42.036Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "scripts/__tests__/installer-qualification-cycle.test.ts: interrupted retirement resumes in place and preserves modified remaining files and unresolved legacy staging",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "retained native outcomes resume interrupted retirement without running the phase again",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "interrupted retirement preserves a modified single-link file with its original size and mtime",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "retirement preserves unresolved legacy staging when its directory timestamp advances",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "interrupted retirement preserves a changed hard link after its sibling was removed",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "direct retirement rechecks a nested entry at its original path before unlink",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "scripts/__tests__/installer-qualification-cycle.test.ts: completed native phases retire read-only generated files before the next phase and preserve evidence",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "completed native phases retire read-only generated files before the next phase and preserve evidence",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "scripts/__tests__/installer-qualification-cycle.test.ts: retirement reclaims rotated Ollama logs only when they match the closed worker receipt",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "retirement reclaims rotated Ollama logs only when they match the closed worker receipt",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "retirement preserves a new Ollama log whose identity is not bound to the worker after rotation",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "scripts/__tests__/installer-qualification-cycle.test.ts: native retirement preserves a workspace with unconfirmed owners, changed evidence or a replaced directory",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "native retirement preserves a workspace with unconfirmed owners, changed evidence or a replaced directory",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "directory-handle disposal keeps both a moved workspace and its replacement intact",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "cleanup stops before using staging or a nested directory moved after opening",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "retirement preserves an exact candidate artifact in the workspace even when its candidate root is outside",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "workspace disposal leaves a foreign-owned leaf intact",
+                "result": "pass"
+              },
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "in-place retirement rejects a late same-device mount with the original directory inode",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/installer/__tests__/ollama-production-worker.test.ts: production-worker-dispatch-argv-path-and-sanitized-environment-with-seeded-sentinels",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/installer/__tests__/ollama-production-worker.test.ts",
+                "title": "production-worker-dispatch-argv-path-and-sanitized-environment-with-seeded-sentinels",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 8220,
+            "titles": [
+              {
+                "title": "retained cycle preserves unavailable and deferred rows and refuses changed or out-of-order admission",
+                "result": "pass"
+              },
+              {
+                "title": "retained cycle never reopens an interrupted phase without positive closure",
+                "result": "pass"
+              },
+              {
+                "title": "phase closure requires exact sentinels, owned disposal and intact evidence",
+                "result": "pass"
+              },
+              {
+                "title": "completed native phases retire read-only generated files before the next phase and preserve evidence",
+                "result": "pass"
+              },
+              {
+                "title": "retained native outcomes resume interrupted retirement without running the phase again",
+                "result": "pass"
+              },
+              {
+                "title": "interrupted retirement preserves a modified single-link file with its original size and mtime",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves unresolved legacy staging when its directory timestamp advances",
+                "result": "pass"
+              },
+              {
+                "title": "interrupted retirement preserves a changed hard link after its sibling was removed",
+                "result": "pass"
+              },
+              {
+                "title": "retirement refuses same-user files added or replaced after the recorded phase closure",
+                "result": "pass"
+              },
+              {
+                "title": "native supervisor replays a completed phase without reopening its original supervisor records",
+                "result": "pass"
+              },
+              {
+                "title": "later phases recover an interrupted outcome only with matching admission and positive native release",
+                "result": "pass"
+              },
+              {
+                "title": "after blocked retirement the next phase supervisor can start and record its fresh child exit",
+                "result": "pass"
+              },
+              {
+                "title": "the direct native CLI remains eligible for retry after a preflight rejection",
+                "result": "pass"
+              },
+              {
+                "title": "the standalone native API retires and replays a completed phase through the retained cycle",
+                "result": "pass"
+              },
+              {
+                "title": "replay and later phase admission reject outcome status that conflicts with the exact receipt",
+                "result": "pass"
+              },
+              {
+                "title": "an exact unavailable outcome needs independent proof that the phase never started",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves phase files when detached Ollama closure cannot be proved",
+                "result": "pass"
+              },
+              {
+                "title": "retirement refuses an Ollama lock that has no matching attempt record",
+                "result": "pass"
+              },
+              {
+                "title": "replay retains finite Ollama preparation and disposal proof without a service launch",
+                "result": "pass"
+              },
+              {
+                "title": "Ollama worker exit needs a released worker lock even when the binary never started",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves a late service log when the Ollama supervisor never started",
+                "result": "pass"
+              },
+              {
+                "title": "retirement refreshes only the original Ollama log after a worker launch",
+                "result": "pass"
+              },
+              {
+                "title": "retirement refuses a byte-identical replacement for an inventoried Ollama exit record",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves a new Ollama log whose identity is not bound to the worker after rotation",
+                "result": "pass"
+              },
+              {
+                "title": "retirement reclaims rotated Ollama logs only when they match the closed worker receipt",
+                "result": "pass"
+              },
+              {
+                "title": "a passed upgrade cannot retire with a contradictory never-opened broker",
+                "result": "pass"
+              },
+              {
+                "title": "cleanup cannot mistake a late file for qualified Ollama output without a service admission",
+                "result": "pass"
+              },
+              {
+                "title": "the dependency inventory extension authorizes only the specified late record",
+                "result": "pass"
+              },
+              {
+                "title": "Ollama retirement distinguishes a supervisor that never started from conflicting service facts",
+                "result": "pass"
+              },
+              {
+                "title": "retired outcomes require the durable Ollama closure proof to stay verified",
+                "result": "pass"
+              },
+              {
+                "title": "an interrupted Ollama closure write leaves the final record available for retry",
+                "result": "pass"
+              },
+              {
+                "title": "native retirement preserves a workspace with unconfirmed owners, changed evidence or a replaced directory",
+                "result": "pass"
+              },
+              {
+                "title": "an existing outcome requires the original cycle start before retirement or advancement",
+                "result": "pass"
+              },
+              {
+                "title": "retirement accepts a positively closed failed spawn only with matching launch evidence",
+                "result": "pass"
+              },
+              {
+                "title": "native retirement waits for the coordinator lease and rejects incomplete diagnostics",
+                "result": "pass"
+              },
+              {
+                "title": "legacy fixture outcomes leave the borrowed installation and scratch roots intact",
+                "result": "pass"
+              },
+              {
+                "title": "an older exact guest phase cannot advance with unverified files in its workspace",
+                "result": "pass"
+              },
+              {
+                "title": "an older exact guest phase cannot replay success against its verified failure receipt",
+                "result": "pass"
+              },
+              {
+                "title": "a native row cannot replay or advance with retained fixture evidence",
+                "result": "pass"
+              },
+              {
+                "title": "exact retirement refuses changed owner journals and a candidate alias inside the phase workspace",
+                "result": "pass"
+              },
+              {
+                "title": "a passed native control receipt needs its raw probe, matching child exit and candidate consumption",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves an exact candidate artifact in the workspace even when its candidate root is outside",
+                "result": "pass"
+              },
+              {
+                "title": "manual upgrade cleanup requires actual exit receipts for both observed daemon instances",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves a workspace if its original journal changed or a later phase uses its scratch path",
+                "result": "pass"
+              },
+              {
+                "title": "retired outcomes still require intact owner evidence before a later phase can start",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves a scratch link used by a later fixture even when the target is outside the workspace",
+                "result": "pass"
+              },
+              {
+                "title": "retirement requires the original coordinator preparation and both admission records",
+                "result": "pass"
+              },
+              {
+                "title": "a nested phase root can retire but a mismatched planned environment cannot",
+                "result": "pass"
+              },
+              {
+                "title": "directory-handle disposal keeps both a moved workspace and its replacement intact",
+                "result": "pass"
+              },
+              {
+                "title": "workspace disposal leaves a foreign-owned leaf intact",
+                "result": "pass"
+              },
+              {
+                "title": "cleanup stops before using staging or a nested directory moved after opening",
+                "result": "pass"
+              },
+              {
+                "title": "in-place retirement rejects a late same-device mount with the original directory inode",
+                "result": "pass"
+              },
+              {
+                "title": "direct retirement rechecks a nested entry at its original path before unlink",
+                "result": "pass"
+              },
+              {
+                "title": "retirement rejects missing actor records and a marker for a workspace that still contains generated files",
+                "result": "pass"
+              },
+              {
+                "title": "the guest JetBrains driver uses a disposable project including Gradle and plugin state",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/installer/__tests__/ollama-production-worker.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 134981,
+            "titles": [
+              {
+                "title": "production-worker-dispatch-argv-path-and-sanitized-environment-with-seeded-sentinels",
+                "result": "pass"
+              },
+              {
+                "title": "supervisor-control-entrypoint-link-check-is-identical-before-and-after-admission",
+                "result": "pass"
+              },
+              {
+                "title": "supervisor-death-does-not-imply-retained-service-death-or-authorize-replay",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "2db68e5fc",
+        "ranAt": "2026-12-22T20:02:20.077Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "macOS UTM sealed-candidate native phase and post-close workspace retirement",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/reclaim-disposable-installer-qualification-files-after-E2026122240446ed6/S001/evidence/fresh-native-retirement.md#macos-utm"
+            }
+          },
+          {
+            "name": "Linux OrbStack sealed-candidate native phase and post-close workspace retirement",
+            "level": "live",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/reclaim-disposable-installer-qualification-files-after-E2026122240446ed6/S001/evidence/fresh-native-retirement.md#linux-orbstack"
+            }
+          },
+          {
+            "name": "scripts/__tests__/installer-qualification-cycle.test.ts: an older exact guest phase cannot advance with unverified files in its workspace",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+                "title": "an older exact guest phase cannot advance with unverified files in its workspace",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "scripts/__tests__/installer-qualification-cycle.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 9407,
+            "titles": [
+              {
+                "title": "retained cycle preserves unavailable and deferred rows and refuses changed or out-of-order admission",
+                "result": "pass"
+              },
+              {
+                "title": "retained cycle never reopens an interrupted phase without positive closure",
+                "result": "pass"
+              },
+              {
+                "title": "phase closure requires exact sentinels, owned disposal and intact evidence",
+                "result": "pass"
+              },
+              {
+                "title": "completed native phases retire read-only generated files before the next phase and preserve evidence",
+                "result": "pass"
+              },
+              {
+                "title": "retained native outcomes resume interrupted retirement without running the phase again",
+                "result": "pass"
+              },
+              {
+                "title": "interrupted retirement preserves a modified single-link file with its original size and mtime",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves unresolved legacy staging when its directory timestamp advances",
+                "result": "pass"
+              },
+              {
+                "title": "interrupted retirement preserves a changed hard link after its sibling was removed",
+                "result": "pass"
+              },
+              {
+                "title": "retirement refuses same-user files added or replaced after the recorded phase closure",
+                "result": "pass"
+              },
+              {
+                "title": "native supervisor replays a completed phase without reopening its original supervisor records",
+                "result": "pass"
+              },
+              {
+                "title": "later phases recover an interrupted outcome only with matching admission and positive native release",
+                "result": "pass"
+              },
+              {
+                "title": "after blocked retirement the next phase supervisor can start and record its fresh child exit",
+                "result": "pass"
+              },
+              {
+                "title": "the direct native CLI remains eligible for retry after a preflight rejection",
+                "result": "pass"
+              },
+              {
+                "title": "the standalone native API retires and replays a completed phase through the retained cycle",
+                "result": "pass"
+              },
+              {
+                "title": "replay and later phase admission reject outcome status that conflicts with the exact receipt",
+                "result": "pass"
+              },
+              {
+                "title": "an exact unavailable outcome needs independent proof that the phase never started",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves phase files when detached Ollama closure cannot be proved",
+                "result": "pass"
+              },
+              {
+                "title": "retirement refuses an Ollama lock that has no matching attempt record",
+                "result": "pass"
+              },
+              {
+                "title": "replay retains finite Ollama preparation and disposal proof without a service launch",
+                "result": "pass"
+              },
+              {
+                "title": "Ollama worker exit needs a released worker lock even when the binary never started",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves a late service log when the Ollama supervisor never started",
+                "result": "pass"
+              },
+              {
+                "title": "retirement refreshes only the original Ollama log after a worker launch",
+                "result": "pass"
+              },
+              {
+                "title": "retirement refuses a byte-identical replacement for an inventoried Ollama exit record",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves a new Ollama log whose identity is not bound to the worker after rotation",
+                "result": "pass"
+              },
+              {
+                "title": "retirement reclaims rotated Ollama logs only when they match the closed worker receipt",
+                "result": "pass"
+              },
+              {
+                "title": "a passed upgrade cannot retire with a contradictory never-opened broker",
+                "result": "pass"
+              },
+              {
+                "title": "cleanup cannot mistake a late file for qualified Ollama output without a service admission",
+                "result": "pass"
+              },
+              {
+                "title": "the dependency inventory extension authorizes only the specified late record",
+                "result": "pass"
+              },
+              {
+                "title": "Ollama retirement distinguishes a supervisor that never started from conflicting service facts",
+                "result": "pass"
+              },
+              {
+                "title": "retired outcomes require the durable Ollama closure proof to stay verified",
+                "result": "pass"
+              },
+              {
+                "title": "an interrupted Ollama closure write leaves the final record available for retry",
+                "result": "pass"
+              },
+              {
+                "title": "native retirement preserves a workspace with unconfirmed owners, changed evidence or a replaced directory",
+                "result": "pass"
+              },
+              {
+                "title": "an existing outcome requires the original cycle start before retirement or advancement",
+                "result": "pass"
+              },
+              {
+                "title": "retirement accepts a positively closed failed spawn only with matching launch evidence",
+                "result": "pass"
+              },
+              {
+                "title": "native retirement waits for the coordinator lease and rejects incomplete diagnostics",
+                "result": "pass"
+              },
+              {
+                "title": "legacy fixture outcomes leave the borrowed installation and scratch roots intact",
+                "result": "pass"
+              },
+              {
+                "title": "an older exact guest phase cannot advance with unverified files in its workspace",
+                "result": "pass"
+              },
+              {
+                "title": "an older exact guest phase cannot replay success against its verified failure receipt",
+                "result": "pass"
+              },
+              {
+                "title": "a native row cannot replay or advance with retained fixture evidence",
+                "result": "pass"
+              },
+              {
+                "title": "exact retirement refuses changed owner journals and a candidate alias inside the phase workspace",
+                "result": "pass"
+              },
+              {
+                "title": "a passed native control receipt needs its raw probe, matching child exit and candidate consumption",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves an exact candidate artifact in the workspace even when its candidate root is outside",
+                "result": "pass"
+              },
+              {
+                "title": "manual upgrade cleanup requires actual exit receipts for both observed daemon instances",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves a workspace if its original journal changed or a later phase uses its scratch path",
+                "result": "pass"
+              },
+              {
+                "title": "retired outcomes still require intact owner evidence before a later phase can start",
+                "result": "pass"
+              },
+              {
+                "title": "retirement preserves a scratch link used by a later fixture even when the target is outside the workspace",
+                "result": "pass"
+              },
+              {
+                "title": "retirement requires the original coordinator preparation and both admission records",
+                "result": "pass"
+              },
+              {
+                "title": "a nested phase root can retire but a mismatched planned environment cannot",
+                "result": "pass"
+              },
+              {
+                "title": "directory-handle disposal keeps both a moved workspace and its replacement intact",
+                "result": "pass"
+              },
+              {
+                "title": "workspace disposal leaves a foreign-owned leaf intact",
+                "result": "pass"
+              },
+              {
+                "title": "cleanup stops before using staging or a nested directory moved after opening",
+                "result": "pass"
+              },
+              {
+                "title": "in-place retirement rejects a late same-device mount with the original directory inode",
+                "result": "pass"
+              },
+              {
+                "title": "direct retirement rechecks a nested entry at its original path before unlink",
+                "result": "pass"
+              },
+              {
+                "title": "retirement rejects missing actor records and a marker for a workspace that still contains generated files",
+                "result": "pass"
+              },
+              {
+                "title": "the guest JetBrains driver uses a disposable project including Gradle and plugin state",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

@@ -1,0 +1,257 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 56,
+        "contentHash": "e7ec03cd45a85924db53c12b45e6268298cf8c4c5c725fb3b311a1d6e487b7a3",
+        "at": "2026-12-22T20:04:01.515Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 56,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T04:04:56.570Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-eb6d390f-69fb-4161-893f-9b4e1eb4bcdc",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-22T05:58:13.425Z",
+    "epicCreatedAt": "2026-12-22T05:33:57.219Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "40446ed6c53a56e3",
+    "storyId": "s1",
+    "revision": 56,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "triageRationale": "Localized retained qualification runner defect. Reuse durable outcome, exact owner closure, and evidence verification with focused cycle coverage.",
+    "epicSlug": "reclaim-disposable-installer-qualification-files-after",
+    "updatedAt": "2026-12-22T20:02:20.077Z"
+  },
+  "body": {
+    "focus": "Reclaim generated build, installation, and test files owned by each completed native qualification phase after positive process, daemon, and transport closure and independently verified audit evidence. Keep the candidate, shared fixtures, and retained outcomes usable for replay. Fail closed when ownership, scope, or evidence cannot be proven. Resume interrupted retirement without rerunning a completed phase or moving the free-space threshold.",
+    "producesLld": false,
+    "commit": "2db68e5fc",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": false
+      },
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      }
+    ],
+    "summary": "Verified descriptor-relative workspace retirement after confirmed closure on freshly sealed macOS UTM and Linux OrbStack candidates from the same source revision. Each guest ran native control in isolation, retained the audit and closure evidence, and replayed its original outcome. macOS also verified the completed legacy outcomes and preflighted the next phase without starting it.",
+    "testRecord": {
+      "md": "docs/standalone/reclaim-disposable-installer-qualification-files-after-E2026122240446ed6/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-40446ed6c53a56e3.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-40446ed6c53a56e3.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/reclaim-disposable-installer-qualification-files-after-E2026122240446ed6/ISSUE.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/installer-qualification-cycle.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/installer-qualification-workspace.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/run-exact-installer-qualification.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/run-installer-qualification-cycle.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/run-installer-qualification.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/supervise-exact-installer-qualification.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/installer-qualification-candidate.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/installer-qualification-preflight.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/installer-exact-desktop.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/installer-qualification-empty-workspace.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/installer-promotion-evidence.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/installer-qualification-evidence.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/installer-qualification-terminal.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/lifetime-receipts.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/lifetime-receipts.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/__tests__/installer-exact-manual-qualification.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "scripts/installer-private-delivery.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/reclaim-disposable-installer-qualification-files-after-E2026122240446ed6/S001/evidence/legacy-replay.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/reclaim-disposable-installer-qualification-files-after-E2026122240446ed6/S001/evidence/ollama-log-ownership.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/__tests__/ollama-production-worker.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/ollama-service-records.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "src/installer/ollama-service-worker.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/reclaim-disposable-installer-qualification-files-after-E2026122240446ed6/S001/evidence/fresh-native-retirement.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-22T20:02:20.077Z"
+      }
+    ]
+  },
+  "citations": []
+}

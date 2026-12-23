@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-5877918e-4d37-4d06-968d-90697f5a5415",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-22T17:41:26.094Z",
+    "epicCreatedAt": "2026-12-22T05:33:57.219Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "40446ed6c53a56e3",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Retire verified workspaces without moving files",
+      "parent": {
+        "entityId": "STORY-40446ed6c53a56e3-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-40446ed6c53a56e3-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "61364f7bf91b526d195b31be2749a450a71f410a0d5069d6b613b07a5dc25ee2",
+        "at": "2026-12-22T17:41:26.094Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-22T17:41:26.096Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Retire verified workspaces without moving files",
+    "summary": "Build descriptor-relative deletion and retry around the original workspace and inventory. Use the existing worker receipt for late log identities, retain prior outcomes, and preserve any unresolved staging created by an older runner.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "A closed phase deletes only entries from its bound inventory and verified late Ollama records without moving single-link files into staging.",
+      "Retry after interrupted deletion verifies every remaining entry, preserves a modified file and returns the original phase outcome.",
+      "An unresolved legacy staged file remains intact even if staging directory timestamps change.",
+      "The existing Ollama child exit and receipt behavior continues to accept the actual rotated logs and reject a replacement.",
+      "A replaced workspace, a moved nested directory, a mount or an overlap with borrowed inputs blocks cleanup before the affected files are removed."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "scripts/__tests__/installer-qualification-cycle.test.ts: interrupted retirement resumes in place and preserves modified remaining files and unresolved legacy staging"
+      },
+      {
+        "level": "integration",
+        "name": "scripts/__tests__/installer-qualification-cycle.test.ts: completed native phases retire read-only generated files before the next phase and preserve evidence"
+      },
+      {
+        "level": "integration",
+        "name": "scripts/__tests__/installer-qualification-cycle.test.ts: retirement reclaims rotated Ollama logs only when they match the closed worker receipt"
+      },
+      {
+        "level": "integration",
+        "name": "scripts/__tests__/installer-qualification-cycle.test.ts: native retirement preserves a workspace with unconfirmed owners, changed evidence or a replaced directory"
+      },
+      {
+        "level": "integration",
+        "name": "src/installer/__tests__/ollama-production-worker.test.ts: production-worker-dispatch-argv-path-and-sanitized-environment-with-seeded-sentinels"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

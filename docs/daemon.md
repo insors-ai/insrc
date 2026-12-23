@@ -1995,6 +1995,7 @@ The calls the rule covers (`src/daemon/repo-call-gate.ts` builds this table from
 | `workflow-step.step` | `repo` | — | the run's state token |
 | `workflow-step.synthesize` | `repo` | — | the run's state token |
 | `workflow.approve` | `repo` | `artifactPath` |  |
+| `workflow.end` | `repo` | `artifactPath` |  |
 | `workflow.approvePipeline` | `repo` | `artifactPath` |  |
 | `workflow.resolveComment` | `repo` | — |  |
 | `workflow.reviewDecision` | `repo` | `mdPath` |  |

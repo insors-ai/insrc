@@ -112,3 +112,14 @@ test('repo-gate-dispatch.test.ts: artifact.feedback.append through the gated han
 	assert.equal(stored.total, 1);
 	assert.equal((await lifecycleFor(repo).feedback.entries(PLAN)).length, 1, 'the entry is in the named repository\'s store');
 });
+
+test('workflow.end registered, audited as modifying with pathParams artifactPath and routed as a session method', async () => {
+	const { methodClasses } = await import('../threads/method-class.js');
+	assert.equal(typeof runtime.rpcHandlers['workflow.end'], 'function', 'registered in the handler table');
+	assert.deepEqual({ kind: RPC_AUDIT['workflow.end']?.kind, repoParam: RPC_AUDIT['workflow.end']?.repoParam, pathParams: RPC_AUDIT['workflow.end']?.pathParams },
+		{ kind: 'modifying', repoParam: 'repo', pathParams: ['artifactPath'] });
+	assert.ok('workflow.end' in FILE_MODIFYING_METHODS, 'behind the repo gate');
+	assert.equal(methodClasses.classOf('workflow.end'), 'session');
+	const reply = await (runtime.rpcHandlers['workflow.end'] as (p: unknown) => Promise<{ code?: string }>)({});
+	assert.equal(reply.code, 'repo-missing', 'a call with no repo is refused by the gate before the handler runs');
+});

@@ -1,0 +1,125 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Procix Software India. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/**
+ * Story e1bfe4a4e63b6e95/s1, t4: the workflow.end handler over a real, file-based LifecycleService.
+ * Run: npx tsx --test src/daemon/__tests__/workflow-end.test.ts
+ */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { handleWorkflowEnd } from '../workflow-end.js';
+import { artifactJsonPath } from '../../workflow/storage.js';
+import { createRepoLifecycle } from '../../workflow/artifact-core/repo-lifecycle.js';
+import { emptyLifecycle } from '../../workflow/artifact-core/decode.js';
+import { headHashOf } from '../../workflow/artifact-core/journal.js';
+import type { Actor } from '../../workflow/artifact-core/types.js';
+import type { LifecycleService } from '../../workflow/artifact-core/lifecycle-service.js';
+import type { ArtifactStore } from '../../workflow/artifact-core/store.js';
+
+const alice: Actor = { id: 'github:alice', kind: 'person', properties: {} };
+const OPEN = 'ISSUE-1111111111111111';
+const NEW = 'ISSUE-2222222222222222';
+const APPROVED = 'ISSUE-3333333333333333';
+
+async function withRepo(fn: (repo: string, service: LifecycleService, store: ArtifactStore) => Promise<void>): Promise<void> {
+	const repo = mkdtempSync(join(tmpdir(), 'insrc-workflow-end-'));
+	const { store, service } = createRepoLifecycle(repo);
+	try {
+		for (const id of [OPEN, NEW, APPROVED]) {
+			await store.write({ id, description: 'd', references: [], attachments: [], lifecycle: emptyLifecycle(0), payload: { body: { text: id }, citations: [] } }, alice);
+		}
+		await service.apply(APPROVED, 'approve', alice);
+		await fn(repo, service, store);
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+}
+
+const bytes = (repo: string, id: string): string => readFileSync(artifactJsonPath(repo, id), 'utf8');
+const digest = (repo: string, id: string): string => headHashOf(bytes(repo, id));
+
+test('handleWorkflowEnd withdraw/supersede success and every refusal, head and log byte-identical on refusal', async () => {
+	await withRepo(async (repo, service, store) => {
+		const deps = { lifecycleFor: () => service };
+		const call = (over: Record<string, unknown>) => handleWorkflowEnd({ repo, artifactPath: OPEN, expectedHeadHash: digest(repo, OPEN), op: 'withdraw', reason: 'fixed elsewhere', ...over }, deps);
+
+		const headBefore = bytes(repo, OPEN);
+		const logBefore = (await store.readWithHistory(OPEN)).changeLog.length;
+		const unchanged = async (why: string): Promise<void> => {
+			assert.equal(bytes(repo, OPEN), headBefore, `${why}: head unchanged`);
+			assert.equal((await store.readWithHistory(OPEN)).changeLog.length, logBefore, `${why}: log unchanged`);
+		};
+
+		for (const [over, why] of [
+			[{ repo: '' }, 'no repo'], [{ artifactPath: '' }, 'no path'], [{ op: 'delete' }, 'bad op'],
+			[{ reason: '  ' }, 'blank withdraw reason'], [{ op: 'supersede', supersededBy: undefined }, 'supersede without a replacement'],
+		] as const) {
+			const r = await call(over);
+			assert.equal((r as { error: string }).error, 'invalid-request', why);
+			await unchanged(why);
+		}
+
+		assert.equal((await call({ expectedHeadHash: undefined }) as { error: string }).error, 'confirmation-required');
+		await unchanged('no digest');
+
+		const stale = await call({ expectedHeadHash: '0'.repeat(64) });
+		assert.deepEqual(stale, { error: 'head-changed', detail: `${OPEN} changed after it was presented; present it again`, currentHeadHash: headHashOf(headBefore) });
+		await unchanged('stale digest');
+
+		for (const [supersededBy, why] of [['not-an-id', 'not an id'], [OPEN, 'itself'], ['ISSUE-9999999999999999', 'no head']] as const) {
+			const r = await call({ op: 'supersede', supersededBy, reason: undefined });
+			assert.equal((r as { error: string }).error, 'replacement-not-found', why);
+			await unchanged(why);
+		}
+
+		const missing = await handleWorkflowEnd({ repo, artifactPath: 'ISSUE-8888888888888888', expectedHeadHash: 'x', op: 'withdraw', reason: 'r' }, deps);
+		assert.match((missing as { error: string }).error, /^workflow\.end: ArtifactNotFoundError: /);
+
+		const approvedBefore = bytes(repo, APPROVED);
+		const notEndable = await handleWorkflowEnd({ repo, artifactPath: APPROVED, expectedHeadHash: digest(repo, APPROVED), op: 'withdraw', reason: 'r' }, deps);
+		assert.equal((notEndable as { error: string }).error, 'not-endable');
+		assert.equal((notEndable as { currentStatus: string }).currentStatus, 'approved');
+		assert.equal(bytes(repo, APPROVED), approvedBefore);
+
+		// An integrity conflict: the head's content changed by hand without its log.
+		const tampered = JSON.parse(headBefore) as { body: unknown };
+		tampered.body = { text: 'edited by hand' };
+		const tamperedBytes = JSON.stringify(tampered, null, 2) + '\n';
+		writeFileSync(artifactJsonPath(repo, OPEN), tamperedBytes);
+		const conflict = await call({ expectedHeadHash: headHashOf(tamperedBytes) });
+		assert.match((conflict as { error: string }).error, /^workflow\.end: LifecycleConflictError: /);
+		assert.equal(bytes(repo, OPEN), tamperedBytes, 'integrity refusal: head unchanged');
+		assert.equal((await store.readWithHistory(OPEN)).changeLog.length, logBefore, 'integrity refusal: log unchanged');
+		writeFileSync(artifactJsonPath(repo, OPEN), headBefore);
+
+		// Withdraw: status withdrawn, the reason in the change log, nothing else changed.
+		const ended = await call({});
+		assert.deepEqual(ended, { artifactId: OPEN, status: 'withdrawn', revision: 1 });
+		const after = await store.readWithHistory(OPEN);
+		assert.equal(after.lifecycle.status, 'withdrawn');
+		assert.equal(after.lifecycle.approval, undefined, 'no approval was given');
+		const last = after.changeLog[after.changeLog.length - 1];
+		assert.equal(last?.operation, 'withdraw');
+		assert.deepEqual(last?.outcome, { result: 'withdrawn', summary: 'fixed elsewhere' });
+
+		// A retry after a successful end is refused not-endable, with no second entry.
+		const logAfter = after.changeLog.length;
+		const retry = await call({ expectedHeadHash: headHashOf(headBefore) });
+		assert.equal((retry as { error: string }).error, 'not-endable');
+		assert.equal((retry as { currentStatus: string }).currentStatus, 'withdrawn');
+		assert.equal((await store.readWithHistory(OPEN)).changeLog.length, logAfter);
+
+		// Supersede: status superseded, the supersedes reference added, the note logged.
+		const superseded = await handleWorkflowEnd({ repo, artifactPath: `.insrc/artifacts/${NEW}.json`, expectedHeadHash: digest(repo, NEW), op: 'supersede', supersededBy: APPROVED, reason: 'replaced' }, deps);
+		assert.deepEqual(superseded, { artifactId: NEW, status: 'superseded', supersededBy: APPROVED, revision: 1 });
+		const replaced = await store.readWithHistory(NEW);
+		assert.equal(replaced.lifecycle.status, 'superseded');
+		assert.ok(replaced.references.some(r => r.entityId === APPROVED && r.type === 'ISSUE' && r.relation === 'supersedes'));
+		assert.deepEqual(replaced.changeLog[replaced.changeLog.length - 1]?.outcome, { result: 'superseded', summary: 'replaced', data: { supersededBy: APPROVED } });
+	});
+});

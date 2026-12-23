@@ -193,6 +193,8 @@ export class LifecycleService {
 				outcome = { result: 'override', summary: detail.override.reason };
 			} else if (op === 'resume') {
 				outcome = { result: 'resumed', summary: detail.reason ?? 'the deferred bugfix chain was resumed' };
+			} else if (op === 'supersede' && detail.reason !== undefined && detail.supersededBy !== undefined) {
+				outcome = { result: 'superseded', summary: detail.reason, data: { supersededBy: detail.supersededBy.entityId } };
 			} else if ((op === 'reject' || op === 'ack-stale' || op === 'withdraw') && detail.reason !== undefined) {
 				// the reason is the whole point of the entry: the head keeps no copy of it
 				outcome = { result: op === 'reject' ? 'rejected' : op === 'ack-stale' ? 'acknowledged' : 'withdrawn', summary: detail.reason };

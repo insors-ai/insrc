@@ -573,6 +573,13 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 			return handleWorkflowCorrect(params);
 		},
 
+		// Ends one open record as withdrawn or superseded (Story e1bfe4a4e63b6e95/s1). Gated by its 'modifying'
+		// repo-call-audit.ts entry like workflow.correct; bound to the head digest insrc_present returned.
+		'workflow.end': async (params) => {
+			const { handleWorkflowEnd } = await import('./workflow-end.js');
+			return handleWorkflowEnd(params);
+		},
+
 		// Read-only: which of insrc_present's declared names identify a hash-mismatched artifact, for a
 		// name its own pending-approval list does not recognize (a TASK, or an already-approved head).
 		'workflow.correctionPresentable': async (params) => {

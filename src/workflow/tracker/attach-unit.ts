@@ -41,8 +41,8 @@ function folderOf(unit: UnitRef): Folder | { readonly error: string } {
 	} catch (err) { return { error: `cannot read the head of the unit's artifact: ${(err as Error).message}` }; }
 }
 
-/** The companion files (diagrams, mocks) an artifact's body lists, repo-relative. */
-function companionsOf(repoPath: string, artifactId: string): string[] {
+/** The companion files (diagrams, mocks) an artifact's body lists, repo-relative. Exported so the approval check-in commits the same list the attach links. */
+export function companionsOf(repoPath: string, artifactId: string): string[] {
 	try {
 		const body = (JSON.parse(readFileSync(artifactJsonPath(repoPath, artifactId), 'utf8')) as { body?: { companions?: Array<{ relPath?: unknown }> } }).body;
 		return (body?.companions ?? []).map(c => c.relPath).filter((r): r is string => typeof r === 'string' && r.length > 0);

@@ -24,11 +24,13 @@ import type { ApprovalResult, FollowOnOutcome, WorkflowApproveResult } from '../
 import { resolveGithubConfig } from '../workflow/config/github.js';
 import { FileSidecarStore } from '../workflow/artifact-core/sidecar-store.js';
 import {
-	ARTIFACTS_DIR, defineArtifactPaths, hldArtifactPaths, lldArtifactPaths, planArtifactPaths, workItemAnchorCreatedAt, workItemKindOf,
+	ARTIFACTS_DIR, buildArtifactPaths, defineArtifactId, defineArtifactPaths, extendArtifactPaths, hldArtifactPaths, issueArtifactPaths,
+	lldArtifactPaths, planArtifactPaths, workItemAnchorCreatedAt, workItemKindOf,
 } from '../workflow/storage.js';
+import { ArtifactIds } from '../workflow/artifact-ids.js';
 import { autoPushEpicOnHld, autoPushStoryOnLld, autoPushTasksOnPlan, openTracker } from '../workflow/tracker-auto.js';
 import type { AutoPushResult } from '../workflow/tracker-auto.js';
-import { attachApprovedDocument } from '../workflow/tracker/attach-unit.js';
+import { attachApprovedDocument, companionsOf } from '../workflow/tracker/attach-unit.js';
 import type { AttachUnitResult } from '../workflow/tracker/attach-unit.js';
 import { commitAndPush } from '../workflow/tracker/commit-and-push-registry.js';
 import type { CommitArtifactsResult } from '../workflow/tracker/github.js';
@@ -37,6 +39,11 @@ import { unitHeadId } from '../workflow/tracker/unit-head.js';
 import { isPlanJson, reconcilePlanFollowOn } from './tasks-sync.js';
 
 const log = getLogger('approve-pipeline');
+
+type CommitFn = typeof commitAndPush;
+let commitImpl: CommitFn = commitAndPush;
+/** Test seam: the commit and push the check-in runs (default commitAndPush); call with no argument to restore it. */
+export function _setCheckInCommitForTests(fn?: CommitFn): void { commitImpl = fn ?? commitAndPush; }
 
 /** Commit + push the artifact files this approval wrote/patched, so the chain
  *  is portable (anyone who pulls has the canonical JSON + MD the next stage
@@ -58,19 +65,28 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	const anchor = workItemAnchorCreatedAt(meta);
 	const kind = workItemKindOf(meta);
 
-	// The files this approval touched: the approved artifact, the Define on epic/story approvals, and the sidecar
-	// log of each head written, plus the head of the unit whose issue the push bound (the EPIC or STORY head).
+	// The files this approval touched (Story e1bfe4a4 s2): the approved artifact's json, md, change log and feedback lines and every
+	// companion it lists that exists; the Define's json, md and change log where the approval belongs to an Epic's Define (an HLD, an
+	// LLD or a Story extension, and the Define itself); and the head of the unit whose issue the push bound (the EPIC or STORY head).
 	const files = new Set<string>();
 	const add = (p: { md: string; json: string }) => { files.add(p.md); files.add(p.json); };
 	const addHead = (id: string | undefined): void => { if (id !== undefined) for (const f of headFiles(repoPath, id)) files.add(f); };
-	if (approval.workflow === 'design.epic') { add(hldArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); add(defineArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); }
-	else if (approval.workflow === 'design.story' && typeof storyId === 'string') { add(lldArtifactPaths(repoPath, epicHash, storyId, anchor, kind, epicSlug)); add(defineArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); }
-	else if (approval.workflow === 'plan' && typeof storyId === 'string') { add(planArtifactPaths(repoPath, epicHash, storyId, anchor, kind, epicSlug)); }
-	else { add(defineArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); }
+	const id = basename(approval.path).replace(/\.json$/, '');
+	const artifactKind = ArtifactIds.parse(id)?.kind;
+	const story = typeof storyId === 'string' ? storyId : undefined;
+	const withDefine = (): void => { add(defineArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); addHead(defineArtifactId(epicHash)); };
+	if (approval.workflow === 'design.epic') { add(hldArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); withDefine(); }
+	else if (approval.workflow === 'design.story' && story !== undefined) { add(lldArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug)); withDefine(); }
+	else if (approval.workflow === 'plan' && story !== undefined) { add(planArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug)); }
+	else if (artifactKind === 'EXT' && story !== undefined) { add(extendArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug)); withDefine(); }
+	else if (artifactKind === 'ISSUE') { add(issueArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); }
+	else if (artifactKind === 'BUILD' && story !== undefined) { add(buildArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug)); }
+	else { withDefine(); }
 
-	addHead(basename(approval.path).replace(/\.json$/, ''));
+	addHead(id);
+	for (const rel of companionsOf(repoPath, id)) { const abs = join(repoPath, rel); if (existsSync(abs)) files.add(abs); }
 	addHead(unitHeadOf(approval.workflow, epicHash, storyId));
-	const result = await commitAndPush(repoPath, [...files], `chore(workflow): ${approval.workflow} approved — check in artifacts + tracker refs`);
+	const result = await commitImpl(repoPath, [...files], `chore(workflow): ${approval.workflow} approved — check in artifacts + tracker refs`);
 	log.info({ workflow: approval.workflow, committed: result.committed, pushed: result.pushed, reason: result.reason }, 'approve: artifact check-in');
 	return result;
 }
@@ -112,6 +128,8 @@ export async function attachApprovedDocuments(approval: ApprovalResult, commit: 
 
 
 const DESIGN_WORKFLOWS = new Set(['design.epic', 'design.story', 'plan']);
+/** Approvals that are checked in and nothing more: no publication, no attachment (Story e1bfe4a4 s2). An extension's workflow is define. */
+const CHECK_IN_ONLY_WORKFLOWS = new Set(['define', 'issue', 'build']);
 
 /** The published-document step of one approved artifact: epic, story or Task issues, by what was approved. */
 async function publish(approval: ApprovalResult): Promise<AutoPushResult | undefined> {
@@ -119,6 +137,21 @@ async function publish(approval: ApprovalResult): Promise<AutoPushResult | undef
 	if (approval.workflow === 'design.story') return await autoPushStoryOnLld(approval.path);
 	if (approval.workflow === 'plan')         return await autoPushTasksOnPlan(approval.path);
 	return undefined;
+}
+
+/** The check-in of an approval that is only checked in: the artifact-commit entry, a denial reported the same way, or nothing when the tracker does not commit. */
+async function checkInEntry(result: ApprovalResult, path: string): Promise<FollowOnOutcome | undefined> {
+	let commit: CommitArtifactsResult | undefined;
+	try { commit = await commitApprovedArtifacts(result); }
+	catch (err) {
+		if (!isToolDenied(err)) {
+			log.warn({ workflow: result.workflow, err: (err as Error).message }, 'approve: the check-in failed');
+			return { kind: 'artifact-commit', artifactPath: path, ok: false, note: (err as Error).message };
+		}
+		return deniedEntry('artifact-commit', path, 'the check-in commit', err);
+	}
+	if (commit === undefined) return undefined;
+	return { kind: 'artifact-commit', artifactPath: path, ok: commit.committed || /nothing to commit/.test(commit.reason ?? ''), commit, ...(commit.reason !== undefined ? { note: commit.reason } : {}) };
 }
 
 const deniedEntry = (kind: FollowOnOutcome['kind'], artifactPath: string, step: string, err: { toolId: string; reason: string }): FollowOnOutcome => ({
@@ -133,6 +166,13 @@ const deniedEntry = (kind: FollowOnOutcome['kind'], artifactPath: string, step: 
 export async function approvePipelineFollowOn(approved: WorkflowApproveResult['approved'], opts: { readonly withTracker: boolean }): Promise<FollowOnOutcome[]> {
 	const out: FollowOnOutcome[] = [];
 	for (const { path, result } of approved) {
+		if (CHECK_IN_ONLY_WORKFLOWS.has(result.workflow)) {
+			if (opts.withTracker) {
+				const entry = await checkInEntry(result, path);
+				if (entry !== undefined) out.push(entry);
+			}
+			continue;
+		}
 		if (!DESIGN_WORKFLOWS.has(result.workflow)) continue;
 		if (isPlanJson(path)) {
 			const r = await reconcilePlanFollowOn(path);

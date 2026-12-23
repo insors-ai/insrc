@@ -170,6 +170,7 @@ test('approve-pipeline: a stored ISSUE (issueHash, no epicHash) is checked in, a
 		assert.equal(readFileSync(issue, 'utf8'), before, 'the deferral is unchanged');
 		assert.ok(calls[1]!.includes(relative(fx.repo, epicHead)), 'the BUILD check-in includes the Epic head');
 		assert.ok(calls[1]!.includes(relative(fx.repo, sibling)), 'and the sibling Story heads the completion ensures');
+		for (const h of [fx.lld, fx.hld, artifactJsonPath(fx.repo, defineArtifactId(HASH))]) assert.ok(calls[1]!.includes(relative(fx.repo, h)), `and every other head of the Epic: ${relative(fx.repo, h)}`);
 		assert.ok(calls[1]!.includes(relative(fx.repo, fx.plan)), 'the BUILD check-in includes the PLAN head the completion writes');
 
 		// a failure whose text merely mentions "nothing to commit" is a failure; only the registry's no-op reason is success

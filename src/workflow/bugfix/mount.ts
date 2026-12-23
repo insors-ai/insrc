@@ -163,6 +163,7 @@ async function runIssueAdvance(
 	path: string,
 	issueHash: string,
 	opts: { readonly repoPath: string } & AdvanceApprovedDeps,
+	strict = false,
 ): Promise<{ readonly followOn: FollowOnOutcome; readonly nextCall?: BugfixNextCall | undefined }> {
 	const { repoPath } = opts;
 	const runAdvance = opts.advance ?? advanceBugfixAfterIssue;
@@ -181,6 +182,11 @@ async function runIssueAdvance(
 	);
 	try {
 		const res = await runAdvance({ repoPath, issueHash, repo: repoPath }, stampDeps, seamOpts);
+		// A strict caller (a resume) is told when the advance stopped short: the gate refused, or the seam skipped it.
+		if (strict && res.nextCall === undefined) {
+			const why = res.admission?.admitted === false ? `advance not admitted: ${res.admission.reason ?? 'no reason given'}` : (res.skipped ?? 'the advance produced no next call');
+			return { followOn: { kind: 'bugfix-advance', artifactPath: path, ok: false, note: why } };
+		}
 		return {
 			followOn: { kind: 'bugfix-advance', artifactPath: path, ok: true, ...(res.skipped !== undefined ? { note: res.skipped } : {}) },
 			...(res.nextCall !== undefined ? { nextCall: res.nextCall } : {}),
@@ -192,8 +198,8 @@ async function runIssueAdvance(
 
 /**
  * The advance a resumed ISSUE gets (Story e1bfe4a4e63b6e95/s1): the one its approval skipped while it was deferred. Called
- * after the deferral is cleared; a failure is reported and never restores the deferral. An ISSUE that is not a bugfix issue
- * has nothing to advance and says so.
+ * after the deferral is cleared; a failure (a throw, a refused admission, a skipped advance) is reported with `ok: false` and
+ * never restores the deferral. An ISSUE that is not a bugfix issue has nothing to advance and says so.
  */
 export async function advanceResumedIssue(
 	path: string,
@@ -203,7 +209,7 @@ export async function advanceResumedIssue(
 	if (meta?.workflow !== 'issue' || typeof meta.issueHash !== 'string' || meta.issueHash.length === 0) {
 		return { followOn: { kind: 'bugfix-advance', artifactPath: path, ok: true, note: 'not a bugfix issue: nothing to advance' } };
 	}
-	return runIssueAdvance(path, meta.issueHash, opts);
+	return runIssueAdvance(path, meta.issueHash, opts, true);
 }
 
 function errMessage(v: unknown): string {

@@ -192,3 +192,21 @@ test('the deferral is read from the canonical ISSUE head, not from a stale copy 
 	assert.deepEqual(out, [{ kind: 'bugfix-deferred', artifactPath: copy, ok: true, note: 'held' }]);
 	assert.equal(advanceCalls.length, 0);
 });
+
+test('advanceResumedIssue reports an advance that stops short as a failure with its reason, and returns the nextCall when admitted', async () => {
+	const { advanceResumedIssue } = await import('../mount.js');
+	const meta = () => ({ workflow: 'issue', issueHash: 'abc' });
+	const base = { repoPath: '/repo', inferCandidates: async () => { throw new Error('unused'); }, stampDeps: {} as never, readMeta: meta };
+	const denied = await advanceResumedIssue('/repo/.insrc/artifacts/ISSUE-abc.json', {
+		...base, advance: async () => ({ admission: { admitted: false, reason: 'parent not resolved' } }),
+	});
+	assert.deepEqual(denied, { followOn: { kind: 'bugfix-advance', artifactPath: '/repo/.insrc/artifacts/ISSUE-abc.json', ok: false, note: 'advance not admitted: parent not resolved' } });
+	const skipped = await advanceResumedIssue('/x.json', { ...base, advance: async () => ({ skipped: 'bugfixCategory flag is disabled' }) });
+	assert.equal(skipped.followOn.ok, false);
+	assert.equal(skipped.followOn.note, 'bugfixCategory flag is disabled');
+	const nextCall = { tool: 'insrc_workflow_step' as const, params: { workflow: 'design.story' } };
+	const admitted = await advanceResumedIssue('/x.json', { ...base, advance: async () => ({ admission: { admitted: true }, nextCall }) });
+	assert.deepEqual(admitted, { followOn: { kind: 'bugfix-advance', artifactPath: '/x.json', ok: true }, nextCall });
+	const notBugfix = await advanceResumedIssue('/x.json', { ...base, readMeta: () => ({ workflow: 'define' }), advance: async () => assert.fail('must not advance') });
+	assert.deepEqual(notBugfix.followOn, { kind: 'bugfix-advance', artifactPath: '/x.json', ok: true, note: 'not a bugfix issue: nothing to advance' });
+});

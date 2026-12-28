@@ -606,6 +606,13 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 			return handleWorkflowCorrectionPresentable(params);
 		},
 
+		// Read-only (Story e1bfe4a4 s2): which of insrc_present's declared names identify an APPROVED record
+		// workflow.revise accepts, with its digest and the content that digest covers.
+		'workflow.revisionPresentable': async (params) => {
+			const { handleWorkflowRevisionPresentable } = await import('./workflow-revise.js');
+			return handleWorkflowRevisionPresentable(params);
+		},
+
 		// Story s10: the terminal's team and review operations, run here so the tracker and git are reached through the registry only.
 		'team.refresh': async (params) => (await import('./team-review-handlers.js')).handleTeamRefresh(params),
 		'team.claim': async (params) => (await import('./team-review-handlers.js')).handleTeamClaim(params),

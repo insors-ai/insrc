@@ -43,7 +43,7 @@ import type { StepMcpEnvelope } from './forward-step.js';
 import { mcpProgressSink } from './progress-forward.js';
 import type { ProgressEvent } from '../shared/types.js';
 import { ArtifactIds } from '../workflow/artifact-ids.js';
-import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, endWorkflowRecord, reviseWorkflowRecord, resumeDeferredWorkflow, correctionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
+import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, endWorkflowRecord, reviseWorkflowRecord, resumeDeferredWorkflow, correctionPresentableWorkflow, revisionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
 import { MANAGED_TEMP_INPUT, MANAGED_TEMP_READINESS_INPUT } from '../shared/managed-temp-ipc.js';
 import type { ManagedTempReadiness } from '../shared/managed-temp-ipc.js';
 import { probeManagedTempSupervisor } from '../shared/managed-temp-launch.js';
@@ -1079,7 +1079,7 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'its page is re-rendered. It NEVER approves: the revised record needs insrc_present and the user\'s yes ' +
 				'again, then insrc_workflow_approve. Call this ONLY after insrc_present has opened the record and the user ' +
 				'gave an explicit in-chat yes naming this revision. REQUIRED: `expectedHeadHash`, the record\'s entry in ' +
-				'insrc_present\'s `headDigests` answer. Refusals come back as `{ error, detail, ... }`: ' +
+				'insrc_present\'s `headDigests` answer (a draft) or `revisionDigests` answer (an approved record). Refusals come back as `{ error, detail, ... }`: ' +
 				'`confirmation-required`, `head-changed` (with `currentHeadHash`), `not-revisable` (a generated kind, or ' +
 				'an ended, completed or signoff-held record), `invalid-body`, `integrity` (repair with ' +
 				'insrc_workflow_correct first), `no-change` or `invalid-request`; `page-render-failed` means the revision ' +
@@ -1185,7 +1185,12 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'VS Code review pane (which may be a separately-timed read): the user\'s in-chat yes is the ' +
 				'actual approval, so it must be a yes to exactly what `correctionContent` shows. Pass the ' +
 				'matching `headHash` as insrc_workflow_correct\'s own `expectedHeadHash` to bind that later ' +
-				'call back to exactly this preview. Changes nothing and approves nothing. `repo` falls back ' +
+				'call back to exactly this preview. A name that is an APPROVED record insrc_workflow_revise ' +
+				'accepts is listed in `revisable` instead (never in `presented`: it is not up for approval), ' +
+				'with a `revisionDigests` map (its `headHash`, insrc_workflow_revise\'s `expectedHeadHash`) and a ' +
+				'`revisionContent` map (`artifactId`, `status`, `description`, `body`, `citations`, the same read ' +
+				'the digest covers); build the summary of a proposed revision from that content. ' +
+				'Changes nothing and approves nothing. `repo` falls back ' +
 				'to the session workspace / INSRC_REPO.',
 			annotations: {
 				readOnlyHint:   true,
@@ -1645,7 +1650,25 @@ export async function handleInsrcPresent(
 		// ambiguous: it is reported as not presented rather than guessed at. A name the correction check
 		// already resolved is presented through THAT answer and never re-matched against the primary list.
 		const presented = names.filter((n) => correctedNames.has(n) || openable.filter((a) => namesPending(n, a)).length === 1);
-		const notPending = names.filter((n) => !presented.includes(n));
+		// Story e1bfe4a4 s2: a name still unresolved may be an APPROVED record insrc_workflow_revise accepts. It is
+		// reported apart, as `revisable`, with the digest and the content that digest covers -- never as
+		// `presented`, so nothing reads it as up for approval. Tolerant of an older daemon or an error reply.
+		const leftover = names.filter((n) => !presented.includes(n));
+		const revisionDigests: Record<string, string> = {};
+		const revisionContent: Record<string, { artifactId: string; status: string; description: string; body: Readonly<Record<string, unknown>>; citations: readonly unknown[] }> = {};
+		if (leftover.length > 0) {
+			let revisions: Awaited<ReturnType<typeof revisionPresentableWorkflow>>;
+			try { revisions = await revisionPresentableWorkflow({ repo, names: leftover }, deps); }
+			catch { revisions = { error: 'unreachable' }; }
+			const found = !('error' in revisions) && Array.isArray(revisions.presentable) ? revisions.presentable : [];
+			for (const r of found) {
+				if (!leftover.includes(r.requestedName)) continue;
+				revisionDigests[r.requestedName] = r.headHash;
+				revisionContent[r.requestedName] = { artifactId: r.artifactId, status: r.status, description: r.description, body: r.body, citations: r.citations };
+			}
+		}
+		const revisable = leftover.filter((n) => revisionDigests[n] !== undefined);
+		const notPending = leftover.filter((n) => revisionDigests[n] === undefined);
 		// name -> the headHash the daemon read for a name presented through the pending list (a pending
 		// record or a deferred ISSUE): what insrc_workflow_end / insrc_workflow_resume bind to. Additive and
 		// absent when no such entry carries a digest (an older daemon sends none).
@@ -1662,6 +1685,7 @@ export async function handleInsrcPresent(
 					presented, notPending,
 					...(Object.keys(headDigests).length > 0 ? { headDigests } : {}),
 					...(Object.keys(correctionDigests).length > 0 ? { correctionDigests, correctionContent } : {}),
+					...(revisable.length > 0 ? { revisable, revisionDigests, revisionContent } : {}),
 				}),
 			}],
 		};

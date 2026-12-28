@@ -193,6 +193,55 @@ function bodyProblem(spec: Revisable, meta: Readonly<Record<string, unknown>>, b
 	return check.ok ? undefined : `the body fails its stage's check: ${'reason' in check ? String(check.reason) : JSON.stringify(check)}`;
 }
 
+/** An approved record insrc_present can show for revision: its digest and the exact content that digest covers. */
+export interface RevisionPresentable {
+	readonly requestedName: string;
+	readonly artifactId:    string;
+	readonly headHash:      string;
+	readonly status:        Status;
+	readonly description:   string;
+	readonly body:          Readonly<Record<string, unknown>>;
+	readonly citations:     readonly unknown[];
+}
+
+/**
+ * The `workflow.revisionPresentable` handler: which declared insrc_present names identify an APPROVED record of a kind
+ * workflow.revise accepts. insrc_present's pending list leaves approved records out, so without this read a record that
+ * is approved -- the one revise exists for -- could never be shown with a digest to bind the revision to. The answer
+ * carries the head digest and the description/body/citations read from the same bytes, so the summary the user says
+ * yes to is the content the digest covers. Pure reads; writes nothing; approves nothing.
+ */
+export function handleWorkflowRevisionPresentable(params: unknown): { readonly presentable: readonly RevisionPresentable[] } | { readonly error: string } {
+	const p = (params ?? {}) as { repo?: unknown; names?: unknown };
+	if (!nonBlank(p.repo)) return { error: 'workflow.revisionPresentable: `repo` is required' };
+	if (!Array.isArray(p.names) || p.names.some(n => !nonBlank(n))) {
+		return { error: 'workflow.revisionPresentable: `names` must be a list of non-empty strings' };
+	}
+	const repoPath = p.repo;
+	const presentable: RevisionPresentable[] = [];
+	for (const name of p.names as string[]) {
+		let id: string;
+		let bytes: string;
+		try {
+			id = endTargetId(repoPath, name);
+			bytes = readFileSync(artifactJsonPath(repoPath, id), 'utf8');
+		} catch { continue; }
+		const kind = ArtifactIds.parse(id)?.kind;
+		if (kind === undefined || REVISABLE[kind] === undefined) continue;
+		let decoded;
+		try { decoded = decodeArtifactHead(id, bytes); } catch { continue; }
+		const status = decoded.artifact.lifecycle.status;
+		if (status !== 'approved') continue;
+		presentable.push({
+			requestedName: name, artifactId: id, headHash: headHashOf(bytes), status,
+			description: decoded.artifact.description,
+			body: decoded.artifact.payload.body as Readonly<Record<string, unknown>>,
+			citations: decoded.artifact.payload.citations,
+		});
+	}
+	return { presentable };
+}
+
 function currentHash(repoPath: string, id: string): string {
 	try { return headHashOf(readFileSync(artifactJsonPath(repoPath, id), 'utf8')); } catch { return 'absent'; }
 }

@@ -398,6 +398,27 @@ export function correctionPresentableWorkflow(
 	return unaryRpc<{ presentable: readonly CorrectionPresentable[] } | { error: string }>('workflow.correctionPresentable', req, deps);
 }
 
+/** One declared name resolved to an APPROVED record workflow.revise accepts (Story e1bfe4a4 s2): its digest and
+ *  the exact content that digest covers, so insrc_workflow_revise's caller can bind to what the user was shown. */
+export interface RevisionPresentable {
+	readonly requestedName: string;
+	readonly artifactId:    string;
+	readonly headHash:      string;
+	readonly status:        string;
+	readonly description:   string;
+	readonly body:          Readonly<Record<string, unknown>>;
+	readonly citations:     readonly unknown[];
+}
+
+/** Forward to the daemon `workflow.revisionPresentable` IPC: which of `names` are approved revisable records
+ *  (insrc_present's fallback for a name neither the pending list nor the correction check resolves). Read-only. */
+export function revisionPresentableWorkflow(
+	req: { repo: string; names: readonly string[] },
+	deps: UnaryRpcDeps = {},
+): Promise<{ presentable: readonly RevisionPresentable[] } | { error: string }> {
+	return unaryRpc<{ presentable: readonly RevisionPresentable[] } | { error: string }>('workflow.revisionPresentable', req, deps);
+}
+
 /** Abort a detached run mid-flight. */
 export function abortRun(runId: string, deps: UnaryRpcDeps = {}): Promise<{ ok: boolean }> {
 	return unaryRpc<{ ok: boolean }>('workflow.run.abort', { runId }, deps);

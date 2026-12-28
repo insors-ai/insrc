@@ -14,7 +14,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { handleWorkflowRevise } from '../workflow-revise.js';
+import { handleWorkflowRevise, handleWorkflowRevisionPresentable } from '../workflow-revise.js';
 import { artifactJsonPath, issueArtifactPaths } from '../../workflow/storage.js';
 import { createRepoLifecycle } from '../../workflow/artifact-core/repo-lifecycle.js';
 import { decodeArtifactHead, emptyLifecycle } from '../../workflow/artifact-core/decode.js';
@@ -170,5 +170,24 @@ test('workflow-revise: a page re-render failure returns an error naming the page
 		assert.equal(head.lifecycle.status, 'draft');
 		assert.equal(head.lifecycle.revision.number, before + 1);
 		assert.deepEqual(head.payload.body, revised);
+	});
+});
+
+test('workflow-revision-presentable: an approved revisable record is reported with the digest and content of the same read; drafts, ended, generated and unknown names are not', async () => {
+	await withRepo(async (repo) => {
+		const r = handleWorkflowRevisionPresentable({ repo, names: [ISSUE, ENDED, BUILD, 'DEF-3333333333333333', 'ISSUE-9999999999999999', 'docs/nowhere.md'] });
+		assert.ok(!('error' in r));
+		assert.deepEqual(r.presentable.map(x => x.requestedName), [ISSUE], 'only the approved ISSUE: the withdrawn ISSUE, the BUILD, the draft DEF and the unknown names are left out');
+		const [one] = r.presentable;
+		assert.equal(one!.artifactId, ISSUE);
+		assert.equal(one!.status, 'approved');
+		assert.equal(one!.headHash, digest(repo, ISSUE));
+		const head = decodeArtifactHead(ISSUE, bytes(repo, ISSUE)).artifact;
+		assert.deepEqual(one!.body, head.payload.body);
+		assert.equal(one!.description, head.description);
+		assert.deepEqual(one!.citations, head.payload.citations);
+		// a missing repo or a blank name is refused
+		assert.equal(handleWorkflowRevisionPresentable({ repo: '', names: [ISSUE] }).hasOwnProperty('error'), true);
+		assert.equal(handleWorkflowRevisionPresentable({ repo, names: [''] }).hasOwnProperty('error'), true);
 	});
 });

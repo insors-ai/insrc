@@ -222,7 +222,8 @@ test('insrc_present falls back to workflow.correctionPresentable for a name the 
 			correctionDigests: { 'TASK-abc-s1-t1': 'deadbeef' },
 			correctionContent: { 'TASK-abc-s1-t1': { description: '', body: {}, citations: [] } },
 		});
-		assert.deepEqual(daemon.seen, ['workflow.pending', 'workflow.correctionPresentable']);
+		// the name still unresolved (TASK-abc-s1-t9) is also checked as an approved revisable record (Story e1bfe4a4 s2)
+		assert.deepEqual(daemon.seen, ['workflow.pending', 'workflow.correctionPresentable', 'workflow.revisionPresentable']);
 	} finally { await daemon.close(); }
 });
 
@@ -297,4 +298,30 @@ test('insrc_present: headDigests present for pending and deferred entries, absen
 		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5'] }, { connect: older.connect, resolveRepo: repoIs('/repo') });
 		assert.deepEqual(JSON.parse(text(out)), { presented: ['LLD-abc-s5'], notPending: [] }, 'no headHash from the daemon: no headDigests map');
 	} finally { await older.close(); }
+});
+
+test('insrc_present (Story e1bfe4a4 s2): an approved record insrc_workflow_revise accepts is listed as revisable with revisionDigests and revisionContent, never as presented; an unresolved name stays notPending', async () => {
+	const content = { artifactId: 'DEF-abc', status: 'approved', description: 'the define', body: { problem: 'p', stories: [] }, citations: ['c1'] };
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': PENDING,
+		'workflow.correctionPresentable': { presentable: [] },
+		'workflow.revisionPresentable': { presentable: [{ requestedName: 'DEF-abc', headHash: 'cafe', ...content }] },
+	});
+	try {
+		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5', 'DEF-abc', 'PLAN-abc-s9'] }, { connect: daemon.connect, resolveRepo: repoIs('/repo') });
+		assert.deepEqual(JSON.parse(text(out)), {
+			presented: ['LLD-abc-s5'], notPending: ['PLAN-abc-s9'],
+			revisable: ['DEF-abc'],
+			revisionDigests: { 'DEF-abc': 'cafe' },
+			revisionContent: { 'DEF-abc': content },
+		});
+		assert.deepEqual(daemon.seen, ['workflow.pending', 'workflow.correctionPresentable', 'workflow.revisionPresentable'], 'only the names left unresolved are sent to the revision check');
+	} finally { await daemon.close(); }
+
+	const none = await fakeDaemonByMethod({ 'workflow.pending': PENDING, 'workflow.correctionPresentable': { presentable: [] } });
+	try {
+		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5'] }, { connect: none.connect, resolveRepo: repoIs('/repo') });
+		assert.deepEqual(JSON.parse(text(out)), { presented: ['LLD-abc-s5'], notPending: [] }, 'nothing left unresolved: no revision check, no revisable fields');
+		assert.deepEqual(none.seen, ['workflow.pending', 'workflow.correctionPresentable']);
+	} finally { await none.close(); }
 });

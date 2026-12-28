@@ -68,7 +68,7 @@ export interface ApplyResult {
 /** Operations whose result is only trusted when the head and its log agree. */
 const INTEGRITY_CHECKED: readonly Operation[] = ['approve', 'review', 'complete'];
 /** Operations a caller may bind to the exact head bytes it was shown (the store refuses when they changed). */
-const HEAD_BOUND: readonly Operation[] = ['correct', 'withdraw', 'supersede', 'resume'];
+const HEAD_BOUND: readonly Operation[] = ['correct', 'withdraw', 'supersede', 'resume', 'ack-stale'];
 
 const UNITS = ['TASK', 'STORY', 'EPIC'] as const;
 

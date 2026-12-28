@@ -92,11 +92,28 @@ test('each refusal is returned with its shape and nothing is written', async () 
 		assert.equal(stale.currentHeadHash, digest(repo, APPROVED));
 		unchanged('head-changed');
 
+		// the head changes after the handler read it (a new flag from another cause, still flagged): refused under the lock
+		const presented = digest(repo, APPROVED);
+		const racing = Object.create(service) as LifecycleService;
+		racing.inspect = async (id: string) => {
+			await service.apply(id, 'mark-stale', alice, { upstream: { upstream: { entityId: `BUILD-${HASH}-s1`, type: 'BUILD', relation: 'deviated-by' }, upstreamRevision: 2 } });
+			return service.inspect(id);
+		};
+		const raced = await handleWorkflowAckDrift({ repo, artifactPath: APPROVED, expectedHeadHash: presented, reason: 'accepted as is', actor: alice }, { lifecycleFor: () => racing }) as { error: string; currentHeadHash: string };
+		assert.equal(raced.error, 'head-changed', JSON.stringify(raced));
+		assert.equal(raced.currentHeadHash, digest(repo, APPROVED));
+		const flagNow = headOf(repo, APPROVED).meta.lifecycle.stale as { upstream: { entityId: string } } | undefined;
+		assert.equal(flagNow?.upstream.entityId, `BUILD-${HASH}-s1`, 'the newer flag stands: no acknowledgement was written');
+		const lines = logOf(repo, APPROVED).trim().split('\n');
+		assert.ok(!lines[lines.length - 1]!.includes('"ack-stale"'), 'no ack-stale entry was logged');
+
 		const cleanBefore = bytes(repo, CLEAN);
+		const cleanLog = logOf(repo, CLEAN);
 		const notFlagged = await handleWorkflowAckDrift({ repo, artifactPath: CLEAN, expectedHeadHash: digest(repo, CLEAN), reason: 'r', actor: alice }, deps) as { error: string; detail: string };
 		assert.equal(notFlagged.error, 'not-flagged');
 		assert.match(notFlagged.detail, /no drift flag/);
 		assert.equal(bytes(repo, CLEAN), cleanBefore, 'not-flagged: head unchanged');
+		assert.equal(logOf(repo, CLEAN), cleanLog, 'not-flagged: log unchanged');
 	});
 });
 

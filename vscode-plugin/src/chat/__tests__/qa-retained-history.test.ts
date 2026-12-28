@@ -290,6 +290,38 @@ test('a retained chat never opens in place of a generation chat of the same id, 
   assert.equal(history.store.get(id), undefined);
 });
 
+test('a retained chat is never active, even when its head was left as working', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }], working: true });
+  const history = (await load(g))!;
+  const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
+  const plain = createFileChatSessionStore({ root: '/d', fs: createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, logger), repoKey: REPO_KEY, writeGuard: () => false, repairOnRead: () => false });
+  assert.equal(plain.activeChats().length, 1, 'the head says working, so a plain store over the copies reports it active');
+  assert.deepEqual(history.store.activeChats(), []);
+});
+
+test('copies are verified on a platform with no process.getuid', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }] });
+  const original = process.getuid;
+  (process as { getuid?: unknown }).getuid = undefined;
+  try {
+    const history = (await load(g))!;
+    assert.equal(history.store.list().filter(x => history.store.hasMessages(x.id)).length, 1);
+  } finally { process.getuid = original; }
+});
+
+test('a selection-outcome row whose choices are not all strings becomes a marker', () => {
+  const at = '2026-01-01T00:00:00.000Z';
+  assert.equal(retainedRow({ role: 'selection-outcome', chosen: [{ toString: 'x' }], at } as never).role, 'marker');
+  const good = { role: 'selection-outcome', chosen: ['a'], at } as never;
+  assert.equal(retainedRow(good), good);
+});
+
+test('a damaged previous rows copy leaves the chat out of the feed even when the current copy is intact', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1), userRow(2)] }], extraRowsFile: true, corrupt: (_k, name) => name.endsWith('.rows.previous.ndjson') });
+  const history = (await load(g))!;
+  assert.equal(history.store.hasMessages(g.ids[0]!), false);
+});
+
 test('a save that would evict an old chat is refused before anything is removed, over a store with a small cap', async () => {
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: Array.from({ length: 4 }, (_, i) => ({ root: 'r1', rows: [userRow(i)] })) });
   const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });

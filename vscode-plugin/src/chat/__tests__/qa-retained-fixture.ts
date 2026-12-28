@@ -47,6 +47,8 @@ export function buildGeneration(opts: {
   readonly dropRows?: boolean;
   /** Keep only the first n rows of each current rows file (the ledger records the shortened bytes). */
   readonly keepRows?: number;
+  /** Leave each session's head marked as working, as a chat that was running when it was retained. */
+  readonly working?: boolean;
 }): RetainedFixture {
   const base = mkdtempSync(join(tmpdir(), 'qa-retained-')), chatHome = join(base, 'home'), retained = join(chatHome, 'migration', 'retained');
   mkdirSync(retained, { recursive: true }); mkdirSync(join(chatHome, 'chat-queue'), { recursive: true });
@@ -63,6 +65,7 @@ export function buildGeneration(opts: {
     const store = createFileChatSessionStore({ root: scratch, lockRoot: join(base, 'scratch-locks'), repoKey: REPO_KEY });
     const chat = store.create('claude');
     for (const r of s.rows) store.append(chat.id, r as TranscriptEntry);
+    if (opts.working) store.setStatus(chat.id, 'working');
     ids.push(chat.id);
     for (const name of readdirSync(scratch)) if (/\.(head\.json|rows\.ndjson|rows\.previous\.ndjson)$/.test(name)) { const text = readFileSync(join(scratch, name), 'utf8'); const current = name.endsWith('.rows.ndjson');
       if (current && opts.dropRows) continue;

@@ -4,7 +4,7 @@
  * They are read from the generation's own custody copies, never from the live folders or the
  * migration archive. Trust chain: the staged receipt's `ledgerHash` over the whole custody ledger,
  * the receipt's `sourceSnapshotHash` over the source snapshot (which names each root's kind and
- * repos), then each item's own sha256 and size on its first read. Nothing is written: the
+ * repos), then each item's own sha256 and size before the history is handed out. Nothing is written: the
  * file interface below throws on every mutation and the stores built over it refuse every write.
  * This module imports no migration, publication or maintenance code.
  */
@@ -42,7 +42,7 @@ export interface QaRetainedHistory {
   /** Whether a retained store holds the session. */
   hasHead(sessionId: string): boolean;
   readonly sessionCount: number;
-  /** Hashes every retained copy in the background, so a damaged one leaves history; failures are logged once. */
+  /** Hashes every copy not yet hashed (the load already did); failures are logged once. */
   verifyAll(): Promise<void>;
 }
 interface LedgerRow { readonly key: string; readonly source: string; readonly sha256: string; readonly bytes: number }
@@ -87,9 +87,9 @@ const sameSeen = (a: Seen, b: Seen) => a.ino === b.ino && a.size === b.size && a
 const SLICE = 4 * 1024 * 1024;
 
 export interface QaRetainedFs extends SessionFilesFs {
-  /** Verifies every copy of this root without blocking the host for long; failures are logged once. */
   /** Whether a copy of this name is in the ledger but failed verification, as against one the ledger never had. */
   damaged(path: string): boolean;
+  /** Verifies every copy of this root without blocking the host for long; failures are logged once. */
   verifyAll(): Promise<void>;
 }
 
@@ -115,7 +115,7 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
     try {
       fd = open(row);
       const before = fstatSync(fd, { bigint: true });
-      if (before.isFile() && before.nlink === 1n && process.getuid !== undefined && before.uid === BigInt(process.getuid()) && before.size === BigInt(row.bytes)) {
+      if (before.isFile() && before.nlink === 1n && (process.getuid === undefined || before.uid === BigInt(process.getuid())) && before.size === BigInt(row.bytes)) {
         const hash = createHash('sha256'), buf = Buffer.alloc(256 * 1024); let at = 0;
         for (let n = readSync(fd, buf, 0, buf.length, at); n > 0; n = readSync(fd, buf, 0, buf.length, at)) {
           hash.update(buf.subarray(0, n)); at += n;
@@ -181,7 +181,7 @@ export function retainedRow(row: TranscriptEntry, scope?: QaSessionScope): Trans
     (typeof r['role'] === 'string' && TEXT_ROLES.has(r['role']) && typeof r['text'] === 'string' && attachmentsOk(r)) ||
     (r['role'] === 'tool-result' && typeof r['output'] === 'string') ||
     (r['role'] === 'permission-outcome' && typeof r['toolName'] === 'string') ||
-    (r['role'] === 'selection-outcome' && Array.isArray(r['chosen'])) ||
+    (r['role'] === 'selection-outcome' && Array.isArray(r['chosen']) && r['chosen'].every((c) => typeof c === 'string')) ||
     (r['role'] === 'diff' && typeof r['path'] === 'string' && Array.isArray(r['lines'])));
   return ok ? row : { role: 'marker', text: RETAINED_ROW_PLACEHOLDER, at };
 }
@@ -248,11 +248,13 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       // Retained history never holds live Q&A state: the physical stores' Q&A routing must not claim a retained chat over a generation one.
       qa: { ...inner.qa, presence: () => 'absent' as const },
       log: (id) => inner.log(id) ?? salvaged.get(id),
+      // A retained chat is never running: a head left as working must not be followed or restored.
+      activeChats: () => [],
       // The file store returns quietly from these when it cannot read a chat itself (a damaged one opened by salvage): refuse them always.
       append: (id) => { throw new WriteRefusedError(id, rootDir); },
       setStatus: (id) => { throw new WriteRefusedError(id, rootDir); },
       // A chat whose current rows copy failed verification has no messages, even when an older rows copy exists.
-      hasMessages: (id) => deps.ownedElsewhere?.(id) !== true && inner.hasMessages(id) && !fs.damaged(rowsPath(id)),
+      hasMessages: (id) => deps.ownedElsewhere?.(id) !== true && inner.hasMessages(id) && !fs.damaged(rowsPath(id)) && !fs.damaged(sessionPaths(rootDir, id).backup),
       get: (id) => {
         if (deps.ownedElsewhere?.(id) === true) return undefined;
         const kept = opened.get(id);

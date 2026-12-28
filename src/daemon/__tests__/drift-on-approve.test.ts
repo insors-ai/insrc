@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
-import { _setCheckInCommitForTests, commitApprovedArtifacts } from '../approve-pipeline.js';
+import { _setCheckInCommitForTests, approvePipelineFollowOn, commitApprovedArtifacts } from '../approve-pipeline.js';
 import { approveWorkflowTarget } from '../../workflow/gates.js';
 import { createRepoLifecycle } from '../../workflow/artifact-core/repo-lifecycle.js';
 import { FileSidecarStore } from '../../workflow/artifact-core/sidecar-store.js';
@@ -128,6 +128,15 @@ describe('drift flags on approval', () => {
 			const flaggedLog = new FileSidecarStore(repo).filesOf(lldArtifactId(HASH, 's1')).log;
 			for (const f of [relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, 's1'))), flaggedLog]) assert.ok(files.includes(f), `checks in ${f}: ${files.join(', ')}`);
 			assert.ok(!files.includes(relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, 's4')))), 'an unflagged LLD is not checked in');
+
+			// through the pipeline an amendment is only checked in: no publication runs first, and no HLD or Define file is staged
+			const follow = await approvePipelineFollowOn(result.approved, { withTracker: true });
+			assert.deepEqual(follow.map(e => e.kind), ['artifact-commit'], JSON.stringify(follow));
+			const piped = calls[calls.length - 1]!;
+			for (const s of ['s1', 's2']) assert.ok(piped.includes(relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, s)))), `the pipeline checks in ${s}`);
+			assert.ok(!piped.includes(relative(repo, artifactJsonPath(repo, hldArtifactId(HASH)))), 'the HLD is not staged with an amendment');
+			assert.ok(piped.includes(relative(repo, artifactJsonPath(repo, AMD))), 'the amendment itself is checked in');
+			calls.length = 1;
 
 			// a retried check-in of the approval, which already stands and carries no flagged list, still commits the flagged LLDs
 			const retry = await approveWorkflowTarget({ repoPath: repo, artifactPath: amendmentPath(repo, AMD), lifecycle: service, actor: alice });

@@ -81,7 +81,8 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	const artifactKind = ArtifactIds.parse(id)?.kind;
 	const story = typeof storyId === 'string' ? storyId : undefined;
 	const withDefine = (): void => { add(defineArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); addHead(defineArtifactId(epicHash)); };
-	if (approval.workflow === 'design.epic') { add(hldArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); withDefine(); }
+	if (artifactKind === 'AMD') { /* the amendment's own head and the records it flagged, below */ }
+	else if (approval.workflow === 'design.epic') { add(hldArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); withDefine(); }
 	else if (approval.workflow === 'design.story' && story !== undefined) {
 		add(lldArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug)); withDefine();
 		// publishing the Story ensures its parent Epic issue, which can write the Epic head
@@ -109,11 +110,13 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	const flaggedOnDisk = artifactKind === 'AMD' ? flaggedBy(repoPath, epicHash, id) : [];
 	for (const flagged of new Set([...(approval.driftFlagged ?? []), ...flaggedOnDisk])) addHead(flagged);
 	for (const rel of companionsOf(repoPath, id)) { const abs = join(repoPath, rel); if (existsSync(abs)) files.add(abs); }
-	addHead(unitHeadOf(approval.workflow, epicHash, storyId));
+	if (artifactKind !== 'AMD') addHead(unitHeadOf(approval.workflow, epicHash, storyId));
 	const result = await commitImpl(repoPath, [...files], `chore(workflow): ${approval.workflow} approved — check in artifacts + tracker refs`);
 	log.info({ workflow: approval.workflow, committed: result.committed, pushed: result.pushed, reason: result.reason }, 'approve: artifact check-in');
 	return result;
 }
+
+const isAmendmentPath = (path: string): boolean => ArtifactIds.parse(basename(path).replace(/\.json$/, ''))?.kind === 'AMD';
 
 /** The heads of the Epic `epicHash` whose drift flag names `causeId` as its upstream. */
 function flaggedBy(repoPath: string, epicHash: string, causeId: string): string[] {
@@ -213,7 +216,8 @@ const deniedEntry = (kind: FollowOnOutcome['kind'], artifactPath: string, step: 
 export async function approvePipelineFollowOn(approved: WorkflowApproveResult['approved'], opts: { readonly withTracker: boolean }): Promise<FollowOnOutcome[]> {
 	const out: FollowOnOutcome[] = [];
 	for (const { path, result } of approved) {
-		if (CHECK_IN_ONLY_WORKFLOWS.has(result.workflow)) {
+		// An amendment is checked in, never published: its meta says design.epic, but it is not the HLD (Story e1bfe4a4 s3).
+		if (CHECK_IN_ONLY_WORKFLOWS.has(result.workflow) || isAmendmentPath(path)) {
 			if (opts.withTracker) {
 				const entry = await checkInEntry(result, path);
 				if (entry !== undefined) out.push(entry);

@@ -19,10 +19,17 @@ by the builder against the real generation `~/.insrc/chat-generations/e49cade17d
   row counts unchanged (321 files on the first run, 322 on the second; the live extension window
   writes into the generation between the runs, and each run compares only against its own start).
 
-## Open time of the largest chats (corrected)
+## Showing a chat, timed through the panel (corrected again)
 
-An earlier version of this record said the first open of the largest retained chats took 14-37 s and
-blamed the shared session file store. That was wrong: the retained wrapper copied every row up front,
-which forced the whole file to be read. With rows checked lazily as they are read, on the real
-generation (scripted, `get()` per chat): the largest chat opens in about 1.0 s (was 36 s), all 17
-together take about 3 s (was about 2 minutes), and the process holds 419 MB (was 1.1 GB).
+Earlier versions of this record gave about 1.0 s for the largest chat. That timed only loading the
+chat (`get()`), not showing it. Showing it also built a second index by reading every row, and each
+read re-parsed its segment: the 74,469-row chat took about 71 s and the 66,798-row chat about 70 s.
+The window checks above were made with a build that had this fault.
+
+After the fix (`c80ed78ef`), the panel host was driven over the 17 real chats with a stand-in for the
+window (script, plain Node, not inside VS Code): open the chat, load two older pages, expand one row.
+
+- First open: 8 to 858 ms; the 74,469-row chat 801 ms, the 66,798-row chat 858 ms.
+- Opening the same chat again: 7 to 11 ms.
+- An older page: at most 3 ms. Expanding a row: at most 3 ms.
+- All 17 opened read-only, no warnings, every generation file identical, row counts unchanged.

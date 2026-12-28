@@ -61,3 +61,9 @@ After `766d99ab4` (a backup copy is read from after its first line; a chat with 
 warned about once), the extension was rebuilt and installed and the scripted checks rerun: 17 listed
 and opened, 249,516 rows, 0 placeholders, append refused with `WriteRefusedError`, 322 generation
 files identical, queue counts unchanged, no warnings through the panel host.
+
+## Window check on the final build
+
+After reloading the window on the build with `766d99ab4` and being asked to check that the history
+dropdown lists the earlier chats, that a long one opens read-only with the notice and that sending
+is refused, the user reported: "confirmed, all three window checks pass."

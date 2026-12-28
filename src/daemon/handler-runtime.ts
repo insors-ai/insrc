@@ -1,3 +1,5 @@
+import { classifyConversion } from './repo-add-conversion.js';
+import type { ConversionPreview } from './repo-add-conversion.js';
 import { reviewUnavailable } from '../workflow/review-unavailable.js';
 import { assertNoSessionEmbedding } from '../shared/connection-provider.js';
 import { ConnectionExecutionError } from '../shared/step-context.js';
@@ -153,6 +155,8 @@ export interface RuntimeIndexer {
 }
 
 export interface HandlerRuntimeDeps {
+ /** repo.add's read-only conversion preview; tests replace it (for example with one that throws). */
+ readonly conversionPreview?: ConversionPreview | undefined;
  readonly scratchpadList?: ScratchpadListServices | undefined;
  readonly reviewThreads?:(()=>NonNullable<DaemonStatus['threads']>)|undefined;
   readonly progressRuntime?: (() => Promise<ProgressRuntime<AllTaskDetails>>) | undefined;
@@ -419,11 +423,15 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 			if (!buildDefaults.applied && buildDefaults.reason === 'write-failed') {
 				log.warn({ repo: normalisedPath, note: buildDefaults.note }, 'build defaults not stored; repo registered regardless');
 			}
+			// The record format (sc5): current, none, or older with the read-only preview's offer or failures. Writes no file in the
+			// repository and never fails the add (classifyConversion never throws).
+			const conversion = await classifyConversion(normalisedPath, deps.conversionPreview);
 			return {
 				ok: true,
 				...(steering !== undefined ? { steering } : {}),
 				...(mcp !== undefined ? { mcp } : {}),
 				buildDefaults,
+				conversion,
 			};
 		},
 

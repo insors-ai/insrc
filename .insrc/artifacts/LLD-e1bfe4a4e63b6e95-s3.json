@@ -1,0 +1,842 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1798434942822-7x76hy",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T05:20:57.285Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 312550,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "epicHash": "e1bfe4a4e63b6e95",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "storyId": "s3",
+    "hldBaseRunId": "wf-1797921684890-qs7qhd",
+    "hldEffectiveHash": "a43a397fc83e836657eda04efcfd7c54ad33592b895195a3ce05fce068274c8e",
+    "hldAmendmentsApplied": [
+      "AMD-e1bfe4a4e63b6e95-1",
+      "AMD-e1bfe4a4e63b6e95-2",
+      "AMD-e1bfe4a4e63b6e95-3"
+    ],
+    "storyTitle": "Flag design records that drift from later changes",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "26f5fd9f7d31bb78193bf9130d869b84fe786829d0aa2285efea66859f242242",
+        "at": "2026-12-28T05:20:57.953Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-28T05:23:50.726Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "summary": {
+      "audience": "product",
+      "prose": "When a later change that alters the design is approved (an HLD amendment, a deviation a build records, or a bugfix that changes a design), the earlier design records it alters are flagged as out of date, naming that change. Only the records the change actually touches are flagged. A flag clears when the record is updated, or when the user acknowledges the drift with a reason through a new tool bound to what they were shown. The flag is visible in the pending list, the review content and insrc_present's answer."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Extend the existing lifecycle surfaces per story (alternative a1). Story s1 adds a human-gated record-ending tool and daemon call modelled on insrc_workflow_correct, and owns the confirmation-binding rule that later human-gated actions in s2 and s3 reuse. Story s2 extends the existing review-decision call with an optional override reason, widens the approval check-in to every file the approval changed, and adds a supported revision path. Story s3 drives the existing mark-stale and ack-stale operations from the points where amendments, build deviations and bugfix approvals complete. Story s4 makes repository registration detect the older format and run or offer the existing converter, extended for flat legacy amendments. Story s5 places a daemon-owned durable store behind the existing shared step-state interface, keeping tokens and the LRU and idle TTL rules.",
+      "ownedContracts": [
+        {
+          "id": "sc4",
+          "name": "Drift flag",
+          "purpose": "The record carried by a design record flagged as out of date: which later change caused it, and how the flag was cleared.",
+          "interfaceSketch": "interface DriftFlag {\n  flaggedArtifactId: string;\n  causedBy: { artifactId: string; kind: 'amendment' | 'build-deviation' | 'bugfix'; revision: number };\n  flaggedAt: string;\n}\ninterface DriftResolution {\n  flaggedArtifactId: string;\n  resolution: 'updated' | 'acknowledged';\n  reason?: string | undefined;\n  resolvedAt: string;\n}",
+          "ownedByStory": "s3",
+          "consumedByStories": [],
+          "assumptions": [
+            "c11"
+          ]
+        }
+      ],
+      "consumedContracts": [
+        {
+          "id": "sc1",
+          "name": "Human confirmation binding",
+          "purpose": "Every human-gated action that changes a record's lifecycle on an agent's request acts only on the exact record revision the user was shown through insrc_present in the same turn, and refuses otherwise with a reason that says confirmation is needed.",
+          "interfaceSketch": "interface ConfirmationBinding {\n  /** Repo-relative path or artifact id of the record the user was shown. */\n  artifactPath: string;\n  /** headHash returned by insrc_present for that record; must match the current head. */\n  expectedHeadHash: string;\n}\ntype ConfirmationRefusal =\n  | { error: 'confirmation-required'; detail: string }\n  | { error: 'head-changed'; detail: string; currentHeadHash: string };",
+          "ownedByStory": "s1",
+          "consumedByStories": [
+            "s2",
+            "s3"
+          ],
+          "assumptions": [
+            "c1"
+          ]
+        }
+      ],
+      "boundary": {
+        "storyId": "s3",
+        "owns": [
+          "sc4"
+        ],
+        "depends": [
+          "sc1"
+        ],
+        "internal": "How a later approved change determines which earlier records it contradicts, where the flag is shown, and the acknowledgement flow, which applies the existing ack-stale operation only on the user's confirmation."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2"
+          ],
+          "depends": [],
+          "internal": "The MCP tool's argument validation and description text, the new handler module, its audit and thread-routing rows, and the rewrite of the insrc_workflow_step tool description so it names only insrc_workflow_approve and supported tools. Closing the four named ISSUE records with the new tool, each on the user's confirmation, is the story's last step."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc3"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "The review-pane rendering of the blocked state and the override control in the VS Code and JetBrains clients, the widened file set the approve follow-on commits, and how the supported revision path reuses the correction tool's draft-return behaviour."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [],
+          "internal": "Older-format detection during repo.add, the converter extension for flat legacy amendments, and leaving original records intact when conversion fails part-way."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [],
+          "internal": "The on-disk layout and write path of the durable store under the daemon's own directory, reload on start, and pruning by the existing 100-entry LRU and 1-hour idle TTL."
+        },
+        {
+          "storyId": "s6",
+          "owns": [],
+          "depends": [],
+          "internal": "Private implementation of s6: Note a changed or retired definition constraint or criterion"
+        },
+        {
+          "storyId": "s7",
+          "owns": [],
+          "depends": [],
+          "internal": "Private implementation of s7: Judge a Task on its own work, not the Story's later approval"
+        }
+      ],
+      "rolloutPhase": "Phase B — approval surfaces and drift flagging",
+      "nonFunctional": {
+        "performance": "Ending a record, overriding a review block and flagging drift are single lifecycle writes per record. Durable step state adds one small daemon-local write per step turn, bounded by the existing 100-entry cap per kind.",
+        "security": "Every agent-initiated lifecycle change binds to a record the user was shown in the same turn (sc1). No new approval path: approval remains only insrc_workflow_approve and the existing review-decision call. Only the daemon reads and writes the durable step store.",
+        "observability": "Each refusal returns a structured error naming the reason. Ending, overriding and drift flagging each leave a lifecycle history entry with actor and reason.",
+        "durability": "Ended records are never deleted. A failed conversion leaves original records untouched. In-progress step runs survive a daemon restart until their existing TTL."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "workflow.ackDrift",
+          "signature": "(params: { repo: string; artifactPath: string; expectedHeadHash: string; reason: string; actor?: unknown }) => Promise<DriftResolution | ConfirmationRefusal | { error: 'not-flagged' | 'invalid-request'; detail: string }>",
+          "parameters": [
+            {
+              "name": "artifactPath",
+              "type": "string",
+              "purpose": "the flagged record: an artifact id or its .md/.json path",
+              "optional": false
+            },
+            {
+              "name": "expectedHeadHash",
+              "type": "string",
+              "purpose": "sc1 binding: the headDigests entry (pending record) or revisionDigests entry (approved record) insrc_present returned",
+              "optional": false
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "purpose": "why the drift is accepted; recorded on the ack-stale change-log entry",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "DriftResolution",
+            "meaning": "the flag is cleared by ack-stale; resolution 'acknowledged' with the reason and time; status unchanged"
+          },
+          "errors": [
+            {
+              "type": "confirmation-required",
+              "condition": "expectedHeadHash missing"
+            },
+            {
+              "type": "head-changed",
+              "condition": "the record changed after it was presented (checked before and under the record's lock)"
+            },
+            {
+              "type": "not-flagged",
+              "condition": "the record carries no drift flag"
+            },
+            {
+              "type": "invalid-request",
+              "condition": "missing repo, artifactPath or a blank reason"
+            }
+          ],
+          "preconditions": [
+            "the user was shown the record through insrc_present and said yes in chat to acknowledging this drift"
+          ],
+          "postconditions": [
+            "lifecycle.stale is absent",
+            "the change log's ack-stale entry carries the reason and actor",
+            "nothing else in the head changes"
+          ]
+        },
+        {
+          "name": "insrc_workflow_ack_drift",
+          "signature": "MCP tool { artifactPath: string; expectedHeadHash: string; reason: string; repo?: string } -> workflow.ackDrift",
+          "parameters": [
+            {
+              "name": "artifactPath",
+              "type": "string",
+              "purpose": "the flagged record",
+              "optional": false
+            },
+            {
+              "name": "expectedHeadHash",
+              "type": "string",
+              "purpose": "sc1 binding from insrc_present",
+              "optional": false
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "purpose": "the acknowledgement reason",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "DriftResolution | refusal",
+            "meaning": "relayed unchanged from the daemon; a refusal is an error result"
+          },
+          "errors": [
+            {
+              "type": "argument error",
+              "condition": "a missing expectedHeadHash or blank reason is refused before the daemon is called"
+            }
+          ],
+          "preconditions": [
+            "insrc_present opened the record in the same turn",
+            "explicit in-chat yes naming this acknowledgement"
+          ],
+          "postconditions": [
+            "same as workflow.ackDrift"
+          ]
+        },
+        {
+          "name": "approveAmendment",
+          "signature": "(repoPath: string, amendmentId: string, opts?: AmendmentDecisionOptions) => Promise<...> (unchanged signature; adds the drift flagging after approval)",
+          "parameters": [
+            {
+              "name": "amendmentId",
+              "type": "string",
+              "purpose": "the amendment being approved",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "unchanged",
+            "meaning": "as today; after the approval is stored, each LLD the amendment alters is marked stale with upstream = the AMD record and its revision"
+          },
+          "errors": [
+            {
+              "type": "logged warning",
+              "condition": "marking one record fails: the approval stands, the failure is logged and reported in the approval's follow-on, and the remaining records are still flagged"
+            }
+          ],
+          "preconditions": [
+            "the amendment is approved through insrc_workflow_approve"
+          ],
+          "postconditions": [
+            "only LLDs of Stories that own or consume the amendment's contractId carry a flag; addStory, rollout.* and nonFunctional.retarget flag nothing"
+          ]
+        },
+        {
+          "name": "LifecycleService.updateContent",
+          "signature": "(id: string, by: Actor, payload: HeadPayload, opts?: ContentWriteOptions) => Promise<boolean> (unchanged signature)",
+          "parameters": [
+            {
+              "name": "payload",
+              "type": "HeadPayload",
+              "purpose": "the record's new body and citations",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "meaning": "as today; a content change on a flagged record also removes lifecycle.stale and records resolution 'updated' (with the cause it cleared) in the update entry's outcome data"
+          },
+          "errors": [
+            {
+              "type": "unchanged",
+              "condition": "as today"
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "an update that changes content never leaves a flag behind; an update that changes nothing leaves the flag"
+          ]
+        },
+        {
+          "name": "requireApprovedLld",
+          "signature": "(repoPath: string, epicHash: string, storyId: string) => LldArtifact (unchanged signature)",
+          "parameters": [
+            {
+              "name": "storyId",
+              "type": "string",
+              "purpose": "the Story whose LLD the plan stage needs",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "LldArtifact",
+            "meaning": "refuses an LLD with an unacknowledged drift flag; the hash comparison no longer counts amendments that carry targeted flags"
+          },
+          "errors": [
+            {
+              "type": "ArtifactNotApprovedError",
+              "condition": "the LLD carries a drift flag, naming its cause and how to clear it"
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "one amendment never both flags and hash-stales the same LLD"
+          ]
+        },
+        {
+          "name": "scanLldStaleness",
+          "signature": "(repoPath: string, epicHash: string, baseHld: HldArtifact) => StaleLldEntry[] (unchanged signature)",
+          "parameters": [
+            {
+              "name": "baseHld",
+              "type": "HldArtifact",
+              "purpose": "the Epic's base HLD",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "StaleLldEntry[]",
+            "meaning": "an LLD is stale when it carries a drift flag, or when its stored effective hash differs only by amendments approved before targeted flagging (legacy amendments with no drift marker)"
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "the chain status shows the flag's cause as the stale reason"
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Lifecycle.stale (sc4 DriftFlag)",
+        "change": "field-modify",
+        "details": "No new storage: a DriftFlag is lifecycle.stale = { upstream: { entityId: <causing AMD/BUILD/ISSUE id>, type: <its kind>, relation: 'amended-by' | 'deviated-by' | 'fixed-by' }, upstreamRevision, since }. flaggedArtifactId is the head's id, causedBy.kind is derived from the relation, flaggedAt is since. A second flag on an already flagged record replaces the cause with the newer change; the earlier cause stays in the change log.",
+        "callSites": [
+          "src/workflow/artifact-core/lifecycle.ts:298-310",
+          "src/workflow/artifact-core/types.ts:143"
+        ]
+      },
+      {
+        "entity": "LIFECYCLE_TABLE mark-stale / ack-stale",
+        "change": "invariant-change",
+        "details": "Both operations are status-preserving; their allowed statuses widen from NON_TERMINAL to NON_TERMINAL plus 'completed', so the LLD and HLD of an already built Story can be flagged and acknowledged. Withdrawn and superseded records stay out. No other operation's table row changes.",
+        "callSites": [
+          "src/workflow/artifact-core/lifecycle.ts:298-310"
+        ]
+      },
+      {
+        "entity": "BUILD body designDeviations",
+        "change": "field-add",
+        "details": "Optional designDeviations: { artifactId: string; change: string }[] on the BUILD record, set from an optional `designDeviations` argument of insrc_build_step validate (the last call's value wins). Each artifactId must be an HLD, LLD or DEF of the same Epic; others are refused at validate with invalid-test-mapping-style refusal 'invalid-design-deviation'. On BUILD approval each named record is flagged with relation 'deviated-by'.",
+        "callSites": [
+          "src/workflow/epic-built-state.ts:222"
+        ]
+      },
+      {
+        "entity": "ISSUE body designImpact",
+        "change": "field-add",
+        "details": "Optional designImpact: { artifactId: string; change: string }[] on an ISSUE, authored at issue capture. When the bugfix's own BUILD is approved, each named design record is flagged with upstream = the ISSUE and relation 'fixed-by'. A standalone ISSUE with no designImpact flags nothing.",
+        "callSites": [
+          "src/workflow/artifacts/issue.ts:42-50"
+        ]
+      },
+      {
+        "entity": "pending / artifactContent / insrc_present drift field",
+        "change": "field-add",
+        "details": "Each pending-list entry and the content reply gain optional drift: { causedBy: { artifactId, kind, revision }, since }. insrc_present returns a drift map (name -> the same) for every presented or revisable name that carries a flag.",
+        "callSites": [
+          "src/workflow/pending.ts",
+          "src/workflow/artifact-content.ts",
+          "src/mcp/server.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc4",
+        "role": "implements",
+        "howDetails": "DriftFlag is lifecycle.stale written by mark-stale from the three approval points; DriftResolution is either the update entry's outcome data (resolution 'updated') or the ack-stale entry (resolution 'acknowledged', with reason), both in the change log."
+      },
+      {
+        "contractId": "sc1",
+        "role": "consumes",
+        "howDetails": "workflow.ackDrift requires expectedHeadHash from insrc_present (headDigests or revisionDigests), re-checked under the record's lock through the store, and refuses with s1's confirmation-required / head-changed shapes."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Flagging one altered record fails after the causing change is approved (store error, damaged head, lock timeout)",
+          "detection": "the mark-stale write for that record throws or returns false inside the post-approval flagging loop",
+          "response": "the approval stands; the failure is logged with the record id and cause, the loop continues with the remaining records, and the approval result lists the record under driftFlagFailures so the agent can report it",
+          "userImpact": "one record may stay unflagged until the approval is re-run or the record is flagged by a later change; the user is told which one",
+          "recoverable": true
+        },
+        {
+          "scenario": "An acknowledgement is sent without a digest, or for a record that changed after it was presented",
+          "detection": "workflow.ackDrift checks expectedHeadHash is present, compares it with the head before the write, and the store re-checks it under the record's lock",
+          "response": "refuse with s1's confirmation-required or head-changed shape (with currentHeadHash); nothing is written",
+          "userImpact": "the agent must present the record again and ask again",
+          "recoverable": true
+        },
+        {
+          "scenario": "An acknowledgement for a record that carries no drift flag",
+          "detection": "the head's lifecycle.stale is absent when read before the write (and ack-stale's own precondition under the lock)",
+          "response": "refuse with not-flagged; nothing is written",
+          "userImpact": "none; the agent reports the record is already current",
+          "recoverable": true
+        },
+        {
+          "scenario": "A build validate names a design deviation target that is not an HLD, LLD or DEF of the same Epic, or does not exist",
+          "detection": "validate resolves each designDeviations artifactId through the artifact id parser and the store before recording it",
+          "response": "refuse the validate call with invalid-design-deviation naming the bad id; the task's record is not changed",
+          "userImpact": "the agent corrects the id and validates again",
+          "recoverable": true
+        },
+        {
+          "scenario": "An ISSUE's designImpact names a record that has since been withdrawn or superseded",
+          "detection": "at BUILD approval the flagging loop reads the target's status before mark-stale",
+          "response": "skip that target, log it, and list it under driftFlagFailures with reason 'target-ended'",
+          "userImpact": "an ended record is never flagged; the user sees which target was skipped",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "an approved amendment of type storyBoundary.addStory, rollout.* or nonFunctional.retarget",
+          "expected": "no existing LLD is flagged and the hash scan does not mark any LLD stale for it (ac3)"
+        },
+        {
+          "input": "a sharedContract amendment whose contract is owned by s1 and consumed by s2 and s3, where only s1 and s3 have an LLD",
+          "expected": "the s1 and s3 LLDs are flagged; nothing is created for s2"
+        },
+        {
+          "input": "a record already flagged by amendment AMD-1 is flagged again by AMD-2",
+          "expected": "lifecycle.stale names AMD-2; the change log keeps both mark-stale entries"
+        },
+        {
+          "input": "an amendment proposed by an LLD whose own approval comes after the amendment's (the LLD already includes it)",
+          "expected": "the proposing LLD is not flagged: the LLD that proposed the amendment is excluded by its proposedBy reference"
+        },
+        {
+          "input": "the flagged record is updated with content identical to its current content",
+          "expected": "no update entry is written and the flag stays"
+        },
+        {
+          "input": "a completed Story's LLD is altered by a later amendment",
+          "expected": "it is flagged (mark-stale now allows 'completed') and its status stays completed"
+        },
+        {
+          "input": "an amendment approved before this Story shipped (no drift marker on its record)",
+          "expected": "the hash scan keeps treating it as today, so existing Epics' staleness does not change"
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "mark-stale and ack-stale never change a record's status; only lifecycle.stale and the change log change",
+          "source": "c11"
+        },
+        {
+          "text": "approval stays only through insrc_workflow_approve; flagging is a follow-on of an approval and never approves or blocks one",
+          "source": "c4"
+        },
+        {
+          "text": "an acknowledgement acts only on the exact revision the user was shown (sc1) and is always recorded with its reason and actor",
+          "source": "c1"
+        },
+        {
+          "text": "the plan gate still refuses an LLD that is out of date and unacknowledged, whether the cause is a stored flag or a legacy hash mismatch",
+          "source": "c11"
+        },
+        {
+          "text": "only the daemon writes lifecycle state; the MCP tool only relays",
+          "source": "c12"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test via tsx (npx tsx --test --test-force-exit), as used across src/**/__tests__",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "the flag rules: which records each change alters, the lifecycle table widening, update clearing the flag, and the plan gate and scan honouring stored flags",
+          "subjects": [
+            "src/workflow/amendments/__tests__/drift-targets.test.ts (amendment type -> altered LLDs from the HLD's storyBoundaries; proposing LLD excluded)",
+            "src/workflow/artifact-core/__tests__/lifecycle.test.ts (mark-stale / ack-stale allowed from completed; status unchanged)",
+            "src/workflow/artifact-core/__tests__/lifecycle-service.test.ts (updateContent clears lifecycle.stale with resolution 'updated'; identical content leaves it)",
+            "src/workflow/__tests__/gates-stale.test.ts (requireApprovedLld refuses a flagged LLD; ignores drift-marked amendments in the hash check; legacy amendments unchanged)",
+            "src/workflow/amendments/__tests__/staleness.test.ts (scanLldStaleness reports stored flags with their cause)"
+          ],
+          "fixturesNeeded": [
+            "a temp repo with an Epic: HLD with storyBoundaries for s1..s3, approved LLDs for s1 and s3, AMD records of each amendment type"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "each approval point flags the right records, and the acknowledgement call honours the binding",
+          "subjects": [
+            "src/daemon/__tests__/workflow-ack-drift.test.ts (confirmation-required, head-changed, not-flagged, invalid-request, success with reason and actor in the ack-stale entry, pending and approved records)",
+            "src/daemon/__tests__/drift-on-approve.test.ts (AMD approval flags the owning and consuming LLDs only; BUILD approval flags designDeviations targets; bugfix BUILD approval flags the ISSUE's designImpact targets; an ended target is skipped and reported; a failing mark-stale does not undo the approval)",
+            "src/daemon/steps/build-step/__tests__ (validate refuses invalid-design-deviation and records valid designDeviations)",
+            "src/workflow/__tests__/pending.test.ts and artifact-content tests (drift field present on a flagged record, absent otherwise)",
+            "src/mcp/__tests__/present-dispatch.test.ts (drift map for presented and revisable names) and the tool-surface golden for insrc_workflow_ack_drift"
+          ],
+          "fixturesNeeded": [
+            "the existing daemon test kit for a registered temp repo",
+            "a stub daemon for MCP dispatch tests"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "the whole loop on a throwaway repo with the rebuilt daemon",
+          "subjects": [
+            "approve an amendment and see only the altered LLD flagged; present it and acknowledge with the user's yes; revise another flagged record and see the flag cleared with resolution 'updated'"
+          ],
+          "fixturesNeeded": [
+            "a throwaway repo outside /tmp, unregistered and deleted afterwards"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "drift-on-approve: AMD approval flags the owning and consuming LLDs naming the AMD",
+            "drift-on-approve: BUILD approval flags its designDeviations targets naming the BUILD",
+            "drift-on-approve: bugfix BUILD approval flags the ISSUE's designImpact targets naming the ISSUE",
+            "lifecycle: mark-stale allowed on a completed record",
+            "pending / artifact-content / present-dispatch: the flag and its cause are reported"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "workflow-ack-drift: acknowledgement clears the flag and the ack-stale entry carries reason and actor",
+            "workflow-ack-drift: refuses without a digest, on a changed head, and on an unflagged record",
+            "lifecycle-service: updateContent clears the flag with resolution 'updated' on the update entry",
+            "smoke: acknowledge and revise on a throwaway repo"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "drift-targets: addStory, rollout.* and nonFunctional.retarget alter no LLD; a contract change leaves non-owning, non-consuming Stories alone; the proposing LLD is excluded",
+            "gates-stale / staleness: a drift-marked amendment does not hash-stale any LLD",
+            "drift-on-approve: a BUILD with no designDeviations and an ISSUE with no designImpact flag nothing"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "Staleness is computed: scanLldStaleness and requireApprovedLld compare each LLD's stored HLD effective hash with the current one, so any approved amendment marks every LLD of the Epic stale (bundle 'Today's computed LLD-vs-HLD staleness'). mark-stale and ack-stale exist but only the TUI's ack-stale path calls them, and only from non-terminal statuses (bundle 'Existing stale operations and their data'). BUILD deviations and bugfix design changes are prose only and flag nothing (bundle 'What each kind of later change says about what it alters'). An update keeps lifecycle.stale (bundle 'Updates and where flags can be shown').",
+      "stateAfter": "Approving an amendment, a BUILD with designDeviations, or a bugfix BUILD whose ISSUE has designImpact applies mark-stale to exactly the records the change alters, naming the cause. New amendments carry a drift marker so the hash comparison ignores them; legacy amendments are compared as before. Updates clear the flag; insrc_workflow_ack_drift clears it with a reason on the user's yes. The pending list, content reply and insrc_present report the flag.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Widen mark-stale and ack-stale to also accept 'completed' records; no stored data changes",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Make updateContent clear lifecycle.stale on a content change and record resolution 'updated' on the update entry",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Add the optional designDeviations field to the BUILD record and validate argument, and the optional designImpact field to the ISSUE body; absent fields mean no flags, so existing records stay valid",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Add targeted flagging after amendment, BUILD and bugfix-BUILD approval; stamp each newly approved amendment with a drift marker",
+          "rollbackable": true
+        },
+        {
+          "order": 5,
+          "action": "Make scanLldStaleness and requireApprovedLld honour stored flags and skip drift-marked amendments in the hash comparison; legacy amendments without the marker keep today's behaviour",
+          "rollbackable": true
+        },
+        {
+          "order": 6,
+          "action": "Add workflow.ackDrift with its audit and thread rows, the insrc_workflow_ack_drift MCP tool, the drift field in pending, content and insrc_present, and regenerate the tool-surface golden and steering catalog",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No existing call changes shape; all new fields are optional and additive. Existing Epics keep their current staleness because amendments approved before this ships carry no drift marker and are compared by hash as today. The TUI's ack-stale keeps working. A rollback leaves drift-marked amendments compared by hash again and any stored flags readable as today's lifecycle.stale, which ack-stale already clears.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Targeted stored flags from each approval point",
+        "oneLineSummary": "Each approval point names the records the change alters and applies mark-stale to exactly those; ack-stale through a new human-gated tool, and any content update, clear it.",
+        "approach": "The three kinds of later change each say what they alter, in structured form. An approved amendment alters the LLDs of the Stories that own or consume its contractId (sharedContract.* and storyBoundary.reassignOwnership/addConsumer), read from the HLD's storyBoundaries; storyBoundary.addStory, rollout.* and nonFunctional.retarget alter no existing LLD. A build validate call may carry optional designDeviations [{ artifactId, change }], recorded on the BUILD record; an ISSUE may carry optional designImpact [{ artifactId, change }]. When the amendment, the BUILD, or the bugfix's own BUILD is approved, each named, approved design record is marked stale through the existing mark-stale operation with upstream = the causing record (AMD, BUILD or ISSUE id and revision): this is the sc4 DriftFlag. The flag clears on a content update (LifecycleService.updateContent clears lifecycle.stale and records resolution 'updated' on the change-log entry) or on a reasoned acknowledgement through a new insrc_workflow_ack_drift tool and workflow.ackDrift daemon call that applies ack-stale, bound to insrc_present's digest (sc1; headDigests for a pending record, revisionDigests for an approved one). The plan gate's upstream check honours the stored flag, and the hash-based scan stops flagging LLDs for amendments that carry targeted flags, so one amendment never flags twice. The pending list, the content call and insrc_present report a record's flag (cause, kind, since).",
+        "pros": [
+          "Flags only what a change actually alters (ac1, ac3), from data the change already carries or names explicitly",
+          "Reuses mark-stale and ack-stale and s1's binding; one new tool following the workflow.end pattern",
+          "Removes the over-flagging seen when AMD-1 made the s1 LLD stale"
+        ],
+        "cons": [
+          "Adds two optional fields (BUILD designDeviations, ISSUE designImpact) that agents must fill for deviations and bugfixes to flag anything",
+          "Touches the plan gate's staleness rule, which existing Epics rely on"
+        ],
+        "costEstimate": "L"
+      },
+      {
+        "id": "a2",
+        "name": "Drift computed on read from recorded upstream revisions",
+        "oneLineSummary": "Store nothing at approval time; work out on every read whether a later approved change touches a record, and store only acknowledgements.",
+        "approach": "Each design record already records the HLD it was written against; extend that to every upstream it derives from. On every read (pending list, content call, plan gate) compare those against later approved amendments, BUILD deviations and bugfixes and report a record as drifted when one of them names it. An acknowledgement writes ack-stale; an update re-records the upstream revisions. No mark-stale call is made at approval time.",
+        "pros": [
+          "No write at approval time, so an approval cannot fail part-way on a flag",
+          "Generalises the existing scanLldStaleness model"
+        ],
+        "cons": [
+          "Every read scans the Epic's later changes, so reads grow with the Epic's history",
+          "History does not record when a record became out of date, only when it was acknowledged (weak on ac2's 'history records which happened')",
+          "Still needs the same structured fields to know what a deviation or bugfix alters"
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Partial on ac2 and sc4 because nothing is written when a record goes out of date, and every read scans the Epic's later changes."
+      },
+      {
+        "id": "a3",
+        "name": "Manual flag tool only",
+        "oneLineSummary": "Add a human-gated insrc_workflow_flag_drift tool the agent calls after a change is approved, plus the acknowledgement tool; no automatic flagging.",
+        "approach": "Two new MCP tools and daemon calls: one applies mark-stale to a named record with a named cause, the other applies ack-stale; both bound to insrc_present's digest. Amendment approval narrows the hash-based scan as in a1, but deviations and bugfixes are flagged only when the agent calls the flag tool after the user agrees.",
+        "pros": [
+          "Smallest change: no new fields on BUILD or ISSUE, no hook in the approval paths",
+          "The user decides each flag explicitly"
+        ],
+        "cons": [
+          "Nothing is flagged when the agent forgets, so ac1 ('when the later change is approved, the earlier record is flagged') is met only by convention",
+          "A second human gate on every approval that changes a design adds friction"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Partial on ac1: flagging deviations and bugfixes depends on the agent calling a tool, which k4 (accuracy over cost) does not accept for ledger state."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "narrative": "How an approved amendment flags only the LLDs it alters, and how the user clears a flag by acknowledging it.",
+      "participants": [
+        {
+          "id": "agent",
+          "label": "Agent",
+          "description": "the session driving the workflow"
+        },
+        {
+          "id": "mcp",
+          "label": "MCP server",
+          "description": "insrc_workflow_approve, insrc_present, insrc_workflow_ack_drift"
+        },
+        {
+          "id": "daemon",
+          "label": "Daemon",
+          "description": "approve path, approveAmendment and workflow.ackDrift"
+        },
+        {
+          "id": "lc",
+          "label": "LifecycleService",
+          "description": "mark-stale and ack-stale on each record"
+        }
+      ],
+      "messages": [
+        {
+          "from": "agent",
+          "to": "mcp",
+          "label": "approve AMD (user said yes)",
+          "description": "the amendment is approved as today"
+        },
+        {
+          "from": "mcp",
+          "to": "daemon",
+          "label": "workflow.approve",
+          "description": "approves the AMD record"
+        },
+        {
+          "from": "daemon",
+          "to": "lc",
+          "label": "mark-stale per altered LLD",
+          "description": "only LLDs of Stories owning or consuming the changed contract; upstream = AMD"
+        },
+        {
+          "from": "agent",
+          "to": "mcp",
+          "label": "insrc_present(LLD)",
+          "description": "returns the digest and the drift cause"
+        },
+        {
+          "from": "agent",
+          "to": "mcp",
+          "label": "insrc_workflow_ack_drift (user said yes)",
+          "description": "with the digest and the reason"
+        },
+        {
+          "from": "mcp",
+          "to": "daemon",
+          "label": "workflow.ackDrift",
+          "description": "checks the binding"
+        },
+        {
+          "from": "daemon",
+          "to": "lc",
+          "label": "ack-stale",
+          "description": "clears the flag; the reason is recorded"
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2"
+      ],
+      "findings": "s1 built the confirmation binding (sc1) this Story consumes: insrc_present returns headDigests, workflow.end refuses confirmation-required / head-changed, and the store re-checks expectedHeadHash under the record's lock (known limit ISSUE-60749d5c012580e7: a late conflict may leave a journal trace). The acknowledgement tool follows the workflow-end handler, audit row, thread row and MCP tool pattern (src/daemon/workflow-end.ts, src/mcp/server.ts). s2 built workflow.revise (src/daemon/workflow-revise.ts), which is the 'update' path that must clear a flag with resolution 'updated'; it writes through LifecycleService.updateContent, which today keeps lifecycle.stale. s2 also added workflow.revisionPresentable so insrc_present lists an approved revisable record as `revisable` with revisionDigests: an approved, flagged LLD or HLD is acknowledged by binding to that digest, so s3 needs no new presentation path for approved records. s2's withheld-approval reporting (blockReason, overridable) is where a stale flag could be surfaced in the review pane without new pane controls. Neither earlier Story changed mark-stale, ack-stale, the amendment store or the staleness scan.",
+      "sources": [
+        "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s1.json",
+        "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s2.json",
+        "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S002/evidence/t8-smoke.md"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S003/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/lifecycle.ts:298-310"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/types.ts:143"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/gates.ts:415-450"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/workflow/gates.ts:626"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/workflow/amendments/staleness.ts"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/workflow/amendments/types.ts"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/workflow/amendments/store.ts:188"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/lifecycle-service.ts:300"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "src/workflow/epic-built-state.ts:222"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "src/workflow/artifacts/issue.ts:42-50"
+    },
+    {
+      "id": "c11",
+      "kind": "code",
+      "ref": "src/workflow/pending.ts"
+    },
+    {
+      "id": "c12",
+      "kind": "code",
+      "ref": "src/mcp/server.ts"
+    },
+    {
+      "id": "c13",
+      "kind": "prior-artifact",
+      "ref": "BUILD-e1bfe4a4e63b6e95-s1"
+    },
+    {
+      "id": "c14",
+      "kind": "prior-artifact",
+      "ref": "BUILD-e1bfe4a4e63b6e95-s2"
+    }
+  ]
+}

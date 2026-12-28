@@ -302,8 +302,8 @@ export class LifecycleService {
 		try {
 			return await this.deps.store.update(id, by, current => {
 				const { changeLog: _log, ...head } = current;
-				// Canonically identical content (same body and citations, key order aside) keeps the stored bytes, so nothing is written.
-				if (contentHash(head.description, head.payload) === contentHash(head.description, payload)) return { next: head, options };
+				// Canonically identical content (same body and citations, key order and formatting aside) is no update: nothing is written.
+				if (contentHash(head.description, head.payload) === contentHash(head.description, payload)) return undefined;
 				const stale = head.lifecycle.stale;
 				// A content change on a drift-flagged record resolves the flag (sc4 DriftResolution 'updated').
 				if (stale === undefined) return { next: { ...head, payload }, options };

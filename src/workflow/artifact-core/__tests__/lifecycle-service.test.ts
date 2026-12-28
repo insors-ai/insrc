@@ -116,6 +116,14 @@ describe('LifecycleService.updateContent drift flags', () => {
 			assert.equal((await k.store.readWithHistory(ID)).changeLog.length, logAgain);
 			assert.ok((await k.store.read(ID)).lifecycle.stale, 'key order alone leaves the flag');
 
+			// A head stored with other JSON formatting but the same content is not rewritten either.
+			const path = artifactJsonPath(k.repo, ID);
+			writeFileSync(path, JSON.stringify(JSON.parse(readFileSync(path, 'utf8'))) + '\n');
+			const compact = readFileSync(path, 'utf8');
+			await svc.updateContent(ID, alice, { body: reordered, citations: [] });
+			assert.equal(readFileSync(path, 'utf8'), compact);
+			assert.equal((await k.store.readWithHistory(ID)).changeLog.length, logAgain);
+
 			// A content change clears it and the update entry carries resolution 'updated' with the cleared cause, kept beside a caller's outcome.
 			await svc.updateContent(ID, alice, { body: { text: 'revised' }, citations: [] }, { outcome: { result: 'revised', summary: 'why' } });
 			const { changeLog, ...head } = await k.store.readWithHistory(ID);

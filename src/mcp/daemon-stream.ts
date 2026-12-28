@@ -352,6 +352,15 @@ export function reviseWorkflowRecord(
 	return unaryRpc<Record<string, unknown>>('workflow.revise', req, deps);
 }
 
+/** Forward an acknowledgement to the daemon `workflow.ackDrift` IPC (Story e1bfe4a4e63b6e95/s3). Pure forward -- the daemon's
+ *  handleWorkflowAckDrift answers the DriftResolution or a structured refusal (`{ error, detail, ... }`). */
+export function ackDriftWorkflow(
+	req: { repo: string; artifactPath: string; expectedHeadHash: string; reason: string },
+	deps: UnaryRpcDeps = {},
+): Promise<Record<string, unknown>> {
+	return unaryRpc<Record<string, unknown>>('workflow.ackDrift', req, deps);
+}
+
 /** Forward a resume request to the daemon `workflow.resumeDeferred` IPC (Story e1bfe4a4e63b6e95/s1). Pure forward --
  *  the daemon clears the deferral and answers the bugfix advance's followOn and nextCall, or a structured refusal. */
 export function resumeDeferredWorkflow(
@@ -408,6 +417,10 @@ export interface RevisionPresentable {
 	readonly description:   string;
 	readonly body:          Readonly<Record<string, unknown>>;
 	readonly citations:     readonly unknown[];
+	/** Story e1bfe4a4 s3: the record's drift flag, when it carries one. */
+	readonly drift?:        Readonly<Record<string, unknown>> | undefined;
+	/** false for a flagged completed record: acknowledgeable, never revisable. */
+	readonly revisable?:    false | undefined;
 }
 
 /** Forward to the daemon `workflow.revisionPresentable` IPC: which of `names` are approved revisable records

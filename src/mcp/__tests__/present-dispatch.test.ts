@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { rmSync } from 'node:fs';
 
-import { handleInsrcPresent, PRESENT_MAX_DOCUMENTS } from '../server.js';
+import { handleInsrcPresent, handleInsrcWorkflowAckDrift, PRESENT_MAX_DOCUMENTS } from '../server.js';
 import { handleWorkflowPending } from '../../workflow/pending.js';
 import { proposeAmendment, approveAmendment, rejectAmendment } from '../../workflow/amendments/store.js';
 import { mkAmendmentRepo } from '../../workflow/amendments/__tests__/epic-head.js';
@@ -330,4 +330,75 @@ test('insrc_present (Story e1bfe4a4 s2): an approved record insrc_workflow_revis
 		const out = await handleInsrcPresent({ documents: ['constructor', 'toString', '__proto__'] }, { connect: proto.connect, resolveRepo: repoIs('/repo') });
 		assert.deepEqual(JSON.parse(text(out)), { presented: [], notPending: ['constructor', 'toString', '__proto__'] }, 'a name matching an inherited object member is never revisable');
 	} finally { await proto.close(); }
+});
+
+test('insrc_present (Story e1bfe4a4 s3): drift map for presented and revisable names; a flagged completed record is acknowledgeable with driftDigests, never revisable', async () => {
+	const flagP = { causedBy: { artifactId: 'BUILD-abc-s2', kind: 'build-deviation', revision: 2 }, since: '2026-12-28T00:00:00.000Z' };
+	const flagR = { causedBy: { artifactId: 'AMD-abc-1', kind: 'amendment', revision: 1 }, since: '2026-12-28T00:00:01.000Z', quote: 'q' };
+	const flagC = { causedBy: { artifactId: 'ISSUE-def', kind: 'bugfix', revision: 1 }, since: '2026-12-28T00:00:02.000Z' };
+	const content = { artifactId: 'LLD-abc-s1', status: 'approved', description: 'd', body: {}, citations: [] };
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': { artifacts: [
+			{ artifactId: 'LLD-abc-s5', kind: 'LLD', title: 'lld', mdPath: '/repo/docs/x/S005/LLD.md', openQuestionCount: 0, state: 'pending', headHash: 'p5', drift: flagP },
+			{ artifactId: 'LLD-abc-s6', kind: 'LLD', title: 'lld', mdPath: '/repo/docs/x/S006/LLD.md', openQuestionCount: 0, state: 'pending', headHash: 'p6' },
+		] },
+		'workflow.correctionPresentable': { presentable: [] },
+		'workflow.revisionPresentable': { presentable: [
+			{ requestedName: 'LLD-abc-s1', headHash: 'r1', ...content, drift: flagR },
+			{ requestedName: 'LLD-abc-s2', headHash: 'c2', ...content, artifactId: 'LLD-abc-s2', status: 'completed', drift: flagC, revisable: false },
+		] },
+	});
+	try {
+		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5', 'LLD-abc-s6', 'LLD-abc-s1', 'LLD-abc-s2', 'PLAN-abc-s9'] }, { connect: daemon.connect, resolveRepo: repoIs('/repo') });
+		const r = JSON.parse(text(out)) as Record<string, unknown>;
+		assert.deepEqual(r['presented'], ['LLD-abc-s5', 'LLD-abc-s6']);
+		assert.deepEqual(r['revisable'], ['LLD-abc-s1']);
+		assert.deepEqual(r['acknowledgeable'], ['LLD-abc-s2']);
+		assert.deepEqual(r['notPending'], ['PLAN-abc-s9']);
+		assert.deepEqual(r['driftDigests'], { 'LLD-abc-s2': 'c2' });
+		assert.equal(Object.hasOwn(r['revisionDigests'] as object, 'LLD-abc-s2'), false, 'a completed record never gets a revision digest');
+		assert.deepEqual(r['drift'], { 'LLD-abc-s5': flagP, 'LLD-abc-s1': flagR, 'LLD-abc-s2': flagC }, 'unflagged names carry no drift entry');
+	} finally { await daemon.close(); }
+
+	// with no flags anywhere the answer gains no drift fields
+	const plain = await fakeDaemonByMethod({ 'workflow.pending': PENDING, 'workflow.correctionPresentable': { presentable: [] } });
+	try {
+		const r = JSON.parse(text(await handleInsrcPresent({ documents: ['LLD-abc-s5'] }, { connect: plain.connect, resolveRepo: repoIs('/repo') }))) as Record<string, unknown>;
+		assert.equal('drift' in r, false);
+		assert.equal('acknowledgeable' in r, false);
+	} finally { await plain.close(); }
+});
+
+test('insrc_workflow_ack_drift: a missing digest or blank reason is refused without calling the daemon; otherwise the answer is relayed', async () => {
+	const silent = await fakeDaemonByMethod({});
+	try {
+		const deps = { connect: silent.connect, resolveRepo: repoIs('/repo') };
+		const base = { artifactPath: 'LLD-1111111111111111-s1', reason: 'accepted', expectedHeadHash: 'h' };
+		const noDigest = await handleInsrcWorkflowAckDrift({ ...base, expectedHeadHash: undefined }, deps);
+		assert.equal(noDigest.isError, true);
+		assert.match(text(noDigest), /^insrc_workflow_ack_drift: `expectedHeadHash` is required/);
+		for (const reason of [undefined, '', '   ']) {
+			const out = await handleInsrcWorkflowAckDrift({ ...base, reason }, deps);
+			assert.equal(out.isError, true);
+			assert.match(text(out), /`reason` is required/);
+		}
+		assert.equal((await handleInsrcWorkflowAckDrift({ ...base, artifactPath: '' }, deps)).isError, true);
+		assert.deepEqual(silent.seen, [], 'nothing reached the daemon');
+	} finally { await silent.close(); }
+
+	const resolution = { flaggedArtifactId: 'LLD-1111111111111111-s1', resolution: 'acknowledged', reason: 'accepted', resolvedAt: 't', status: 'approved' };
+	const ok = await fakeDaemonByMethod({ 'workflow.ackDrift': resolution });
+	try {
+		const out = await handleInsrcWorkflowAckDrift({ artifactPath: 'LLD-1111111111111111-s1', reason: 'accepted', expectedHeadHash: 'h1' }, { connect: ok.connect, resolveRepo: repoIs('/repo') });
+		assert.equal(out.isError, undefined);
+		assert.deepEqual(JSON.parse(text(out)), resolution);
+		assert.deepEqual(ok.seen, ['workflow.ackDrift']);
+	} finally { await ok.close(); }
+
+	const refused = await fakeDaemonByMethod({ 'workflow.ackDrift': { error: 'not-flagged', detail: 'no flag' } });
+	try {
+		const out = await handleInsrcWorkflowAckDrift({ artifactPath: 'LLD-1111111111111111-s1', reason: 'r', expectedHeadHash: 'h1' }, { connect: refused.connect, resolveRepo: repoIs('/repo') });
+		assert.equal(out.isError, true, 'a refusal is an error result');
+		assert.equal((JSON.parse(text(out)) as { error: string }).error, 'not-flagged');
+	} finally { await refused.close(); }
 });

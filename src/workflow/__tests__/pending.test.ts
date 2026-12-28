@@ -463,3 +463,23 @@ test('pending list: entries carry headHash; deferred approved ISSUE listed with 
 		cleanup(repo);
 	}
 });
+
+test('pending list (Story e1bfe4a4 s3): a flagged record carries drift (cause, kind, revision, since, quote); an unflagged one carries none', () => {
+	const flagged = { meta: { epicHash: HASH, epicCreatedAt: CREATED, storyId: 's1', ...lifecycleMeta({ status: 'draft', stale: { upstream: { entityId: `BUILD-${HASH}-s2`, type: 'BUILD', relation: 'deviated-by', quote: 'the retry moved' } as never, upstreamRevision: 3 } }) }, body: { title: 'flagged' }, citations: [] };
+	const legacy = { meta: { epicHash: HASH, epicCreatedAt: CREATED, storyId: 's3', ...lifecycleMeta({ status: 'draft', stale: { upstream: { entityId: `HLD-${HASH}`, type: 'HLD' } as never, upstreamRevision: 2 } }) }, body: { title: 'legacy' }, citations: [] };
+	const repo = fixtureRepo({
+		[`LLD-${HASH}-s1.json`]: flagged,
+		[`LLD-${HASH}-s2.json`]: { ...(pendingLld() as object), meta: { epicHash: HASH, epicCreatedAt: CREATED, storyId: 's2', ...draftMeta() } },
+		[`LLD-${HASH}-s3.json`]: legacy,
+	});
+	try {
+		const byId = new Map(listPendingArtifacts(repo).map(a => [a.artifactId, a]));
+		const d = byId.get(`LLD-${HASH}-s1`)?.drift;
+		assert.deepEqual(d?.causedBy, { artifactId: `BUILD-${HASH}-s2`, kind: 'build-deviation', revision: 3 });
+		assert.equal(typeof d?.since, 'string');
+		assert.equal(d?.quote, 'the retry moved');
+		assert.equal(byId.get(`LLD-${HASH}-s2`)?.drift, undefined, 'an unflagged record carries no drift field');
+		assert.equal('drift' in byId.get(`LLD-${HASH}-s2`)!, false);
+		assert.equal(byId.get(`LLD-${HASH}-s3`)?.drift?.causedBy.kind, 'upstream-change', 'a flag with no relation (set before s3) is an upstream change');
+	} finally { cleanup(repo); }
+});

@@ -60,6 +60,30 @@ export function driftFlagOf(meta: unknown): Staleness | undefined {
 	return stale !== undefined && typeof stale.upstream?.entityId === 'string' ? stale : undefined;
 }
 
+/** sc4 DriftFlag as the pending list, the content reply and insrc_present report it (Story e1bfe4a4 s3). */
+export interface DriftView {
+	readonly causedBy: { readonly artifactId: string; readonly kind: 'amendment' | 'build-deviation' | 'bugfix' | 'upstream-change'; readonly revision: number };
+	readonly since:    string;
+	/** What the cause changed in this record, when it said so. */
+	readonly quote?:   string | undefined;
+}
+
+const DRIFT_KIND = { 'amended-by': 'amendment', 'deviated-by': 'build-deviation', 'fixed-by': 'bugfix' } as const;
+
+/** The drift view of a head's meta, or undefined when it carries no flag. A flag set before this Story (no relation)
+ *  is reported as an 'upstream-change'. */
+export function driftViewOf(meta: unknown): DriftView | undefined {
+	const flag = driftFlagOf(meta);
+	if (flag === undefined) return undefined;
+	const relation = flag.upstream.relation as keyof typeof DRIFT_KIND | undefined;
+	const quote = (flag.upstream as { quote?: unknown }).quote;
+	return {
+		causedBy: { artifactId: flag.upstream.entityId, kind: (relation !== undefined ? DRIFT_KIND[relation] : undefined) ?? 'upstream-change', revision: flag.upstreamRevision },
+		since: flag.since,
+		...(typeof quote === 'string' && quote.length > 0 ? { quote } : {}),
+	};
+}
+
 /** The staleness reason a drift flag gives: what flagged the record, how, and at which revision. */
 export function driftReasonOf(flag: Staleness): string {
 	return `drift: ${flag.upstream.entityId}${flag.upstream.relation !== undefined ? ` (${flag.upstream.relation})` : ''} r${flag.upstreamRevision}`;

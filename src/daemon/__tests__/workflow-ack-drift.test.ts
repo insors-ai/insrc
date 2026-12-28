@@ -151,3 +151,19 @@ test('the record may be named by its .json path', async () => {
 		assert.equal(r['flaggedArtifactId'], APPROVED, JSON.stringify(r));
 	});
 });
+
+test('workflow.revisionPresentable reports a drift flag, and lists a flagged completed record as acknowledge-only (never revisable)', async () => {
+	const { handleWorkflowRevisionPresentable } = await import('../workflow-revise.js');
+	await withRepo(async (repo) => {
+		const r = handleWorkflowRevisionPresentable({ repo, names: [PENDING, APPROVED, COMPLETED, CLEAN] });
+		assert.ok(!('error' in r));
+		const by = new Map(r.presentable.map(p => [p.requestedName, p]));
+		assert.deepEqual([...by.keys()].sort(), [APPROVED, CLEAN, COMPLETED].sort(), 'the draft is left out (insrc_present lists it as pending)');
+		assert.deepEqual(by.get(APPROVED)!.drift, { causedBy: { artifactId: CAUSE.entityId, kind: 'amendment', revision: 1 }, since: (headOf(repo, APPROVED).meta.lifecycle.stale as { since: string }).since, quote: 'the contract moved' });
+		assert.equal(by.get(APPROVED)!.revisable, undefined, 'an approved record stays revisable');
+		assert.equal(by.get(COMPLETED)!.revisable, false, 'a flagged completed record is acknowledge-only');
+		assert.equal(by.get(COMPLETED)!.headHash, digest(repo, COMPLETED));
+		assert.equal(by.get(COMPLETED)!.drift?.causedBy.kind, 'amendment');
+		assert.equal(by.get(CLEAN)!.drift, undefined, 'an unflagged record carries no drift');
+	});
+});

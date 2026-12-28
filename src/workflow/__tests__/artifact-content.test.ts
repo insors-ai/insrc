@@ -637,3 +637,18 @@ test('artifact-content: a BUILD whose Epic impact paragraph the approval gate re
 		assert.equal(v.blockReason, gate.reason);
 	} finally { cleanup(fx.repo); }
 });
+
+test('handleArtifactContent (Story e1bfe4a4 s3): a flagged record carries drift; an unflagged one carries none', async () => {
+	const stale = { upstream: { entityId: 'AMD-0123456789abcdef-2', type: 'AMD', relation: 'amended-by' } as never, upstreamRevision: 1 };
+	const flagged = makeFixture({ json: { meta: lifecycleMeta({ status: 'approved', approval: true, stale }), body: {} } });
+	try {
+		const v = asView(await handleArtifactContent({ repo: flagged.repo, mdPath: flagged.mdRel }, undefined));
+		assert.deepEqual(v.drift?.causedBy, { artifactId: 'AMD-0123456789abcdef-2', kind: 'amendment', revision: 1 });
+		assert.equal(typeof v.drift?.since, 'string');
+	} finally { cleanup(flagged.repo); }
+	const clean = makeFixture({ json: { meta: approvedMeta(), body: {} } });
+	try {
+		const v = asView(await handleArtifactContent({ repo: clean.repo, mdPath: clean.mdRel }, undefined));
+		assert.equal('drift' in v, false, 'no drift field without a flag');
+	} finally { cleanup(clean.repo); }
+});

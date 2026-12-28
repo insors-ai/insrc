@@ -43,7 +43,7 @@ import type { StepMcpEnvelope } from './forward-step.js';
 import { mcpProgressSink } from './progress-forward.js';
 import type { ProgressEvent } from '../shared/types.js';
 import { ArtifactIds } from '../workflow/artifact-ids.js';
-import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, endWorkflowRecord, reviseWorkflowRecord, resumeDeferredWorkflow, correctionPresentableWorkflow, revisionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
+import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, endWorkflowRecord, reviseWorkflowRecord, resumeDeferredWorkflow, ackDriftWorkflow, correctionPresentableWorkflow, revisionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
 import { MANAGED_TEMP_INPUT, MANAGED_TEMP_READINESS_INPUT } from '../shared/managed-temp-ipc.js';
 import type { ManagedTempReadiness } from '../shared/managed-temp-ipc.js';
 import { probeManagedTempSupervisor } from '../shared/managed-temp-launch.js';
@@ -1115,6 +1115,42 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 	);
 
 	registerAndRecord(
+		'insrc_workflow_ack_drift',
+		{
+			title: 'insrc workflow ack drift (accept a design record\'s drift with a reason)',
+			description:
+				'Clear ONE design record\'s drift flag with a `reason`, when a later approved amendment, build deviation or ' +
+				'bugfix changed what the record says and the user accepts the record as it stands. The record\'s status and ' +
+				'content do not change; the reason and the actor go in its change log. To bring the record up to date ' +
+				'instead, revise it with insrc_workflow_revise (which also clears the flag). Call this ONLY after ' +
+				'insrc_present has opened the record and the user gave an explicit in-chat yes naming this acknowledgement. ' +
+				'insrc_present reports each flagged name in its `drift` map. REQUIRED: `expectedHeadHash`, the record\'s ' +
+				'entry in insrc_present\'s `headDigests` (a pending record), `revisionDigests` (an approved record) or ' +
+				'`driftDigests` (a completed record) answer. Refusals come back as `{ error, detail, ... }`: ' +
+				'`confirmation-required`, `head-changed` (with `currentHeadHash`), `not-flagged` or `invalid-request`. `repo` ' +
+				'falls back to the registered repo that contains the session workspace. A relative `artifactPath` is taken ' +
+				'relative to the repo; a bare artifact id is accepted.',
+			annotations: {
+				readOnlyHint:   false,   // clears the flag and logs the acknowledgement
+				idempotentHint: false,   // a second acknowledgement is refused not-flagged
+				openWorldHint:  false,
+			},
+			inputSchema: {
+				artifactPath: z.string().min(1)
+					.describe('The flagged record: an artifact id, or its .md/.json path.'),
+				reason: z.string()
+					.describe('REQUIRED: why the drift is accepted; recorded on the acknowledgement.'),
+				expectedHeadHash: z.string()
+					.describe('REQUIRED: the headDigests, revisionDigests or driftDigests entry insrc_present returned for this record.'),
+				repo: z.string()
+					.describe('Absolute path of a registered repo; defaults to the registered repo that contains the session workspace.')
+					.optional(),
+			},
+		},
+		async (rawArgs) => handleInsrcWorkflowAckDrift(rawArgs),
+	);
+
+	registerAndRecord(
 		'insrc_workflow_correct',
 		{
 			title: 'insrc workflow correct (repair a hash-mismatched artifact)',
@@ -1194,6 +1230,10 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'with a `revisionDigests` map (its `headHash`, insrc_workflow_revise\'s `expectedHeadHash`) and a ' +
 				'`revisionContent` map (`artifactId`, `status`, `description`, `body`, `citations`, the same read ' +
 				'the digest covers); build the summary of a proposed revision from that content. ' +
+				'A name whose record carries a drift flag (a later approved amendment, build deviation or bugfix changed what ' +
+				'it says) is also in a `drift` map: its `causedBy` (`artifactId`, `kind`, `revision`), `since` and, when given, ' +
+				'`quote` (what changed). A flagged COMPLETED record is listed in `acknowledgeable`, with a `driftDigests` map ' +
+				'(insrc_workflow_ack_drift\'s `expectedHeadHash`); it can be acknowledged, never revised or approved. ' +
 				'Changes nothing and approves nothing. `repo` falls back ' +
 				'to the session workspace / INSRC_REPO.',
 			annotations: {
@@ -1551,6 +1591,29 @@ export async function handleInsrcWorkflowRevise(args: WorkflowReviseArgs, deps: 
 	}
 }
 
+export interface WorkflowAckDriftArgs {
+	readonly artifactPath:      string;
+	readonly expectedHeadHash?: string | undefined;
+	readonly reason?:           string | undefined;
+	readonly repo?:             string | undefined;
+}
+
+/** insrc_workflow_ack_drift (Story e1bfe4a4e63b6e95/s3): clear one record's drift flag with a reason, bound like insrc_workflow_end. */
+export async function handleInsrcWorkflowAckDrift(args: WorkflowAckDriftArgs, deps: WorkflowEndDeps = {}): Promise<ToolEnvelope> {
+	const err = (msg: string): ToolEnvelope => ({ content: [{ type: 'text', text: `insrc_workflow_ack_drift: ${msg}` }], isError: true });
+	if (typeof args.reason !== 'string' || args.reason.trim().length === 0) return err('`reason` is required: why the drift is accepted (recorded on the acknowledgement).');
+	if (typeof args.expectedHeadHash !== 'string' || args.expectedHeadHash.length === 0) {
+		return err('`expectedHeadHash` is required -- call insrc_present first and pass its headDigests, revisionDigests or driftDigests entry for this record.');
+	}
+	const target = await endTarget('insrc_workflow_ack_drift', args, deps);
+	if ('content' in target) return target;
+	try {
+		return relay(await ackDriftWorkflow({ ...target, reason: args.reason }, deps));
+	} catch (e) {
+		return err(e instanceof Error ? e.message : String(e));
+	}
+}
+
 export async function handleInsrcWorkflowResume(args: WorkflowResumeArgs, deps: WorkflowEndDeps = {}): Promise<ToolEnvelope> {
 	const target = await endTarget('insrc_workflow_resume', args, deps);
 	if ('content' in target) return target;
@@ -1660,6 +1723,10 @@ export async function handleInsrcPresent(
 		const leftover = names.filter((n) => !presented.includes(n));
 		const revisionDigests: Record<string, string> = Object.create(null) as Record<string, string>;
 		const revisionContent = Object.create(null) as Record<string, { artifactId: string; status: string; description: string; body: Readonly<Record<string, unknown>>; citations: readonly unknown[] }>;
+		// Story e1bfe4a4 s3: name -> the record's drift flag, for every presented or revisable (or acknowledge-only) name
+		// that carries one; and name -> digest for a flagged COMPLETED record, which insrc_workflow_ack_drift binds to.
+		const drift = Object.create(null) as Record<string, Readonly<Record<string, unknown>>>;
+		const driftDigests: Record<string, string> = Object.create(null) as Record<string, string>;
 		if (leftover.length > 0) {
 			let revisions: Awaited<ReturnType<typeof revisionPresentableWorkflow>>;
 			try { revisions = await revisionPresentableWorkflow({ repo, names: leftover }, deps); }
@@ -1667,21 +1734,31 @@ export async function handleInsrcPresent(
 			const found = !('error' in revisions) && Array.isArray(revisions.presentable) ? revisions.presentable : [];
 			for (const r of found) {
 				if (!leftover.includes(r.requestedName)) continue;
+				if (r.drift !== undefined) drift[r.requestedName] = r.drift;
+				if (r.revisable === false) {
+					// a flagged completed record: its digest binds an acknowledgement only, never a revision
+					if (r.drift !== undefined) driftDigests[r.requestedName] = r.headHash;
+					continue;
+				}
 				revisionDigests[r.requestedName] = r.headHash;
 				revisionContent[r.requestedName] = { artifactId: r.artifactId, status: r.status, description: r.description, body: r.body, citations: r.citations };
 			}
 		}
 		// Own keys only: a declared name such as `constructor` must not match an inherited Object.prototype member.
 		const revisable = leftover.filter((n) => Object.hasOwn(revisionDigests, n));
-		const notPending = leftover.filter((n) => !Object.hasOwn(revisionDigests, n));
+		const acknowledgeable = leftover.filter((n) => Object.hasOwn(driftDigests, n));
+		const notPending = leftover.filter((n) => !Object.hasOwn(revisionDigests, n) && !Object.hasOwn(driftDigests, n));
 		// name -> the headHash the daemon read for a name presented through the pending list (a pending
 		// record or a deferred ISSUE): what insrc_workflow_end / insrc_workflow_resume bind to. Additive and
 		// absent when no such entry carries a digest (an older daemon sends none).
 		const headDigests: Record<string, string> = {};
 		for (const n of presented) {
 			if (correctedNames.has(n)) continue;
-			const hash = openable.find((a) => namesPending(n, a))?.headHash;
+			const entry = openable.find((a) => namesPending(n, a));
+			const hash = entry?.headHash;
 			if (typeof hash === 'string' && hash.length > 0) headDigests[n] = hash;
+			const flag = (entry as { drift?: Readonly<Record<string, unknown>> } | undefined)?.drift;
+			if (flag !== undefined) drift[n] = flag;
 		}
 		return {
 			content: [{
@@ -1691,6 +1768,8 @@ export async function handleInsrcPresent(
 					...(Object.keys(headDigests).length > 0 ? { headDigests } : {}),
 					...(Object.keys(correctionDigests).length > 0 ? { correctionDigests, correctionContent } : {}),
 					...(revisable.length > 0 ? { revisable, revisionDigests, revisionContent } : {}),
+					...(acknowledgeable.length > 0 ? { acknowledgeable, driftDigests } : {}),
+					...(Object.keys(drift).length > 0 ? { drift } : {}),
 				}),
 			}],
 		};

@@ -15,6 +15,7 @@
  * never approves: the revised record is approved only by a later insrc_workflow_approve. Every refusal writes nothing.
  */
 
+import { driftViewOf, type DriftView } from '../workflow/amendments/staleness.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 
@@ -202,6 +203,11 @@ export interface RevisionPresentable {
 	readonly description:   string;
 	readonly body:          Readonly<Record<string, unknown>>;
 	readonly citations:     readonly unknown[];
+	/** Story e1bfe4a4 s3: the record's drift flag, when it carries one. */
+	readonly drift?:        DriftView | undefined;
+	/** false for a completed record listed only because it carries a drift flag: it can be acknowledged
+	 *  (insrc_workflow_ack_drift), never revised. Absent for an approved, revisable record. */
+	readonly revisable?:    false | undefined;
 }
 
 /**
@@ -231,12 +237,17 @@ export function handleWorkflowRevisionPresentable(params: unknown): { readonly p
 		let decoded;
 		try { decoded = decodeArtifactHead(id, bytes); } catch { continue; }
 		const status = decoded.artifact.lifecycle.status;
-		if (status !== 'approved') continue;
+		const drift = driftViewOf({ lifecycle: decoded.artifact.lifecycle });
+		// an approved record can be revised; a completed one is listed only when flagged, to be acknowledged
+		const ackOnly = status === 'completed' && drift !== undefined;
+		if (status !== 'approved' && !ackOnly) continue;
 		presentable.push({
 			requestedName: name, artifactId: id, headHash: headHashOf(bytes), status,
 			description: decoded.artifact.description,
 			body: decoded.artifact.payload.body as Readonly<Record<string, unknown>>,
 			citations: decoded.artifact.payload.citations,
+			...(drift !== undefined ? { drift } : {}),
+			...(ackOnly ? { revisable: false as const } : {}),
 		});
 	}
 	return { presentable };

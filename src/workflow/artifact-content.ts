@@ -25,6 +25,7 @@ import { designFindingViews } from './review-history/review/design-review/read.j
  * Read-only: it opens no write path and mutates nothing.
  */
 
+import { driftViewOf, type DriftView } from './amendments/staleness.js';
 import { createHash } from 'node:crypto';
 import { readFileSync, realpathSync } from 'node:fs';
 import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path';
@@ -68,6 +69,8 @@ export interface ArtifactReviewView {
 	readonly blockReason?:     string | null;
 	/** Story e1bfe4a4 s2 (sc3): when approvable is false, whether an approval with an override reason passes the withhold. */
 	readonly overridable?:     boolean | undefined;
+	/** Story e1bfe4a4 s3 (sc4): the record's drift flag, when it carries one. */
+	readonly drift?:           DriftView | undefined;
 	// sc1 (Epic build-vs-code-plugin-ui-integration, S001/t1) — the artifact's
 	// STRUCTURED body records, projected verbatim alongside the rendered markdown
 	// so a review surface can present them as identified items / diagrams / mocks
@@ -248,6 +251,7 @@ export async function handleArtifactContent(
 		openQuestions: oq,
 		approvable: withheld === undefined,
 		...(withheld !== undefined ? { blockReason: withheld, overridable: true } : {}),
+		...(driftViewOf(meta) !== undefined ? { drift: driftViewOf(meta) } : {}),
 		...structuredRecords(body),
 		docPath: docPathOf(repoPath, realMd),
 		contentVersion: contentVersionOf(renderedMarkdown),

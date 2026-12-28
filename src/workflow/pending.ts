@@ -25,6 +25,13 @@ import { join } from 'node:path';
 import { getLogger } from '../shared/logger.js';
 import { approvalDeferralReasonOf, approvalStateOf } from './artifact-core/approval-view.js';
 import { headHashOf } from './artifact-core/journal.js';
+import { driftViewOf, type DriftView } from './amendments/staleness.js';
+
+/** The optional drift field: present only when the head carries a flag. */
+function driftField(meta: unknown): { drift?: DriftView } {
+	const drift = driftViewOf(meta);
+	return drift !== undefined ? { drift } : {};
+}
 import { ARTIFACTS_DIR } from './storage.js';
 import { ArtifactIds } from './artifact-ids.js';
 import { resolveArtifactMdPath, type ArtifactKind, type WorkItemKind } from './path-scheme.js';
@@ -59,6 +66,8 @@ export interface PendingArtifact {
 	readonly headHash?:         string;
 	/** An approved ISSUE whose bugfix chain is held by a deferral; listed so it is not forgotten. */
 	readonly deferred?:         true;
+	/** Story e1bfe4a4 s3 (sc4): the record's drift flag, when it carries one. */
+	readonly drift?:            DriftView;
 }
 
 export interface WorkflowPendingRequest { readonly repo: string }
@@ -143,7 +152,7 @@ export function listPendingArtifacts(repoPath: string): readonly PendingArtifact
 		const meta = art.meta ?? {};
 		// A deferred ISSUE is approved, but its bugfix chain waits on a confirmed resume: it stays in the list.
 		if (kind === 'ISSUE' && approvalDeferralReasonOf(meta) !== undefined) {
-			out.push({ ...toDescriptor(repoPath, file, kind, art), headHash: headHashOf(bytes), deferred: true });
+			out.push({ ...toDescriptor(repoPath, file, kind, art), headHash: headHashOf(bytes), deferred: true, ...driftField(meta) });
 			continue;
 		}
 		// Pending = neither approved nor rejected in the lifecycle, the state approve and reject write.
@@ -154,7 +163,7 @@ export function listPendingArtifacts(repoPath: string): readonly PendingArtifact
 		} else if (approvalStateOf(meta) !== 'pending') continue;
 
 
-		out.push({ ...toDescriptor(repoPath, file, kind as PendingKind, art), headHash: headHashOf(bytes) });
+		out.push({ ...toDescriptor(repoPath, file, kind as PendingKind, art), headHash: headHashOf(bytes), ...driftField(meta) });
 	}
 	return out;
 }

@@ -36,14 +36,19 @@ const asString = (v: unknown): string | null => typeof v === 'string' ? v : null
 // withdrawn head is neither approved nor rejected there, so it reads as pending here and the sweep accepts it unchanged
 const APPROVED_OR_BEYOND: ReadonlySet<string> = new Set(['approved', 'in-signoff', 'changes-requested', 'signed-off', 'completed']);
 
-/** As the head migration decides: a legacy stamp wins; a head with no stamp keeps the status its lifecycle already has. */
+/**
+ * As the conversion decides. A head with a lifecycle and no legacy field left is not migrated (migrateHeads skips it), so its
+ * lifecycle stands; otherwise the head migration (backfill.ts) lets a legacy stamp win and keeps the lifecycle's status only
+ * when there is no stamp.
+ */
 function approvalOf(fields: Fields, flatAmendment: boolean): UnitView['approval'] {
+	const current = asString(asObject(fields['lifecycle'])?.['status']);
+	const fromLifecycle = (s: string): UnitView['approval'] => APPROVED_OR_BEYOND.has(s) ? 'approved' : s === 'rejected' ? 'rejected' : 'pending';
+	if (current !== null && LEGACY_META_FIELDS.every(f => fields[f] === undefined)) return fromLifecycle(current);
 	const status = asString(fields['status']);
 	if (asString(fields['approvedAt']) !== null || status === 'approved' || (flatAmendment && status === 'applied')) return 'approved';
 	if (asString(fields['rejectedAt']) !== null || status === 'rejected') return 'rejected';
-	const current = asString(asObject(fields['lifecycle'])?.['status']);
-	if (current !== null) return APPROVED_OR_BEYOND.has(current) ? 'approved' : current === 'rejected' ? 'rejected' : 'pending';
-	return 'pending';
+	return current !== null ? fromLifecycle(current) : 'pending';
 }
 
 function countsOf(value: unknown): ReviewView['counts'] {

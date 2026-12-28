@@ -10,16 +10,19 @@
  */
 
 import { existsSync, statSync } from 'node:fs';
+import { isAbsolute, relative } from 'node:path';
 
 import { History } from '../workflow/artifact-core/history.js';
 import { createFileSidecarStore } from '../workflow/artifact-core/sidecar-store.js';
 import type { Actor } from '../workflow/artifact-core/types.js';
 import { CONVERSION_RULES } from '../workflow/convert/apply.js';
+import type { ApplyOptions } from '../workflow/convert/apply.js';
 import { planConversion } from '../workflow/convert/plan.js';
 import { isRepairMode, runRepair } from '../workflow/convert/repair.js';
 import type { RepairMode } from '../workflow/convert/repair.js';
 import { runConversion } from '../workflow/convert/run.js';
 import type { ConversionMode } from '../workflow/convert/run.js';
+import { ConversionIncomplete } from '../workflow/convert/types.js';
 import type { ConversionDeps, ConversionReport, RepairReport } from '../workflow/convert/types.js';
 import { TaskSets } from '../workflow/tasks/task-set.js';
 import { openTracker } from '../workflow/tracker-auto.js';
@@ -36,7 +39,8 @@ const MIGRATION_ACTOR: Actor = { id: 'insrc:migration', kind: 'system', properti
  * `repo.convert`: a preview, an apply, or a repair at any schema version. `{ error }` says why nothing was attempted or why the
  * conversion stopped; a repair that has begun writing always answers its report.
  */
-export async function handleRepoConvert(params: unknown, repoEnv: string | undefined): Promise<ConversionReport | RepairReport | { error: string }> {
+/** `applyOptions` is for tests (seams that force a step to fail); the daemon passes none. */
+export async function handleRepoConvert(params: unknown, repoEnv: string | undefined, applyOptions: ApplyOptions = {}): Promise<ConversionReport | RepairReport | { error: string; failures?: Array<{ path: string; reason: string }> }> {
 	const p = (params ?? {}) as RepoConvertParams;
 	const repoPath = p.repo !== undefined && p.repo.length > 0 ? p.repo : repoEnv;
 	if (repoPath === undefined || repoPath.length === 0) return { error: 'repo is required' };
@@ -56,8 +60,16 @@ export async function handleRepoConvert(params: unknown, repoEnv: string | undef
 			taskSets: new TaskSets({ repoPath, store: entry.store, service: entry.service, history }),
 			...('port' in gate ? { tracker: gate.port } : {}),
 		};
-		return await runConversion(repoPath, mode, deps);
+		return await runConversion(repoPath, mode, deps, applyOptions);
 	} catch (err) {
+		// a failed apply was rolled back; each record it could not convert is listed with its path in the repository (sc5's shape)
+		if (err instanceof ConversionIncomplete) return { error: err.message, failures: err.heads.map(h => ({ path: failurePath(repoPath, h.artifactId), reason: h.reason })) };
 		return { error: (err as Error).message };
 	}
+}
+
+/** A failure's path relative to the repository: a record id names its head file; a file path is made relative; anything else is kept. */
+function failurePath(repo: string, name: string): string {
+	if (isAbsolute(name)) return relative(repo, name);
+	return /^[A-Z]+-[0-9a-f]{8,}/.test(name) ? `.insrc/artifacts/${name}.json` : name;
 }

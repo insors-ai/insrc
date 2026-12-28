@@ -13,7 +13,8 @@ import { citations } from '../../tasks/__tests__/task-kit.js';
 import { applyConversion, CONVERSION_RULES, migrateHeads, PROGRESS_FILE } from '../apply.js';
 import type { ApplyStep } from '../apply.js';
 import { planConversion } from '../plan.js';
-import { ConversionRefused } from '../types.js';
+import { MANUAL_UNDO } from '../rollback.js';
+import { ConversionIncomplete, ConversionRefused } from '../types.js';
 import { legacyRepo as legacyFixture } from './legacy-repo.js';
 import type { ConversionDeps } from '../types.js';
 
@@ -190,6 +191,61 @@ describe('convert-apply', () => {
 			assert.deepEqual(result.verification?.differences, [], 'it reads as it did before');
 			assert.equal(JSON.parse(readFileSync(join(r.repo, '.insrc', 'schema.json'), 'utf8')).version, 2);
 			assert.deepEqual(await statuses(), before, 'every record keeps its status');
+		} finally { r.done(); }
+	});
+	// a step that leaves a head unconverted: after the Story history step, DEF loses its lifecycle, so the sweep refuses the marker
+	const breakDef = (repo: string) => (step: ApplyStep): void => {
+		if (step !== 'story-history') return;
+		const path = artifactJsonPath(repo, `DEF-${H}`);
+		const json = JSON.parse(readFileSync(path, 'utf8')) as { meta: Record<string, unknown> };
+		delete json.meta['lifecycle'];
+		writeFileSync(path, JSON.stringify(json));
+	};
+	const protectedStatus = (git: (...a: string[]) => string): string => git('status', '--porcelain', '--untracked-files=all', '--', '.insrc/artifacts', 'docs/epics').trim();
+
+	it('convert-apply.test.ts: a part-way failure restores the committed state, removes the progress file, writes no marker and names each record', async () => {
+		const r = legacyFixture();
+		try {
+			const plan = await planConversion(r.repo, { rules: CONVERSION_RULES });
+			const head = r.git('rev-parse', 'HEAD').trim();
+			const err = await applyConversion(r.repo, plan, r.deps, { deliveryReadsLifecycle: () => true, seams: { afterStep: breakDef(r.repo) } }).then(() => undefined, (e: unknown) => e);
+			assert.ok(err instanceof ConversionIncomplete, String(err));
+			assert.match(err.message, /failed in the marker step and was rolled back to the committed state/);
+			assert.deepEqual(err.heads.map(h => h.artifactId), [`DEF-${H}`], 'the record that could not be converted is named');
+			assert.ok(err.heads.every(h => h.reason.length > 0), 'each with its reason');
+			assert.equal(err.restoreFailure, undefined);
+			assert.equal(protectedStatus(r.git), '', 'git shows no change under the protected paths');
+			assert.equal(existsSync(join(r.repo, PROGRESS_FILE)), false, 'no progress file');
+			assert.equal(existsSync(join(r.repo, '.insrc', 'schema.json')), false, 'no marker');
+			assert.equal(r.git('rev-parse', 'HEAD').trim(), head, 'nothing committed');
+
+			// a generic failure in a step is named by its step
+			const again = await applyConversion(r.repo, plan, r.deps, { deliveryReadsLifecycle: () => true, seams: { afterStep: s => { if (s === 'migrate') throw new Error('disk full'); } } }).then(() => undefined, (e: unknown) => e);
+			assert.ok(again instanceof ConversionIncomplete);
+			assert.deepEqual(again.heads, [{ artifactId: '(migrate step)', reason: 'disk full' }]);
+			assert.equal(protectedStatus(r.git), '');
+
+			// and the repository converts cleanly afterwards
+			const done = await applyConversion(r.repo, await planConversion(r.repo, { rules: CONVERSION_RULES }), r.deps, { deliveryReadsLifecycle: () => true });
+			assert.equal(done.markerWritten, true);
+			assert.deepEqual(done.verification?.differences, []);
+		} finally { r.done(); }
+	});
+
+	it('convert-apply.test.ts: a failing restore reports both errors and the manual undo', async () => {
+		const r = legacyFixture();
+		try {
+			const plan = await planConversion(r.repo, { rules: CONVERSION_RULES });
+			const err = await applyConversion(r.repo, plan, r.deps, { deliveryReadsLifecycle: () => true, seams: { afterStep: breakDef(r.repo), beforeRestore: () => { throw new Error('permission denied'); } } }).then(() => undefined, (e: unknown) => e);
+			assert.ok(err instanceof ConversionIncomplete, String(err));
+			assert.match(err.message, /failed in the marker step, so it was not applied/, 'the conversion failure');
+			assert.match(err.message, /the automatic restore also failed \(permission denied\)/, 'and the restore failure');
+			assert.ok(err.message.includes(MANUAL_UNDO), 'naming the manual undo');
+			assert.equal(err.restoreFailure?.includes(MANUAL_UNDO), true);
+			assert.deepEqual(err.heads.map(h => h.artifactId), [`DEF-${H}`]);
+			assert.equal(existsSync(join(r.repo, PROGRESS_FILE)), true, 'the progress file is kept, so a retry is refused until the tree is clean');
+			assert.equal(existsSync(join(r.repo, '.insrc', 'schema.json')), false, 'no marker');
+			await assert.rejects(applyConversion(r.repo, plan, r.deps, { deliveryReadsLifecycle: () => true }), /stopped part-way left .*restore the committed state .*or commit the changes first/);
 		} finally { r.done(); }
 	});
 });

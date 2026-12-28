@@ -16,6 +16,7 @@ import { applyConversion, CONVERSION_RULES } from './apply.js';
 import type { ApplyOptions } from './apply.js';
 import { PROGRESS_FILE } from './marker.js';
 import { planConversion } from './plan.js';
+import { clearLeftoverProgress } from './rollback.js';
 import type { ConversionDeps, ConversionReport } from './types.js';
 
 export type ConversionMode = 'preview' | 'apply';
@@ -24,7 +25,8 @@ export async function runConversion(repo: string, mode: ConversionMode, deps: Co
 	if (mode === 'preview') {
 		return { mode, plan: await planConversion(repo, { tracker: deps.tracker, rules: CONVERSION_RULES }) };
 	}
-	const resuming = existsSync(join(repo, PROGRESS_FILE));
-	const plan = await planConversion(repo, { tracker: deps.tracker, rules: CONVERSION_RULES, resume: resuming });
+	// a progress file left by an older build's stopped run: removed when the protected paths are clean, refused when not
+	if (existsSync(join(repo, PROGRESS_FILE))) await clearLeftoverProgress(repo);
+	const plan = await planConversion(repo, { tracker: deps.tracker, rules: CONVERSION_RULES });
 	return { mode, plan, result: await applyConversion(repo, plan, deps, options) };
 }

@@ -12,11 +12,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { handleRepoConvert } from '../repo-convert.js';
+import { H } from '../../workflow/tasks/__tests__/task-set-kit.js';
+import { legacyRepo } from '../../workflow/convert/__tests__/legacy-repo.js';
+import { artifactJsonPath } from '../../workflow/storage.js';
 
 const listing = (dir: string): string[] => readdirSync(dir, { recursive: true }).map(String).sort();
 
@@ -36,4 +39,26 @@ test('repo-convert.test.ts: a bare repo.convert call runs a preview and writes n
 		assert.match(JSON.stringify(await handleRepoConvert({ repo, mode: 'dry' }, undefined)), /unknown mode dry/);
 		assert.equal((await handleRepoConvert(undefined, repo) as { mode: string }).mode, 'preview', 'the daemon repo is the fallback');
 	} finally { rmSync(repo, { recursive: true, force: true }); }
+});
+
+test('repo-convert.test.ts: a failed apply returns { error, failures } with paths relative to the repository', async () => {
+	const r = legacyRepo();
+	try {
+		const breakDef = (step: string): void => {
+			if (step !== 'story-history') return;
+			const path = artifactJsonPath(r.repo, `DEF-${H}`);
+			const json = JSON.parse(readFileSync(path, 'utf8')) as { meta: Record<string, unknown> };
+			delete json.meta['lifecycle'];
+			writeFileSync(path, JSON.stringify(json));
+		};
+		const out = await handleRepoConvert({ repo: r.repo, mode: 'apply' }, undefined, { deliveryReadsLifecycle: () => true, seams: { afterStep: breakDef } });
+		assert.ok('error' in out, JSON.stringify(out));
+		assert.match(out.error, /rolled back to the committed state/);
+		assert.ok('failures' in out && out.failures !== undefined);
+		assert.equal(out.failures.length, 1);
+		assert.equal(out.failures[0]?.path, `.insrc/artifacts/DEF-${H}.json`);
+		assert.ok((out.failures[0]?.reason ?? '').length > 0);
+		assert.equal(existsSync(join(r.repo, '.insrc', 'schema.json')), false, 'no marker');
+		assert.equal(r.git('status', '--porcelain', '--untracked-files=all', '--', '.insrc/artifacts', 'docs/epics').trim(), '');
+	} finally { r.done(); }
 });

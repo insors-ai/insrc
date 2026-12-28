@@ -193,5 +193,10 @@ export class ConversionUnreadable extends Error {
 
 /** The conversion ran but a head is not in the converted state; the marker is not written. */
 export class ConversionIncomplete extends Error {
-	constructor(message: string, readonly heads: readonly { readonly artifactId: string; readonly reason: string }[] = []) { super(message); this.name = 'ConversionIncomplete'; }
+	constructor(
+		message: string,
+		readonly heads: readonly { readonly artifactId: string; readonly reason: string }[] = [],
+		/** Set when the apply failed part-way and undoing it failed too: why, with the manual undo. */
+		readonly restoreFailure?: string | undefined,
+	) { super(message); this.name = 'ConversionIncomplete'; }
 }

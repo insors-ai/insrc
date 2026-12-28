@@ -63,7 +63,7 @@ export interface PlanOptions {
 	readonly anySchema?: boolean | undefined;
 }
 
-const PROTECTED_PATHS = ['.insrc/artifacts', 'docs/epics'] as const;
+export const PROTECTED_PATHS = ['.insrc/artifacts', 'docs/epics'] as const;
 
 /** Refuses a repository that is mid-merge or has uncommitted changes under the artifacts and the epics' documents. */
 export async function assertCleanTree(repo: string): Promise<void> {

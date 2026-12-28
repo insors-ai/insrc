@@ -13,11 +13,13 @@
  * heads of earlier Stories, move the Story history. The migration write is the one step that strips the legacy fields. Then the sweep
  * and the marker (the last write), and verification of the converted repository against the before-snapshot.
  *
- * Every step can be repeated. The run keeps `.insrc/convert-progress.json` with the before-snapshot from the first start, so a
- * run that stopped part-way is resumed from the files as they are (the tree is then not clean, and the legacy stamps the snapshot
- * was computed from are gone from the heads already converted).
+ * Every step can be repeated. The run keeps `.insrc/convert-progress.json` with the before-snapshot while it writes. A run that
+ * fails part-way is rolled back (Story e1bfe4a4 s4): the protected paths go back to their committed state, the progress file is
+ * removed, no marker is written, and the error names what could not be converted. A progress file left by an older build's
+ * stopped run is removed when the protected paths are clean and refused when they are not (rollback replaced resuming).
  */
 
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { getLogger } from '../../shared/logger.js';
@@ -37,7 +39,8 @@ import { applyRenames, renameRule } from './rename.js';
 import { applyStamps, stampRule } from './stamps.js';
 import { applyStoryHistory, storyHistoryRule } from './story-history.js';
 import { applyTasks, tasksRule } from './tasks.js';
-import { ConversionRefused } from './types.js';
+import { clearLeftoverProgress, MANUAL_UNDO, restoreCommittedState } from './rollback.js';
+import { ConversionIncomplete, ConversionRefused, ConversionUnreadable } from './types.js';
 import { verifyConversion } from './verify.js';
 import type { ConversionDeps, ConversionPlan, ConversionResult, UnitView } from './types.js';
 import { applyUnits, unitsRule } from './units.js';
@@ -55,6 +58,8 @@ export type ApplyStep = 'rename' | 'stamp' | 'amendments' | 'feedback' | 'migrat
 export interface ApplySeams {
 	readonly afterStep?:  ((step: ApplyStep) => void | Promise<void>) | undefined;
 	readonly headSeams?:  MigratedHeadSeams | undefined;
+	/** Called before a failed apply is undone; a throw here stands for the undo failing. */
+	readonly beforeRestore?: (() => void | Promise<void>) | undefined;
 }
 
 export interface ApplyOptions {
@@ -110,9 +115,9 @@ export async function applyConversion(repo: string, plan: ConversionPlan, deps: 
 	if (!(options.deliveryReadsLifecycle ?? deliveryReadsLifecycle)()) {
 		throw new ConversionRefused('the delivery reader still reads the legacy approval and review stamps, which the conversion removes: run the conversion with a build whose readers read the lifecycle');
 	}
-	const progress = readProgress(repo);
-	const current = await planConversion(repo, { tracker: deps.tracker, rules: CONVERSION_RULES, resume: progress !== undefined });
-	if (progress === undefined && !plansEqual(plan, current)) {
+	if (readProgress(repo) !== undefined || existsSync(join(repo, PROGRESS_FILE))) await clearLeftoverProgress(repo);
+	const current = await planConversion(repo, { tracker: deps.tracker, rules: CONVERSION_RULES });
+	if (!plansEqual(plan, current)) {
 		throw new ConversionRefused('the repository changed since the plan was made: run the preview again');
 	}
 	if (current.problems.length > 0) {
@@ -120,7 +125,7 @@ export async function applyConversion(repo: string, plan: ConversionPlan, deps: 
 	}
 	// a repository with no head and nothing to change (no workflow records yet) needs no progress file: only the marker is written
 	const nothingToConvert = current.snapshot.length === 0 && current.changes.length === 0;
-	if (progress === undefined && !nothingToConvert) writeAtomic(join(repo, PROGRESS_FILE), JSON.stringify({ snapshot: current.snapshot }, null, 2) + '\n');
+	if (!nothingToConvert) writeAtomic(join(repo, PROGRESS_FILE), JSON.stringify({ snapshot: current.snapshot }, null, 2) + '\n');
 
 	const seams = options.seams;
 	const done = async (step: ApplyStep): Promise<void> => { log.info({ step }, 'convert: step done'); await seams?.afterStep?.(step); };
@@ -133,22 +138,51 @@ export async function applyConversion(repo: string, plan: ConversionPlan, deps: 
 		return { written: [], markerWritten: true, trackerFailures: [], verification: { differences: [] } };
 	}
 
-	applyRenames(repo);                                      await done('rename');
-	applyStamps(repo);                                       await done('stamp');
-	applyAmendments(repo);                                   await done('amendments');
-	await applyFeedback(repo, deps);                         await done('feedback');
-	await migrateHeads(repo, deps, seams?.headSeams);        await done('migrate');
-	await applyUnits(repo, deps);                            await done('units');
-	await applyTasks(repo, deps);                            await done('tasks');
-	await applyStoryHistory(repo, deps);                     await done('story-history');
+	let step: ApplyStep = 'rename';
+	try {
+		step = 'rename';        applyRenames(repo);                                await done(step);
+		step = 'stamp';         applyStamps(repo);                                 await done(step);
+		step = 'amendments';    applyAmendments(repo);                             await done(step);
+		step = 'feedback';      await applyFeedback(repo, deps);                   await done(step);
+		step = 'migrate';       await migrateHeads(repo, deps, seams?.headSeams);  await done(step);
+		step = 'units';         await applyUnits(repo, deps);                      await done(step);
+		step = 'tasks';         await applyTasks(repo, deps);                      await done(step);
+		step = 'story-history'; await applyStoryHistory(repo, deps);               await done(step);
 
-	if (options.stopBeforeMarker === true) return { written: current.changes, markerWritten: false, trackerFailures: [] };
+		if (options.stopBeforeMarker === true) return { written: current.changes, markerWritten: false, trackerFailures: [] };
 
-	// the marker is the last write; verification then reads the converted repository and writes nothing
-	const before = readProgress(repo)?.snapshot ?? current.snapshot;
-	await writeMarkerIfClean(repo, deps.history, deps.now);
-	await done('marker');
+		// the marker is the last write; verification then reads the converted repository and writes nothing
+		step = 'marker';
+		await writeMarkerIfClean(repo, deps.history, deps.now);
+		await done(step);
+	} catch (err) {
+		throw await rolledBack(repo, step, err, seams);
+	}
+	const before = current.snapshot;
 	const verification = verifyConversion(repo, before);
 	if (verification.differences.length > 0) log.warn({ differences: verification.differences.length }, 'convert: the converted repository reads differently from the legacy one');
 	return { written: current.changes, markerWritten: true, trackerFailures: [], verification };
+}
+
+/** What could not be converted, per record, from the error that stopped the apply. */
+function failuresOf(err: unknown, step: ApplyStep): { artifactId: string; reason: string }[] {
+	if (err instanceof ConversionIncomplete && err.heads.length > 0) return [...err.heads];
+	if (err instanceof ConversionUnreadable) return [{ artifactId: err.file, reason: err.message }];
+	return [{ artifactId: `(${step} step)`, reason: (err as Error).message }];
+}
+
+/** Undo a failed apply and build the error to throw: the conversion's failure, and the undo's own failure with the manual undo. */
+async function rolledBack(repo: string, step: ApplyStep, err: unknown, seams: ApplySeams | undefined): Promise<ConversionIncomplete> {
+	const failures = failuresOf(err, step);
+	const cause = (err as Error).message;
+	try {
+		await seams?.beforeRestore?.();
+		await restoreCommittedState(repo);
+	} catch (restoreErr) {
+		const restoreFailure = `the automatic restore also failed (${(restoreErr as Error).message}); undo it by hand with: ${MANUAL_UNDO}`;
+		log.error({ step, cause, restoreFailure }, 'convert: apply failed and the restore failed');
+		return new ConversionIncomplete(`the conversion failed in the ${step} step, so it was not applied: ${cause}; ${restoreFailure}`, failures, restoreFailure);
+	}
+	log.warn({ step, cause }, 'convert: apply failed; the committed state was restored');
+	return new ConversionIncomplete(`the conversion failed in the ${step} step and was rolled back to the committed state: ${cause}`, failures);
 }

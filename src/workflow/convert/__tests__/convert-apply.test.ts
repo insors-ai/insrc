@@ -145,6 +145,10 @@ describe('convert-apply', () => {
 			git('init', '-q', '-b', 'main'); git('config', 'user.email', 't@e.com'); git('config', 'user.name', 'T');
 			rmSync(join(repo, '.insrc'), { recursive: true, force: true });
 			writeFileSync(join(repo, 'README.md'), 'x\n');
+			// prose that mentions an old-style id is not a record: with no record nothing is renamed
+			mkdirSync(join(repo, 'docs', 'epics'), { recursive: true });
+			const note = 'See LLD-aaaaaaaaaaaaaaaa-S001 for the design.\n';
+			writeFileSync(join(repo, 'docs', 'epics', 'note.md'), note);
 			git('add', '-A'); git('commit', '-q', '-m', 'no workflow records');
 			const deps = { store: kit.k.store, history: new History(kit.k.sidecar), taskSets: kit.sets, now: () => new Date('2026-10-22T00:00:00.000Z'), actor: MIGRATION } as unknown as ConversionDeps;
 			const plan = await planConversion(repo, { rules: CONVERSION_RULES });
@@ -157,6 +161,7 @@ describe('convert-apply', () => {
 			assert.deepEqual(readdirSync(join(repo, '.insrc')), ['schema.json'], 'nothing but the marker under .insrc');
 			assert.equal(JSON.parse(readFileSync(join(repo, '.insrc', 'schema.json'), 'utf8')).version, 2);
 			assert.deepEqual(git('status', '--porcelain', '--untracked-files=all').trim().split('\n'), ['?? .insrc/schema.json'], 'the marker is the only change');
+			assert.equal(readFileSync(join(repo, 'docs', 'epics', 'note.md'), 'utf8'), note, 'the note is not rewritten');
 		} finally { kit.done(); }
 	});
 

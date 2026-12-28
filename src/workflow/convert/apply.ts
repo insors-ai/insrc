@@ -125,6 +125,13 @@ export async function applyConversion(repo: string, plan: ConversionPlan, deps: 
 	const seams = options.seams;
 	const done = async (step: ApplyStep): Promise<void> => { log.info({ step }, 'convert: step done'); await seams?.afterStep?.(step); };
 
+	if (nothingToConvert) {
+		// no workflow record: the marker is the only write
+		await writeMarkerIfClean(repo, deps.history, deps.now);
+		await done('marker');
+		return { written: [], markerWritten: true, trackerFailures: [], verification: { differences: [] } };
+	}
+
 	applyRenames(repo);                                      await done('rename');
 	applyStamps(repo);                                       await done('stamp');
 	applyAmendments(repo);                                   await done('amendments');

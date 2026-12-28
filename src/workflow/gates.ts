@@ -435,12 +435,7 @@ export function requireApprovedLld(repoPath: string, epicHash: string, storyId: 
 			`Run \`insrc workflow approve ${path}\` before starting plan.`,
 		);
 	}
-	// Standalone LLDs (triage-routed non-Epic features) have no parent HLD, so
-	// there is nothing to be stale against — skip the HLD-staleness check.
-	if (lld.meta.standalone === true) {
-		return lld;
-	}
-	// A stored drift flag (Story e1bfe4a4 s3): stale until the LLD is updated or the flag acknowledged.
+	// A stored drift flag (Story e1bfe4a4 s3), on an Epic or a standalone LLD: stale until the LLD is updated or the flag acknowledged.
 	const drift = driftFlagOf(lld.meta);
 	if (drift !== undefined) {
 		throw new ArtifactNotApprovedError(
@@ -448,6 +443,11 @@ export function requireApprovedLld(repoPath: string, epicHash: string, storyId: 
 			`a later approved change altered what it designs against. Update it with insrc_workflow_revise, ` +
 			`or acknowledge the drift with insrc_workflow_ack_drift and a reason, before plan.`,
 		);
+	}
+	// Standalone LLDs (triage-routed non-Epic features) have no parent HLD, so
+	// there is nothing to be stale against — skip the HLD-staleness check.
+	if (lld.meta.standalone === true) {
+		return lld;
 	}
 	// Staleness — recompute the current effective HLD hash the same way
 	// `scanLldStaleness` does, and compare to the LLD's stored value.

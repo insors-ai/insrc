@@ -10,9 +10,10 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { rmSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 import { ArtifactNotApprovedError, requireApprovedLld } from '../gates.js';
+import { buildChainReport, formatChainReport } from '../chain.js';
 import { HASH, approvedAmendment, flag, mkStaleEpic, seedLld } from './helpers/stale-epic.js';
 
 describe('requireApprovedLld and stored drift flags', () => {
@@ -43,6 +44,21 @@ describe('requireApprovedLld and stored drift flags', () => {
 			await approvedAmendment(repo, 2, false);
 			assert.throws(() => requireApprovedLld(repo, HASH, 's1'), (err: unknown) => err instanceof ArtifactNotApprovedError && /stale \(hld-amended\)/.test(err.message));
 			assert.throws(() => requireApprovedLld(repo, HASH, 's2'), (err: unknown) => err instanceof ArtifactNotApprovedError && /stale \(hld-amended\)/.test(err.message));
+		} finally { rmSync(repo, { recursive: true, force: true }); }
+	});
+
+	it('a flagged standalone LLD is refused by the plan gate and shown STALE with its cause', () => {
+		const repo = mkStaleEpic();
+		try {
+			const path = seedLld(repo, 's1', [], flag('BUILD-x-s1'));
+			const head = JSON.parse(readFileSync(path, 'utf8')) as { meta: Record<string, unknown> };
+			writeFileSync(path, JSON.stringify({ ...head, meta: { ...head.meta, standalone: true } }, null, 2));
+			assert.throws(() => requireApprovedLld(repo, HASH, 's1'), (err: unknown) => err instanceof ArtifactNotApprovedError && /drift: BUILD-x-s1 \(amended-by\) r1/.test(err.message));
+			// with no HLD at all, the chain status still reads the flag from the LLD
+			const hld = path.replace(/LLD-/, 'HLD-').replace(/-s1\.json$/, '.json');
+			assert.ok(existsSync(hld), hld);
+			rmSync(hld);
+			assert.match(formatChainReport(buildChainReport(repo, HASH)), /s1: One — STALE \(drift: BUILD-x-s1 \(amended-by\) r1\)/);
 		} finally { rmSync(repo, { recursive: true, force: true }); }
 	});
 });

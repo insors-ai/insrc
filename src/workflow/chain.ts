@@ -25,7 +25,7 @@ import type { IssueArtifact } from './artifacts/issue.js';
 import { artifactJsonPath, defineArtifactId, defineArtifactPaths, hldArtifactId, hldArtifactPaths, impliedIssueStories, issueArtifactId, issueArtifactPaths, lldArtifactId, lldArtifactPaths, readRevision, workItemAnchorCreatedAt, workItemKindOf } from './storage.js';
 import { listAmendments } from './amendments/store.js';
 import { unitIssueOf } from './tracker/unit-head.js';
-import { scanLldStaleness } from './amendments/staleness.js';
+import { driftFlagOf, driftReasonOf, scanLldStaleness } from './amendments/staleness.js';
 
 // ---------------------------------------------------------------------------
 // Report shape
@@ -220,7 +220,9 @@ function readStoryLldStatus(
 				lldMeta = lld.meta;
 			} catch { /* malformed — treat as unapproved */ }
 		}
-		const stale = staleness.get(s.id);
+		// a stored drift flag (Story e1bfe4a4 s3) is read from the LLD itself, so it shows with or without an HLD (standalone)
+		const drift = driftFlagOf(lldMeta);
+		const stale = drift !== undefined ? { stale: true, staleReason: driftReasonOf(drift) } : staleness.get(s.id);
 		// ISSUE-149283b0d0455a43: the story path comes from the LLD's OWN meta
 		// (anchor, kind, slug), so an ISSUE-anchored item resolves under
 		// docs/standalone — the DEF route's define.artifact.meta.createdAt +

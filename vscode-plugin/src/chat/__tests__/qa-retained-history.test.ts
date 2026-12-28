@@ -238,6 +238,36 @@ test('a damaged long chat keeps every row that parses, not only the newest', asy
   assert.equal((opened.transcript[349] as { text: string }).text, 'row 349');
 });
 
+test('a damaged copy is never listed, even before anything calls verifyAll', async () => {
+  let bad: string | undefined;
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }, { root: 'r1', rows: [userRow(2)] }], corrupt: (_k, name) => { if (!name.endsWith('.rows.ndjson')) return false; bad ??= name; return name === bad; } });
+  const history = (await load(g))!;
+  assert.equal(history.store.list().filter(x => history.store.hasMessages(x.id)).length, 1);
+});
+
+test('a segmented chat checks the rows its slice hands out, not only the rows read by index', async () => {
+  const rows: unknown[] = Array.from({ length: 350 }, (_, i) => userRow(i));
+  rows[300] = { role: 'widget', at: '2026-01-01T00:00:00.000Z' };
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows }] });
+  const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
+  const fs = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, logger);
+  const store = createFileChatSessionStore({ root: '/d', fs, repoKey: REPO_KEY, writeGuard: () => false, repairOnRead: () => false });
+  const opened = retainedSession(store.get(g.ids[0]!), REPO_KEY)!;
+  assert.equal(opened.transcript[300]!.role, 'marker');
+  assert.deepEqual(opened.transcript.slice(299, 302).map(r => r.role), ['user', 'marker', 'user']);
+  assert.equal(opened.transcript.slice(-1)[0]!.role, 'user');
+});
+
+test('append and setStatus on a chat opened by salvage are refused, not silently dropped', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1), userRow(2), userRow(3)] }], keepRows: 2 });
+  const history = (await load(g))!;
+  const id = g.ids[0]!;
+  assert.equal(history.store.get(id)!.transcript.length, 2);
+  assert.throws(() => history.store.append(id, userRow(9)), WriteRefusedError);
+  assert.throws(() => history.store.setStatus(id, 'done' as never), WriteRefusedError);
+  assert.equal(history.store.get(id)!.transcript.length, 2);
+});
+
 test('a save that would evict an old chat is refused before anything is removed, over a store with a small cap', async () => {
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: Array.from({ length: 4 }, (_, i) => ({ root: 'r1', rows: [userRow(i)] })) });
   const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });

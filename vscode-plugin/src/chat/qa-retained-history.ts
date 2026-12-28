@@ -19,7 +19,7 @@ import type { TranscriptLog } from './session-index.js';
 import { readQaTranscriptRef } from './qa-session-state.js';
 import type { QaSessionScope } from './qa-session-state.js';
 import type { SessionFilesFs, FileStoreLogger } from './session-file-store.js';
-import { createMergedChatSessionStore } from './session-store.js';
+import { createMergedChatSessionStore, WriteRefusedError } from './session-store.js';
 import type { ChatSession, ChatSessionStore, TranscriptEntry } from './session-store.js';
 
 /** The root kinds that hold chat sessions. */
@@ -191,6 +191,8 @@ export function retainedSession(s: ChatSession | undefined, repoKey: string): Ch
   if (s === undefined) return undefined;
   const scope = { repoKey, sessionId: s.id };
   const rows = new Proxy(s.transcript, { get(target, key) {
+    // The view's own slice hands out the file's rows directly, so it is checked too.
+    if (key === 'slice') return (from?: number, end?: number) => (Reflect.get(target, 'slice', target) as (a?: number, b?: number) => TranscriptEntry[]).call(target, from, end).map((r) => retainedRow(r, scope));
     const value = Reflect.get(target, key, target) as unknown;
     return typeof key === 'string' && /^\d+$/.test(key) && value !== undefined ? retainedRow(value as TranscriptEntry, scope) : value;
   } });
@@ -241,6 +243,9 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       // Retained history never holds live Q&A state: the physical stores' Q&A routing must not claim a retained chat over a generation one.
       qa: { ...inner.qa, presence: () => 'absent' as const },
       log: (id) => inner.log(id) ?? salvaged.get(id),
+      // The file store returns quietly from these when it cannot read a chat itself (a damaged one opened by salvage): refuse them always.
+      append: (id) => { throw new WriteRefusedError(id, rootDir); },
+      setStatus: (id) => { throw new WriteRefusedError(id, rootDir); },
       // A chat whose current rows copy failed verification has no messages, even when an older rows copy exists.
       hasMessages: (id) => inner.hasMessages(id) && !fs.damaged(rowsPath(id)),
       get: (id) => {
@@ -256,6 +261,8 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
   }
   // The first root wins on a shared id, as the merged store's first store does.
   const store = stores.reduceRight<ChatSessionStore | undefined>((rest, first) => rest === undefined ? first : createMergedChatSessionStore(first, rest), undefined)!;
+  // Every copy is verified before the history is handed out, so a damaged one is never listed (about half a second for the real generation).
+  for (const f of fses) await f.verifyAll();
   return { store, hasHead: (id) => heads.some(h => h.has(id)), sessionCount: stores.reduce((n, s) => n + s.list().length, 0),
     verifyAll: async () => { for (const f of fses) await f.verifyAll(); } };
 }

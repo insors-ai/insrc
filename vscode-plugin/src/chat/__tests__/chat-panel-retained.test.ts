@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { createChatLocks } from '../chat-lock.js';
 import { createChatPanelHost, RETAINED_NOTICE, type ChatPanelChannel } from '../chat-panel.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
-import { retainedRow, RETAINED_ROW_PLACEHOLDER } from '../qa-retained-history.js';
+import { retainedSession, RETAINED_ROW_PLACEHOLDER } from '../qa-retained-history.js';
 import type { ChatSessionStore, TranscriptEntry } from '../session-store.js';
 import type { ProviderRegistry, StreamAdapter } from '../cli-adapter.js';
 import { tick } from './fixtures.js';
@@ -41,7 +41,7 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
   seed.append(chat.id, { role: 'widget', at: '2026-01-01T00:01:00.000Z' } as never);
   if (opts.native) { const s = seed.get(chat.id)!; s.nativeSessionId = 'native-1'; seed.save(s); }
   const inner = createFileChatSessionStore({ root: chats, lockRoot: join(base, 'store-locks') });
-  const store: ChatSessionStore = opts.wrap ? { ...inner, get: (id) => { const s = inner.get(id); return s && { ...s, transcript: s.transcript.map(r => retainedRow(r)) }; } } : inner;
+  const store: ChatSessionStore = opts.wrap ? { ...inner, get: (id) => retainedSession(inner.get(id), 'repo-key') } : inner;
   const posted: Payload[] = [];
   let message: ((m: unknown) => void) | undefined;
   const channel = { setHtml: () => {}, postMessage: (m: unknown) => { posted.push((m as { payload: Payload }).payload); }, onMessage: (l: (m: unknown) => void) => { message = l; }, onDidDispose: () => {}, onVisibility: () => {}, reveal: () => {}, dispose: () => {} } as ChatPanelChannel;

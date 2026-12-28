@@ -193,6 +193,8 @@ export interface AmendmentRecord {
 	readonly status:       AmendmentStatus;
 	readonly approvedAt?:  string;
 	readonly approvedBy?:  string;
+	/** Approved with targeted drift flags (Story e1bfe4a4 s3): its altered LLDs were flagged, so the hash staleness check skips it. */
+	readonly driftTargeted?: boolean;
 	readonly rejectedAt?:  string;
 	readonly rejectedReason?: string;
 }

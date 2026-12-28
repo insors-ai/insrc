@@ -191,6 +191,8 @@ export interface TransitionDetail {
 	readonly override?:      { readonly reason: string } | undefined;
 	/** For 'approve' of an ISSUE: approve it but hold its bugfix chain until a confirmed 'resume'. */
 	readonly defer?:         { readonly reason: string } | undefined;
+	/** For 'approve' of an AMD: stamp the approval with the drift marker (its altered LLDs are flagged instead of hash-compared). */
+	readonly driftTargeted?: boolean | undefined;
 	readonly request?:       Reference | undefined;
 	readonly signoffActors?: readonly Actor[] | undefined;
 	readonly upstream?:      { readonly upstream: Reference; readonly upstreamRevision: number } | undefined;
@@ -261,6 +263,7 @@ export function nextLifecycle(
 				revision, by, at,
 				...(override !== undefined ? { override: { reason: override.reason } } : {}),
 				...(deferral !== undefined ? { deferral } : {}),
+				...(detail.driftTargeted === true && ArtifactIds.parse(a.id)?.kind === 'AMD' ? { driftTargeted: true as const } : {}),
 			};
 			return { ...lc, status, approval };
 		}

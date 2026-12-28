@@ -28,7 +28,10 @@ import { approvalOverrideReasonOf, approvalStateOf, lifecycleReviewOf } from './
 import { createCompletionEvidence } from './artifact-core/completion-evidence.js';
 import { staleAckOf } from './artifact-core/stale-ack.js';
 import { getEffectiveHld } from './amendments/effective.js';
-import { listApprovedAmendments } from './amendments/store.js';
+import { listApprovedAmendments, readAmendment } from './amendments/store.js';
+import { flagAmendmentDrift } from './amendments/drift-targets.js';
+import type { DriftFlagFailure, DriftFlagOutcome } from './amendments/drift-targets.js';
+import type { AmendmentRecord } from './amendments/types.js';
 import { renderDefinePage } from './record-pages.js';
 import type { DefineArtifact, DefineStory } from './artifacts/define.js';
 import type { HldArtifact }    from './artifacts/hld.js';
@@ -655,6 +658,27 @@ export interface ApprovalResult {
 	readonly path:      string;
 	readonly approvedAt: string;
 	readonly cleanup?: CleanupResult | undefined;
+	/** The records this approval flagged as drifted (Story e1bfe4a4 s3); the check-in commits them with the approval. */
+	readonly driftFlagged?: readonly string[] | undefined;
+	/** Drift flags that could not be written; the approval stands. */
+	readonly driftFlagFailures?: readonly DriftFlagFailure[] | undefined;
+}
+
+/**
+ * Flag the LLDs an approved amendment alters (sc4): the owners and consumers of its contract in the effective HLD, which
+ * now includes it. Never throws: an HLD that cannot be read is reported as a failure and the approval stands.
+ */
+export async function flagApprovedAmendmentDrift(repoPath: string, record: AmendmentRecord, lifecycle: LifecycleService, by: Actor): Promise<DriftFlagOutcome> {
+	let contracts: HldArtifact['body']['sharedContracts'];
+	try {
+		const base = readHldArtifact(repoPath, record.epicHash);
+		try { contracts = getEffectiveHld(repoPath, record.epicHash, base).body.sharedContracts; }
+		catch { contracts = base.body.sharedContracts; }
+	} catch (err) {
+		return { flagged: [], failures: [{ artifactId: hldArtifactId(record.epicHash), causedBy: record.id, reason: err instanceof Error ? err.message : String(err) }] };
+	}
+	const revision = (await lifecycle.inspect(record.id))?.lifecycle.revision.number ?? 0;
+	return flagAmendmentDrift(repoPath, record, revision, contracts, lifecycle, by);
 }
 
 /**
@@ -769,6 +793,7 @@ export async function approveArtifactByJsonPath(jsonPath: string, opts: ApproveO
 		: stampsRangeBase(artifact.meta) ? (await headFullSha(dirname(jsonPath))) : undefined;
 
 	let approvedAt: string;
+	let driftOf: Pick<ApprovalResult, 'driftFlagged' | 'driftFlagFailures'> = {};
 	const defer = opts.defer;
 	if (defer !== undefined && seen !== undefined && seen.status !== 'draft') {
 		throw new IllegalTransitionError(`${id} cannot be approved and deferred from ${seen.status}`);
@@ -782,18 +807,30 @@ export async function approveArtifactByJsonPath(jsonPath: string, opts: ApproveO
 	} else {
 		if (seen !== undefined && seen.status !== 'draft') throw new IllegalTransitionError(`${id} cannot be approved from ${seen.status}`);
 		// an override the caller gave is recorded on the approval, whether or not this artifact needed it
+		const isAmendment = ArtifactIds.parse(id)?.kind === 'AMD';
 		const done = await lifecycle.apply(id, 'approve', actor, {
 			...(overridden ? { override: { reason: override as string } } : {}),
 			...(defer !== undefined ? { defer: { reason: defer } } : {}),
+			...(isAmendment ? { driftTargeted: true } : {}),
 		}, { overrideReview: overridden ? override : undefined });
 		approvedAt = done.lifecycle.approval?.at ?? new Date().toISOString();
+		if (isAmendment) {
+			const repoPath = dirname(dirname(dirname(jsonPath)));   // <repo>/.insrc/artifacts/<id>.json
+			let drift: DriftFlagOutcome;
+			try { drift = await flagApprovedAmendmentDrift(repoPath, readAmendment(repoPath, id), lifecycle, actor); }
+			catch (err) {
+				// an amendment head the reader does not understand: nothing is flagged, and the approval stands
+				drift = { flagged: [], failures: [{ artifactId: id, causedBy: id, reason: err instanceof Error ? err.message : String(err) }] };
+			}
+			driftOf = { ...(drift.flagged.length > 0 ? { driftFlagged: drift.flagged } : {}), ...(drift.failures.length > 0 ? { driftFlagFailures: drift.failures } : {}) };
+		}
 	}
 	if (rangeBase !== undefined && priorBase !== rangeBase) {
 		// raw patch of the one field: the lifecycle has taken the head to approved, and a meta-only write moves no revision
 		const current = JSON.parse(readFileSync(jsonPath, 'utf8')) as { meta: Record<string, unknown> };
 		writeArtifact(jsonPath, { ...current, meta: { ...current.meta, [RANGE_BASE_KEY]: rangeBase } }, 'meta-only');
 	}
-	return { workflow: artifact.meta.workflow ?? 'unknown', path: jsonPath, approvedAt };
+	return { workflow: artifact.meta.workflow ?? 'unknown', path: jsonPath, approvedAt, ...driftOf };
 }
 
 function readJsonOrUndefined(path: string): unknown {
@@ -895,6 +932,8 @@ export interface WorkflowApproveResult {
 	readonly skipped:  readonly { readonly path: string; readonly reason: string; readonly kind?: 'review-blocked' | 'team-refused' | 'epic-impact-missing' }[];
 	readonly codeReview: readonly CodeReviewApprovalOutcome[];
 	readonly followOn?: readonly FollowOnOutcome[];
+	/** Drift flags an approval could not write (Story e1bfe4a4 s3); each approval stands. Absent when there were none. */
+	readonly driftFlagFailures?: readonly DriftFlagFailure[];
 }
 
 // ---------------------------------------------------------------------------
@@ -1321,7 +1360,8 @@ export async function approveWorkflowTarget(
 	} else {
 		throw new Error('approveWorkflowTarget: exactly one of artifactPath | epicHash is required');
 	}
-	return { approved, skipped, codeReview, ...(followOn.length > 0 ? { followOn } : {}) };
+	const driftFlagFailures = approved.flatMap(a => a.result.driftFlagFailures ?? []);
+	return { approved, skipped, codeReview, ...(followOn.length > 0 ? { followOn } : {}), ...(driftFlagFailures.length > 0 ? { driftFlagFailures } : {}) };
 }
 
 /** Read `{ epicHash, storyId }` off an artifact JSON's meta. Returns undefined

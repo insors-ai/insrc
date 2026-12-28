@@ -1,0 +1,121 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Procix Software India. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/**
+ * Story e1bfe4a4 s3 — approving a record that changes the design flags exactly the records it alters (sc4 DriftFlag).
+ * Run: npx tsx --test-force-exit src/daemon/__tests__/drift-on-approve.test.ts
+ */
+
+import { afterEach, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+
+import { _setCheckInCommitForTests, commitApprovedArtifacts } from '../approve-pipeline.js';
+import { approveWorkflowTarget } from '../../workflow/gates.js';
+import { createRepoLifecycle } from '../../workflow/artifact-core/repo-lifecycle.js';
+import { FileSidecarStore } from '../../workflow/artifact-core/sidecar-store.js';
+import type { Actor } from '../../workflow/artifact-core/types.js';
+import { proposeAmendment, readAmendment, amendmentPath } from '../../workflow/amendments/store.js';
+import { mkAmendmentRepo, EPIC_CREATED } from '../../workflow/amendments/__tests__/epic-head.js';
+import { artifactJsonPath, hldArtifactId, lldArtifactId } from '../../workflow/storage.js';
+
+const HASH = 'b4e5c6d7e8f9a0b1';
+const AMD = `AMD-${HASH}-1`;
+const alice: Actor = { id: 'github:alice', kind: 'person', properties: {} };
+
+afterEach(() => { _setCheckInCommitForTests(); });
+
+function put(repo: string, id: string, doc: unknown): void {
+	const p = artifactJsonPath(repo, id);
+	mkdirSync(dirname(p), { recursive: true });
+	writeFileSync(p, JSON.stringify(doc, null, 2) + '\n');
+}
+
+/** An Epic whose HLD has sc1 owned by s1 and consumed by s2 and s3, and LLDs for s1..s4; s3 proposes the amendment. */
+async function seedEpic(): Promise<{ repo: string; cfgPrior: string | undefined }> {
+	const repo = mkAmendmentRepo(HASH);
+	const cfg = join(repo, 'repo-config.json');
+	writeFileSync(cfg, JSON.stringify({ repos: { [repo]: { type: 'github', owner: 'acme', repo: 'demo' } } }));
+	const cfgPrior = process.env['INSRC_REPO_CONFIG'];
+	process.env['INSRC_REPO_CONFIG'] = cfg;
+	const base = { repoPath: repo, epicHash: HASH, epicSlug: 'drift', createdAt: EPIC_CREATED, epicCreatedAt: EPIC_CREATED, schemaVersion: 1 };
+	put(repo, hldArtifactId(HASH), {
+		meta: { workflow: 'design.epic', runId: 'hld-1', ...base },
+		body: {
+			frameworkSummary: 'x', architectureShape: 'x',
+			sharedContracts: [{ id: 'sc1', name: 'API', purpose: 'p', interfaceSketch: 'interface API { fn(): void; }', ownedByStory: 's1', consumedByStories: ['s2', 's3', 's5'], assumptions: [] }],
+			storyBoundaries: ['s1', 's2', 's3', 's4', 's5'].map(s => ({ storyId: s, owns: s === 's1' ? ['sc1'] : [], depends: s === 's1' || s === 's4' ? [] : ['sc1'], internal: 'x' })),
+			nonFunctional: {}, rolloutOverview: { phases: [], orderingRationale: 'x', riskyBits: [] },
+			alternativesConsidered: [], chosenAlternative: 'a1', openQuestions: [],
+		},
+		citations: [],
+	});
+	// s5's LLD is unreadable, so marking it stale throws
+	mkdirSync(dirname(artifactJsonPath(repo, lldArtifactId(HASH, 's5'))), { recursive: true });
+	writeFileSync(artifactJsonPath(repo, lldArtifactId(HASH, 's5')), '{ not json');
+	for (const s of ['s1', 's2', 's3', 's4']) put(repo, lldArtifactId(HASH, s), { meta: { workflow: 'design.story', runId: `lld-${s}`, ...base, storyId: s }, body: { s }, citations: [] });
+	await proposeAmendment(repo, {
+		id: AMD, epicHash: HASH, epicSlug: 'drift', hldBaseRunId: 'hld-1',
+		amendment: { type: 'sharedContract.fieldAdd', contractId: 'sc1', field: { name: 'batchSize', type: 'number', optional: true, purpose: 'batching' }, breaking: false },
+		rationale: 'need batching', citations: [], proposedBy: { workflow: 'design.story', runId: 'lld-s3', storyId: 's3', stepId: 's4' },
+		proposedAt: '2026-12-28T00:00:00.000Z', status: 'pending',
+	});
+	return { repo, cfgPrior };
+}
+
+function done(repo: string, cfgPrior: string | undefined): void {
+	if (cfgPrior === undefined) delete process.env['INSRC_REPO_CONFIG']; else process.env['INSRC_REPO_CONFIG'] = cfgPrior;
+	rmSync(repo, { recursive: true, force: true });
+}
+
+const staleOf = (repo: string, id: string): { upstream: { entityId: string; type: string; relation: string }; upstreamRevision: number } | undefined =>
+	(JSON.parse(readFileSync(artifactJsonPath(repo, id), 'utf8')) as { meta: { lifecycle?: { stale?: never } } }).meta.lifecycle?.stale;
+
+describe('drift flags on approval', () => {
+	it('AMD approval flags owning and consuming LLDs only; failure reported in driftFlagFailures; check-in includes flagged files', async () => {
+		const { repo, cfgPrior } = await seedEpic();
+		try {
+			const { service } = createRepoLifecycle(repo);
+			// s2's LLD has ended: it cannot be flagged, and the approval must still stand
+			await service.apply(lldArtifactId(HASH, 's2'), 'withdraw', alice, { reason: 'replaced' });
+
+			const result = await approveWorkflowTarget({ repoPath: repo, artifactPath: amendmentPath(repo, AMD), lifecycle: service, actor: alice });
+			assert.equal(result.approved.length, 1, JSON.stringify(result.skipped));
+			const approval = result.approved[0]!.result;
+
+			// the amendment stays approved and carries the drift marker
+			const record = readAmendment(repo, AMD);
+			assert.equal(record.status, 'approved');
+			assert.equal(record.driftTargeted, true);
+
+			// only the owner s1 is flagged: s2 has ended, s3 proposed it, s4 does not use sc1, s5's flag failed
+			assert.deepEqual(approval.driftFlagged, [lldArtifactId(HASH, 's1')]);
+			const stale = staleOf(repo, lldArtifactId(HASH, 's1'));
+			assert.equal(stale?.upstream.entityId, AMD);
+			assert.equal(stale?.upstream.type, 'AMD');
+			assert.equal(stale?.upstream.relation, 'amended-by');
+			assert.equal(stale?.upstreamRevision, (await service.inspect(AMD))?.lifecycle.revision.number);
+			for (const s of ['s3', 's4']) assert.equal(staleOf(repo, lldArtifactId(HASH, s)), undefined, `${s} is not flagged`);
+
+			// the ended target is reported on the approval and on the approve result, the approval standing
+			const failures = result.driftFlagFailures ?? [];
+			assert.deepEqual(failures.map(f => [f.artifactId, f.causedBy]), [[lldArtifactId(HASH, 's2'), AMD], [lldArtifactId(HASH, 's5'), AMD]]);
+			assert.equal(failures[0]?.reason, 'target-ended');
+			assert.ok((failures[1]?.reason ?? '').length > 0, 'a failing mark-stale is reported with its cause');
+			assert.deepEqual(approval.driftFlagFailures, failures);
+
+			// with commitArtifacts on, the check-in commits the flagged LLD's head and log with the amendment
+			const calls: string[][] = [];
+			_setCheckInCommitForTests(async (r, paths) => { calls.push(paths.map(p => relative(r, p))); return { committed: true, pushed: true }; });
+			await commitApprovedArtifacts(approval);
+			assert.equal(calls.length, 1);
+			const files = calls[0]!;
+			const flaggedLog = new FileSidecarStore(repo).filesOf(lldArtifactId(HASH, 's1')).log;
+			for (const f of [relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, 's1'))), flaggedLog]) assert.ok(files.includes(f), `checks in ${f}: ${files.join(', ')}`);
+			assert.ok(!files.includes(relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, 's4')))), 'an unflagged LLD is not checked in');
+		} finally { done(repo, cfgPrior); }
+	});
+});

@@ -42,6 +42,8 @@ const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 /** What a decision is made through: the repository's lifecycle service, or one built over its files. */
 export interface AmendmentDecisionOptions {
 	readonly lifecycle?: LifecycleService | undefined;
+	/** After an approval: flag the LLDs the amendment alters (Story e1bfe4a4 s3). Its failures never undo the approval. */
+	readonly flagDrift?: ((record: AmendmentRecord, lifecycle: LifecycleService, by: Actor) => Promise<unknown>) | undefined;
 }
 
 const serviceFor = (repoPath: string, opts: AmendmentDecisionOptions | undefined): LifecycleService =>
@@ -152,6 +154,7 @@ export function amendmentOfHead(repoPath: string, raw: unknown): AmendmentRecord
 		status:       (state === 'approved' ? 'approved' : state === 'rejected' ? 'rejected' : 'pending') satisfies AmendmentStatus,
 		...(approvedAt !== undefined ? { approvedAt } : {}),
 		...(approvedBy !== undefined && state === 'approved' ? { approvedBy } : {}),
+		...(state === 'approved' && isObj(approval) && approval['driftTargeted'] === true ? { driftTargeted: true } : {}),
 		...(rejection !== undefined ? { rejectedAt: rejection.at, rejectedReason: rejection.reason } : {}),
 	};
 	return isAmendmentRecord(rec) ? rec : undefined;
@@ -197,8 +200,12 @@ export async function approveAmendment(
 			`amendment '${amendmentId}' is ${prev.status}; cannot transition to approved`,
 		);
 	}
-	await serviceFor(repoPath, opts).apply(amendmentId, 'approve', personOf(approvedBy));
-	return readAmendment(repoPath, amendmentId);
+	const service = serviceFor(repoPath, opts);
+	const by = personOf(approvedBy);
+	await service.apply(amendmentId, 'approve', by, { driftTargeted: true });
+	const record = readAmendment(repoPath, amendmentId);
+	if (opts?.flagDrift !== undefined) await opts.flagDrift(record, service, by);
+	return record;
 }
 
 /** Reject an amendment. Refuses if it's already resolved. */

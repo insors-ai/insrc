@@ -103,6 +103,8 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	else { withDefine(); }
 
 	addHead(id);
+	// the records this approval flagged as drifted (Story e1bfe4a4 s3): their heads and logs changed with it
+	for (const flagged of approval.driftFlagged ?? []) addHead(flagged);
 	for (const rel of companionsOf(repoPath, id)) { const abs = join(repoPath, rel); if (existsSync(abs)) files.add(abs); }
 	addHead(unitHeadOf(approval.workflow, epicHash, storyId));
 	const result = await commitImpl(repoPath, [...files], `chore(workflow): ${approval.workflow} approved — check in artifacts + tracker refs`);

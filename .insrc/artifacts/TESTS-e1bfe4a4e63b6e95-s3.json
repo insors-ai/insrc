@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 23,
-        "contentHash": "639322515dec19ae315aea897a3d4b3051f06071685c98b451074b2ba709bbe2",
-        "at": "2026-12-28T06:34:50.748Z",
+        "number": 25,
+        "contentHash": "fb594fc832021a04e4f8a0df2accd33d52330d7768361d90cd878b38a7253279",
+        "at": "2026-12-28T06:41:22.927Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "e1bfe4a4e63b6e95",
     "storyId": "s3",
     "createdAt": "2026-12-28T05:29:56.615Z",
-    "updatedAt": "2026-12-28T06:34:50.651Z",
+    "updatedAt": "2026-12-28T06:41:22.812Z",
     "epicCreatedAt": "2026-12-22T06:40:36.795Z",
     "epicSlug": "close-workflow-lifecycle-approval-gaps",
-    "revision": 23
+    "revision": 25
   },
   "body": {
     "tasks": [
@@ -524,6 +524,98 @@
               },
               {
                 "title": "finalizeIssue: designImpact comes from the s1 capture even when the synthesizer drops or rewrites it",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "3db51fdc7",
+        "ranAt": "2026-12-28T06:41:22.812Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/daemon/__tests__/workflow-ack-drift.test.ts: each refusal; success with reason and actor; pending and approved records",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/workflow-ack-drift.test.ts",
+                "title": "each refusal is returned with its shape and nothing is written",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/workflow-ack-drift.test.ts",
+                "title": "a valid acknowledgement clears the flag, keeps the status and records the reason and actor, for pending, approved and completed records",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/workflow-ack-drift.test.ts",
+                "title": "the record may be named by its .json path",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/repo-gate-dispatch.test.ts",
+                "title": "workflow-ack-drift: handler, audit and routing rows registered for workflow.ackDrift",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/repo-gate-dispatch.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 942,
+            "titles": [
+              {
+                "title": "repo-gate-dispatch.test.ts: each method in the table called with no repo is refused and leaves the file system unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "repo-gate-dispatch.test.ts: artifact.feedback.append through the gated handler tables stores the entry when the call names the repo and a relative artifactPath, and refuses it without the repo",
+                "result": "pass"
+              },
+              {
+                "title": "workflow.end registered, audited as modifying with pathParams artifactPath and routed as a session method",
+                "result": "pass"
+              },
+              {
+                "title": "workflow.resumeDeferred registered, audited as modifying with pathParams artifactPath and routed as a session method",
+                "result": "pass"
+              },
+              {
+                "title": "workflow-revise: handler, audit and routing rows registered for workflow.revise",
+                "result": "pass"
+              },
+              {
+                "title": "workflow-ack-drift: handler, audit and routing rows registered for workflow.ackDrift",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/workflow-ack-drift.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 670,
+            "titles": [
+              {
+                "title": "each refusal is returned with its shape and nothing is written",
+                "result": "pass"
+              },
+              {
+                "title": "a valid acknowledgement clears the flag, keeps the status and records the reason and actor, for pending, approved and completed records",
+                "result": "pass"
+              },
+              {
+                "title": "the record may be named by its .json path",
                 "result": "pass"
               }
             ],

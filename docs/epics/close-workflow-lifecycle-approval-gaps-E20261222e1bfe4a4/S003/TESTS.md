@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 15 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 19 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -122,3 +122,23 @@ Run at 2026-12-28T06:34:50.651Z on commit `40c8019a9`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `src/daemon/__tests__/drift-on-approve.test.ts` | 0 | 6 | 0.7 s |  |
 | `src/workflow/__tests__/issue-artifact.test.ts` | 0 | 16 | 0.8 s |  |
+
+## t6
+
+Run at 2026-12-28T06:41:22.812Z on commit `3db51fdc7`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: src/daemon/__tests__/workflow-ack-drift.test.ts: each refusal; success with reason and actor; pending and approved records**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | each refusal is returned with its shape and nothing is written | `src/daemon/__tests__/workflow-ack-drift.test.ts` |
+| pass | a valid acknowledgement clears the flag, keeps the status and records the reason and actor, for pending, approved and completed records | `src/daemon/__tests__/workflow-ack-drift.test.ts` |
+| pass | the record may be named by its .json path | `src/daemon/__tests__/workflow-ack-drift.test.ts` |
+| pass | workflow-ack-drift: handler, audit and routing rows registered for workflow.ackDrift | `src/daemon/__tests__/repo-gate-dispatch.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/daemon/__tests__/repo-gate-dispatch.test.ts` | 0 | 6 | 0.9 s |  |
+| `src/daemon/__tests__/workflow-ack-drift.test.ts` | 0 | 3 | 0.7 s |  |

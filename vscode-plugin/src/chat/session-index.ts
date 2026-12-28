@@ -38,7 +38,8 @@ export function sentAttachment(log: TranscriptLog, attachmentId: string): Attach
   const at = log.index.attachmentRow(attachmentId);
   if (at === undefined) return undefined;
   const row = log.row(at);
-  return row?.role === 'user' ? row.attachments?.find((a) => a.id === attachmentId) : undefined;
+  // A file's list may hold anything beside the entry asked for.
+  return row?.role === 'user' ? row.attachments?.find((a) => a?.id === attachmentId) : undefined;
 }
 
 /** A session index rows can be added to, in order, once each. */

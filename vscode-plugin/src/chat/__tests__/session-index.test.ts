@@ -58,3 +58,24 @@ test('index answers equal a scan of the array', () => {
     assertMatchesScan(log, live);
   }
 });
+
+test('a badly formed line indexes as nothing and the rows around it index as before', () => {
+  const sent = { id: 'a1' };
+  const bad = [
+    null, 7, 'text',
+    { role: 'user', text: 'x', attachments: 'no' },
+    { role: 'user', text: 'x', attachments: { id: 'a0' } },
+    { role: 'user', text: 'y', attachments: [null, { id: 4 }, sent] },
+  ] as unknown as TranscriptEntry[];
+  const log = logOver(bad);
+  assert.equal(log.index.userRows, 3);
+  assert.equal(log.index.hasAttachments, true);
+  assert.equal(log.index.attachmentRow('a0'), undefined);
+  assert.equal(log.index.attachmentRow('a1'), 5);
+  assert.equal(sentAttachment(log, 'a1'), sent);
+
+  // A line that is no row ends the response before it, as a row of another role does.
+  const reply = (text: string): TranscriptEntry => ({ role: 'assistant', text } as unknown as TranscriptEntry);
+  const split = [reply('before'), null as unknown as TranscriptEntry, reply('after')];
+  assert.deepEqual([...logOver(split).index.pinnedRows], [2]);
+});

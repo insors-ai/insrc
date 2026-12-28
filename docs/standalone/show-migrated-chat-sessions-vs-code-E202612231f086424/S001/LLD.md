@@ -1,14 +1,14 @@
 <!-- insrc:artifact LLD-1f08642487739f72-s1 -->
 
-# LLD: STORY-1f08642487739f72-s1 — REVISION 3 of LLD-1f08642487739f72-s1 (ISSUE-1f08642487739f72): back-flow what the build learned into the design, keeping alternative a1. Do not change scope. Record these as the design the build implements. (1) VERIFICATION: every custody copy is hashed whole as a stream (256 KB reads) against its ledger row's sha256 and size, plus nlink 1, owner uid (skipped where process.getuid does not exist, e.g. Windows) and a recorded file identity (ino, size, mtime, ctime); reads are by range, re-open the file and re-check identity before and after; a copy over 16 MB is never read whole (readText refuses). The loader awaits verifyAll for every root before the history is handed out (about 0.4 s for 400 MB), so a damaged copy is never listed. verifyAll stays on the interface and only hashes what is not yet hashed. A damaged copy looks absent (stat/list) and fs.damaged(path) says it is damaged as against never in the ledger. (2) DAMAGED CHATS: a chat whose current OR previous rows copy failed verification is left out of the feed (hasMessages false) and the log names the chat; a chat whose rows file is missing, holds fewer rows than its head records, or has only a previous rows copy opens by salvage with every row that parses, read by segment through openSegmentedLog, never creating or repairing a file. (3) LAZY ROWS: a chat is shown through a Proxy over its transcript that checks each row as it is read, by index and by slice, and never copies it up front (copying a 280 MB chat read the whole file: 36 s open; now about 1 s, all 17 in about 3 s). The newest 4 opened chats are kept (LRU). (4) ROW CHECKS: a row is shown only if it is a qa row passing readQaTranscriptRef, a user/assistant/marker row with a string role and string text and well-formed attachments (objects with a string id), tool-result with string output, permission-outcome with string toolName, selection-outcome with chosen an array of strings, or diff with string path and lines array; otherwise a marker row with the text An earlier entry of this chat cannot be shown here. replaces it, and nothing throws. (5) NO LIVE STATE: the retained store holds no Q&A authority (qa.presence is always absent, so it never wins routing over a generation chat), activeChats is always empty even when a head was left as working, and append and setStatus always throw WriteRefusedError (including for salvaged chats, where the file store would return quietly). (6) OWNERSHIP: ownedElsewhere(id) is supplied by extension.ts from the local, fallback and legacy stores; a retained chat never lists, counts or opens when a generation store holds the id, even if that one cannot be read. (7) ORDER: roots are returned in snapshot order, so the first listed root wins a shared id. (8) FS: the read-only fs has ten mutators including copyRange, all throwing. (9) WIRING: the retained stores are not added to the retention or eviction lists because nothing in them is written or removed; the old unawaited verifyAll call is gone; failure to load retained history is logged as Earlier chats are not shown and does not block activation. (10) LEDGER: readQaVerifiedLedger in qa-custody-ledger.ts reads the ledger in pages of 256 and checks its hash; qa-generation-stage.ts uses the same function. Known limitation: reading a very long retained chat row by row costs about 1 ms a row; the panel reads in windows so it is not affected. Open questions: none new.
+# LLD: STORY-1f08642487739f72-s1 — REVISION 4 of LLD-1f08642487739f72-s1 (ISSUE-1f08642487739f72). Keep alternative a1 and everything in revision 3. Record four changes the build made. (1) A custody copy that is changed, replaced or deleted after its verification is marked damaged on the next stat, list, damaged check or read, so a chat already held in memory stops opening and listing. (2) A chat whose head, current rows or previous rows copy is damaged neither lists with messages nor opens, and is not salvaged. (3) The newest four opened chats are kept over all roots together, one shared bound. (4) Limitation: the shared file store beneath keeps its own cache of opened chats, which this Story does not bound or change; changing it would be a separate Story.
 
 ## Summary
 
 **Epic:** `show-migrated-chat-sessions-vs-code`
-**HLD base run:** `wf-1798435733127-6q8okl`
-**HLD effective hash:** `2345d1948cea...`
+**HLD base run:** `wf-1798437651280-4kartc`
+**HLD effective hash:** `60a9f56b1e09...`
 
-The 17 chats the chat-storage upgrade retained show in the history dropdown and open as read-only transcripts. They are read from the generation's own verified copies, every copy is checked before the list is shown, and nothing is written, copied or sent. A long chat opens in about a second because its rows are read and checked only as they are shown.
+The 17 chats the chat-storage upgrade retained show in the history dropdown and open as read-only transcripts. They are read from the generation's own verified copies, every copy is checked before the list is shown and again if it changes, and nothing is written, copied or sent. A long chat opens in about a second because its rows are read and checked only as they are shown.
 
 ## Contents
 
@@ -20,6 +20,7 @@ The 17 chats the chat-storage upgrade retained show in the history dropdown and 
 6. [Migration](#6-migration)
 7. [Alternatives considered](#7-alternatives-considered)
 8. [References](#8-references)
+9. [Open questions](#9-open-questions)
 
 ## 1. HLD context
 
@@ -94,7 +95,8 @@ createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], chatHome: string
 
 **Postconditions:**
 - A copy is hashed whole as a stream against its row's sha256 and size, with nlink 1, the owner's uid (where the platform has one) and a recorded file identity.
-- Reads are by range and re-check the identity before and after; a changed copy becomes unreadable.
+- Reads are by range and re-check the identity before and after; a copy that changed becomes unreadable.
+- A verified copy whose file identity later differs, or that was deleted, is marked damaged on the next stat, list, damaged check or read, with one warning naming its chat.
 - A copy that failed verification looks absent to stat and list, and damaged(path) reports it.
 - verifyAll hashes only what is not yet hashed.
 
@@ -148,11 +150,11 @@ loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promise<QaRetainedHistory | 
 
 **Postconditions:**
 - Every copy is verified before it returns, so a damaged copy is never listed.
-- A chat whose current or previous rows copy failed verification is left out of the feed.
+- A chat whose head, current rows copy or previous rows copy is damaged has no messages, does not open and is not salvaged.
 - A chat whose rows file is missing, short of its head's count, or only a previous copy opens with every row that parses, read by segment; no file is created or repaired.
 - A chat a generation store holds never lists, counts or opens from here, even when that one cannot be read.
 - qa.presence is always absent, activeChats is always empty, and append and setStatus always throw WriteRefusedError.
-- The newest four opened chats are kept for the next open.
+- The newest four opened chats are kept for the next open, one bound over all roots together; the file store beneath keeps its own cache of opened chats, which this Story does not bound.
 
 ### 2.7 `isQaRetainedChat`
 
@@ -279,12 +281,16 @@ A shown chat has at most one read-only reason: open in another window, unlockabl
   - Detection: readQaVerifiedLedger recomputes the ledger hash and readQaRetainedRoots hashes the snapshot file; either mismatch throws (Staged custody ledger changed, Retained inventory changed).
   - Response: loadQaRetainedHistory throws; extension.ts logs 'Earlier chats are not shown' and builds the chain without a retained store. Activation continues.
   - User impact: Earlier chats stay hidden; the migration panel still reports the same error.
-- **A custody copy is missing, or its bytes, size, link count, owner or identity do not match** (recoverable)
-  - Detection: The streamed verification in createQaRetainedFs fails, or a later ranged read finds the file identity changed; the result is recorded as damaged.
-  - Response: The copy looks absent to stat and list; one warning names the chat. A chat whose head, current rows copy or previous rows copy is damaged is left out of the feed (hasMessages is false) and does not open. The other chats are kept. Because verifyAll finishes before the history is handed out, a damaged copy is never listed.
+- **A custody copy is missing, or its bytes, size, link count, owner or identity do not match when the history loads** (recoverable)
+  - Detection: The streamed verification in createQaRetainedFs fails; the result is recorded as damaged.
+  - Response: The copy looks absent to stat and list; one warning names the chat. A chat whose head, current rows copy or previous rows copy is damaged is left out of the feed (hasMessages is false), does not open and is not salvaged. The other chats are kept. Because verifyAll finishes before the history is handed out, a damaged copy is never listed.
   - User impact: One earlier chat is missing from history; its retained item stays in the migration panel.
+- **A custody copy is changed, replaced or deleted after it was verified, while the chat is open or held in memory** (recoverable)
+  - Detection: The intact check compares the copy's recorded file identity (inode, size, modification and change time) with the file on stat, list, damaged check and read, and a failed re-open is caught on read.
+  - Response: The copy is marked damaged with one warning naming its chat; the chat stops listing with messages and get returns nothing, including for a chat already held in memory.
+  - User impact: The chat leaves history until the window reloads and verifies again; nothing on disk is changed.
 - **A head is present but its rows file is missing, holds fewer rows than the head records, or only a previous rows copy exists** (recoverable)
-  - Detection: The file store will not accept the rows, so get returns nothing while the head exists and the copy is not damaged.
+  - Detection: The file store will not accept the rows, so get returns nothing while the head exists and no copy is damaged.
   - Response: salvage reads the head and the current rows copy, else the previous one, through openSegmentedLog, so every row that parses survives; nothing is created or repaired. The chat opens read-only.
   - User impact: An old chat may show fewer messages; nothing on disk changes.
 - **A retained row has a shape the panel cannot show (unknown role, non-string role or text, malformed attachments, selection-outcome choices that are not strings, a qa row that fails readQaTranscriptRef)** (recoverable)
@@ -296,7 +302,7 @@ A shown chat has at most one read-only reason: open in another window, unlockabl
   - Response: The error propagates and the in-memory transcript is unchanged; the panel keeps its retained notice.
   - User impact: No data changes; the user sees the notice.
 - **A retained id also exists in a generation store, even one that cannot be read** (recoverable)
-  - Detection: The ownedElsewhere predicate supplied by extension.ts is checked by hasMessages and get; isQaRetainedChat compares hasHead.
+  - Detection: The ownedElsewhere predicate supplied by extension.ts is checked by list, hasMessages and get; isQaRetainedChat compares hasHead.
   - Response: The retained store lists, counts and opens nothing for that id, so the generation copy is the only one that can be shown.
   - User impact: None; the generation chat is shown under the normal rules, or hidden if it cannot be read.
 - **A retained head was left marked as working** (recoverable)
@@ -319,7 +325,7 @@ A shown chat has at most one read-only reason: open in another window, unlockabl
 | A custody copy over 16 MB (up to 280 MB here) | It is hashed as a stream and read by range; readText refuses to read it whole. |
 | The platform has no process.getuid (Windows) | The owner check is skipped and the other checks still apply, so copies verify. |
 | A very long retained chat read row by row | About 1 ms a row; the panel reads in windows, so opening and scrolling are not affected. |
-| A retained chat is opened a second time | It is served from the newest four opened chats unless its copy has become unreadable. |
+| More than four retained chats are opened across the roots | The oldest opened ones beyond four, counted over all roots together, are dropped from the kept set and read again when next opened; the file store beneath keeps its own cache, which this Story does not bound. |
 
 **Invariants to preserve**
 
@@ -331,42 +337,45 @@ A shown chat has at most one read-only reason: open in another window, unlockabl
 
 ## 5. Test strategy
 
-**Test framework:** `node:test with node:assert/strict, in vscode-plugin/src/chat/__tests__/*.test.ts alongside merged-session-store.test.ts and session-file-store.test.ts`
+**Test framework:** `node:test with node:assert/strict, run through tsx`
 
 **Test levels**
 
-- **unit** — Prove the ledger-backed fs reads only verified bytes and can never mutate, and that root selection, verification, damage handling and row checks are correct.
-  - Subjects: `Ledger-backed fs: every mutator (mkdir, writeText, appendText, rename, remove, truncate, writeExclusive, syncFile, syncDirectory) throws and leaves the custody folder and ledger byte-identical`, `Name resolution: <stem>.head.json, <stem>.rows.ndjson and <stem>.rows.previous.ndjson map to the ledger row whose source is <rootId>/<encodeURIComponent(name)>; an unknown name is not found`, `Verified read: a custody copy whose bytes or size differ from its row is refused and that session is left out while the others load`, `Ledger gate: a ledger whose hash differs from the staged receipt adds no retained store`, `Paging: a ledger of more than 256 read-only rows (fixture of 300) is read completely`, `Root selection: only chat-sessions, workspace and profile roots whose repoKeys include the active repo key`, `A file store over this fs: save, append, setStatus and eviction throw WriteRefusedError; a torn rows file is not repaired`, `isRetainedChat: true only when the retained store has the head and no generation store does`
-  - Fixtures: `temp generation with a custody folder, a qa_import_items table and a staged receipt, including a torn rows file, a wrong-hash item, a missing rows file, a damaged previous rows copy and a rows file over 16 MB`, `a 300-row ledger fixture`
-- **integration** — Prove the merged chain lists and opens retained chats and that the panel treats them as permanently read-only.
-  - Subjects: `createMergedChatSessionStore with an empty generation store over a retained store: list, hasMessages and get return all retained sessions`, `A shared id: the generation copy wins and is treated as an ordinary chat`, `A write routed to a retained session refuses with WriteRefusedError and the in-memory transcript is unchanged`, `Chat panel with isRetainedChat true and chatLocks supplied: takeShown returns false without holding a lock, the retained notice shows, and only READ_ONLY_MESSAGES are answered`, `Same with chatLocks absent: still read-only`, `Chat panel with a retained chat shown past the viewer timer interval: no timer runs, the view is not re-rendered and the chat never becomes writable`, `A send in a retained chat is refused, typed text is handed back and nothing is dispatched or continued natively`, `A retained row of an unsupported kind renders as a placeholder and the chat still opens`, `Chat panel with isRetainedChat absent or false: lock-based read-only behaviour and its timer are unchanged`, `History feed (store.list filtered by hasMessages) includes the retained sessions`
-  - Fixtures: `retained fixture of 17 sessions modelled on the real layout (15 in one root, 2 in another) including one with an unsupported row kind`, `a generation store holding one overlapping id`, `chat panel test harness used by existing panel tests`
-- **smoke** — Check the real installed extension against the real published generation without changing it.
-  - Subjects: `Reload VS Code on this machine: the history dropdown lists the 17 earlier chats`, `Open every one of the 17: each opens with the retained notice and none fails to open`, `Trying to send in a retained chat is refused and nothing is dispatched`, `Hashes of the custody folder and generation folders and the queue database row counts are identical before and after`
+- **unit** — Prove the verified read, the read-only store and the row checks against a fixture generation built in a temp folder.
+  - Subjects: `Verified read: a copy whose bytes, size, link count, owner or identity do not match is damaged and looks absent`, `Verified read: the owner check is skipped when the platform has no process.getuid`, `Verified read: same-size corruption is refused`, `Verified read: a copy changed or deleted after verification is marked damaged on the next stat, list, damaged check or read, and a chat held in memory stops opening`, `Verified read: a damaged head leaves the chat without messages and unopenable, whatever the rows hold`, `Verified read: a damaged previous rows copy next to a good current one leaves the chat out of the feed and unopenable`, `Read-only store: append, setStatus and the ten fs mutators throw and nothing on disk changes`, `Read-only store: a retained chat is never active, even when its head says working`, `Read-only store: a chat a generation store holds is neither listed, counted nor opened from here`, `Read-only store: a chat held by two roots opens from the first-listed root`, `Read-only store: the newest four opened chats are kept over all roots together`, `Row checks: a row the panel cannot show becomes a marker, including selection-outcome choices that are not strings`, `Salvage: a missing, short or previous-only rows file opens with every row that parses and creates nothing`
+  - Fixtures: `vscode-plugin/src/chat/__tests__/qa-retained-fixture.ts with the options corrupt, corruptSameSize, dropReceiptHash, extraRowsFile, tornRows, dropRows, keepRows, sameAs and working`
+- **integration** — Prove the chat panel treats a retained chat as permanently read-only and leaves other chats alone.
+  - Subjects: `Panel: a retained chat opens with the retained notice, holds no lock and refuses a send, with or without chatLocks`, `Panel: no viewer timer runs for a retained chat`, `Panel: a chat held by another window keeps its existing read-only behaviour`
+  - Fixtures: `The existing chat panel host test doubles in chat-panel-retained.test.ts and chat-lock-panel.test.ts`
+- **smoke** — Show the earlier chats on the real generation and in the real window.
+  - Subjects: `Real generation: all 17 retained chats open, 249,516 rows, no placeholders, append refused and no generation file changed`, `Window: the dropdown lists the earlier chats`, `Window: each opens read-only with the notice`, `Window: sending is refused`
+  - Fixtures: `The user's own migrated generation, recorded in S001/SMOKE.md`
 
 **Acceptance mapping**
 
 | Criterion | Proving tests |
 | :--- | :--- |
-| `ac1` | `integration: merged chain lists and opens retained sessions when the generation store is empty`, `smoke: dropdown lists the 17 earlier chats and each one opens` |
-| `ac2` | `unit: ledger-backed fs leaves custody folder and ledger byte-identical for every mutator`, `smoke: custody and generation hashes identical before and after` |
-| `ac3` | `unit: no migration or maintenance call is reachable from the retained store`, `smoke: queue database row counts unchanged after history load` |
-| `ac4` | `integration: a send in a retained chat is refused, nothing is dispatched and no native continuation starts, with and without chatLocks`, `smoke: send refused in a retained chat` |
+| `ac1` | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: the retained chats list in the history feed`, `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a chat a generation store holds is neither listed nor counted`, `Real generation smoke: 17 chats open (S001/SMOKE.md)` |
+| `ac2` | `vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: a retained chat opens read-only with the notice and no lock`, `vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: a send to a retained chat is refused`, `Window checks confirmed by the user (S001/SMOKE.md)` |
+| `ac3` | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a damaged head leaves the chat without messages and unopenable, whatever the rows hold`, `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a copy changed or removed after verification is damaged`, `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: same-size corruption is refused`, `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a damaged previous copy leaves the chat out` |
+| `ac4` | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: append and setStatus are refused`, `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: nothing on disk changes`, `Real generation smoke: 322 generation files identical before and after (S001/SMOKE.md)` |
 
 ## 6. Migration
 
-**State before:** In generation mode the plugin builds its chat stores only over the generation's workspace, profile and global session folders, which are empty after the cutover. The 17 retained legacy sessions exist only as ledger-recorded custody copies inside the generation's migration folder (all 295 items read-only, none activated) and show only as retained items in the migration panel. The history dropdown lists none of them.
+**State before:** The history dropdown lists only chats the generation's own stores hold, so the 17 chats the chat-storage upgrade retained do not appear (vscode-plugin/src/chat/qa-retained-history.ts, vscode-plugin/src/extension.ts). Revision 3 already built the read-only retained store; the build then found that a copy changed after verification, a damaged head, and an opened-chat bound counted per root each still let a chat show or open.
 
-**State after:** In generation mode the plugin adds read-only retained stores, read from the ledger-verified custody copies, at the lowest precedence of the chain. Every copy is hashed before the history is handed out, so a damaged copy is never listed. The panel treats a retained chat as permanently read-only: it checks that first, never holds a lock and never starts the viewer timer. The dropdown lists and opens all 17 earlier chats as transcripts; the largest opens in about 1 s. Nothing in the custody folder, the generation or the queue database changes.
+**State after:** The retained store marks a verified copy damaged when it changes or disappears, treats a damaged head, current rows copy or previous rows copy as a damaged chat that neither lists with messages, opens nor is salvaged, and keeps the newest four opened chats over all roots together. The file store beneath still keeps its own cache of opened chats, which is a stated limitation and would be a separate Story.
 
 **Zero downtime:** yes — **Data rewrite:** no
 
 **Steps**
 
-1. Ship the plugin build with the retained stores added to the chain only when a verified generation is selected and its staged ledger hash and snapshot hash match the staged receipt. There is no data migration step. — ↩ rollbackable
-2. Install the build and reload VS Code on the affected machine; confirm the dropdown lists the 17 earlier chats, that each opens, and that a send in one is refused. — ↩ rollbackable
+1. Add the identity re-check to the retained fs so stat, list, damaged check and read compare each verified copy with its recorded identity and mark a changed or missing copy damaged. — ↩ rollbackable
+2. Extend the chat-level damaged check to cover the head as well as the current and previous rows copies, and use it for both hasMessages and get before salvage. — ↩ rollbackable
+3. Replace the per-root opened-chat maps with one shared map and one salvaged map over all roots, bounded to four, dropping the salvaged entry when a chat is evicted. — ↩ rollbackable
+4. Add tests for each change, confirm each fails on the previous code, rebuild the extension package and install it. — ↩ rollbackable
 
-**Backward compat:** No public API changes. ChatPanelHostDeps gains one optional field; absent, behaviour is unchanged. Legacy mode and the generation's own stores behave as before, and a generation without retained roots gets an unchanged chain. The migration stage reads the ledger through the same readQaVerifiedLedger, with the same result. Installing an older plugin build hides the earlier chats again without any data change.
+**Backward compat:** No public API, stored data or message shape changes: all changes sit inside the retained history module and stay behind the same exports. Generation stores, legacy mode and the migration panel behave as before. Nothing on disk is written.
 
 ## 7. Alternatives considered
 
@@ -374,7 +383,7 @@ A shown chat has at most one read-only reason: open in another window, unlockabl
 
 Serve the retained sessions from the generation's verified custody copies through read-only file stores, and mark them permanently read-only in the panel.
 
-After the staged receipt's ledger hash and the snapshot hash are checked, build one file store per retained sessions root (kinds chat-sessions, workspace, profile whose repoKeys include the repo key), in snapshot order, over a read-only fs that maps head and rows names to ledger rows and reads them by verified range. Every copy is hashed before the history is handed out; the stores hold no Q&A authority and no active chats, refuse append and setStatus, and show rows through a lazy checking view. They join the chain at the lowest precedence, and the panel treats a retained chat as read-only with no lock or viewer timer.
+After the staged receipt's ledger hash and the snapshot hash are checked, build one file store per retained sessions root, in snapshot order, over a read-only fs that maps head and rows names to ledger rows and reads them by verified range. Every copy is hashed before the history is handed out and re-checked for change on later use; the stores hold no Q&A authority and no active chats, refuse append and setStatus, and show rows through a lazy checking view. They join the chain at the lowest precedence, and the panel treats a retained chat as read-only with no lock or viewer timer.
 
 ### 7.2 a2: Materialize legacy sessions into the generation
 
@@ -396,5 +405,13 @@ Extend the retained-items list in the migration panel so a head plus rows pair i
 
 - **[[c1]]** `code` `vscode-plugin/src/chat/qa-retained-history.ts`
 - **[[c2]]** `code` `vscode-plugin/src/chat/qa-custody-ledger.ts`
-- **[[c3]]** `code` `vscode-plugin/src/extension.ts`
-- **[[c4]]** `code` `vscode-plugin/src/chat/chat-panel.ts`
+- **[[c3]]** `code` `vscode-plugin/src/chat/chat-panel.ts`
+- **[[c4]]** `code` `vscode-plugin/src/chat/session-file-store.ts`
+
+## 9. Open questions
+
+- dm2: the field-modify entries name the behaviour that stays unchanged but do not cite an analyze bundle by id (partial, carried over from revision 3).
+- ep3: invariants cite positional citation ids c1-c3 rather than a named bundle each (partial).
+- ts1: ac1-ac4 are mapped to tests but the Story record carries no acceptance criteria; they come from the approved ISSUE and PLAN (partial).
+- alt2: alternatives are judged by rationale, not scored per criterion, because the Story record has no criteria and there are no shared contracts (partial).
+- Limitation: the shared file store beneath keeps its own cache of opened chats, which this Story does not bound or change; bounding it would be a separate Story.

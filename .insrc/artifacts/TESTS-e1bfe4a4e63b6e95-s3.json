@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 18,
-        "contentHash": "3de39fd3d0f674df4743f9e5eaee3f1828a7449d786b7bb9422c03a1cbfceb4a",
-        "at": "2026-12-28T06:23:23.375Z",
+        "number": 23,
+        "contentHash": "639322515dec19ae315aea897a3d4b3051f06071685c98b451074b2ba709bbe2",
+        "at": "2026-12-28T06:34:50.748Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "e1bfe4a4e63b6e95",
     "storyId": "s3",
     "createdAt": "2026-12-28T05:29:56.615Z",
-    "updatedAt": "2026-12-28T06:23:23.209Z",
+    "updatedAt": "2026-12-28T06:34:50.651Z",
     "epicCreatedAt": "2026-12-22T06:40:36.795Z",
     "epicSlug": "close-workflow-lifecycle-approval-gaps",
-    "revision": 18
+    "revision": 23
   },
   "body": {
     "tasks": [
@@ -390,6 +390,140 @@
             "titles": [
               {
                 "title": "designDeviations entries are not length-checked by the MCP schema, so the daemon refuses them",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "40c8019a9",
+        "ranAt": "2026-12-28T06:34:50.651Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/daemon/__tests__/drift-on-approve.test.ts: bugfix BUILD approval flags the ISSUE's designImpact targets; ISSUE approval or defer flags nothing",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/drift-on-approve.test.ts",
+                "title": "bugfix BUILD approval flags the ISSUE's designImpact targets; ISSUE approval or defer flags nothing",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/__tests__/issue-artifact.test.ts",
+                "title": "finalizeIssue: designImpact comes from the s1 capture even when the synthesizer drops or rewrites it",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/drift-on-approve.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 705,
+            "titles": [
+              {
+                "title": "AMD approval flags owning and consuming LLDs only; failure reported in driftFlagFailures; check-in includes flagged files",
+                "result": "pass"
+              },
+              {
+                "title": "an earlier approved amendment that no longer replays is reported and does not hide the new targets",
+                "result": "pass"
+              },
+              {
+                "title": "the amendment approval of the store flags the same LLDs by default",
+                "result": "pass"
+              },
+              {
+                "title": "BUILD approval flags designDeviations targets; ended target skipped; none flags nothing",
+                "result": "pass"
+              },
+              {
+                "title": "bugfix BUILD approval flags the ISSUE's designImpact targets; ISSUE approval or defer flags nothing",
+                "result": "pass"
+              },
+              {
+                "title": "drift flags on approval",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/__tests__/issue-artifact.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 751,
+            "titles": [
+              {
+                "title": "renderIssueMarkdown: emits the id-marker header + one section per body field, in order",
+                "result": "pass"
+              },
+              {
+                "title": "renderIssueMarkdown: NO routing/linking metadata leaks into the GH body (k4)",
+                "result": "pass"
+              },
+              {
+                "title": "isIssueBody: accepts a well-formed body, rejects any missing/empty prose field",
+                "result": "pass"
+              },
+              {
+                "title": "issueArtifactId / issueArtifactPaths: hash-named json, nested item-root ISSUE.md under docs/standalone",
+                "result": "pass"
+              },
+              {
+                "title": "ArtifactKind: ISSUE is an item-root singleton (NOT story-scoped); existing kinds unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "pathsForWorkflow: workflow \"issue\" routes to the ISSUE.md/json keyed by meta.issueHash",
+                "result": "pass"
+              },
+              {
+                "title": "writeAtomic round-trip: IssueArtifact json is deep-equal + idempotent",
+                "result": "pass"
+              },
+              {
+                "title": "prepareDecompose[issue]: a fixed 2-step plan (issue.capture -> checklist.verify)",
+                "result": "pass"
+              },
+              {
+                "title": "prepareSynthesize[issue]: supported (no throw) and grounds on the step outputs",
+                "result": "pass"
+              },
+              {
+                "title": "finalizeArtifact[issue]: converged output → exactly one IssueArtifact, magnitude on meta, approvedAt unset",
+                "result": "pass"
+              },
+              {
+                "title": "finalizeArtifact[issue]: a body failing isIssueBody is a retryable schemaFailure (no partial write)",
+                "result": "pass"
+              },
+              {
+                "title": "finalizeIssue: params.kind change is stored on the ISSUE meta and an unknown kind is refused",
+                "result": "pass"
+              },
+              {
+                "title": "renderIssueMarkdown: kind change renders What was asked, Why and Change",
+                "result": "pass"
+              },
+              {
+                "title": "renderIssueMarkdown: an ISSUE with no kind renders byte-identically to before",
+                "result": "pass"
+              },
+              {
+                "title": "issue capture prompt: a change run asks what was asked and why, not for a defect",
+                "result": "pass"
+              },
+              {
+                "title": "finalizeIssue: designImpact comes from the s1 capture even when the synthesizer drops or rewrites it",
                 "result": "pass"
               }
             ],

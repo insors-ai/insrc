@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 13 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 15 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -104,3 +104,21 @@ Run at 2026-12-28T06:23:23.209Z on commit `996ed9528`. Tests check: **passed**. 
 | `src/daemon/__tests__/drift-on-approve.test.ts` | 0 | 5 | 0.7 s |  |
 | `src/daemon/steps/build-step/__tests__/design-deviations.test.ts` | 0 | 2 | 0.9 s |  |
 | `src/mcp/__tests__/build-step-deviations-schema.test.ts` | 0 | 1 | 0.3 s |  |
+
+## t5
+
+Run at 2026-12-28T06:34:50.651Z on commit `40c8019a9`. Tests check: **passed**. 2 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: src/daemon/__tests__/drift-on-approve.test.ts: bugfix BUILD approval flags the ISSUE's designImpact targets; ISSUE approval or defer flags nothing**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | bugfix BUILD approval flags the ISSUE's designImpact targets; ISSUE approval or defer flags nothing | `src/daemon/__tests__/drift-on-approve.test.ts` |
+| pass | finalizeIssue: designImpact comes from the s1 capture even when the synthesizer drops or rewrites it | `src/workflow/__tests__/issue-artifact.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/daemon/__tests__/drift-on-approve.test.ts` | 0 | 6 | 0.7 s |  |
+| `src/workflow/__tests__/issue-artifact.test.ts` | 0 | 16 | 0.8 s |  |

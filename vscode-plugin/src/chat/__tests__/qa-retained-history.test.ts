@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createQaRetainedFs, isQaRetainedChat, loadQaRetainedHistory, readQaRetainedRoots, RETAINED_ROW_PLACEHOLDER, retainedRow } from '../qa-retained-history.js';
+import { createFileChatSessionStore } from '../session-file-store.js';
 import { createInMemoryChatSessionStore, createMergedChatSessionStore, WriteRefusedError } from '../session-store.js';
 import { buildGeneration, ledgerRows, REPO_KEY, treeHash, userRow } from './qa-retained-fixture.js';
 
@@ -155,6 +156,44 @@ test('a retained chat opened twice is read once, and only the newest four opened
   assert.equal(history.store.get(g.ids[0]!), again, 'and is kept again');
 });
 
+test('a chat whose rows file holds fewer rows than its head records opens with the rows that parse', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1), userRow(2), userRow(3)] }], keepRows: 2 });
+  const history = (await load(g))!;
+  assert.equal(history.store.hasMessages(g.ids[0]!), true);
+  assert.deepEqual(history.store.get(g.ids[0]!)!.transcript.map(r => (r as { text: string }).text), ['row 1', 'row 2']);
+});
+
+test('a chat whose rows file is missing opens empty, is left out of the feed, and nothing is created', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1), userRow(2)] }], dropRows: true });
+  const before = treeHash(g.base);
+  const history = (await load(g))!;
+  assert.equal(history.store.hasMessages(g.ids[0]!), false);
+  assert.equal(history.store.get(g.ids[0]!)!.transcript.length, 0);
+  assert.deepEqual(treeHash(g.base), before);
+});
+
+test('a damaged current rows copy leaves the chat out of the feed even when an older rows copy exists, and the log names the chat', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1), userRow(2)] }], extraRowsFile: true, corrupt: (_k, name) => name.endsWith('.rows.ndjson') });
+  warnings.length = 0;
+  const history = (await load(g))!;
+  await history.verifyAll();
+  assert.equal(history.store.hasMessages(g.ids[0]!), false);
+  assert.ok(warnings.some(w => w.includes(`chat ${g.ids[0]!}`) && w.includes('is not shown')), 'the warning names the chat: ' + warnings.join(' | '));
+});
+
+test('a save that would evict an old chat is refused before anything is removed, over a store with a small cap', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: Array.from({ length: 4 }, (_, i) => ({ root: 'r1', rows: [userRow(i)] })) });
+  const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
+  const fs = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, logger);
+  const store = createFileChatSessionStore({ root: '/d', fs, repoKey: REPO_KEY, maxSessions: 2 });
+  const before = treeHash(g.base);
+  assert.equal(store.list().length, 4);
+  const fresh = store.draft('claude'); fresh.transcript.push(userRow(9));
+  assert.throws(() => store.save(fresh), /read-only/);
+  assert.equal(store.list().length, 4, 'no chat was evicted');
+  assert.deepEqual(treeHash(g.base), before);
+});
+
 test('a merged chain with an empty generation store lists, opens and counts the retained sessions in the history feed', async () => {
   const sessions = [...Array.from({ length: 15 }, (_, i) => ({ root: 'a', rows: [userRow(i)] })), ...Array.from({ length: 2 }, (_, i) => ({ root: 'b', rows: [userRow(i)] }))];
   const g = buildGeneration({ roots: [{ id: 'a' }, { id: 'b', kind: 'workspace' }], sessions });
@@ -164,7 +203,10 @@ test('a merged chain with an empty generation store lists, opens and counts the 
   assert.equal(chain.list().length, 17);
   assert.equal(g.ids.filter(id => chain.hasMessages(id)).length, 17);
   for (const id of g.ids) assert.equal(chain.get(id)!.transcript.length, 1);
+  const before = chain.get(g.ids[0]!)!.transcript.length;
   assert.throws(() => chain.append(g.ids[0]!, userRow(5)), WriteRefusedError);
+  assert.equal(chain.get(g.ids[0]!)!.transcript.length, before, 'the transcript in memory is unchanged by the refused write');
+  assert.equal(chain.get(g.ids[0]!)!.transcript.at(-1)!.text, 'row 0');
 });
 
 test('a retained row of an unsupported kind becomes a labelled marker in its place and supported rows are unchanged', () => {

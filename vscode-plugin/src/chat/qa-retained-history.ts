@@ -13,7 +13,7 @@ import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { QaNativeFiles } from './qa-migration-files.js';
 import { readQaVerifiedLedger } from './qa-custody-ledger.js';
-import { createFileChatSessionStore } from './session-file-store.js';
+import { createFileChatSessionStore, readRows, sessionPaths } from './session-file-store.js';
 import type { SessionFilesFs, FileStoreLogger } from './session-file-store.js';
 import { createMergedChatSessionStore } from './session-store.js';
 import type { ChatSession, ChatSessionStore, TranscriptEntry } from './session-store.js';
@@ -92,6 +92,8 @@ export interface QaRetainedFs extends SessionFilesFs {
 export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], chatHome: string, logger?: FileStoreLogger | undefined): QaRetainedFs {
   const byName = new Map<string, LedgerRow>();
   for (const r of rows) { const name = decodeURIComponent(r.source.slice(r.source.indexOf('/') + 1)); if (!name.includes('/')) byName.set(name, r); }
+  /** The chat a custody copy belongs to: its name without the head or rows suffix. */
+  const chatOf = (row: LedgerRow): string => decodeURIComponent(row.source.slice(row.source.indexOf('/') + 1)).replace(/\.(head\.json|rows\.ndjson|rows\.previous\.ndjson)$/, '');
   const verified = new Map<string, Seen | null>();
   const custody = (row: LedgerRow) => join(chatHome, 'migration', 'retained', row.key);
   const rowOf = (path: string): LedgerRow | undefined => dirname(path) === rootDir ? byName.get(basename(path)) : undefined;
@@ -112,7 +114,7 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
         if (at === row.bytes && hash.digest('hex') === row.sha256 && sameSeen(seenOf(fd), after) && after.ino === before.ino && after.size === before.size && after.mtimeNs === before.mtimeNs) result = after;
       }
     } catch { result = null; } finally { if (fd !== undefined) closeSync(fd); }
-    if (result === null) logger?.warn(`retained item ${row.key} failed verification; its chat is not shown`);
+    if (result === null) logger?.warn(`retained item ${row.key} failed verification; chat ${chatOf(row)} is not shown`);
     verified.set(row.key, result);
     return result;
   }
@@ -190,15 +192,32 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
     // open: reading a very long one costs seconds. Only the newest few are kept; a copy that has since
     // become unreadable is dropped.
     const opened = new Map<string, ChatSession>();
-    stores.push({ ...inner, get: (id) => {
-      const kept = opened.get(id);
-      if (kept !== undefined) { if (inner.hasHead(id) && inner.hasMessages(id)) { opened.delete(id); opened.set(id, kept); return kept; } opened.delete(id); }
-      try {
-        const shown = showable(inner.get(id));
-        if (shown !== undefined) { opened.set(id, shown); while (opened.size > RETAINED_OPEN_KEPT) opened.delete(opened.keys().next().value as string); }
-        return shown;
-      } catch (e) { deps.logger?.warn(`retained chat ${id} not shown: ${String(e)}`); return undefined; }
-    } });
+    const rowsPath = (id: string) => sessionPaths(rootDir, id).rows;
+    /** A chat whose rows the file store will not accept (fewer than its head records): opened with the rows that parse. */
+    const salvage = (id: string): ChatSession | undefined => {
+      const p = sessionPaths(rootDir, id);
+      const text = fs.readText(p.head);
+      if (text === undefined) return undefined;
+      let head: Record<string, unknown>;
+      try { head = JSON.parse(text) as Record<string, unknown>; } catch { return undefined; }
+      if (head['v'] !== 1 || typeof head['id'] !== 'string') return undefined;
+      const { v: _v, updatedAt: _u, rows: _r, checkpoint: _c, ...fields } = head;
+      const size = fs.stat(p.rows)?.size ?? 0;
+      if (size > READ_WHOLE_BYTES) { deps.logger?.warn(`retained chat ${id} has a damaged history too long to recover; it is not shown`); return undefined; }
+      return { ...fields, transcript: size === 0 ? [] : readRows(fs, p.rows, deps.logger, false).rows } as unknown as ChatSession;
+    };
+    stores.push({ ...inner,
+      // A chat whose current rows copy failed verification has no messages, even when an older rows copy exists.
+      hasMessages: (id) => inner.hasMessages(id) && fs.stat(rowsPath(id)) !== undefined,
+      get: (id) => {
+        const kept = opened.get(id);
+        if (kept !== undefined) { if (inner.hasHead(id) && inner.hasMessages(id)) { opened.delete(id); opened.set(id, kept); return kept; } opened.delete(id); }
+        try {
+          const shown = showable(inner.get(id) ?? (inner.hasHead(id) ? salvage(id) : undefined));
+          if (shown !== undefined) { opened.set(id, shown); while (opened.size > RETAINED_OPEN_KEPT) opened.delete(opened.keys().next().value as string); }
+          return shown;
+        } catch (e) { deps.logger?.warn(`retained chat ${id} not shown: ${String(e)}`); return undefined; }
+      } });
   }
   // The first root wins on a shared id, as the merged store's first store does.
   const store = stores.reduceRight<ChatSessionStore | undefined>((rest, first) => rest === undefined ? first : createMergedChatSessionStore(first, rest), undefined)!;

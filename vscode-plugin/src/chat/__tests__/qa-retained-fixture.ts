@@ -43,6 +43,10 @@ export function buildGeneration(opts: {
   readonly extraRowsFile?: boolean;
   /** Cut the last row of each rows file in half, as a crash mid-append leaves it (the ledger records the torn bytes). */
   readonly tornRows?: boolean;
+  /** Leave out each session's current rows file, so its head records rows that no copy holds. */
+  readonly dropRows?: boolean;
+  /** Keep only the first n rows of each current rows file (the ledger records the shortened bytes). */
+  readonly keepRows?: number;
 }): RetainedFixture {
   const base = mkdtempSync(join(tmpdir(), 'qa-retained-')), chatHome = join(base, 'home'), retained = join(chatHome, 'migration', 'retained');
   mkdirSync(retained, { recursive: true }); mkdirSync(join(chatHome, 'chat-queue'), { recursive: true });
@@ -60,7 +64,10 @@ export function buildGeneration(opts: {
     const chat = store.create('claude');
     for (const r of s.rows) store.append(chat.id, r as TranscriptEntry);
     ids.push(chat.id);
-    for (const name of readdirSync(scratch)) if (/\.(head\.json|rows\.ndjson|rows\.previous\.ndjson)$/.test(name)) { const text = readFileSync(join(scratch, name), 'utf8'); addItem(s.root, name, opts.tornRows && name.endsWith('.rows.ndjson') ? text + '{"role":"user","te' : text); }
+    for (const name of readdirSync(scratch)) if (/\.(head\.json|rows\.ndjson|rows\.previous\.ndjson)$/.test(name)) { const text = readFileSync(join(scratch, name), 'utf8'); const current = name.endsWith('.rows.ndjson');
+      if (current && opts.dropRows) continue;
+      const kept = current && opts.keepRows !== undefined ? text.split('\n').slice(0, opts.keepRows).join('\n') + '\n' : text;
+      addItem(s.root, name, opts.tornRows && current ? kept + '{"role":"user","te' : kept); }
     if (opts.extraRowsFile) addItem(s.root, readdirSync(scratch).find(n => n.endsWith('.head.json'))!.replace('.head.json', '.rows.previous.ndjson'), s.rows.map(r => JSON.stringify(r)).join('\n') + '\n');
   }
   for (let n = 0; n < (opts.noise ?? 0); n++) addItem('other', `noise-${n}.bin`, `noise ${n}`);

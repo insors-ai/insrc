@@ -129,7 +129,8 @@ export async function planConversion(repo: string, options: PlanOptions = {}): P
 
 	const read = readRawHeads(repo);
 	// a repository with no workflow record has nothing to convert: no rule runs, so prose that merely mentions an old id is left alone (Story e1bfe4a4 s4)
-	if (read.heads.length === 0 && read.problems.length === 0) return EMPTY_PLAN;
+	// (the repair tool, which plans with anySchema and its own rules, still runs them)
+	if (read.heads.length === 0 && read.problems.length === 0 && options.anySchema !== true) return EMPTY_PLAN;
 	const ctx: PlanContext = { repo, heads: read.heads, tracker: options.tracker };
 	const parts: RulePlan[] = [{ problems: read.problems }, await migrateHeads(ctx)];
 	for (const rule of options.rules ?? []) parts.push(await rule(ctx));

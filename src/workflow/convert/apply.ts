@@ -127,6 +127,7 @@ export async function applyConversion(repo: string, plan: ConversionPlan, deps: 
 
 	if (nothingToConvert) {
 		// no workflow record: the marker is the only write
+		if (options.stopBeforeMarker === true) return { written: [], markerWritten: false, trackerFailures: [] };
 		await writeMarkerIfClean(repo, deps.history, deps.now);
 		await done('marker');
 		return { written: [], markerWritten: true, trackerFailures: [], verification: { differences: [] } };

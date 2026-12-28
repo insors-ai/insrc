@@ -153,6 +153,13 @@ describe('convert-apply', () => {
 			const deps = { store: kit.k.store, history: new History(kit.k.sidecar), taskSets: kit.sets, now: () => new Date('2026-10-22T00:00:00.000Z'), actor: MIGRATION } as unknown as ConversionDeps;
 			const plan = await planConversion(repo, { rules: CONVERSION_RULES });
 			assert.deepEqual([plan.changes, plan.problems], [[], []]);
+			// stopping before the marker writes nothing at all
+			const stopped = await applyConversion(repo, plan, deps, { deliveryReadsLifecycle: () => true, stopBeforeMarker: true });
+			assert.equal(stopped.markerWritten, false);
+			assert.equal(git('status', '--porcelain', '--untracked-files=all').trim(), '', 'nothing is written when stopped before the marker');
+			// the repair tool's preview (anySchema, its own rules) still runs its rules on a repository with no head
+			const repairPlan = await planConversion(repo, { anySchema: true, resume: true, rules: [() => ({ changes: [{ rule: 'rename-id', artifactId: 'x', detail: 'stub' }] })] });
+			assert.equal(repairPlan.changes.length, 1);
 			const progressSeen: boolean[] = [];
 			const result = await applyConversion(repo, plan, deps, { deliveryReadsLifecycle: () => true, seams: { afterStep: () => { progressSeen.push(existsSync(join(repo, PROGRESS_FILE))); } } });
 			assert.equal(result.markerWritten, true);

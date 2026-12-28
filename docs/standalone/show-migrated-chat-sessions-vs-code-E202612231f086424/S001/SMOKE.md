@@ -33,3 +33,15 @@ window (script, plain Node, not inside VS Code): open the chat, load two older p
 - Opening the same chat again: 7 to 11 ms.
 - An older page: at most 3 ms. Expanding a row: at most 3 ms.
 - All 17 opened read-only, no warnings, every generation file identical, row counts unchanged.
+
+## Window check after the speed fix
+
+After reloading the window on the build with `c80ed78ef`, and being asked to open one of the longest
+earlier chats, the user reported: "it opened in a couple of seconds, but the chat is locked". After
+being told that these chats open read-only by design, and offered a separate piece of work to make
+them continuable, the user answered: "no, that's fine. leave it at this."
+
+The later fix for badly formed rows (`a2ffda8c4`) changes the shared transcript index. It is
+installed but has not been tried in a window. The scripted checks above were rerun after it: 17
+opened, 249,516 rows, 0 placeholders, first open at most 893 ms through the panel host, generation
+files and queue counts unchanged.

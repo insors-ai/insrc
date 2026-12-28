@@ -571,3 +571,29 @@ test('a chat whose head records another chat id does not open, with rows or thro
   assert.equal(history.store.get('another-chat'), undefined);
   assert.deepEqual(history.store.list().map((x) => x.id).filter((id) => history.store.hasMessages(id)), [], 'nothing is in the history feed');
 });
+
+for (const salvaged of [false, true]) {
+  test(`a long retained chat with badly formed rows${salvaged ? ', opened by salvage,' : ''} opens and shows each as a marker`, async () => {
+    const at = '2026-01-01T00:00:00.000Z';
+    const rawLines = {
+      10: 'null', 11: '5', 12: '[]',
+      360: 'null', 361: JSON.stringify({ role: 'user', text: 'x', attachments: [null], at }), 362: JSON.stringify({ role: 'user', text: 'x', attachments: 5, at }),
+      363: JSON.stringify({ role: 7, text: 'x', at }), 364: JSON.stringify({ role: 'assistant', at }),
+    };
+    const bad = Object.keys(rawLines).map(Number);
+    const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: Array.from({ length: 400 }, (_, i) => userRow(i)), rawLines }], ...(salvaged ? { keepRows: 399 } : {}) });
+    const history = (await load(g))!;
+    const opened = history.store.get(g.ids[0]!);
+    assert.ok(opened !== undefined, 'the chat opens');
+    assert.equal(opened.transcript.length, salvaged ? 399 : 400);
+    activateRows(opened.transcript);
+    const log = logOver(opened.transcript);
+    assert.deepEqual(bad.map((i) => log.row(i)?.role), bad.map(() => 'marker'));
+    const window = latestWindow(log);
+    assert.equal(window.rows[360 - window.firstIndex]!.role, 'marker');
+    assert.equal(latestAssistantPin(log), null);
+    assert.equal(pageBefore(log, window.firstIndex).rows.length > 0, true);
+    for (const i of bad) assert.doesNotThrow(() => expandRow(opened.transcript, i));
+    assert.equal(log.index.hasAttachments, false);
+  });
+}

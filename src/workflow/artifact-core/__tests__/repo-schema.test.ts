@@ -22,6 +22,9 @@ describe('RepoSchemaGate', () => {
 			mkdirSync(join(repo, '.insrc', 'artifacts'), { recursive: true });
 			writeFileSync(join(repo, '.insrc', 'artifacts', 'DEF-0123456789abcdef.log.jsonl'), '');
 			assert.deepEqual(RepoSchemaGate.read(repo), { version: 2 });
+			// a directory whose name ends in .json is not a head
+			mkdirSync(join(repo, '.insrc', 'artifacts', 'notes.json'));
+			assert.deepEqual(RepoSchemaGate.read(repo), { version: 2 });
 
 			// a head and no marker: version 1, unconverted
 			writeFileSync(join(repo, '.insrc', 'artifacts', 'DEF-0123456789abcdef.json'), '{}');

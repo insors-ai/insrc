@@ -25,10 +25,10 @@ export const REPO_SCHEMA_FILE = '.insrc/schema.json';
 /** The version a repository is at once converted; also what a repository with no workflow record reads as. */
 export const CURRENT_REPO_SCHEMA = 2;
 
-/** Whether the repository holds any workflow record head (a `.json` file under `.insrc/artifacts`). */
+/** Whether the repository holds any workflow record head (a regular `.json` file under `.insrc/artifacts`). */
 export function hasWorkflowHeads(repo: string): boolean {
 	const dir = join(repo, ARTIFACTS_DIR);
-	return existsSync(dir) && readdirSync(dir).some(n => n.endsWith('.json'));
+	return existsSync(dir) && readdirSync(dir, { withFileTypes: true }).some(e => e.isFile() && e.name.endsWith('.json'));
 }
 
 export const RepoSchemaGate = {

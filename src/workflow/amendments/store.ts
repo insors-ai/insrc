@@ -33,6 +33,8 @@ import {
 	amendmentFilenamePrefix,
 	amendmentsRootDir,
 } from '../storage.js';
+import { effectiveDriftHld, flagAmendmentDrift } from './drift-targets.js';
+import type { DriftFlagOutcome } from './drift-targets.js';
 import { isAmendmentRecord } from './types.js';
 import type { AmendmentRecord, AmendmentStatus } from './types.js';
 
@@ -42,8 +44,6 @@ const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 /** What a decision is made through: the repository's lifecycle service, or one built over its files. */
 export interface AmendmentDecisionOptions {
 	readonly lifecycle?: LifecycleService | undefined;
-	/** After an approval: flag the LLDs the amendment alters (Story e1bfe4a4 s3). Its failures never undo the approval. */
-	readonly flagDrift?: ((record: AmendmentRecord, lifecycle: LifecycleService, by: Actor) => Promise<unknown>) | undefined;
 }
 
 const serviceFor = (repoPath: string, opts: AmendmentDecisionOptions | undefined): LifecycleService =>
@@ -204,8 +204,22 @@ export async function approveAmendment(
 	const by = personOf(approvedBy);
 	await service.apply(amendmentId, 'approve', by, { driftTargeted: true });
 	const record = readAmendment(repoPath, amendmentId);
-	if (opts?.flagDrift !== undefined) await opts.flagDrift(record, service, by);
+	await flagApprovedAmendment(repoPath, record, service, by);
 	return record;
+}
+
+/**
+ * Flag the LLDs an approved amendment alters (Story e1bfe4a4 s3, sc4), read from the effective HLD that now includes it.
+ * Never throws: an HLD that cannot be read is a failure, the other failures are per record, and the approval stands.
+ */
+export async function flagApprovedAmendment(repoPath: string, record: AmendmentRecord, lifecycle: LifecycleService, by: Actor): Promise<DriftFlagOutcome> {
+	try {
+		const hld = effectiveDriftHld(repoPath, record.epicHash, listApprovedAmendments(repoPath, record.epicHash));
+		const revision = (await lifecycle.inspect(record.id))?.lifecycle.revision.number ?? 0;
+		return await flagAmendmentDrift(repoPath, record, revision, hld, lifecycle, by);
+	} catch (err) {
+		return { flagged: [], failures: [{ artifactId: record.id, causedBy: record.id, reason: err instanceof Error ? err.message : String(err) }] };
+	}
 }
 
 /** Reject an amendment. Refuses if it's already resolved. */

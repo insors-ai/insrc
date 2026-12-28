@@ -11,10 +11,13 @@ import assert from 'node:assert/strict';
 import { driftTargetStories } from '../drift-targets.js';
 import type { Amendment, AmendmentRecord } from '../types.js';
 
-const contracts = [
-	{ id: 'sc1', ownedByStory: 's1', consumedByStories: ['s2', 's3'] },
-	{ id: 'sc2', ownedByStory: 's4', consumedByStories: [] },
-];
+const contract = (id: string, owner: string, consumers: string[]) => ({ id, name: id, purpose: 'p', interfaceSketch: 'x', ownedByStory: owner, consumedByStories: consumers, assumptions: [] });
+const boundary = (storyId: string, owns: string[], depends: string[]) => ({ storyId, owns, depends, internal: 'x' });
+// s3 depends on sc1 only through its boundary (the contract's consumer list lags it); s7 uses nothing
+const contracts = {
+	sharedContracts: [contract('sc1', 's1', ['s2']), contract('sc2', 's4', [])],
+	storyBoundaries: [boundary('s1', ['sc1'], []), boundary('s2', [], ['sc1']), boundary('s3', [], ['sc1']), boundary('s4', ['sc2'], []), boundary('s7', [], [])],
+};
 const record = (amendment: Amendment, proposer?: string): AmendmentRecord => ({
 	id: 'AMD-a3f4b8c9d1e2f3a4-1', epicHash: 'a3f4b8c9d1e2f3a4', epicSlug: 'e', hldBaseRunId: 'r', amendment, rationale: 'r', citations: [],
 	proposedBy: { workflow: 'design.story', runId: 'r', stepId: 's', ...(proposer !== undefined ? { storyId: proposer } : {}) },

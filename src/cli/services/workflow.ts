@@ -24,7 +24,7 @@ import {
 	formatChainReport,
 	type ChainReport,
 } from '../../workflow/chain.js';
-import { jsonPathForMd, rejectArtifactByJsonPath, ackStaleArtifact, flagApprovedAmendmentDrift, readBaseHld, type ApprovalResult, type RejectionResult } from '../../workflow/gates.js';
+import { jsonPathForMd, rejectArtifactByJsonPath, ackStaleArtifact, readBaseHld, type ApprovalResult, type RejectionResult } from '../../workflow/gates.js';
 import type { AutoPushResult } from '../../workflow/tracker-auto.js';
 import {
 	listAmendments,
@@ -289,8 +289,7 @@ export function showAmendment(repoPath: string, amendmentId: string): AmendmentR
 }
 
 export function approveAmendmentById(repoPath: string, amendmentId: string, approvedBy: string): Promise<AmendmentRecord> {
-	// the LLDs the amendment alters are flagged as drifted (Story e1bfe4a4 s3); a failed flag is logged and the approval stands
-	return approveAmendment(repoPath, amendmentId, approvedBy, { flagDrift: (record, lifecycle, by) => flagApprovedAmendmentDrift(repoPath, record, lifecycle, by) });
+	return approveAmendment(repoPath, amendmentId, approvedBy);
 }
 
 export function rejectAmendmentById(repoPath: string, amendmentId: string, reason: string): Promise<AmendmentRecord> {

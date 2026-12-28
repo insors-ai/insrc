@@ -10,15 +10,19 @@
  * requirement change no Story's contract and flag nothing. The Story that proposed the amendment designed against it already.
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
-import type { SharedContract } from '../artifacts/hld.js';
+import type { HldBody } from '../artifacts/hld.js';
 import { ArtifactIds } from '../artifact-ids.js';
 import type { LifecycleService } from '../artifact-core/lifecycle-service.js';
 import type { Actor, Status } from '../artifact-core/types.js';
 import { getLogger } from '../../shared/logger.js';
-import { artifactJsonPath, lldArtifactId } from '../storage.js';
+import { artifactJsonPath, hldArtifactId, lldArtifactId } from '../storage.js';
+import { applyAmendments } from './applier.js';
 import type { AmendmentRecord } from './types.js';
+
+/** The parts of an HLD body the targets are read from. */
+export type DriftHld = Pick<HldBody, 'sharedContracts' | 'storyBoundaries'>;
 
 const log = getLogger('amendments-drift');
 
@@ -36,12 +40,17 @@ export interface DriftFlagOutcome {
 
 const ENDED: readonly Status[] = ['withdrawn', 'superseded'];
 
-/** The Story ids whose LLDs `record` alters, read from the (effective) HLD's shared contracts; the proposing Story excluded. */
-export function driftTargetStories(record: AmendmentRecord, contracts: readonly Pick<SharedContract, 'id' | 'ownedByStory' | 'consumedByStories'>[]): string[] {
+/**
+ * The Story ids whose LLDs `record` alters, read from the (effective) HLD's story boundaries: the Stories that own the
+ * amendment's contract and the Stories that depend on it (the contract's own owner and consumer lists are read too, so a
+ * boundary list that lags them still finds them). The proposing Story is excluded.
+ */
+export function driftTargetStories(record: AmendmentRecord, hld: DriftHld): string[] {
 	const a = record.amendment;
 	const stories = new Set<string>();
 	const ofContract = (id: string): void => {
-		const c = contracts.find(x => x.id === id);
+		for (const b of hld.storyBoundaries) if (b.owns.includes(id) || b.depends.includes(id)) stories.add(b.storyId);
+		const c = hld.sharedContracts.find(x => x.id === id);
 		if (c === undefined) return;
 		stories.add(c.ownedByStory);
 		for (const s of c.consumedByStories) stories.add(s);
@@ -71,15 +80,27 @@ export function driftTargetStories(record: AmendmentRecord, contracts: readonly 
 }
 
 /**
+ * The effective HLD of `record`'s Epic: its base HLD with `approved` applied (which includes `record` once approved), or
+ * the base alone when they no longer apply. Throws when the base HLD cannot be read.
+ */
+export function effectiveDriftHld(repoPath: string, epicHash: string, approved: readonly AmendmentRecord[]): DriftHld {
+	const raw = JSON.parse(readFileSync(artifactJsonPath(repoPath, hldArtifactId(epicHash)), 'utf8')) as { body?: HldBody };
+	if (raw.body === undefined || !Array.isArray(raw.body.sharedContracts) || !Array.isArray(raw.body.storyBoundaries)) {
+		throw new Error(`the HLD of ${epicHash} has no shared contracts or story boundaries`);
+	}
+	try { return applyAmendments(raw.body, approved); }
+	catch { return raw.body; }
+}
+
+/**
  * Mark stale each existing LLD `record` alters, with upstream = the amendment at `revision`. A failure is logged and
  * returned, never thrown: the approval that caused the flags stands, and the other LLDs are still flagged.
  */
 export async function flagAmendmentDrift(
-	repoPath: string, record: AmendmentRecord, revision: number,
-	contracts: readonly Pick<SharedContract, 'id' | 'ownedByStory' | 'consumedByStories'>[],
+	repoPath: string, record: AmendmentRecord, revision: number, hld: DriftHld,
 	lifecycle: LifecycleService, by: Actor,
 ): Promise<DriftFlagOutcome> {
-	const targets = driftTargetStories(record, contracts)
+	const targets = driftTargetStories(record, hld)
 		.map(story => lldArtifactId(record.epicHash, story))
 		.filter(id => existsSync(artifactJsonPath(repoPath, id)));
 	return flagRecords(lifecycle, targets, { entityId: record.id, type: 'AMD', relation: 'amended-by' }, revision, by);
@@ -88,7 +109,7 @@ export async function flagAmendmentDrift(
 /** Mark each of `ids` stale naming `upstream` at `revision`; an ended target is skipped as 'target-ended'. */
 export async function flagRecords(
 	lifecycle: LifecycleService, ids: readonly string[],
-	upstream: { readonly entityId: string; readonly type: string; readonly relation: 'amended-by' | 'deviated-by' | 'fixed-by' },
+	upstream: { readonly entityId: string; readonly type: string; readonly relation: 'amended-by' },
 	revision: number, by: Actor,
 ): Promise<DriftFlagOutcome> {
 	const flagged: string[] = [];

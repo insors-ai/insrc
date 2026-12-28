@@ -29,7 +29,7 @@ export interface Reference {
 	readonly entityId:  string;
 	readonly type:      string;
 	readonly relation:  'derived-from' | 'depends-on' | 'tracked-by' | 'supersedes' | 'documents' | 'implements' | 'cites' | 'reviews'
-		| 'amended-by' | 'deviated-by' | 'fixed-by';
+		| 'amended-by';
 	readonly fragment?: string | undefined;
 	readonly quote?:    string | undefined;
 }

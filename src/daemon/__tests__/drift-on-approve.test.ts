@@ -18,7 +18,8 @@ import { approveWorkflowTarget } from '../../workflow/gates.js';
 import { createRepoLifecycle } from '../../workflow/artifact-core/repo-lifecycle.js';
 import { FileSidecarStore } from '../../workflow/artifact-core/sidecar-store.js';
 import type { Actor } from '../../workflow/artifact-core/types.js';
-import { proposeAmendment, readAmendment, amendmentPath } from '../../workflow/amendments/store.js';
+import { approveAmendment, proposeAmendment, readAmendment, amendmentPath } from '../../workflow/amendments/store.js';
+import type { LifecycleService } from '../../workflow/artifact-core/lifecycle-service.js';
 import { mkAmendmentRepo, EPIC_CREATED } from '../../workflow/amendments/__tests__/epic-head.js';
 import { artifactJsonPath, hldArtifactId, lldArtifactId } from '../../workflow/storage.js';
 
@@ -34,7 +35,7 @@ function put(repo: string, id: string, doc: unknown): void {
 	writeFileSync(p, JSON.stringify(doc, null, 2) + '\n');
 }
 
-/** An Epic whose HLD has sc1 owned by s1 and consumed by s2 and s3, and LLDs for s1..s4; s3 proposes the amendment. */
+/** An Epic whose HLD has sc1 owned by s1 and used by s2, s3, s5 and s6, and LLDs for s1..s6; s3 proposes the amendment. */
 async function seedEpic(): Promise<{ repo: string; cfgPrior: string | undefined }> {
 	const repo = mkAmendmentRepo(HASH);
 	const cfg = join(repo, 'repo-config.json');
@@ -46,17 +47,14 @@ async function seedEpic(): Promise<{ repo: string; cfgPrior: string | undefined 
 		meta: { workflow: 'design.epic', runId: 'hld-1', ...base },
 		body: {
 			frameworkSummary: 'x', architectureShape: 'x',
-			sharedContracts: [{ id: 'sc1', name: 'API', purpose: 'p', interfaceSketch: 'interface API { fn(): void; }', ownedByStory: 's1', consumedByStories: ['s2', 's3', 's5'], assumptions: [] }],
-			storyBoundaries: ['s1', 's2', 's3', 's4', 's5'].map(s => ({ storyId: s, owns: s === 's1' ? ['sc1'] : [], depends: s === 's1' || s === 's4' ? [] : ['sc1'], internal: 'x' })),
+			sharedContracts: [{ id: 'sc1', name: 'API', purpose: 'p', interfaceSketch: 'interface API { fn(): void; }', ownedByStory: 's1', consumedByStories: ['s2', 's3', 's5', 's6'], assumptions: [] }],
+			storyBoundaries: ['s1', 's2', 's3', 's4', 's5', 's6'].map(s => ({ storyId: s, owns: s === 's1' ? ['sc1'] : [], depends: s === 's1' || s === 's4' ? [] : ['sc1'], internal: 'x' })),
 			nonFunctional: {}, rolloutOverview: { phases: [], orderingRationale: 'x', riskyBits: [] },
 			alternativesConsidered: [], chosenAlternative: 'a1', openQuestions: [],
 		},
 		citations: [],
 	});
-	// s5's LLD is unreadable, so marking it stale throws
-	mkdirSync(dirname(artifactJsonPath(repo, lldArtifactId(HASH, 's5'))), { recursive: true });
-	writeFileSync(artifactJsonPath(repo, lldArtifactId(HASH, 's5')), '{ not json');
-	for (const s of ['s1', 's2', 's3', 's4']) put(repo, lldArtifactId(HASH, s), { meta: { workflow: 'design.story', runId: `lld-${s}`, ...base, storyId: s }, body: { s }, citations: [] });
+	for (const s of ['s1', 's2', 's3', 's4', 's5', 's6']) put(repo, lldArtifactId(HASH, s), { meta: { workflow: 'design.story', runId: `lld-${s}`, ...base, storyId: s }, body: { s }, citations: [] });
 	await proposeAmendment(repo, {
 		id: AMD, epicHash: HASH, epicSlug: 'drift', hldBaseRunId: 'hld-1',
 		amendment: { type: 'sharedContract.fieldAdd', contractId: 'sc1', field: { name: 'batchSize', type: 'number', optional: true, purpose: 'batching' }, breaking: false },
@@ -79,10 +77,20 @@ describe('drift flags on approval', () => {
 		const { repo, cfgPrior } = await seedEpic();
 		try {
 			const { service } = createRepoLifecycle(repo);
-			// s2's LLD has ended: it cannot be flagged, and the approval must still stand
-			await service.apply(lldArtifactId(HASH, 's2'), 'withdraw', alice, { reason: 'replaced' });
+			// s6's LLD has ended, and marking s5's LLD stale throws: neither failure may undo the approval
+			await service.apply(lldArtifactId(HASH, 's6'), 'withdraw', alice, { reason: 'replaced' });
+			const s5 = lldArtifactId(HASH, 's5');
+			const lifecycle = new Proxy(service, {
+				get(target, prop, receiver) {
+					if (prop !== 'apply') return Reflect.get(target, prop, receiver);
+					return (id: string, op: string, ...rest: unknown[]) => {
+						if (id === s5 && op === 'mark-stale') return Promise.reject(new Error('injected mark-stale failure'));
+						return (target.apply as (...a: unknown[]) => unknown).call(target, id, op, ...rest);
+					};
+				},
+			}) as LifecycleService;
 
-			const result = await approveWorkflowTarget({ repoPath: repo, artifactPath: amendmentPath(repo, AMD), lifecycle: service, actor: alice });
+			const result = await approveWorkflowTarget({ repoPath: repo, artifactPath: amendmentPath(repo, AMD), lifecycle, actor: alice });
 			assert.equal(result.approved.length, 1, JSON.stringify(result.skipped));
 			const approval = result.approved[0]!.result;
 
@@ -91,20 +99,24 @@ describe('drift flags on approval', () => {
 			assert.equal(record.status, 'approved');
 			assert.equal(record.driftTargeted, true);
 
-			// only the owner s1 is flagged: s2 has ended, s3 proposed it, s4 does not use sc1, s5's flag failed
-			assert.deepEqual(approval.driftFlagged, [lldArtifactId(HASH, 's1')]);
-			const stale = staleOf(repo, lldArtifactId(HASH, 's1'));
-			assert.equal(stale?.upstream.entityId, AMD);
-			assert.equal(stale?.upstream.type, 'AMD');
-			assert.equal(stale?.upstream.relation, 'amended-by');
-			assert.equal(stale?.upstreamRevision, (await service.inspect(AMD))?.lifecycle.revision.number);
-			for (const s of ['s3', 's4']) assert.equal(staleOf(repo, lldArtifactId(HASH, s)), undefined, `${s} is not flagged`);
+			// the owner s1 and the consumer s2 are flagged, naming the AMD and its revision; s3 proposed it, s4 does not use sc1
+			assert.deepEqual(approval.driftFlagged, [lldArtifactId(HASH, 's1'), lldArtifactId(HASH, 's2')]);
+			const revision = (await service.inspect(AMD))?.lifecycle.revision.number;
+			for (const s of ['s1', 's2']) {
+				const stale = staleOf(repo, lldArtifactId(HASH, s));
+				assert.equal(stale?.upstream.entityId, AMD, s);
+				assert.equal(stale?.upstream.type, 'AMD');
+				assert.equal(stale?.upstream.relation, 'amended-by');
+				assert.equal(stale?.upstreamRevision, revision);
+			}
+			for (const s of ['s3', 's4', 's5', 's6']) assert.equal(staleOf(repo, lldArtifactId(HASH, s)), undefined, `${s} is not flagged`);
 
-			// the ended target is reported on the approval and on the approve result, the approval standing
+			// both failures are reported on the approval and on the approve result
 			const failures = result.driftFlagFailures ?? [];
-			assert.deepEqual(failures.map(f => [f.artifactId, f.causedBy]), [[lldArtifactId(HASH, 's2'), AMD], [lldArtifactId(HASH, 's5'), AMD]]);
-			assert.equal(failures[0]?.reason, 'target-ended');
-			assert.ok((failures[1]?.reason ?? '').length > 0, 'a failing mark-stale is reported with its cause');
+			assert.deepEqual(failures.map(f => [f.artifactId, f.causedBy, f.reason]), [
+				[s5, AMD, 'injected mark-stale failure'],
+				[lldArtifactId(HASH, 's6'), AMD, 'target-ended'],
+			]);
 			assert.deepEqual(approval.driftFlagFailures, failures);
 
 			// with commitArtifacts on, the check-in commits the flagged LLD's head and log with the amendment
@@ -116,6 +128,16 @@ describe('drift flags on approval', () => {
 			const flaggedLog = new FileSidecarStore(repo).filesOf(lldArtifactId(HASH, 's1')).log;
 			for (const f of [relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, 's1'))), flaggedLog]) assert.ok(files.includes(f), `checks in ${f}: ${files.join(', ')}`);
 			assert.ok(!files.includes(relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, 's4')))), 'an unflagged LLD is not checked in');
+		} finally { done(repo, cfgPrior); }
+	});
+
+	it('the amendment approval of the store flags the same LLDs by default', async () => {
+		const { repo, cfgPrior } = await seedEpic();
+		try {
+			const record = await approveAmendment(repo, AMD, 'github:alice');
+			assert.equal(record.driftTargeted, true);
+			for (const s of ['s1', 's2', 's5', 's6']) assert.equal(staleOf(repo, lldArtifactId(HASH, s))?.upstream.entityId, AMD, `${s} is flagged`);
+			for (const s of ['s3', 's4']) assert.equal(staleOf(repo, lldArtifactId(HASH, s)), undefined, `${s} is not flagged`);
 		} finally { done(repo, cfgPrior); }
 	});
 });

@@ -28,10 +28,8 @@ import { approvalOverrideReasonOf, approvalStateOf, lifecycleReviewOf } from './
 import { createCompletionEvidence } from './artifact-core/completion-evidence.js';
 import { staleAckOf } from './artifact-core/stale-ack.js';
 import { getEffectiveHld } from './amendments/effective.js';
-import { listApprovedAmendments, readAmendment } from './amendments/store.js';
-import { flagAmendmentDrift } from './amendments/drift-targets.js';
+import { flagApprovedAmendment, listApprovedAmendments, readAmendment } from './amendments/store.js';
 import type { DriftFlagFailure, DriftFlagOutcome } from './amendments/drift-targets.js';
-import type { AmendmentRecord } from './amendments/types.js';
 import { renderDefinePage } from './record-pages.js';
 import type { DefineArtifact, DefineStory } from './artifacts/define.js';
 import type { HldArtifact }    from './artifacts/hld.js';
@@ -665,23 +663,6 @@ export interface ApprovalResult {
 }
 
 /**
- * Flag the LLDs an approved amendment alters (sc4): the owners and consumers of its contract in the effective HLD, which
- * now includes it. Never throws: an HLD that cannot be read is reported as a failure and the approval stands.
- */
-export async function flagApprovedAmendmentDrift(repoPath: string, record: AmendmentRecord, lifecycle: LifecycleService, by: Actor): Promise<DriftFlagOutcome> {
-	let contracts: HldArtifact['body']['sharedContracts'];
-	try {
-		const base = readHldArtifact(repoPath, record.epicHash);
-		try { contracts = getEffectiveHld(repoPath, record.epicHash, base).body.sharedContracts; }
-		catch { contracts = base.body.sharedContracts; }
-	} catch (err) {
-		return { flagged: [], failures: [{ artifactId: hldArtifactId(record.epicHash), causedBy: record.id, reason: err instanceof Error ? err.message : String(err) }] };
-	}
-	const revision = (await lifecycle.inspect(record.id))?.lifecycle.revision.number ?? 0;
-	return flagAmendmentDrift(repoPath, record, revision, contracts, lifecycle, by);
-}
-
-/**
  * The artifact `meta` the approval gate reads and writes. Exported so a reader of
  * {@link ApprovableArtifactMeta.rangeBase} shares THIS declaration rather than
  * casting at its own read site.
@@ -817,7 +798,7 @@ export async function approveArtifactByJsonPath(jsonPath: string, opts: ApproveO
 		if (isAmendment) {
 			const repoPath = dirname(dirname(dirname(jsonPath)));   // <repo>/.insrc/artifacts/<id>.json
 			let drift: DriftFlagOutcome;
-			try { drift = await flagApprovedAmendmentDrift(repoPath, readAmendment(repoPath, id), lifecycle, actor); }
+			try { drift = await flagApprovedAmendment(repoPath, readAmendment(repoPath, id), lifecycle, actor); }
 			catch (err) {
 				// an amendment head the reader does not understand: nothing is flagged, and the approval stands
 				drift = { flagged: [], failures: [{ artifactId: id, causedBy: id, reason: err instanceof Error ? err.message : String(err) }] };

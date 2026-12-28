@@ -136,19 +136,19 @@ export async function applyConversion(repo: string, plan: ConversionPlan, deps: 
 	const seams = options.seams;
 	const done = async (step: ApplyStep): Promise<void> => { log.info({ step }, 'convert: step done'); await seams?.afterStep?.(step); };
 
-	if (nothingToConvert) {
-		// no workflow record: the marker is the only write
-		if (options.stopBeforeMarker === true) return { written: [], markerWritten: false, trackerFailures: [] };
-		await writeMarkerIfClean(repo, deps.history, deps.now);
-		await done('marker');
-		return { written: [], markerWritten: true, trackerFailures: [], verification: { differences: [] } };
-	}
-
 	// the marker is outside the protected paths: its bytes before the run are kept so a failure after it is written undoes it too
 	const markerPath = join(repo, REPO_SCHEMA_FILE);
 	const markerBefore = existsSync(markerPath) ? readFileSync(markerPath) : undefined;
-	let step: ApplyStep = 'rename';
+	const restoreMarker = (): void => { if (markerBefore === undefined) rmSync(markerPath, { force: true }); else writeFileSync(markerPath, markerBefore); };
+	let step: ApplyStep = nothingToConvert ? 'marker' : 'rename';
 	try {
+		if (nothingToConvert) {
+			// no workflow record: the marker is the only write
+			if (options.stopBeforeMarker === true) return { written: [], markerWritten: false, trackerFailures: [] };
+			await writeMarkerIfClean(repo, deps.history, deps.now);
+			await done(step);
+			return { written: [], markerWritten: true, trackerFailures: [], verification: { differences: [] } };
+		}
 		step = 'rename';        applyRenames(repo);                                await done(step);
 		step = 'stamp';         applyStamps(repo);                                 await done(step);
 		step = 'amendments';    applyAmendments(repo);                             await done(step);
@@ -160,17 +160,17 @@ export async function applyConversion(repo: string, plan: ConversionPlan, deps: 
 
 		if (options.stopBeforeMarker === true) return { written: current.changes, markerWritten: false, trackerFailures: [] };
 
-		// the marker is the last write; verification then reads the converted repository and writes nothing
+		// the marker is the last write; verification then reads the converted repository and writes nothing (a verification that
+		// throws is a failed conversion too, and is rolled back)
 		step = 'marker';
 		await writeMarkerIfClean(repo, deps.history, deps.now);
 		await done(step);
+		const verification = verifyConversion(repo, current.snapshot);
+		if (verification.differences.length > 0) log.warn({ differences: verification.differences.length }, 'convert: the converted repository reads differently from the legacy one');
+		return { written: current.changes, markerWritten: true, trackerFailures: [], verification };
 	} catch (err) {
-		throw await rolledBack(repo, step, err, seams, () => { if (markerBefore === undefined) rmSync(markerPath, { force: true }); else writeFileSync(markerPath, markerBefore); });
+		throw await rolledBack(repo, step, err, seams, restoreMarker, markerBefore === undefined);
 	}
-	const before = current.snapshot;
-	const verification = verifyConversion(repo, before);
-	if (verification.differences.length > 0) log.warn({ differences: verification.differences.length }, 'convert: the converted repository reads differently from the legacy one');
-	return { written: current.changes, markerWritten: true, trackerFailures: [], verification };
 }
 
 /** What could not be converted, per record, from the error that stopped the apply. */
@@ -182,15 +182,17 @@ function failuresOf(err: unknown, step: ApplyStep): { artifactId: string; reason
 }
 
 /** Undo a failed apply and build the error to throw: the conversion's failure, and the undo's own failure with the manual undo. */
-async function rolledBack(repo: string, step: ApplyStep, err: unknown, seams: ApplySeams | undefined, restoreMarker: () => void): Promise<ConversionIncomplete> {
+async function rolledBack(repo: string, step: ApplyStep, err: unknown, seams: ApplySeams | undefined, restoreMarker: () => void, noMarkerBefore: boolean): Promise<ConversionIncomplete> {
 	const failures = failuresOf(err, step);
 	const cause = (err as Error).message;
 	try {
-		await seams?.beforeRestore?.();
+		// the marker first: it is one file outside git's protected paths, so it is undone even when the restore below fails
 		restoreMarker();
+		await seams?.beforeRestore?.();
 		await restoreCommittedState(repo);
 	} catch (restoreErr) {
-		const restoreFailure = `the automatic restore also failed (${(restoreErr as Error).message}); undo it by hand with: ${MANUAL_UNDO}`;
+		const undo = noMarkerBefore ? `${MANUAL_UNDO} && rm -f ${REPO_SCHEMA_FILE}` : MANUAL_UNDO;
+		const restoreFailure = `the automatic restore also failed (${(restoreErr as Error).message}); undo it by hand with: ${undo}`;
 		log.error({ step, cause, restoreFailure }, 'convert: apply failed and the restore failed');
 		return new ConversionIncomplete(`the conversion failed in the ${step} step, so it was not applied: ${cause}; ${restoreFailure}`, failures, restoreFailure);
 	}

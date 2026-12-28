@@ -161,6 +161,10 @@ describe('convert-apply', () => {
 			// the repair tool's preview (anySchema, its own rules) still runs its rules on a repository with no head
 			const repairPlan = await planConversion(repo, { anySchema: true, resume: true, rules: [() => ({ changes: [{ rule: 'rename-id', artifactId: 'x', detail: 'stub' }] })] });
 			assert.equal(repairPlan.changes.length, 1);
+			// a failure after the only write (the marker) removes it again
+			const failed = await applyConversion(repo, plan, deps, { deliveryReadsLifecycle: () => true, seams: { afterStep: () => { throw new Error('after the marker'); } } }).then(() => undefined, (e: unknown) => e);
+			assert.ok(failed instanceof ConversionIncomplete);
+			assert.equal(git('status', '--porcelain', '--untracked-files=all').trim(), '', 'the marker is removed again');
 			const progressSeen: boolean[] = [];
 			const result = await applyConversion(repo, plan, deps, { deliveryReadsLifecycle: () => true, seams: { afterStep: () => { progressSeen.push(existsSync(join(repo, PROGRESS_FILE))); } } });
 			assert.equal(result.markerWritten, true);
@@ -252,6 +256,7 @@ describe('convert-apply', () => {
 		const r = legacyFixture();
 		try {
 			const plan = await planConversion(r.repo, { rules: CONVERSION_RULES });
+			// the restore fails after the marker step began: the marker is undone first, and the manual undo names it anyway
 			const err = await applyConversion(r.repo, plan, r.deps, { deliveryReadsLifecycle: () => true, seams: { afterStep: breakDef(r.repo), beforeRestore: () => { throw new Error('permission denied'); } } }).then(() => undefined, (e: unknown) => e);
 			assert.ok(err instanceof ConversionIncomplete, String(err));
 			assert.match(err.message, /failed in the marker step, so it was not applied/, 'the conversion failure');
@@ -261,6 +266,7 @@ describe('convert-apply', () => {
 			assert.deepEqual(err.heads.map(h => h.artifactId), [`DEF-${H}`]);
 			assert.equal(existsSync(join(r.repo, PROGRESS_FILE)), true, 'the progress file is kept, so a retry is refused until the tree is clean');
 			assert.equal(existsSync(join(r.repo, '.insrc', 'schema.json')), false, 'no marker');
+			assert.ok(err.message.includes(`${MANUAL_UNDO} && rm -f .insrc/schema.json`), 'the manual undo covers the marker too');
 			await assert.rejects(applyConversion(r.repo, plan, r.deps, { deliveryReadsLifecycle: () => true }), /stopped part-way left .*restore the committed state .*or commit the changes first/);
 		} finally { r.done(); }
 	});

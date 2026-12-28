@@ -71,5 +71,5 @@ export async function handleRepoConvert(params: unknown, repoEnv: string | undef
 /** A failure's path relative to the repository: a record id names its head file; a file path is made relative; anything else is kept. */
 function failurePath(repo: string, name: string): string {
 	if (isAbsolute(name)) return relative(repo, name);
-	return /^[A-Z]+-[0-9a-f]{8,}/.test(name) ? `.insrc/artifacts/${name}.json` : name;
+	return /^[A-Z]+-[0-9a-f]{8,}/.test(name) ? `.insrc/artifacts/${name}.json` : name; // otherwise already a repository-relative path
 }

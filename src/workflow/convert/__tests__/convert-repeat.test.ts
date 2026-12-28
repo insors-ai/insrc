@@ -73,7 +73,7 @@ describe('convert-repeat', () => {
 		// a crash after each step, and in the middle of the migration: the apply is rolled back to the committed state (no progress
 		// file, no marker, git clean under the protected paths), and a rerun gives the result of the uninterrupted run
 		const crashes: { name: string; options(): { seams: { afterStep?: (s: ApplyStep) => void; headSeams?: { beforeHeadWrite: () => void } } } }[] = [
-			...STEPS.map(step => ({ name: `after ${step}`, options: () => ({ seams: { afterStep: (s: ApplyStep) => { if (s === step) throw new Error(`crash after ${step}`); } } }) })),
+			...[...STEPS, 'marker' as const].map(step => ({ name: `after ${step}`, options: () => ({ seams: { afterStep: (s: ApplyStep) => { if (s === step) throw new Error(`crash after ${step}`); } } }) })),
 			{ name: 'in the migration of the second head', options: () => { let n = 0; return { seams: { headSeams: { beforeHeadWrite: () => { n += 1; if (n === 2) throw new Error('crash between a head\'s entries and its replace'); } } } }; } },
 		];
 		for (const crash of crashes) {

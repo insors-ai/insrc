@@ -222,7 +222,23 @@ describe('convert-apply', () => {
 			// a generic failure in a step is named by its step
 			const again = await applyConversion(r.repo, plan, r.deps, { deliveryReadsLifecycle: () => true, seams: { afterStep: s => { if (s === 'migrate') throw new Error('disk full'); } } }).then(() => undefined, (e: unknown) => e);
 			assert.ok(again instanceof ConversionIncomplete);
-			assert.deepEqual(again.heads, [{ artifactId: '(migrate step)', reason: 'disk full' }]);
+			assert.deepEqual(again.heads, [{ artifactId: '.insrc/artifacts', reason: 'the migrate step failed: disk full' }]);
+			assert.equal(protectedStatus(r.git), '');
+
+			// a head whose write fails is named
+			let n = 0;
+			const third = await applyConversion(r.repo, plan, r.deps, { deliveryReadsLifecycle: () => true, seams: { headSeams: { beforeHeadWrite: () => { n += 1; if (n === 2) throw new Error('write refused'); } } } }).then(() => undefined, (e: unknown) => e);
+			assert.ok(third instanceof ConversionIncomplete);
+			assert.equal(third.heads.length, 1);
+			assert.match(third.heads[0]?.artifactId ?? '', /^[A-Z]+-[0-9a-f]{16}/, 'the record whose write failed');
+			assert.equal(third.heads[0]?.reason, 'write refused');
+			assert.equal(protectedStatus(r.git), '');
+
+			// a failure after the marker was written removes the marker too
+			const fourth = await applyConversion(r.repo, plan, r.deps, { deliveryReadsLifecycle: () => true, seams: { afterStep: s => { if (s === 'marker') throw new Error('after the marker'); } } }).then(() => undefined, (e: unknown) => e);
+			assert.ok(fourth instanceof ConversionIncomplete);
+			assert.equal(existsSync(join(r.repo, '.insrc', 'schema.json')), false, 'the marker written by the failed run is removed');
+			assert.equal(existsSync(join(r.repo, PROGRESS_FILE)), false);
 			assert.equal(protectedStatus(r.git), '');
 
 			// and the repository converts cleanly afterwards

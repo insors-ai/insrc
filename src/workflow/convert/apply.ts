@@ -19,11 +19,11 @@
  * stopped run is removed when the protected paths are clean and refused when they are not (rollback replaced resuming).
  */
 
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { getLogger } from '../../shared/logger.js';
-import { RepoSchemaGate } from '../artifact-core/repo-schema.js';
+import { REPO_SCHEMA_FILE, RepoSchemaGate } from '../artifact-core/repo-schema.js';
 import { liftStoreFile } from '../delivery/load.js';
 import { writeAtomic } from '../storage.js';
 import { applyAmendments, amendmentRule } from './amendments.js';
@@ -101,7 +101,13 @@ export async function migrateHeads(repo: string, deps: ConversionDeps, seams: Mi
 		const hasLog = (await deps.history.log(head.artifactId)).length > 0;
 		const out = backfillHead({ head, hasLog, now: deps.now().toISOString(), actor: deps.actor });
 		if (out.legacyFields.length === 0 && meta['lifecycle'] !== undefined) continue;
-		if ((await writeMigratedHead(repo, out.converted, deps, seams)) === 'written') written += 1;
+		try {
+			if ((await writeMigratedHead(repo, out.converted, deps, seams)) === 'written') written += 1;
+		} catch (err) {
+			// name the head whose write failed, so a rolled-back apply can say which record it could not convert
+			if (err instanceof ConversionIncomplete) throw err;
+			throw new ConversionIncomplete((err as Error).message, [{ artifactId: head.artifactId, reason: (err as Error).message }]);
+		}
 	}
 	return written;
 }
@@ -138,6 +144,9 @@ export async function applyConversion(repo: string, plan: ConversionPlan, deps: 
 		return { written: [], markerWritten: true, trackerFailures: [], verification: { differences: [] } };
 	}
 
+	// the marker is outside the protected paths: its bytes before the run are kept so a failure after it is written undoes it too
+	const markerPath = join(repo, REPO_SCHEMA_FILE);
+	const markerBefore = existsSync(markerPath) ? readFileSync(markerPath) : undefined;
 	let step: ApplyStep = 'rename';
 	try {
 		step = 'rename';        applyRenames(repo);                                await done(step);
@@ -156,7 +165,7 @@ export async function applyConversion(repo: string, plan: ConversionPlan, deps: 
 		await writeMarkerIfClean(repo, deps.history, deps.now);
 		await done(step);
 	} catch (err) {
-		throw await rolledBack(repo, step, err, seams);
+		throw await rolledBack(repo, step, err, seams, () => { if (markerBefore === undefined) rmSync(markerPath, { force: true }); else writeFileSync(markerPath, markerBefore); });
 	}
 	const before = current.snapshot;
 	const verification = verifyConversion(repo, before);
@@ -168,15 +177,17 @@ export async function applyConversion(repo: string, plan: ConversionPlan, deps: 
 function failuresOf(err: unknown, step: ApplyStep): { artifactId: string; reason: string }[] {
 	if (err instanceof ConversionIncomplete && err.heads.length > 0) return [...err.heads];
 	if (err instanceof ConversionUnreadable) return [{ artifactId: err.file, reason: err.message }];
-	return [{ artifactId: `(${step} step)`, reason: (err as Error).message }];
+	// a step that failed outside any one record: the directory it was writing, with the step named in the reason
+	return [{ artifactId: '.insrc/artifacts', reason: `the ${step} step failed: ${(err as Error).message}` }];
 }
 
 /** Undo a failed apply and build the error to throw: the conversion's failure, and the undo's own failure with the manual undo. */
-async function rolledBack(repo: string, step: ApplyStep, err: unknown, seams: ApplySeams | undefined): Promise<ConversionIncomplete> {
+async function rolledBack(repo: string, step: ApplyStep, err: unknown, seams: ApplySeams | undefined, restoreMarker: () => void): Promise<ConversionIncomplete> {
 	const failures = failuresOf(err, step);
 	const cause = (err as Error).message;
 	try {
 		await seams?.beforeRestore?.();
+		restoreMarker();
 		await restoreCommittedState(repo);
 	} catch (restoreErr) {
 		const restoreFailure = `the automatic restore also failed (${(restoreErr as Error).message}); undo it by hand with: ${MANUAL_UNDO}`;

@@ -1,0 +1,175 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 10,
+        "contentHash": "b42e320427dde43e9607f06ee61972f328c21f21297bcd6ed547cb002672c641",
+        "at": "2026-12-28T06:00:13.674Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-7cbe9ffc-2424-4f2d-9e6d-1048248e074c",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T05:29:56.615Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s3",
+    "revision": 10,
+    "updatedAt": "2026-12-28T05:58:55.487Z",
+    "authoredBy": "controller",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      }
+    ],
+    "testRecord": {
+      "md": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S003/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/__tests__/lifecycle-service.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/__tests__/lifecycle-table.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/__tests__/lifecycle.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/lifecycle-service.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/lifecycle.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/cli/services/workflow.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/drift-on-approve.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/approve-pipeline.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/amendments/__tests__/drift-targets.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/amendments/drift-targets.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/amendments/store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/amendments/types.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/decode.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/types.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/gates.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/cli/__tests__/approve-amendment-pipeline.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      },
+      {
+        "target": {
+          "file": "src/cli/panes/WorkflowsPane.tsx"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:58:55.487Z"
+      }
+    ],
+    "commit": "e6d71f181"
+  },
+  "citations": []
+}

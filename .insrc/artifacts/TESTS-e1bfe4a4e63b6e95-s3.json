@@ -1,0 +1,224 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 10,
+        "contentHash": "3f2093285f876a02feb8ebdd3c504a52d696358fba7fe6140a57a2cdce163fe5",
+        "at": "2026-12-28T05:58:55.565Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s3",
+    "createdAt": "2026-12-28T05:29:56.615Z",
+    "updatedAt": "2026-12-28T05:58:55.487Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "revision": 10
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "b429d9192",
+        "ranAt": "2026-12-28T05:34:12.914Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/artifact-core/__tests__/lifecycle.test.ts: mark-stale / ack-stale from completed keep status; withdrawn and superseded refuse",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/artifact-core/__tests__/lifecycle.test.ts",
+                "title": "mark-stale / ack-stale from completed keep status; withdrawn and superseded refuse",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/workflow/artifact-core/__tests__/lifecycle-service.test.ts: updateContent clears the flag with resolution 'updated'; identical content leaves it",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/artifact-core/__tests__/lifecycle-service.test.ts",
+                "title": "updateContent clears the flag with resolution 'updated'; identical content leaves it",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/artifact-core/__tests__/lifecycle-service.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 612,
+            "titles": [
+              {
+                "title": "apply refuses approve, review and complete on each Integrity reason and writes nothing, while unhashed and unlogged heads are approved normally",
+                "result": "pass"
+              },
+              {
+                "title": "a review is logged with its verdict and counts",
+                "result": "pass"
+              },
+              {
+                "title": "LifecycleService.apply integrity",
+                "result": "pass"
+              },
+              {
+                "title": "updateContent clears the flag with resolution 'updated'; identical content leaves it",
+                "result": "pass"
+              },
+              {
+                "title": "LifecycleService.updateContent drift flags",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/artifact-core/__tests__/lifecycle.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 476,
+            "titles": [
+              {
+                "title": "mark-stale / ack-stale from completed keep status; withdrawn and superseded refuse",
+                "result": "pass"
+              },
+              {
+                "title": "lifecycle: drift flags on completed records",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "e6d71f181",
+        "ranAt": "2026-12-28T05:58:55.487Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/amendments/__tests__/drift-targets.test.ts: altered LLDs per amendment type; proposing LLD excluded",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/amendments/__tests__/drift-targets.test.ts",
+                "title": "altered LLDs per amendment type; proposing LLD excluded",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/daemon/__tests__/drift-on-approve.test.ts: AMD approval flags owning and consuming LLDs only; failure reported in driftFlagFailures; check-in includes flagged files",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/drift-on-approve.test.ts",
+                "title": "AMD approval flags owning and consuming LLDs only; failure reported in driftFlagFailures; check-in includes flagged files",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/drift-on-approve.test.ts",
+                "title": "an earlier approved amendment that no longer replays is reported and does not hide the new targets",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/drift-on-approve.test.ts",
+                "title": "the amendment approval of the store flags the same LLDs by default",
+                "result": "pass"
+              },
+              {
+                "file": "src/cli/__tests__/approve-amendment-pipeline.test.ts",
+                "title": "the terminal approves an amendment through workflow.approvePipeline and writes nothing itself",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/cli/__tests__/approve-amendment-pipeline.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 679,
+            "titles": [
+              {
+                "title": "the terminal approves an amendment through workflow.approvePipeline and writes nothing itself",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/drift-on-approve.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 634,
+            "titles": [
+              {
+                "title": "AMD approval flags owning and consuming LLDs only; failure reported in driftFlagFailures; check-in includes flagged files",
+                "result": "pass"
+              },
+              {
+                "title": "an earlier approved amendment that no longer replays is reported and does not hide the new targets",
+                "result": "pass"
+              },
+              {
+                "title": "the amendment approval of the store flags the same LLDs by default",
+                "result": "pass"
+              },
+              {
+                "title": "drift flags on approval",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/amendments/__tests__/drift-targets.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 593,
+            "titles": [
+              {
+                "title": "altered LLDs per amendment type; proposing LLD excluded",
+                "result": "pass"
+              },
+              {
+                "title": "driftTargetStories",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

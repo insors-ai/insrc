@@ -579,6 +579,12 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 			const { handleWorkflowEnd } = await import('./workflow-end.js');
 			return handleWorkflowEnd(params);
 		},
+		// Acknowledges one record's drift flag with a reason (Story e1bfe4a4e63b6e95/s3). Gated by its 'modifying'
+		// repo-call-audit.ts entry; bound to the head digest insrc_present returned. The status never changes.
+		'workflow.ackDrift': async (params) => {
+			const { handleWorkflowAckDrift } = await import('./workflow-ack-drift.js');
+			return handleWorkflowAckDrift(params);
+		},
 		// Revises an authored record's content back to draft (Story e1bfe4a4e63b6e95/s2). Gated by its 'modifying'
 		// repo-call-audit.ts entry; bound to the head digest insrc_present returned. Never approves.
 		'workflow.revise': async (params) => {

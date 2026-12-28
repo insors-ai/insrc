@@ -1994,6 +1994,7 @@ The calls the rule covers (`src/daemon/repo-call-gate.ts` builds this table from
 | `workflow-step.start` | `repo` | — |  |
 | `workflow-step.step` | `repo` | — | the run's state token |
 | `workflow-step.synthesize` | `repo` | — | the run's state token |
+| `workflow.ackDrift` | `repo` | `artifactPath` |  |
 | `workflow.approve` | `repo` | `artifactPath` |  |
 | `workflow.end` | `repo` | `artifactPath` |  |
 | `workflow.approvePipeline` | `repo` | `artifactPath` |  |

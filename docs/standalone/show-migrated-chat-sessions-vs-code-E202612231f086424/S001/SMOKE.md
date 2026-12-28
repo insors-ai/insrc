@@ -45,3 +45,12 @@ The later fix for badly formed rows (`a2ffda8c4`) changes the shared transcript 
 installed but has not been tried in a window. The scripted checks above were rerun after it: 17
 opened, 249,516 rows, 0 placeholders, first open at most 893 ms through the panel host, generation
 files and queue counts unchanged.
+
+## Run on the revision 5 build
+
+After `bbfbac7e6` (a backup copy is read by segment) and `a6bd92887` (the attachment lookup passes
+over an empty entry), the extension was rebuilt and installed, and the scripted check of the real
+generation was rerun: 17 retained chats listed and opened, 249,516 rows, 0 placeholders, append
+refused with `WriteRefusedError`, 322 generation files identical and queue counts unchanged.
+
+This build has not been tried in a window. The window checks above were made on earlier builds.

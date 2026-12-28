@@ -272,7 +272,7 @@ function checkDesignDeviations(repoPath: string, epicHash: string, entries: read
 		const change = (entry as { change?: unknown } | null)?.change;
 		const key = typeof id === 'string' ? ArtifactIds.parse(id) : undefined;
 		if (typeof change !== 'string' || change.trim().length === 0) faults.push(`entry ${i + 1} says no \`change\``);
-		if (key === undefined || !DEVIATION_KINDS.has(key.kind)) { faults.push(`${typeof id === 'string' ? id : `entry ${i + 1}`} is not an HLD, LLD or DEF id`); continue; }
+		if (key === undefined || !DEVIATION_KINDS.has(key.kind)) { faults.push(`${typeof id === 'string' && id.length > 0 ? id : `entry ${i + 1}`} is not an HLD, LLD or DEF id`); continue; }
 		if (key.epicHash !== epicHash) { faults.push(`${id as string} belongs to another Epic (${key.epicHash}), not ${epicHash}`); continue; }
 		if (!isReadableHead(id as string, artifactJsonPath(repoPath, id as string))) faults.push(`${id as string} has no readable record in this repository`);
 	}

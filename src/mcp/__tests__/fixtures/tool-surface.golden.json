@@ -452,20 +452,17 @@
             "properties": {
               "artifactId": {
                 "type": "string",
-                "minLength": 1,
                 "description": "The id of an HLD, LLD or DEF record of the same Epic, for example `LLD-<hash>-s2`."
               },
               "change": {
                 "type": "string",
-                "minLength": 1,
                 "description": "What the build changed against that record, in a sentence."
               }
             },
             "required": [
               "artifactId",
               "change"
-            ],
-            "additionalProperties": false
+            ]
           },
           "description": "Only for phase=validate. OPTIONAL: the design records of the same Epic this build deviated from, each with what changed. Each must be an existing record of that Epic, else the turn is refused with `invalid-design-deviation` and nothing is run. Recorded on the BUILD record (the last turn that names any wins); approving the BUILD flags each as drifted, naming the BUILD."
         }

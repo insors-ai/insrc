@@ -56,12 +56,12 @@ async function validate(designDeviations?: readonly unknown[]): Promise<Record<s
 describe('validate designDeviations', () => {
 	it('invalid-design-deviation refused; valid list recorded', async () => {
 		// a bad kind, a foreign Epic's record, a missing record and a malformed id: refused, nothing run or written
-		const refused = await validate([dev(`BUILD-${HASH}-s1`), dev(`LLD-${OTHER}-s1`), dev(`LLD-${HASH}-s9`), dev('not-an-id'), dev(`LLD-${HASH}-s2`), dev(`LLD-${HASH}-s3`), dev(`HLD-${HASH}`, ' '), dev(`LLD-${HASH}-s4`)]);
+		const refused = await validate([dev(`BUILD-${HASH}-s1`), dev(`LLD-${OTHER}-s1`), dev(`LLD-${HASH}-s9`), dev('not-an-id'), dev(`LLD-${HASH}-s2`), dev(`LLD-${HASH}-s3`), dev(`HLD-${HASH}`, ' '), dev(`LLD-${HASH}-s4`), dev('')]);
 		assert.equal(refused['next'], 'error');
 		const error = refused['error'] as { code: string; message: string };
 		assert.equal(error.code, 'invalid-design-deviation');
 		for (const part of [`BUILD-${HASH}-s1 is not an HLD, LLD or DEF id`, `LLD-${OTHER}-s1 belongs to another Epic`, `LLD-${HASH}-s9 has no readable record`, 'not-an-id is not',
-			`LLD-${HASH}-s2 has no readable record`, `LLD-${HASH}-s3 has no readable record`, 'entry 7 says no `change`', `LLD-${HASH}-s4 has no readable record`]) assert.ok(error.message.includes(part), error.message);
+			`LLD-${HASH}-s2 has no readable record`, `LLD-${HASH}-s3 has no readable record`, 'entry 7 says no `change`', `LLD-${HASH}-s4 has no readable record`, 'entry 9 is not an HLD, LLD or DEF id']) assert.ok(error.message.includes(part), error.message);
 		assert.equal(judged, 0, 'nothing was judged');
 		assert.equal(existsSync(buildPath), false, 'no BUILD record was written');
 

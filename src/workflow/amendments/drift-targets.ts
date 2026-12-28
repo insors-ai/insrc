@@ -42,18 +42,14 @@ const ENDED: readonly Status[] = ['withdrawn', 'superseded'];
 
 /**
  * The Story ids whose LLDs `record` alters, read from the (effective) HLD's story boundaries: the Stories that own the
- * amendment's contract and the Stories that depend on it (the contract's own owner and consumer lists are read too, so a
- * boundary list that lags them still finds them). The proposing Story is excluded.
+ * amendment's contract and the Stories that depend on it, plus the old owner an ownership change names. The proposing
+ * Story is excluded.
  */
 export function driftTargetStories(record: AmendmentRecord, hld: DriftHld): string[] {
 	const a = record.amendment;
 	const stories = new Set<string>();
 	const ofContract = (id: string): void => {
 		for (const b of hld.storyBoundaries) if (b.owns.includes(id) || b.depends.includes(id)) stories.add(b.storyId);
-		const c = hld.sharedContracts.find(x => x.id === id);
-		if (c === undefined) return;
-		stories.add(c.ownedByStory);
-		for (const s of c.consumedByStories) stories.add(s);
 	};
 	switch (a.type) {
 		case 'sharedContract.fieldAdd':
@@ -63,13 +59,12 @@ export function driftTargetStories(record: AmendmentRecord, hld: DriftHld): stri
 			ofContract(a.contractId);
 			break;
 		case 'storyBoundary.reassignOwnership':
+			// the effective boundaries already show the new owner; the old owner no longer owns it there but designed against it
 			ofContract(a.contractId);
 			stories.add(a.oldOwner);
-			stories.add(a.newOwner);
 			break;
 		case 'storyBoundary.addConsumer':
 			ofContract(a.contractId);
-			stories.add(a.consumer);
 			break;
 		default:
 			// storyBoundary.addStory, nonFunctional.retarget and rollout.*: no Story's contract changes.
@@ -80,16 +75,15 @@ export function driftTargetStories(record: AmendmentRecord, hld: DriftHld): stri
 }
 
 /**
- * The effective HLD of `record`'s Epic: its base HLD with `approved` applied (which includes `record` once approved), or
- * the base alone when they no longer apply. Throws when the base HLD cannot be read.
+ * The effective HLD of `record`'s Epic: its base HLD with `approved` applied (which includes `record` once approved).
+ * Throws when the base HLD cannot be read or the approved amendments no longer apply: the targets would be wrong.
  */
 export function effectiveDriftHld(repoPath: string, epicHash: string, approved: readonly AmendmentRecord[]): DriftHld {
 	const raw = JSON.parse(readFileSync(artifactJsonPath(repoPath, hldArtifactId(epicHash)), 'utf8')) as { body?: HldBody };
 	if (raw.body === undefined || !Array.isArray(raw.body.sharedContracts) || !Array.isArray(raw.body.storyBoundaries)) {
 		throw new Error(`the HLD of ${epicHash} has no shared contracts or story boundaries`);
 	}
-	try { return applyAmendments(raw.body, approved); }
-	catch { return raw.body; }
+	return applyAmendments(raw.body, approved);
 }
 
 /**

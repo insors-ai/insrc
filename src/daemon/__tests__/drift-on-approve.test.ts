@@ -131,6 +131,24 @@ describe('drift flags on approval', () => {
 		} finally { done(repo, cfgPrior); }
 	});
 
+	it('an HLD the approved amendments no longer apply to flags nothing and reports it', async () => {
+		const { repo, cfgPrior } = await seedEpic();
+		try {
+			// the base HLD loses sc1, so replaying the amendment fails: no target is guessed from the base
+			const hldPath = artifactJsonPath(repo, hldArtifactId(HASH));
+			const hld = JSON.parse(readFileSync(hldPath, 'utf8'));
+			hld.body.sharedContracts = [];
+			writeFileSync(hldPath, JSON.stringify(hld, null, 2) + '\n');
+			const { service } = createRepoLifecycle(repo);
+			const result = await approveWorkflowTarget({ repoPath: repo, artifactPath: amendmentPath(repo, AMD), lifecycle: service, actor: alice });
+			assert.equal(readAmendment(repo, AMD).status, 'approved');
+			assert.equal(result.approved[0]?.result.driftFlagged, undefined);
+			assert.equal(result.driftFlagFailures?.length, 1);
+			assert.equal(result.driftFlagFailures?.[0]?.artifactId, AMD);
+			for (const s of ['s1', 's2', 's3', 's4', 's5', 's6']) assert.equal(staleOf(repo, lldArtifactId(HASH, s)), undefined, `${s} is not flagged`);
+		} finally { done(repo, cfgPrior); }
+	});
+
 	it('the amendment approval of the store flags the same LLDs by default', async () => {
 		const { repo, cfgPrior } = await seedEpic();
 		try {

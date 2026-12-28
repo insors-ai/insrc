@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-2429523d-885e-4700-aa1c-1add2b4c47eb",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T05:27:36.545Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s3",
+    "envelope": {
+      "description": "ISSUE designImpact flags on its bugfix BUILD approval",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s3-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "8d63ba91511fdcd914713cd1b69d02647b9c7908fa243ece65654baa2b83ead8",
+        "at": "2026-12-28T05:27:36.545Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-28T05:27:36.547Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "ISSUE designImpact flags on its bugfix BUILD approval",
+    "summary": "Add an optional designImpact field to the ISSUE body and its issue-capture schema; when the BUILD of that ISSUE's bugfix is approved, mark-stale each named design record with upstream = the ISSUE through t4's flagging path, skipping ended targets and reporting failures. Approving or deferring the ISSUE itself flags nothing.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "an ISSUE with designImpact flags the named records when its bugfix BUILD is approved, naming the ISSUE",
+      "approving or deferring the ISSUE flags nothing",
+      "an ISSUE without designImpact flags nothing; existing ISSUEs stay valid"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "src/daemon/__tests__/drift-on-approve.test.ts: bugfix BUILD approval flags the ISSUE's designImpact targets; ISSUE approval or defer flags nothing"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

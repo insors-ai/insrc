@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1798437651280-4kartc",
+    "runId": "wf-1798464973990-u56lbz",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-28T06:03:36.037Z",
+    "createdAt": "2026-12-28T13:40:33.649Z",
     "epicCreatedAt": "2026-12-23T06:35:07.229Z",
     "attribution": {
       "outputs": [
@@ -15,24 +15,24 @@
         }
       ]
     },
-    "elapsedMs": 159706,
+    "elapsedMs": 254349,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "1f08642487739f72",
     "epicSlug": "show-migrated-chat-sessions-vs-code",
     "storyId": "s1",
-    "hldBaseRunId": "wf-1798437651280-4kartc",
-    "hldEffectiveHash": "60a9f56b1e09ec1a586339da73bee5ede2955402b5aa9c4a835fac016a6caac6",
+    "hldBaseRunId": "wf-1798464973990-u56lbz",
+    "hldEffectiveHash": "0699e9d2fa268c24924b1dffa1d61fc8661d58de190add9b2f5760089e3cb446",
     "hldAmendmentsApplied": [],
-    "storyTitle": "REVISION 4 of LLD-1f08642487739f72-s1 (ISSUE-1f08642487739f72). Keep alternative a1 and everything in revision 3. Record four changes the build made. (1) A custody copy that is changed, replaced or deleted after its verification is marked damaged on the next stat, list, damaged check or read, so a chat already held in memory stops opening and listing. (2) A chat whose head, current rows or previous rows copy is damaged neither lists with messages nor opens, and is not salvaged. (3) The newest four opened chats are kept over all roots together, one shared bound. (4) Limitation: the shared file store beneath keeps its own cache of opened chats, which this Story does not bound or change; changing it would be a separate Story.",
+    "storyTitle": "REVISION 5 of LLD-1f08642487739f72-s1 (ISSUE-1f08642487739f72). Keep alternative a1 and everything in revision 4. Record what the build changed after it. (1) The shared transcript index, vscode-plugin/src/chat/session-index.ts, used by every chat, takes a file line that is not a row object, and attachments that are not a list of objects with a string id, as holding nothing; before, such a line stopped a chat of over 100 rows from opening. For well-formed rows nothing changes. This is the one change to shared chat code, and it narrows the earlier statement that generation and legacy history behaviour is unchanged. (2) The checked view of a retained transcript is bound to the file's own segmented log, so the index built as the file was read is reused and going on or off screen reaches the held segments; a retained log has no save hook. (3) A head that records another chat id opens nothing. (4) A retained chat read from its previous rows copy (the copy belongs to the head, or there is no current copy) is read by segment by the retained history itself, not by the file store.",
     "standalone": true,
     "authoredBy": "controller",
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 5,
-        "contentHash": "9ac55c479430823e723fc10505c2c03bde89292807c5fac976fb818041b2e0ef",
-        "at": "2026-12-28T06:03:37.671Z",
+        "number": 6,
+        "contentHash": "08b6755c5183864fe5802148fd4003012f0d2d4eca08b225ec86a460298a9c2d",
+        "at": "2026-12-28T13:40:35.495Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -41,16 +41,13 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 5,
+        "revision": 6,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-28T06:06:58.694Z",
-        "override": {
-          "reason": "Automated design review is unavailable (being rewritten); human approval given in chat for LLD revision 4."
-        }
+        "at": "2026-12-28T13:42:08.015Z"
       }
     },
     "envelope": {
@@ -58,12 +55,12 @@
       "references": [],
       "attachments": []
     },
-    "revision": 5,
-    "rangeBase": "f8dae09efd117e60d70ad8b99664c0cb9b1cfe8e"
+    "revision": 6,
+    "rangeBase": "a6bd928872490be36ea0261ea9e4800da44b5081"
   },
   "body": {
     "summary": {
-      "prose": "The 17 chats the chat-storage upgrade retained show in the history dropdown and open as read-only transcripts. They are read from the generation's own verified copies, every copy is checked before the list is shown and again if it changes, and nothing is written, copied or sent. A long chat opens in about a second because its rows are read and checked only as they are shown.",
+      "prose": "The 17 chats the chat-storage upgrade retained show in the history dropdown and open as read-only transcripts. They are read from the generation's own verified copies, checked before the list is shown and again if they change, and nothing is written, copied or sent. A long chat shows in under a second because only the rows on screen are read. This revision makes one change to code every chat uses: its transcript index no longer fails on a badly formed line.",
       "audience": "technical"
     },
     "hldContextSlice": {
@@ -74,7 +71,7 @@
         "storyId": "s1",
         "owns": [],
         "depends": [],
-        "internal": "REVISION 4 of LLD-1f08642487739f72-s1 (ISSUE-1f08642487739f72). Keep alternative a1 and everything in revision 3. Record four changes the build made. (1) A custody copy that is changed, replaced or deleted after its verification is marked damaged on the next stat, list, damaged check or read, so a chat already held in memory stops opening and listing. (2) A chat whose head, current rows or previous rows copy is damaged neither lists with messages nor opens, and is not salvaged. (3) The newest four opened chats are kept over all roots together, one shared bound. (4) Limitation: the shared file store beneath keeps its own cache of opened chats, which this Story does not bound or change; changing it would be a separate Story."
+        "internal": "REVISION 5 of LLD-1f08642487739f72-s1 (ISSUE-1f08642487739f72). Keep alternative a1 and everything in revision 4. Record what the build changed after it. (1) The shared transcript index, vscode-plugin/src/chat/session-index.ts, used by every chat, takes a file line that is not a row object, and attachments that are not a list of objects with a string id, as holding nothing; before, such a line stopped a chat of over 100 rows from opening. For well-formed rows nothing changes. This is the one change to shared chat code, and it narrows the earlier statement that generation and legacy history behaviour is unchanged. (2) The checked view of a retained transcript is bound to the file's own segmented log, so the index built as the file was read is reused and going on or off screen reaches the held segments; a retained log has no save hook. (3) A head that records another chat id opens nothing. (4) A retained chat read from its previous rows copy (the copy belongs to the head, or there is no current copy) is read by segment by the retained history itself, not by the file store."
       },
       "adjacentBoundaries": [],
       "rolloutPhase": "standalone",
@@ -83,6 +80,23 @@
     "contractDetails": {
       "surfaceLevel": "internal",
       "api": [
+        {
+          "name": "createIndex",
+          "signature": "createIndex(): IndexBuilder",
+          "parameters": [],
+          "returns": {
+            "type": "IndexBuilder",
+            "meaning": "The transcript index that every chat uses, built as rows are streamed past."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "add never throws for a line that is not a row object: it indexes nothing and ends the current response, as a marker row does.",
+            "Attachments are indexed only from a list, and only entries with a string id; looking one up by id passes over any other entry.",
+            "For well-formed rows the index is the same as before.",
+            "This is the one change this Story makes to chat code that generation and legacy chats also use."
+          ]
+        },
         {
           "name": "readQaVerifiedLedger",
           "signature": "readQaVerifiedLedger(db: DatabaseSync, ledgerHash: string): Record<string, unknown>[]",
@@ -177,19 +191,23 @@
           ],
           "returns": {
             "type": "QaRetainedFs",
-            "meaning": "A read-only SessionFilesFs plus damaged(path) and verifyAll()."
+            "meaning": "A read-only SessionFilesFs plus damaged(path), holds(path) and verifyAll()."
           },
           "errors": [
             {
+              "type": "WriteRefusedError",
+              "condition": "Any of the ten mutators is called."
+            },
+            {
               "type": "Error",
-              "condition": "Any of the ten mutators is called, or readText is asked for a copy over 16 MB."
+              "condition": "readText is asked for a copy over 16 MB."
             }
           ],
           "preconditions": [
             "The rows come from a verified ledger."
           ],
           "postconditions": [
-            "A copy is hashed whole as a stream against its row's sha256 and size, with nlink 1, the owner's uid (where the platform has one) and a recorded file identity.",
+            "A copy is hashed whole as a stream against its row's sha256 and size, with nlink 1, the owner's uid (where the platform has one) and a recorded file identity; a copy that changes while being hashed fails.",
             "Reads are by range and re-check the identity before and after; a copy that changed becomes unreadable.",
             "A verified copy whose file identity later differs, or that was deleted, is marked damaged on the next stat, list, damaged check or read, with one warning naming its chat.",
             "A copy that failed verification looks absent to stat and list, and damaged(path) reports it.",
@@ -231,7 +249,7 @@
             {
               "name": "s",
               "type": "ChatSession | undefined",
-              "purpose": "A chat from the file store.",
+              "purpose": "A chat from the file store or from salvage.",
               "optional": false
             },
             {
@@ -248,7 +266,42 @@
           "errors": [],
           "preconditions": [],
           "postconditions": [
-            "The transcript is never copied up front: copying a 280 MB chat read its whole file and took 36 s; the view opens it in about 1 s."
+            "The transcript is never copied up front.",
+            "When the transcript is read by segment, the checked view is bound to the file's own log (bindLog): the index built as the file was read is reused, every row and slice it hands out is checked, and going on or off screen reaches the held segments.",
+            "A retained log has no save hook, so leaving the screen never tries to save the chat."
+          ]
+        },
+        {
+          "name": "backupMatchesHead",
+          "signature": "backupMatchesHead(fs: ByteReader, path: string, head: string | undefined): boolean",
+          "parameters": [
+            {
+              "name": "fs",
+              "type": "ByteReader",
+              "purpose": "The retained root's read-only fs.",
+              "optional": false
+            },
+            {
+              "name": "path",
+              "type": "string",
+              "purpose": "The previous rows copy.",
+              "optional": false
+            },
+            {
+              "name": "head",
+              "type": "string | undefined",
+              "purpose": "The head text.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "meaning": "True when the previous rows copy belongs to this head, so its rows are the ones that head committed."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "Unchanged; the retained history uses it to choose which rows copy to read."
           ]
         },
         {
@@ -279,6 +332,8 @@
             "Every copy is verified before it returns, so a damaged copy is never listed.",
             "A chat whose head, current rows copy or previous rows copy is damaged has no messages, does not open and is not salvaged.",
             "A chat whose rows file is missing, short of its head's count, or only a previous copy opens with every row that parses, read by segment; no file is created or repaired.",
+            "A chat read from its previous rows copy (the copy belongs to the head, or there is no current copy) is read by segment here and not through the file store, which would hold every row.",
+            "A head that records another chat id opens nothing.",
             "A chat a generation store holds never lists, counts or opens from here, even when that one cannot be read.",
             "qa.presence is always absent, activeChats is always empty, and append and setStatus always throw WriteRefusedError.",
             "The newest four opened chats are kept for the next open, one bound over all roots together; the file store beneath keeps its own cache of opened chats, which this Story does not bound."
@@ -342,7 +397,8 @@
             "The fs comes from a ledger whose hash matched the staged receipt."
           ],
           "postconditions": [
-            "Nothing is created, modified, truncated, removed or evicted."
+            "Nothing is created, modified, truncated, removed or evicted.",
+            "The file store itself is not changed by this Story."
           ]
         },
         {
@@ -388,7 +444,8 @@
             "Called before anything is written for the chat."
           ],
           "postconditions": [
-            "A retained chat returns false without a lock, with or without chatLocks; other chats are unchanged."
+            "A retained chat returns false without a lock, with or without chatLocks; other chats are unchanged.",
+            "A chat shown as retained stays read-only through a webview reload after its copy is damaged."
           ]
         },
         {
@@ -422,6 +479,16 @@
       ]
     },
     "dataModelChanges": [
+      {
+        "entity": "Transcript index",
+        "change": "invariant-change",
+        "details": "Shared by every chat. A line that is not a row object, and attachments that are not a list of objects with a string id, now contribute nothing instead of throwing. Well-formed rows are indexed as before.",
+        "callSites": [
+          "vscode-plugin/src/chat/session-index.ts",
+          "vscode-plugin/src/chat/segmented-log.ts",
+          "vscode-plugin/src/chat/chat-panel.ts"
+        ]
+      },
       {
         "entity": "Retained history root",
         "change": "new",
@@ -477,9 +544,30 @@
         },
         {
           "scenario": "A head is present but its rows file is missing, holds fewer rows than the head records, or only a previous rows copy exists",
-          "detection": "The file store will not accept the rows, so get returns nothing while the head exists and no copy is damaged.",
+          "detection": "The file store will not accept the rows, or fromPrevious finds no current rows copy and a previous one.",
           "response": "salvage reads the head and the current rows copy, else the previous one, through openSegmentedLog, so every row that parses survives; nothing is created or repaired. The chat opens read-only.",
           "userImpact": "An old chat may show fewer messages; nothing on disk changes.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The previous rows copy belongs to the head (the last write of the current copy was not committed)",
+          "detection": "backupMatchesHead compares the hash line the copy begins with against the head text.",
+          "response": "The previous copy's rows are read by segment through openSegmentedLog; its first line, which names the head, is not a row.",
+          "userImpact": "The chat shows the rows the head committed.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A head records an id other than the chat's own",
+          "detection": "The file store refuses it, and salvage compares the head's id with the requested id.",
+          "response": "Nothing opens under either id; one warning names the chat.",
+          "userImpact": "One earlier chat cannot be opened; its retained item stays in the migration panel.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A rows file holds a line that is not a row object, or a row whose attachments are not a list of objects with a string id",
+          "detection": "Index.add checks the row's type and the attachments list before reading them; retainedRow checks the row again as it is shown.",
+          "response": "The index takes nothing from it; a retained chat opens with a marker row in its place.",
+          "userImpact": "A retained chat opens with a marked gap instead of failing to open.",
           "recoverable": true
         },
         {
@@ -553,8 +641,8 @@
           "expected": "The owner check is skipped and the other checks still apply, so copies verify."
         },
         {
-          "input": "A very long retained chat read row by row",
-          "expected": "About 1 ms a row; the panel reads in windows, so opening and scrolling are not affected."
+          "input": "A very long retained chat is shown, paged back and a row expanded",
+          "expected": "Only the rows asked for are read: the index built at load is reused and the segments read stay held while the chat is on screen. The largest real chat (74,469 rows) shows in under 1 s."
         },
         {
           "input": "More than four retained chats are opened across the roots",
@@ -571,7 +659,7 @@
           "source": "c2"
         },
         {
-          "text": "History for the generation's own stores and legacy-mode behaviour is unchanged; the history list remains store.list() filtered by hasMessages.",
+          "text": "History for the generation's own stores and legacy-mode behaviour is unchanged for well-formed rows; the one difference is that the shared index no longer fails on a badly formed line. The history list remains store.list() filtered by hasMessages.",
           "source": "c3"
         },
         {
@@ -589,7 +677,7 @@
       "testLevels": [
         {
           "level": "unit",
-          "purpose": "Prove the verified read, the read-only store and the row checks against a fixture generation built in a temp folder.",
+          "purpose": "Prove the verified read, the read-only store, the row checks, long-chat reading and the shared index's handling of badly formed lines against fixtures built in a temp folder.",
           "subjects": [
             "Verified read: a copy whose bytes, size, link count, owner or identity do not match is damaged and looks absent",
             "Verified read: the owner check is skipped when the platform has no process.getuid",
@@ -602,11 +690,16 @@
             "Read-only store: a chat a generation store holds is neither listed, counted nor opened from here",
             "Read-only store: a chat held by two roots opens from the first-listed root",
             "Read-only store: the newest four opened chats are kept over all roots together",
+            "Read-only store: a head that records another chat id opens nothing",
             "Row checks: a row the panel cannot show becomes a marker, including selection-outcome choices that are not strings",
-            "Salvage: a missing, short or previous-only rows file opens with every row that parses and creates nothing"
+            "Salvage: a missing, short or previous-only rows file opens with every row that parses and creates nothing",
+            "Long chats: showing, paging and expanding a long retained chat, read as it is or by salvage, reads only the rows asked for",
+            "Long chats: a long retained chat read from its previous rows copy is read by segment",
+            "Long chats: a long retained chat with badly formed rows opens and shows each as a marker",
+            "Shared index: a badly formed line indexes as nothing and the rows around it index as before"
           ],
           "fixturesNeeded": [
-            "vscode-plugin/src/chat/__tests__/qa-retained-fixture.ts with the options corrupt, corruptSameSize, dropReceiptHash, extraRowsFile, tornRows, dropRows, keepRows, sameAs and working"
+            "vscode-plugin/src/chat/__tests__/qa-retained-fixture.ts with the options corrupt, corruptSameSize, dropReceiptHash, extraRowsFile in the store's own previous-copy format, tornRows, dropRows, keepRows, sameAs, working, headId and rawLines"
           ]
         },
         {
@@ -672,31 +765,31 @@
       ]
     },
     "migration": {
-      "stateBefore": "The history dropdown lists only chats the generation's own stores hold, so the 17 chats the chat-storage upgrade retained do not appear (vscode-plugin/src/chat/qa-retained-history.ts, vscode-plugin/src/extension.ts). Revision 3 already built the read-only retained store; the build then found that a copy changed after verification, a damaged head, and an opened-chat bound counted per root each still let a chat show or open.",
-      "stateAfter": "The retained store marks a verified copy damaged when it changes or disappears, treats a damaged head, current rows copy or previous rows copy as a damaged chat that neither lists with messages, opens nor is salvaged, and keeps the newest four opened chats over all roots together. The file store beneath still keeps its own cache of opened chats, which is a stated limitation and would be a separate Story.",
+      "stateBefore": "Revision 4 built the retained store with a row-checking view over the file store's transcript (vscode-plugin/src/chat/qa-retained-history.ts). The build then found that the panel built a second index by reading every row of a long chat, that a badly formed line stopped a long chat opening (vscode-plugin/src/chat/session-index.ts), that salvage accepted a head recording another id, and that a chat read from its previous rows copy was held whole.",
+      "stateAfter": "The checked view is bound to the file's own segmented log, a head recording another id opens nothing, previous rows copies are read by segment by the retained history, and the shared index takes nothing from a badly formed line or attachment entry. A long retained chat shows by reading only the rows on screen. The file store beneath still keeps its own cache of opened chats, which is a stated limitation and would be a separate Story.",
       "migrationSteps": [
         {
           "order": 1,
-          "action": "Add the identity re-check to the retained fs so stat, list, damaged check and read compare each verified copy with its recorded identity and mark a changed or missing copy damaged.",
+          "action": "Bind the checked view to the file's segmented log with no save hook, and refuse a head that records another chat id.",
           "rollbackable": true
         },
         {
           "order": 2,
-          "action": "Extend the chat-level damaged check to cover the head as well as the current and previous rows copies, and use it for both hasMessages and get before salvage.",
+          "action": "Make the shared index, and the attachment lookup beside it, pass over badly formed lines and entries.",
           "rollbackable": true
         },
         {
           "order": 3,
-          "action": "Replace the per-root opened-chat maps with one shared map and one salvaged map over all roots, bounded to four, dropping the salvaged entry when a chat is evicted.",
+          "action": "Read a previous rows copy by segment in the retained history, without asking the file store for that chat.",
           "rollbackable": true
         },
         {
           "order": 4,
-          "action": "Add tests for each change, confirm each fails on the previous code, rebuild the extension package and install it.",
+          "action": "Add tests for each change, confirm the new behaviour tests fail on the previous code, rebuild the extension package and install it.",
           "rollbackable": true
         }
       ],
-      "backwardCompat": "No public API, stored data or message shape changes: all changes sit inside the retained history module and stay behind the same exports. Generation stores, legacy mode and the migration panel behave as before. Nothing on disk is written.",
+      "backwardCompat": "No public API, stored data or message shape changes. One change is in code every chat uses: the shared transcript index and its attachment lookup no longer throw on a badly formed line or entry, and give the same answers as before for well-formed rows. Showing such a line in a chat that is not retained is not changed or checked by this Story. Legacy mode and the migration panel behave as before. Nothing on disk is written.",
       "zeroDowntime": true,
       "dataRewriteRequired": false
     },
@@ -705,14 +798,15 @@
         "id": "a1",
         "name": "Ledger-backed read-only retained store with a permanent read-only chat mode",
         "oneLineSummary": "Serve the retained sessions from the generation's verified custody copies through read-only file stores, and mark them permanently read-only in the panel.",
-        "approach": "After the staged receipt's ledger hash and the snapshot hash are checked, build one file store per retained sessions root, in snapshot order, over a read-only fs that maps head and rows names to ledger rows and reads them by verified range. Every copy is hashed before the history is handed out and re-checked for change on later use; the stores hold no Q&A authority and no active chats, refuse append and setStatus, and show rows through a lazy checking view. They join the chain at the lowest precedence, and the panel treats a retained chat as read-only with no lock or viewer timer.",
+        "approach": "After the staged receipt's ledger hash and the snapshot hash are checked, build one file store per retained sessions root, in snapshot order, over a read-only fs that maps head and rows names to ledger rows and reads them by verified range. Every copy is hashed before the history is handed out and re-checked for change on later use; the stores hold no Q&A authority and no active chats, refuse append and setStatus, and show rows through a lazy checking view bound to the file's segmented log. A badly formed line indexes as nothing in the shared transcript index. They join the chain at the lowest precedence, and the panel treats a retained chat as read-only with no lock or viewer timer.",
         "pros": [
           "No data is written or copied",
-          "Reuses the file store and merged store",
-          "Opens a 280 MB chat in about 1 s"
+          "Reuses the file store, segmented log and merged store",
+          "Shows the largest chat in under 1 s"
         ],
         "cons": [
           "Hashing every copy at activation costs about 1 s per GB",
+          "Needs one guard in the transcript index that every chat uses",
           "The shared file store keeps its own cache of opened chats, which this Story does not bound"
         ],
         "costEstimate": "M"
@@ -723,7 +817,7 @@
         "oneLineSummary": "Copy each retained session into the generation's session roots through a new forward-recovery step.",
         "approach": "A new maintenance mode, run as forward recovery, reads the retained items from the migration folder, verifies their hashes and writes head and rows files into the generation's session roots, recording the operation in the migration journal. The plugin then needs no change because its stores see ordinary writable chats.",
         "pros": [
-          "The chats become ordinary chats",
+          "The chats become ordinary chats that can be continued",
           "No plugin change is needed"
         ],
         "cons": [
@@ -732,7 +826,7 @@
           "The migration declined to promote these rows because they are not qualified for rendering"
         ],
         "costEstimate": "L",
-        "reasonRejected": "Would make the chats ordinary, but writes into a published generation through a new qualified operation, which the runbook allows only as forward recovery."
+        "reasonRejected": "Would make the chats ordinary, but writes into a published generation through a new qualified operation, which the runbook allows only as forward recovery. The user was told it would let these chats be continued and chose to leave them read-only."
       },
       {
         "id": "a3",
@@ -752,11 +846,13 @@
     ],
     "chosenAlternative": "a1",
     "openQuestions": [
-      "dm2: the field-modify entries name the behaviour that stays unchanged but do not cite an analyze bundle by id (partial, carried over from revision 3).",
+      "dm1: extension.ts, session-store.ts, qa-custody-ledger.ts and qa-generation-stage.ts are listed as call sites from revision 4 and are not in this run's analyze bundles (partial).",
+      "dm2: the field-modify and invariant-change entries name what stays unchanged but do not cite an analyze bundle by id (partial).",
       "ep3: invariants cite positional citation ids c1-c3 rather than a named bundle each (partial).",
       "ts1: ac1-ac4 are mapped to tests but the Story record carries no acceptance criteria; they come from the approved ISSUE and PLAN (partial).",
       "alt2: alternatives are judged by rationale, not scored per criterion, because the Story record has no criteria and there are no shared contracts (partial).",
-      "Limitation: the shared file store beneath keeps its own cache of opened chats, which this Story does not bound or change; bounding it would be a separate Story."
+      "Limitation: the shared file store beneath keeps its own cache of opened chats, which this Story does not bound or change; bounding it would be a separate Story.",
+      "Limitation: how a chat that is not retained shows a badly formed line is not changed or checked by this Story."
     ]
   },
   "citations": [
@@ -779,6 +875,11 @@
       "id": "c4",
       "kind": "code",
       "ref": "vscode-plugin/src/chat/session-file-store.ts"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/session-index.ts"
     }
   ]
 }

@@ -219,6 +219,21 @@ test('the retained store holds no Q&A authority, so a retained chat never wins o
   assert.equal(history.store.qa?.presence(g.ids[0]!), 'absent');
 });
 
+test('a retained chat carrying Q&A state is still read through the checks, with one root or two and as the app composes it', async () => {
+  for (const rootCount of [1, 2]) {
+    const g = buildGeneration({ roots: [{ id: 'r1' }, { id: 'r2' }].slice(0, rootCount),
+      sessions: [{ root: 'r1', rows: [userRow(1), userRow(2)], qaState: true, rawLines: { 1: '{"role":7,"text":"bad"}' } },
+        ...(rootCount === 2 ? [{ root: 'r2', rows: [userRow(3)] }] : [])] });
+    const history = (await load(g))!;
+    const app = createMergedChatSessionStore(createInMemoryChatSessionStore(), history.store);
+    for (const store of [history.store, app]) {
+      assert.equal(store.qa?.presence(g.ids[0]!), 'absent', `roots=${rootCount}`);
+      assert.deepEqual([...store.get(g.ids[0]!)!.transcript].map(r => (r as { text: string }).text), ['row 1', RETAINED_ROW_PLACEHOLDER], `roots=${rootCount}`);
+      assert.throws(() => store.append(g.ids[0]!, userRow(9)), WriteRefusedError, `roots=${rootCount}`);
+    }
+  }
+});
+
 test('a long retained chat is shown lazily: opening reads no more than the file store needs, and older rows are read when asked for', async () => {
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: Array.from({ length: 350 }, (_, i) => userRow(i)) }] });
   const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
@@ -434,7 +449,7 @@ test('building and reading the retained stores leaves queue rows and every file 
 test('the retained-history module imports no migration, publication or maintenance module', () => {
   const src = readFileSync(new URL('../qa-retained-history.ts', import.meta.url), 'utf8');
   const imports = [...src.matchAll(/from '(\.[^']+)'/g)].map(m => m[1]);
-  assert.deepEqual([...new Set(imports)].sort(), ['./qa-custody-ledger.js', './qa-migration-files.js', './qa-session-state.js', './segmented-log.js', './session-file-store.js', './session-index.js', './session-row-backup.js', './session-store.js']);
+  assert.deepEqual([...new Set(imports)].sort(), ['./qa-custody-ledger.js', './qa-migration-files.js', './qa-session-routing.js', './qa-session-state.js', './segmented-log.js', './session-file-store.js', './session-index.js', './session-row-backup.js', './session-store.js']);
 });
 
 const keyOf = (root: string, name: string) => createHash('sha256').update(`${root}/${encodeURIComponent(name)}`).digest('hex');

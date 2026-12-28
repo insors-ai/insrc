@@ -19,6 +19,8 @@ export interface FixtureSession {
   readonly sameAs?: number;
   /** An id the head records instead of the chat's own; the file names keep the chat's. */
   readonly headId?: string;
+  /** Give the head the Q&A state of a chat that had a question, so the store beneath finds Q&A presence. */
+  readonly qaState?: boolean;
   /** The whole text of this session's head, in place of the stored one. */
   readonly rawHead?: string;
   /** Lines of the retained rows copy to replace, by row number, with text the chat store would not write itself. */
@@ -91,6 +93,7 @@ export function buildGeneration(opts: {
     for (const name of readdirSync(scratch)) if (/\.(head\.json|rows\.ndjson|rows\.previous\.ndjson)$/.test(name)) { const stored = readFileSync(join(scratch, name), 'utf8');
       const current = name.endsWith('.rows.ndjson');
       const text = s.rawHead !== undefined && name.endsWith('.head.json') ? s.rawHead
+        : s.qaState === true && name.endsWith('.head.json') ? JSON.stringify({ ...JSON.parse(stored), qaState: { version: 1, minimumQaReader: 1, records: [] } })
         : s.headId !== undefined && name.endsWith('.head.json') ? stored.replace(`"id":"${chat.id}"`, `"id":"${s.headId}"`)
         : current && s.rawLines !== undefined ? stored.split('\n').map((line, n) => s.rawLines![n] ?? line).join('\n') : stored;
       if (current && opts.dropRows) continue;

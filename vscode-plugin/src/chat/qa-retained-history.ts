@@ -14,6 +14,7 @@ import { basename, dirname, join } from 'node:path';
 import { QaNativeFiles } from './qa-migration-files.js';
 import { readQaVerifiedLedger } from './qa-custody-ledger.js';
 import { createFileChatSessionStore, readHead, sessionPaths } from './session-file-store.js';
+import { createQaRefusedCapability } from './qa-session-routing.js';
 import { openSegmentedLog } from './segmented-log.js';
 import { BACKUP_ROWS_FROM, backupHeadHash, backupMatchesHead } from './session-row-backup.js';
 import type { SegmentedLog } from './segmented-log.js';
@@ -338,8 +339,9 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       return { ...fields, transcript } as unknown as ChatSession;
     };
     const wrapped: ChatSessionStore & { log(id: string): TranscriptLog | undefined } = { ...inner,
-      // Retained history never holds live Q&A state: the physical stores' Q&A routing must not claim a retained chat over a generation one.
-      qa: { ...inner.qa, presence: () => 'absent' as const },
+      // Retained history never holds live Q&A state. A refused capability over this wrapper, not the file store's own:
+      // a merged store routes Q&A reads through the capability's store, which must be the checked one.
+      qa: createQaRefusedCapability(() => wrapped, () => 'absent'),
       log: (id) => inner.log(id) ?? salvaged.get(at(id)),
       // A retained chat is never running: a head left as working must not be followed or restored.
       activeChats: () => [],

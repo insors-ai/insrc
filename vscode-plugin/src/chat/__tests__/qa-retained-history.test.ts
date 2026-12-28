@@ -434,7 +434,7 @@ test('building and reading the retained stores leaves queue rows and every file 
 test('the retained-history module imports no migration, publication or maintenance module', () => {
   const src = readFileSync(new URL('../qa-retained-history.ts', import.meta.url), 'utf8');
   const imports = [...src.matchAll(/from '(\.[^']+)'/g)].map(m => m[1]);
-  assert.deepEqual([...new Set(imports)].sort(), ['./qa-custody-ledger.js', './qa-migration-files.js', './qa-session-state.js', './segmented-log.js', './session-file-store.js', './session-index.js', './session-store.js']);
+  assert.deepEqual([...new Set(imports)].sort(), ['./qa-custody-ledger.js', './qa-migration-files.js', './qa-session-state.js', './segmented-log.js', './session-file-store.js', './session-index.js', './session-row-backup.js', './session-store.js']);
 });
 
 const keyOf = (root: string, name: string) => createHash('sha256').update(`${root}/${encodeURIComponent(name)}`).digest('hex');
@@ -595,5 +595,21 @@ for (const salvaged of [false, true]) {
     assert.equal(pageBefore(log, window.firstIndex).rows.length > 0, true);
     for (const i of bad) assert.doesNotThrow(() => expandRow(opened.transcript, i));
     assert.equal(log.index.hasAttachments, false);
+  });
+}
+
+for (const current of [false, true]) {
+  test(`a long retained chat read from its previous rows copy${current ? ', which its head committed over a newer current one,' : ''} is read by segment`, async () => {
+    const rows = Array.from({ length: 1000 }, (_, i) => userRow(i));
+    const newer = JSON.stringify({ ...userRow(999), text: 'not committed' });
+    const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows, ...(current ? { rawLines: { 999: newer } } : {}) }], extraRowsFile: true, ...(current ? {} : { dropRows: true }) });
+    const history = (await load(g))!;
+    const opened = history.store.get(g.ids[0]!)!;
+    assert.equal(opened.transcript.length, 1000, 'the line naming the head is not a row');
+    const file = boundLog(opened.transcript) as SegmentedLog | undefined;
+    assert.ok(file !== undefined, 'the chat is read by segment, not held whole');
+    assert.ok(file.heldSegments().length <= 2, `held ${file.heldSegments().length} segments of ${file.segmentCount}`);
+    assert.equal((opened.transcript[0] as { text: string }).text, 'row 0');
+    assert.equal((opened.transcript[999] as { text: string }).text, 'row 999', 'the rows the head committed');
   });
 }

@@ -15,6 +15,7 @@ import { QaNativeFiles } from './qa-migration-files.js';
 import { readQaVerifiedLedger } from './qa-custody-ledger.js';
 import { createFileChatSessionStore, sessionPaths } from './session-file-store.js';
 import { openSegmentedLog } from './segmented-log.js';
+import { backupMatchesHead } from './session-row-backup.js';
 import type { SegmentedLog } from './segmented-log.js';
 import { bindLog, boundLog } from './session-index.js';
 import type { TranscriptLog } from './session-index.js';
@@ -289,8 +290,16 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
     const rowsPath = (id: string) => sessionPaths(rootDir, id).rows;
     /** A chat with a head, current rows or previous rows copy that failed verification neither lists with messages nor opens. */
     const damagedChat = (id: string): boolean => fs.damaged(sessionPaths(rootDir, id).head) || fs.damaged(rowsPath(id)) || fs.damaged(sessionPaths(rootDir, id).backup);
-    /** A chat whose rows the file store will not accept (fewer than its head records): opened with the rows that parse. */
-    const salvage = (id: string): ChatSession | undefined => {
+    /**
+     * Whether a chat's rows are to be read from its previous rows copy: that copy belongs to this head, or
+     * there is no current one. The file store would hold every row of it, so it is read by segment here.
+     */
+    const fromPrevious = (id: string): boolean => {
+      const p = sessionPaths(rootDir, id);
+      return backupMatchesHead(fs, p.backup, fs.readText(p.head)) || (fs.stat(p.rows) === undefined && fs.stat(p.backup) !== undefined);
+    };
+    /** A chat opened here with the rows that parse: one the file store will not accept (fewer than its head records), or one read from its previous rows copy. */
+    const salvage = (id: string, previous: boolean): ChatSession | undefined => {
       const p = sessionPaths(rootDir, id);
       const text = fs.readText(p.head);
       if (text === undefined) return undefined;
@@ -299,8 +308,8 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       // The head is this chat's own: one that records another id would open under it, past the checks made for this one.
       if (head['v'] !== 1 || head['id'] !== id) { deps.logger?.warn(`retained chat ${id} not shown: its head records another chat`); return undefined; }
       const { v: _v, updatedAt: _u, rows: _r, checkpoint: _c, ...fields } = head;
-      // The rows that exist: the current copy, else the previous one; a copy that failed verification is not read.
-      const path = fs.stat(p.rows) !== undefined ? p.rows : fs.stat(p.backup) !== undefined ? p.backup : undefined;
+      // The rows that exist: the current copy, unless the previous one is what this head committed; a copy that failed verification is not read.
+      const path = !previous && fs.stat(p.rows) !== undefined ? p.rows : fs.stat(p.backup) !== undefined ? p.backup : undefined;
       let transcript: TranscriptEntry[] = [];
       if (path !== undefined && (fs.stat(path)?.size ?? 0) > 0) {
         // Read by segment, as the file store reads any long history: the newest rows are held and older ones come from the file.
@@ -328,10 +337,11 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
         const kept = opened.get(at(id));
         if (kept !== undefined) { if (inner.hasHead(id) && inner.hasMessages(id)) { opened.delete(at(id)); opened.set(at(id), kept); return kept; } opened.delete(at(id)); salvaged.delete(at(id)); }
         try {
-          const read = inner.get(id);
+          const previous = fromPrevious(id);
+          const read = previous ? undefined : inner.get(id);
           // Reading may have found a copy changed: a damaged chat never opens, and is not salvaged.
           if (damagedChat(id)) return undefined;
-          const shown = retainedSession(read ?? (inner.hasHead(id) ? salvage(id) : undefined), deps.repoKey);
+          const shown = retainedSession(read ?? (inner.hasHead(id) ? salvage(id, previous) : undefined), deps.repoKey);
           if (shown !== undefined) {
             opened.set(at(id), shown);
             while (opened.size > RETAINED_OPEN_KEPT) { const oldest = opened.keys().next().value as string; opened.delete(oldest); salvaged.delete(oldest); }

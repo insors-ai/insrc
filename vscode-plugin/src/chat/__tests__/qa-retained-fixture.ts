@@ -91,7 +91,11 @@ export function buildGeneration(opts: {
       if (current && opts.dropRows) continue;
       const kept = current && opts.keepRows !== undefined ? text.split('\n').slice(0, opts.keepRows).join('\n') + '\n' : text;
       addItem(s.root, name, opts.tornRows && current ? kept + '{"role":"user","te' : kept); }
-    if (opts.extraRowsFile) addItem(s.root, readdirSync(scratch).find(n => n.endsWith('.head.json'))!.replace('.head.json', '.rows.previous.ndjson'), s.rows.map(r => JSON.stringify(r)).join('\n') + '\n');
+    if (opts.extraRowsFile) {
+      // As the store writes a previous copy: the hash of the head it belongs to, then the rows.
+      const head = readdirSync(scratch).find(n => n.endsWith('.head.json'))!;
+      addItem(s.root, head.replace('.head.json', '.rows.previous.ndjson'), sha(readFileSync(join(scratch, head), 'utf8')) + '\n' + s.rows.map(r => JSON.stringify(r)).join('\n') + '\n');
+    }
   }
   for (let n = 0; n < (opts.noise ?? 0); n++) addItem('other', `noise-${n}.bin`, `noise ${n}`);
   items.sort((a, b) => String(a['key']).localeCompare(String(b['key'])));

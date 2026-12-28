@@ -308,3 +308,31 @@ test('issue capture prompt: a change run asks what was asked and why, not for a 
 	assert.match(defect.prompt, /DIAGNOSED cause/);
 	assert.doesNotMatch(defect.prompt, /WHAT WAS ASKED/);
 });
+
+test('finalizeIssue: designImpact comes from the s1 capture even when the synthesizer drops or rewrites it', async () => {
+	const impact = [{ artifactId: 'LLD-0123456789abcdef-s2', change: 'the retry no longer double-counts' }];
+	const steps = convergedSteps();
+	const withImpact = { ...steps, s1: { ...(steps['s1'] as object), designImpact: impact } };
+	// dropped by the synthesizer: still recorded
+	const dropped = await finalizeArtifact(issueIntent('small'), withImpact, 'wf-issue-run', 5, synthEmit(), 'client');
+	assert.equal(dropped.ok, true, dropped.ok ? '' : JSON.stringify(dropped.failure));
+	if (!dropped.ok) return;
+	assert.deepEqual((dropped.finalized.artifact as IssueArtifact).body.designImpact, impact);
+	// rewritten by the synthesizer: the capture wins
+	const rewritten = await finalizeArtifact(issueIntent('small'), withImpact, 'wf-issue-run', 5,
+		synthEmit({ designImpact: [{ artifactId: 'HLD-0123456789abcdef', change: 'invented' }] }), 'client');
+	assert.ok(rewritten.ok);
+	if (!rewritten.ok) return;
+	assert.deepEqual((rewritten.finalized.artifact as IssueArtifact).body.designImpact, impact);
+	// no capture: none recorded, even if the synthesizer invents one
+	const none = await finalizeArtifact(issueIntent('small'), steps, 'wf-issue-run', 5,
+		synthEmit({ designImpact: [{ artifactId: 'HLD-0123456789abcdef', change: 'invented' }] }), 'client');
+	assert.ok(none.ok);
+	if (!none.ok) return;
+	assert.equal('designImpact' in (none.finalized.artifact as IssueArtifact).body, false);
+	// an invalid captured list writes no ISSUE
+	const bad = await finalizeArtifact(issueIntent('small'), { ...steps, s1: { ...(steps['s1'] as object), designImpact: [{ artifactId: 'BUILD-x', change: 'y' }] } }, 'wf-issue-run', 5, synthEmit(), 'client');
+	assert.equal(bad.ok, false);
+	// the synthesizer is told to copy it
+	assert.match(prepareSynthesize(issueIntent(), withImpact).systemPrompt, /designImpact` copied verbatim/);
+});

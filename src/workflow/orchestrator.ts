@@ -57,7 +57,7 @@ import {
 } from './artifacts/spec.js';
 import {
 	isCitationArray as isIssueCitationArray,
-	isIssueBody,
+	isIssueBody, isDesignImpact,
 	ISSUE_SCHEMA_VERSION,
 	renderIssueMarkdown,
 	type IssueArtifact,
@@ -704,7 +704,7 @@ function brainstormSynthesizer(
 
 function finalizeBrainstorm(
 	intent:      WorkflowIntent,
-	_stepOutputs: Readonly<Record<string, unknown>>,
+	stepOutputs: Readonly<Record<string, unknown>>,
 	runId:       string,
 	elapsedMs:   number,
 	llmResponse: Record<string, unknown>,
@@ -714,7 +714,7 @@ function finalizeBrainstorm(
 	if (typeof llmResponse !== 'object' || llmResponse === null) {
 		return { ok: false, failure: schemaFailure(`synthesizer response is not an object`) };
 	}
-	const body      = (llmResponse as { body?: unknown }).body;
+	let body        = (llmResponse as { body?: unknown }).body;
 	const citations = (llmResponse as { citations?: unknown }).citations;
 	if (!isSpecBody(body)) {
 		return { ok: false, failure: schemaFailure(`body does not match SpecArtifactBody shape (needs non-empty category/intent/scopeBoundary + string arrays)`) };
@@ -837,8 +837,8 @@ function issueSynthesizer(
 		'',
 		'HARD RULES:',
 		'- `body` carries ONLY the defect prose: `title`, `reproduction`, `rootCause`, `fixIntent` — the exact',
-		'  content that becomes the GitHub issue body. Preserve the s1 wording; do NOT add routing/linking',
-		'  metadata (magnitude, parent) to the body.',
+		'  content that becomes the GitHub issue body — plus, when s1 has it, `designImpact` copied verbatim.',
+		'  Preserve the s1 wording; do NOT add routing/linking metadata (magnitude, parent) to the body.',
 		'- `fixIntent` stays INTENT-only (what the correction does), never the implementation/diff.',
 		'- Do NOT invent facts absent from s1. `citations[]` preserves the s1 citations (at least one); ids are `cN`.',
 		PATH_FORM_RULE,
@@ -903,7 +903,7 @@ function issueSynthesizer(
 
 function finalizeIssue(
 	intent:      WorkflowIntent,
-	_stepOutputs: Readonly<Record<string, unknown>>,
+	stepOutputs: Readonly<Record<string, unknown>>,
 	runId:       string,
 	elapsedMs:   number,
 	llmResponse: Record<string, unknown>,
@@ -913,8 +913,19 @@ function finalizeIssue(
 	if (typeof llmResponse !== 'object' || llmResponse === null) {
 		return { ok: false, failure: schemaFailure(`synthesizer response is not an object`) };
 	}
-	const body      = (llmResponse as { body?: unknown }).body;
+	let body        = (llmResponse as { body?: unknown }).body;
 	const citations = (llmResponse as { citations?: unknown }).citations;
+	// Story e1bfe4a4 s3: the design records the fix changes come from the s1 capture, never from the synthesizer, so
+	// a synthesis that drops or rewrites them cannot lose them; an invalid captured list fails the run.
+	const captured = (stepOutputs['s1'] as { designImpact?: unknown } | undefined)?.designImpact;
+	if (captured !== undefined && !isDesignImpact(captured)) {
+		return { ok: false, failure: schemaFailure(`s1 designImpact must be a list of { artifactId: an HLD, LLD or DEF id, change }`) };
+	}
+	if (typeof body === 'object' && body !== null) {
+		const { designImpact: _dropped, ...prose } = body as Record<string, unknown>;
+		void _dropped;
+		body = captured !== undefined && captured.length > 0 ? { ...prose, designImpact: captured } : prose;
+	}
 	if (!isIssueBody(body)) {
 		return { ok: false, failure: schemaFailure(`body does not match IssueArtifactBody shape (needs non-empty title/reproduction/rootCause/fixIntent; an optional designImpact is a list of { artifactId: an HLD, LLD or DEF id, change })`) };
 	}

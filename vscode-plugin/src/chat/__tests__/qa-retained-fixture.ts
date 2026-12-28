@@ -17,6 +17,8 @@ export interface FixtureSession {
   readonly root: string; readonly rows: readonly unknown[]; readonly title?: string;
   /** The chat of the session at this index, kept again under this root with rows whose text reads dup n instead of row n. */
   readonly sameAs?: number;
+  /** An id the head records instead of the chat's own; the file names keep the chat's. */
+  readonly headId?: string;
 }
 export interface FixtureRoot { readonly id: string; readonly kind?: string; readonly repoKeys?: readonly string[] }
 export interface RetainedFixture {
@@ -80,7 +82,8 @@ export function buildGeneration(opts: {
     for (const r of s.rows) store.append(chat.id, r as TranscriptEntry);
     if (opts.working) store.setStatus(chat.id, 'working');
     ids.push(chat.id);
-    for (const name of readdirSync(scratch)) if (/\.(head\.json|rows\.ndjson|rows\.previous\.ndjson)$/.test(name)) { const text = readFileSync(join(scratch, name), 'utf8'); const current = name.endsWith('.rows.ndjson');
+    for (const name of readdirSync(scratch)) if (/\.(head\.json|rows\.ndjson|rows\.previous\.ndjson)$/.test(name)) { const stored = readFileSync(join(scratch, name), 'utf8');
+      const text = s.headId !== undefined && name.endsWith('.head.json') ? stored.replace(`"id":"${chat.id}"`, `"id":"${s.headId}"`) : stored; const current = name.endsWith('.rows.ndjson');
       if (current && opts.dropRows) continue;
       const kept = current && opts.keepRows !== undefined ? text.split('\n').slice(0, opts.keepRows).join('\n') + '\n' : text;
       addItem(s.root, name, opts.tornRows && current ? kept + '{"role":"user","te' : kept); }

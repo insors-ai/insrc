@@ -15,6 +15,8 @@ import { QaNativeFiles } from './qa-migration-files.js';
 import { readQaVerifiedLedger } from './qa-custody-ledger.js';
 import { createFileChatSessionStore, sessionPaths } from './session-file-store.js';
 import { openSegmentedLog } from './segmented-log.js';
+import type { SegmentedLog } from './segmented-log.js';
+import { bindLog, boundLog } from './session-index.js';
 import type { TranscriptLog } from './session-index.js';
 import { readQaTranscriptRef } from './qa-session-state.js';
 import type { QaSessionScope } from './qa-session-state.js';
@@ -211,6 +213,34 @@ export function retainedRow(row: TranscriptEntry, scope?: QaSessionScope): Trans
     (r['role'] === 'diff' && typeof r['path'] === 'string' && Array.isArray(r['lines'])));
   return ok ? row : { role: 'marker', text: RETAINED_ROW_PLACEHOLDER, at };
 }
+/**
+ * The log of a long chat that is read by segment, handing out checked rows. The rest is the file log's
+ * own: the index built as the file was read answers the panel without another pass over the rows, and
+ * going on and off screen reaches the segments held. A retained chat is never saved.
+ */
+function checkedLog(log: SegmentedLog, view: TranscriptEntry[], scope: QaSessionScope): SegmentedLog {
+  const checked = (row: TranscriptEntry | undefined): TranscriptEntry | undefined => row === undefined ? undefined : retainedRow(row, scope);
+  log.onPressure = undefined; // the file store would save the chat when it goes off screen
+  return {
+    onPressure: undefined,
+    get totalRows() { return log.totalRows; },
+    get index() { return log.index; },
+    get savedRows() { return log.savedRows; },
+    get segmentCount() { return log.segmentCount; },
+    get rows() { return view; },
+    row: (i) => checked(log.row(i)),
+    peek: (i) => checked(log.peek(i)),
+    slice: (from, end) => log.slice(from, end).map((r) => retainedRow(r, scope)),
+    append: (row) => log.append(row),
+    markSaved: (rows) => log.markSaved(rows),
+    sealsNext: (bytes) => log.sealsNext(bytes),
+    heldSegments: () => log.heldSegments(),
+    reload: () => log.reload(),
+    truncate: (rows) => log.truncate(rows),
+    release: () => log.release(),
+    activate: () => log.activate(),
+  };
+}
 /** How many opened retained chats are kept for the next open. */
 const RETAINED_OPEN_KEPT = 4;
 /**
@@ -227,6 +257,8 @@ export function retainedSession(s: ChatSession | undefined, repoKey: string): Ch
     const value = Reflect.get(target, key, target) as unknown;
     return typeof key === 'string' && /^\d+$/.test(key) && value !== undefined ? retainedRow(value as TranscriptEntry, scope) : value;
   } });
+  const file = boundLog(s.transcript) as SegmentedLog | undefined;
+  if (file !== undefined) bindLog(rows, checkedLog(file, rows, scope));
   return { ...s, transcript: rows };
 }
 
@@ -264,7 +296,8 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       if (text === undefined) return undefined;
       let head: Record<string, unknown>;
       try { head = JSON.parse(text) as Record<string, unknown>; } catch { return undefined; }
-      if (head['v'] !== 1 || typeof head['id'] !== 'string') return undefined;
+      // The head is this chat's own: one that records another id would open under it, past the checks made for this one.
+      if (head['v'] !== 1 || head['id'] !== id) { deps.logger?.warn(`retained chat ${id} not shown: its head records another chat`); return undefined; }
       const { v: _v, updatedAt: _u, rows: _r, checkpoint: _c, ...fields } = head;
       // The rows that exist: the current copy, else the previous one; a copy that failed verification is not read.
       const path = fs.stat(p.rows) !== undefined ? p.rows : fs.stat(p.backup) !== undefined ? p.backup : undefined;

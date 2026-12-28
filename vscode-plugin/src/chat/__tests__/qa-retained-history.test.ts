@@ -11,6 +11,11 @@ import { createQaRetainedFs, isQaRetainedChat, loadQaRetainedHistory, readQaReta
 import { createFileChatSessionStore } from '../session-file-store.js';
 import { createInMemoryChatSessionStore, createMergedChatSessionStore, WriteRefusedError } from '../session-store.js';
 import { qaPending, qaScope } from './qa-session-fixture.js';
+import { latestAssistantPin } from '../chat-panel.js';
+import { activateRows, boundLog, logOver, releaseRows } from '../session-index.js';
+import { expandRow } from '../row-expand.js';
+import { latestWindow, pageBefore } from '../transcript-window.js';
+import type { SegmentedLog } from '../segmented-log.js';
 import { buildGeneration, ledgerRows, REPO_KEY, treeHash, userRow } from './qa-retained-fixture.js';
 
 const MUTATORS = ['mkdir', 'copyRange', 'writeText', 'appendText', 'rename', 'remove', 'truncate', 'writeExclusive', 'syncFile', 'syncDirectory'] as const;
@@ -521,4 +526,48 @@ test('a copy that gains a hard link or changes its mode while it is being hashed
     assert.equal(fs.damaged(path), how !== 'none', how);
     assert.equal(warnings.filter((w) => w.includes('failed verification')).length, how === 'none' ? 0 : 1, how);
   }
+});
+
+/** Runs `run` and counts the JSON documents parsed, which here are rows read from a history file. */
+function parsedDuring<T>(run: () => T): { value: T; parsed: number } {
+  const real = JSON.parse;
+  let parsed = 0;
+  JSON.parse = ((text: string, reviver?: (this: unknown, k: string, v: unknown) => unknown) => { parsed++; return real(text, reviver) as unknown; }) as typeof JSON.parse;
+  try { return { value: run(), parsed }; } finally { JSON.parse = real; }
+}
+
+for (const salvaged of [false, true]) {
+  test(`showing, paging and expanding a long retained chat${salvaged ? ' opened by salvage' : ''} reads only the rows asked for`, async () => {
+    const rows: unknown[] = Array.from({ length: 1000 }, (_, i) => i % 2 === 0 ? userRow(i) : { role: 'assistant', text: `reply ${i}`, turnId: `t${i}`, at: userRow(i).at });
+    rows[5] = { role: 'tool-result', output: 'old output', at: userRow(5).at };
+    rows[950] = { role: 'widget', at: '2026-01-01T00:00:00.000Z' };
+    const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows }], ...(salvaged ? { keepRows: 999 } : {}) });
+    const history = (await load(g))!;
+    const opened = history.store.get(g.ids[0]!)!;
+    const total = salvaged ? 999 : 1000;
+    activateRows(opened.transcript); // as the panel does for the chat it shows
+    const shown = parsedDuring(() => { const log = logOver(opened.transcript); return { total: log.totalRows, hasQa: log.index.hasQa, window: latestWindow(log), pin: latestAssistantPin(log) }; });
+    assert.equal(shown.value.total, total);
+    assert.equal(shown.value.pin?.text, salvaged ? 'reply 997' : 'reply 999');
+    assert.equal(shown.value.window.rows[950 - shown.value.window.firstIndex]!.role, 'marker', 'the rows the log hands out are checked');
+    assert.ok(shown.parsed <= 100, `showing the chat parsed ${shown.parsed} rows`);
+    const older = parsedDuring(() => pageBefore(logOver(opened.transcript), 900));
+    assert.ok(older.value.rows.length >= 100 && older.parsed <= 300, `an older page parsed ${older.parsed} rows`);
+    assert.equal(parsedDuring(() => pageBefore(logOver(opened.transcript), 900)).parsed, 0, 'the chat on screen keeps the segments it read');
+    const expanded = parsedDuring(() => expandRow(opened.transcript, 5));
+    assert.equal((expanded.value.row as { output: string }).output, 'old output');
+    assert.ok(expanded.parsed <= 100, `expanding one row parsed ${expanded.parsed} rows`);
+    const warned = warnings.length;
+    releaseRows(opened.transcript);
+    assert.ok((boundLog(opened.transcript) as SegmentedLog).heldSegments().length <= 1, 'leaving the screen drops the older segments');
+    assert.equal(warnings.length, warned, 'leaving the screen does not try to save the chat');
+  });
+}
+
+test('a chat whose head records another chat id does not open, with rows or through salvage', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)], headId: 'another-chat' }] });
+  const history = (await load(g))!;
+  assert.equal(history.store.get(g.ids[0]!), undefined);
+  assert.equal(history.store.get('another-chat'), undefined);
+  assert.deepEqual(history.store.list().map((x) => x.id).filter((id) => history.store.hasMessages(id)), [], 'nothing is in the history feed');
 });

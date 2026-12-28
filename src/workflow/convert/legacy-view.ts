@@ -13,13 +13,14 @@
  * level, a design artifact's review is `meta.review` with malformed findings dropped, resolutions applied and
  * historical verdicts retained. Reviews are informational in both snapshots, regardless of approval or override.
  * Two departures (Story e1bfe4a4 s4): a flat amendment with `status: applied` reads as approved (the old reader read it as
- * pending), because the conversion converts it as approved; and a head that already carries a lifecycle (a repository written
- * in the new shape but without its marker) is read from that lifecycle, which the conversion keeps.
+ * pending), because the conversion converts it as approved; and a head with no legacy stamp that already carries a lifecycle
+ * (a repository written in the new shape but without its marker) is read from that lifecycle, as the head migration keeps it.
  */
 
 import { effectiveReviewVerdict } from '../review-history/review/resolve.js';
 import type { Finding, ReviewReport } from '../review-history/review/types.js';
 import type { ReviewResolution } from '../types.js';
+import { LEGACY_META_FIELDS } from './backfill.js';
 import type { RawHead, UnitView } from './types.js';
 
 const KINDS: ReadonlySet<string> = new Set(['SPEC', 'DEF', 'HLD', 'LLD', 'PLAN', 'BUILD', 'CR', 'ISSUE', 'EXT', 'AMD']);
@@ -31,15 +32,16 @@ type ReviewView = NonNullable<UnitView['review']>;
 const asObject = (v: unknown): Fields | null => typeof v === 'object' && v !== null && !Array.isArray(v) ? v as Fields : null;
 const asString = (v: unknown): string | null => typeof v === 'string' ? v : null;
 
-const APPROVED_OR_BEYOND: ReadonlySet<string> = new Set(['approved', 'in-signoff', 'changes-requested', 'signed-off', 'completed']);
+// the statuses the head migration (backfill.ts) counts as approved or beyond
+const APPROVED_OR_BEYOND: ReadonlySet<string> = new Set(['approved', 'in-signoff', 'changes-requested', 'signed-off', 'completed', 'superseded']);
 
+/** As the head migration decides: a legacy stamp wins; a head with no stamp keeps the status its lifecycle already has. */
 function approvalOf(fields: Fields, flatAmendment: boolean): UnitView['approval'] {
-	const lifecycle = asObject(fields['lifecycle']);
-	const current = asString(lifecycle?.['status']);
-	if (current !== null) return APPROVED_OR_BEYOND.has(current) ? 'approved' : current === 'rejected' ? 'rejected' : 'pending';
 	const status = asString(fields['status']);
 	if (asString(fields['approvedAt']) !== null || status === 'approved' || (flatAmendment && status === 'applied')) return 'approved';
 	if (asString(fields['rejectedAt']) !== null || status === 'rejected') return 'rejected';
+	const current = asString(asObject(fields['lifecycle'])?.['status']);
+	if (current !== null) return APPROVED_OR_BEYOND.has(current) ? 'approved' : current === 'rejected' ? 'rejected' : 'pending';
 	return 'pending';
 }
 
@@ -89,8 +91,9 @@ export function legacyDeliveryView(heads: readonly RawHead[]): readonly UnitView
 
 	const views = rows.map((r): UnitView => {
 		const approval = approvalOf(r.meta, r.flat);
+		// the head migration keeps an existing lifecycle's revision; only a head without one takes meta.revision
 		const lifecycleRevision = asObject(asObject(r.meta['lifecycle'])?.['revision'])?.['number'];
-		const revision = typeof r.meta['revision'] === 'number' ? r.meta['revision'] : typeof lifecycleRevision === 'number' ? lifecycleRevision : null;
+		const revision = typeof lifecycleRevision === 'number' ? lifecycleRevision : typeof r.meta['revision'] === 'number' ? r.meta['revision'] : null;
 		const feedback = asObject(r.body)?.['feedback'];
 		const openFeedback = Array.isArray(feedback) ? feedback.length : 0;
 		let review: UnitView['review'] = null;
@@ -105,7 +108,8 @@ export function legacyDeliveryView(heads: readonly RawHead[]): readonly UnitView
 			const d = designReview(r.meta);
 			if (d !== null) review = { ...d, blocking: false };
 		}
-		const fromLifecycle = asObject(r.meta['lifecycle']) !== null;
+		// only a head already fully in the new shape (a lifecycle and no legacy field left) skips the review and feedback comparison
+		const fromLifecycle = asObject(r.meta['lifecycle']) !== null && LEGACY_META_FIELDS.every(f => r.meta[f] === undefined) && feedback === undefined;
 		return { artifactId: r.h.artifactId, kind: r.kind, approval, revision, review, openFeedback, ...(fromLifecycle ? { fromLifecycle: true as const } : {}) };
 	});
 	return views.sort((a, b) => a.artifactId < b.artifactId ? -1 : a.artifactId > b.artifactId ? 1 : 0);

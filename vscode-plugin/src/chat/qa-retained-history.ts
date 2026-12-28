@@ -143,8 +143,10 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
           hash.update(buf.subarray(0, n)); at += n;
           if (at % SLICE < buf.length) yield;
         }
-        const after = seenOf(fd);
-        if (at === row.bytes && hash.digest('hex') === row.sha256 && sameSeen(seenOf(fd), after) && after.ino === before.ino && after.size === before.size && after.mtimeNs === before.mtimeNs) result = after;
+        // Hashing yields to the host, so the file may have changed meanwhile: a new link, mode or
+        // owner moves only the change time, so the whole identity and the link count are compared.
+        const after = fstatSync(fd, { bigint: true });
+        if (at === row.bytes && hash.digest('hex') === row.sha256 && after.nlink === 1n && after.uid === before.uid && sameSeen(after, before)) result = { ino: after.ino, size: after.size, mtimeNs: after.mtimeNs, ctimeNs: after.ctimeNs };
       }
     } catch { result = null; } finally { if (fd !== undefined) closeSync(fd); }
     if (result === null) logger?.warn(`retained item ${row.key} failed verification; chat ${chatOf(row)} is not shown`);

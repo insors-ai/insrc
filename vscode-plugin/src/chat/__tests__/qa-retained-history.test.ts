@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { linkSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, linkSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createQaRetainedFs, isQaRetainedChat, loadQaRetainedHistory, readQaRetainedRoots, RETAINED_ROW_PLACEHOLDER, retainedRow, retainedSession } from '../qa-retained-history.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
@@ -500,5 +500,25 @@ test('a copy that changes under a read is damaged and the read says so once', as
     assert.throws(() => fs.readBytes(path, 0, 4), how);
     assert.equal(fs.damaged(path), true, how);
     assert.equal(warnings.filter((w) => w.includes(g.ids[0]!) && w.includes('is not shown')).length, 1, `${how}: one warning`);
+  }
+});
+
+test('a copy that gains a hard link or changes its mode while it is being hashed is refused', async () => {
+  const big = 'x'.repeat(9 * 1024 * 1024); // over the hashing slice, so verification yields part-way
+  for (const how of ['none', 'link', 'mode'] as const) {
+    const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [{ role: 'user', text: big, at: 'a' }] }] });
+    const rows = (await readQaRetainedRoots({ location: g, repoKey: REPO_KEY })).get('r1')!.filter((r) => r.source.endsWith('.rows.ndjson'));
+    const name = decodeURIComponent(rows[0]!.source.slice('r1/'.length)), path = join('/d', name);
+    const file = join(g.chatHome, 'migration', 'retained', rows[0]!.key);
+    const fs = createQaRetainedFs('/d', rows, g.chatHome, logger);
+    await new Promise((r) => setTimeout(r, 20)); // so the change lands at a later time than the write
+    warnings.length = 0;
+    const done = fs.verifyAll(); // runs to the first yield before returning
+    if (how === 'link') linkSync(file, join(g.base, 'alias'));
+    if (how === 'mode') chmodSync(file, 0o400);
+    await done;
+    assert.equal(fs.stat(path) === undefined, how !== 'none', how);
+    assert.equal(fs.damaged(path), how !== 'none', how);
+    assert.equal(warnings.filter((w) => w.includes('failed verification')).length, how === 'none' ? 0 : 1, how);
   }
 });

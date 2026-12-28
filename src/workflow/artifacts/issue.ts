@@ -102,12 +102,6 @@ export function renderIssueMarkdown(artifact: IssueArtifact): string {
 		lines.push(sections[i] ?? '');
 		lines.push('');
 	}
-	if (body.designImpact !== undefined && body.designImpact.length > 0) {
-		lines.push('## Design impact');
-		lines.push('');
-		for (const d of body.designImpact) lines.push(`- \`${d.artifactId}\`: ${d.change}`);
-		lines.push('');
-	}
 
 	return lines.join('\n');
 }

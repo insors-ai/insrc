@@ -246,10 +246,10 @@ describe('drift flags on approval', () => {
 			const calls: string[][] = [];
 			_setCheckInCommitForTests(async (_repo, files) => { calls.push([...files]); return { committed: true, pushed: false }; });
 
-			// the body stays a valid ISSUE and renders its design impact
+			// the body stays a valid ISSUE, and its design impact is not published in the issue body
 			const body = (JSON.parse(readFileSync(artifactJsonPath(repo, issueId), 'utf8')) as { body: unknown }).body;
 			assert.ok(isIssueBody(body));
-			assert.match(renderIssueMarkdown({ meta: {} , body, citations: [] } as never), /## Design impact[\s\S]*the retry no longer double-counts/);
+			assert.doesNotMatch(renderIssueMarkdown({ meta: {} , body, citations: [] } as never), /the retry no longer double-counts/);
 
 			// approving (with defer) the ISSUE flags nothing
 			const approvedIssue = await approveArtifactByJsonPath(artifactJsonPath(repo, issueId), { lifecycle: service, actor: alice, defer: 'later' });

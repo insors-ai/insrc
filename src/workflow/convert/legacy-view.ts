@@ -12,8 +12,9 @@
  * approval is `meta.approvedAt` or `status: approved` (rejection likewise), a flat AMD record is read at its top
  * level, a design artifact's review is `meta.review` with malformed findings dropped, resolutions applied and
  * historical verdicts retained. Reviews are informational in both snapshots, regardless of approval or override.
- * One departure: a flat amendment with `status: applied` reads as approved (the old reader read it as pending), because
- * the conversion converts it as approved (Story e1bfe4a4 s4).
+ * Two departures (Story e1bfe4a4 s4): a flat amendment with `status: applied` reads as approved (the old reader read it as
+ * pending), because the conversion converts it as approved; and a head that already carries a lifecycle (a repository written
+ * in the new shape but without its marker) is read from that lifecycle, which the conversion keeps.
  */
 
 import { effectiveReviewVerdict } from '../review-history/review/resolve.js';
@@ -30,7 +31,12 @@ type ReviewView = NonNullable<UnitView['review']>;
 const asObject = (v: unknown): Fields | null => typeof v === 'object' && v !== null && !Array.isArray(v) ? v as Fields : null;
 const asString = (v: unknown): string | null => typeof v === 'string' ? v : null;
 
+const APPROVED_OR_BEYOND: ReadonlySet<string> = new Set(['approved', 'in-signoff', 'changes-requested', 'signed-off', 'completed']);
+
 function approvalOf(fields: Fields, flatAmendment: boolean): UnitView['approval'] {
+	const lifecycle = asObject(fields['lifecycle']);
+	const current = asString(lifecycle?.['status']);
+	if (current !== null) return APPROVED_OR_BEYOND.has(current) ? 'approved' : current === 'rejected' ? 'rejected' : 'pending';
 	const status = asString(fields['status']);
 	if (asString(fields['approvedAt']) !== null || status === 'approved' || (flatAmendment && status === 'applied')) return 'approved';
 	if (asString(fields['rejectedAt']) !== null || status === 'rejected') return 'rejected';
@@ -83,7 +89,8 @@ export function legacyDeliveryView(heads: readonly RawHead[]): readonly UnitView
 
 	const views = rows.map((r): UnitView => {
 		const approval = approvalOf(r.meta, r.flat);
-		const revision = typeof r.meta['revision'] === 'number' ? r.meta['revision'] : null;
+		const lifecycleRevision = asObject(asObject(r.meta['lifecycle'])?.['revision'])?.['number'];
+		const revision = typeof r.meta['revision'] === 'number' ? r.meta['revision'] : typeof lifecycleRevision === 'number' ? lifecycleRevision : null;
 		const feedback = asObject(r.body)?.['feedback'];
 		const openFeedback = Array.isArray(feedback) ? feedback.length : 0;
 		let review: UnitView['review'] = null;
@@ -98,7 +105,8 @@ export function legacyDeliveryView(heads: readonly RawHead[]): readonly UnitView
 			const d = designReview(r.meta);
 			if (d !== null) review = { ...d, blocking: false };
 		}
-		return { artifactId: r.h.artifactId, kind: r.kind, approval, revision, review, openFeedback };
+		const fromLifecycle = asObject(r.meta['lifecycle']) !== null;
+		return { artifactId: r.h.artifactId, kind: r.kind, approval, revision, review, openFeedback, ...(fromLifecycle ? { fromLifecycle: true as const } : {}) };
 	});
 	return views.sort((a, b) => a.artifactId < b.artifactId ? -1 : a.artifactId > b.artifactId ? 1 : 0);
 }

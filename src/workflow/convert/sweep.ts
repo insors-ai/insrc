@@ -9,7 +9,7 @@
  * the reason; the marker is written only when none does.
  */
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { checkHeadIntegrity, checkIntegrity } from '../artifact-core/lifecycle.js';
@@ -49,7 +49,8 @@ function keptProblem(before: UnitView, lifecycle: { readonly status: string; rea
 export async function sweepHeads(repo: string, history: History, before: readonly UnitView[] = []): Promise<SweepReport> {
 	const kept = new Map(before.map(v => [rewriteString(v.artifactId), v]));
 	const dir = join(repo, ARTIFACTS_DIR);
-	const names = readdirSync(dir).filter(n => n.endsWith('.json')).sort();
+	// a repository with no records folder has nothing to sweep (Story e1bfe4a4 s4)
+	const names = existsSync(dir) ? readdirSync(dir).filter(n => n.endsWith('.json')).sort() : [];
 	const problems: SweepProblem[] = [];
 	for (const name of names) {
 		const artifactId = name.slice(0, -'.json'.length);

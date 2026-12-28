@@ -76,6 +76,9 @@ export interface UnitView {
 	} | null;
 	/** Feedback no change has addressed. A legacy body.feedback entry has no addressing, so each counts. */
 	readonly openFeedback: number;
+	/** The head already carried a lifecycle (written in the new shape, without the marker): its review and feedback were already
+	 *  in their new places, so only approval and revision are compared (Story e1bfe4a4 s4). */
+	readonly fromLifecycle?: true | undefined;
 }
 
 export interface ConversionPlan {

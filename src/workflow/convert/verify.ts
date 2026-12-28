@@ -51,6 +51,7 @@ export function verifyConversion(repo: string, before: readonly UnitView[]): Ver
 		if (unit.revision !== null && revision !== unit.revision) {
 			differences.push({ artifactId, field: 'revision', before: unit.revision, after: revision ?? null, reason: `meta.revision was ${unit.revision} and the lifecycle revision is ${String(revision)}` });
 		}
+		if (unit.fromLifecycle === true) continue;
 		const was = unit.review === null ? null : { verdict: unit.review.verdict, effectiveVerdict: unit.review.effectiveVerdict, blocking: unit.review.blocking, counts: unit.review.counts };
 		const now = reviewOf(gate);
 		if (!same(was, now)) {

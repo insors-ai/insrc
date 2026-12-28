@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { History } from '../../artifact-core/history.js';
@@ -14,6 +14,7 @@ import { applyConversion, CONVERSION_RULES, migrateHeads, PROGRESS_FILE } from '
 import type { ApplyStep } from '../apply.js';
 import { planConversion } from '../plan.js';
 import { ConversionRefused } from '../types.js';
+import { legacyRepo as legacyFixture } from './legacy-repo.js';
 import type { ConversionDeps } from '../types.js';
 
 const MIGRATION: Actor = { id: 'insrc:migration', kind: 'system', properties: {} };
@@ -135,5 +136,44 @@ describe('convert-apply', () => {
 			for (const id of ids) assert.notEqual(JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8')).meta.lifecycle, undefined);
 			assert.equal(await migrateHeads(kit.k.repo, deps, undefined), 0, 'a second pass finds nothing to do');
 		} finally { kit.done(); }
+	});
+	it('convert-apply.test.ts: apply on a git repository with no .insrc writes only the schema marker', async () => {
+		const kit = setKit();
+		try {
+			const repo = kit.k.repo;
+			const git = (...a: string[]): string => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+			git('init', '-q', '-b', 'main'); git('config', 'user.email', 't@e.com'); git('config', 'user.name', 'T');
+			rmSync(join(repo, '.insrc'), { recursive: true, force: true });
+			writeFileSync(join(repo, 'README.md'), 'x\n');
+			git('add', '-A'); git('commit', '-q', '-m', 'no workflow records');
+			const deps = { store: kit.k.store, history: new History(kit.k.sidecar), taskSets: kit.sets, now: () => new Date('2026-10-22T00:00:00.000Z'), actor: MIGRATION } as unknown as ConversionDeps;
+			const plan = await planConversion(repo, { rules: CONVERSION_RULES });
+			assert.deepEqual([plan.changes, plan.problems], [[], []]);
+			const result = await applyConversion(repo, plan, deps, { deliveryReadsLifecycle: () => true });
+			assert.equal(result.markerWritten, true);
+			assert.deepEqual(result.written, []);
+			assert.deepEqual(readdirSync(join(repo, '.insrc')), ['schema.json'], 'nothing but the marker under .insrc');
+			assert.equal(JSON.parse(readFileSync(join(repo, '.insrc', 'schema.json'), 'utf8')).version, 2);
+			assert.deepEqual(git('status', '--porcelain', '--untracked-files=all').trim().split('\n'), ['?? .insrc/schema.json'], 'the marker is the only change');
+		} finally { kit.done(); }
+	});
+
+	it('convert-apply.test.ts: apply on a repository with lifecycle-shaped heads and no marker succeeds and writes the marker', async () => {
+		const r = legacyFixture();
+		try {
+			await applyConversion(r.repo, await planConversion(r.repo, { rules: CONVERSION_RULES }), r.deps, { deliveryReadsLifecycle: () => true });
+			rmSync(join(r.repo, '.insrc', 'schema.json'));
+			r.git('add', '-A'); r.git('commit', '-q', '-m', 'written in the new shape, without the marker');
+			const statuses = async (): Promise<string[]> => Promise.all([`DEF-${H}`, `LLD-${H}-s1`, `LLD-${H}-s3`, `AMD-${H}-1`].map(async id => (await r.kit.k.store.read(id)).lifecycle.status));
+			const before = await statuses();
+			assert.deepEqual(before, ['approved', 'approved', 'rejected', 'approved']);
+			const plan = await planConversion(r.repo, { rules: CONVERSION_RULES });
+			assert.deepEqual(plan.problems, []);
+			const result = await applyConversion(r.repo, plan, r.deps, { deliveryReadsLifecycle: () => true });
+			assert.equal(result.markerWritten, true);
+			assert.deepEqual(result.verification?.differences, [], 'it reads as it did before');
+			assert.equal(JSON.parse(readFileSync(join(r.repo, '.insrc', 'schema.json'), 'utf8')).version, 2);
+			assert.deepEqual(await statuses(), before, 'every record keeps its status');
+		} finally { r.done(); }
 	});
 });

@@ -75,15 +75,22 @@ export function driftTargetStories(record: AmendmentRecord, hld: DriftHld): stri
 }
 
 /**
- * The effective HLD of `record`'s Epic: its base HLD with `approved` applied (which includes `record` once approved).
- * Throws when the base HLD cannot be read or the approved amendments no longer apply: the targets would be wrong.
+ * The effective HLD of an Epic for drift targeting: its base HLD with each of `approved` applied in order. An amendment
+ * that no longer applies is skipped and returned in `skipped`, so one stale amendment never hides the targets of the
+ * others. Throws when the base HLD cannot be read.
  */
-export function effectiveDriftHld(repoPath: string, epicHash: string, approved: readonly AmendmentRecord[]): DriftHld {
+export function effectiveDriftHld(repoPath: string, epicHash: string, approved: readonly AmendmentRecord[]): { readonly hld: DriftHld; readonly skipped: readonly { readonly id: string; readonly reason: string }[] } {
 	const raw = JSON.parse(readFileSync(artifactJsonPath(repoPath, hldArtifactId(epicHash)), 'utf8')) as { body?: HldBody };
 	if (raw.body === undefined || !Array.isArray(raw.body.sharedContracts) || !Array.isArray(raw.body.storyBoundaries)) {
 		throw new Error(`the HLD of ${epicHash} has no shared contracts or story boundaries`);
 	}
-	return applyAmendments(raw.body, approved);
+	let body: HldBody = raw.body;
+	const skipped: { id: string; reason: string }[] = [];
+	for (const amendment of approved) {
+		try { body = applyAmendments(body, [amendment]); }
+		catch (err) { skipped.push({ id: amendment.id, reason: err instanceof Error ? err.message : String(err) }); }
+	}
+	return { hld: body, skipped };
 }
 
 /**

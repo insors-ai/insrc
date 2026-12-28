@@ -214,9 +214,12 @@ export async function approveAmendment(
  */
 export async function flagApprovedAmendment(repoPath: string, record: AmendmentRecord, lifecycle: LifecycleService, by: Actor): Promise<DriftFlagOutcome> {
 	try {
-		const hld = effectiveDriftHld(repoPath, record.epicHash, listApprovedAmendments(repoPath, record.epicHash));
+		const { hld, skipped } = effectiveDriftHld(repoPath, record.epicHash, listApprovedAmendments(repoPath, record.epicHash));
 		const revision = (await lifecycle.inspect(record.id))?.lifecycle.revision.number ?? 0;
-		return await flagAmendmentDrift(repoPath, record, revision, hld, lifecycle, by);
+		const outcome = await flagAmendmentDrift(repoPath, record, revision, hld, lifecycle, by);
+		// an approved amendment that no longer applies was left out of the boundaries the targets were read from: say so
+		const unreplayed = skipped.map(x => ({ artifactId: x.id, causedBy: record.id, reason: `not replayed onto the HLD: ${x.reason}` }));
+		return unreplayed.length === 0 ? outcome : { flagged: outcome.flagged, failures: [...unreplayed, ...outcome.failures] };
 	} catch (err) {
 		return { flagged: [], failures: [{ artifactId: record.id, causedBy: record.id, reason: err instanceof Error ? err.message : String(err) }] };
 	}

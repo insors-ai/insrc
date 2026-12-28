@@ -131,21 +131,25 @@ describe('drift flags on approval', () => {
 		} finally { done(repo, cfgPrior); }
 	});
 
-	it('an HLD the approved amendments no longer apply to flags nothing and reports it', async () => {
+	it('an earlier approved amendment that no longer replays is reported and does not hide the new targets', async () => {
 		const { repo, cfgPrior } = await seedEpic();
 		try {
-			// the base HLD loses sc1, so replaying the amendment fails: no target is guessed from the base
-			const hldPath = artifactJsonPath(repo, hldArtifactId(HASH));
-			const hld = JSON.parse(readFileSync(hldPath, 'utf8'));
-			hld.body.sharedContracts = [];
-			writeFileSync(hldPath, JSON.stringify(hld, null, 2) + '\n');
+			// an earlier approved amendment against a contract the HLD no longer has
+			await proposeAmendment(repo, {
+				id: `AMD-${HASH}-2`, epicHash: HASH, epicSlug: 'drift', hldBaseRunId: 'hld-1',
+				amendment: { type: 'sharedContract.fieldRemove', contractId: 'sc9', fieldName: 'gone', breaking: true },
+				rationale: 'old', citations: [], proposedBy: { workflow: 'design.story', runId: 'lld-s4', storyId: 's4', stepId: 's4' },
+				proposedAt: '2026-12-27T00:00:00.000Z', status: 'pending',
+			} as never);
 			const { service } = createRepoLifecycle(repo);
+			await service.apply(`AMD-${HASH}-2`, 'approve', alice);
 			const result = await approveWorkflowTarget({ repoPath: repo, artifactPath: amendmentPath(repo, AMD), lifecycle: service, actor: alice });
 			assert.equal(readAmendment(repo, AMD).status, 'approved');
-			assert.equal(result.approved[0]?.result.driftFlagged, undefined);
-			assert.equal(result.driftFlagFailures?.length, 1);
-			assert.equal(result.driftFlagFailures?.[0]?.artifactId, AMD);
-			for (const s of ['s1', 's2', 's3', 's4', 's5', 's6']) assert.equal(staleOf(repo, lldArtifactId(HASH, s)), undefined, `${s} is not flagged`);
+			// the new amendment's targets are still flagged
+			assert.deepEqual(result.approved[0]?.result.driftFlagged, ['s1', 's2', 's5', 's6'].map(s => lldArtifactId(HASH, s)));
+			// the unreplayable amendment is reported
+			const failures = result.driftFlagFailures ?? [];
+			assert.ok(failures.some(f => f.artifactId === `AMD-${HASH}-2` && f.causedBy === AMD && f.reason.startsWith('not replayed')), JSON.stringify(failures));
 		} finally { done(repo, cfgPrior); }
 	});
 

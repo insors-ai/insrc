@@ -105,7 +105,9 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	addHead(id);
 	// the records this approval flagged as drifted (Story e1bfe4a4 s3): their heads and logs changed with it. Read from disk as
 	// well as from the result, so a retried check-in of an approval that already stands still commits them.
-	for (const flagged of new Set([...(approval.driftFlagged ?? []), ...flaggedBy(repoPath, epicHash, id)])) addHead(flagged);
+	// Only an amendment flags records in this Story (BUILD and ISSUE causes follow in t4/t5).
+	const flaggedOnDisk = artifactKind === 'AMD' ? flaggedBy(repoPath, epicHash, id) : [];
+	for (const flagged of new Set([...(approval.driftFlagged ?? []), ...flaggedOnDisk])) addHead(flagged);
 	for (const rel of companionsOf(repoPath, id)) { const abs = join(repoPath, rel); if (existsSync(abs)) files.add(abs); }
 	addHead(unitHeadOf(approval.workflow, epicHash, storyId));
 	const result = await commitImpl(repoPath, [...files], `chore(workflow): ${approval.workflow} approved — check in artifacts + tracker refs`);

@@ -67,3 +67,7 @@ files identical, queue counts unchanged, no warnings through the panel host.
 After reloading the window on the build with `766d99ab4` and being asked to check that the history
 dropdown lists the earlier chats, that a long one opens read-only with the notice and that sending
 is refused, the user reported: "confirmed, all three window checks pass."
+
+On the same build, asked to open each of the 17 earlier chats from the history dropdown and check
+that each opens read-only with the notice, the user reported: "all 17 open read-only with the
+notice".

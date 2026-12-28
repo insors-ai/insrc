@@ -103,13 +103,29 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	else { withDefine(); }
 
 	addHead(id);
-	// the records this approval flagged as drifted (Story e1bfe4a4 s3): their heads and logs changed with it
-	for (const flagged of approval.driftFlagged ?? []) addHead(flagged);
+	// the records this approval flagged as drifted (Story e1bfe4a4 s3): their heads and logs changed with it. Read from disk as
+	// well as from the result, so a retried check-in of an approval that already stands still commits them.
+	for (const flagged of new Set([...(approval.driftFlagged ?? []), ...flaggedBy(repoPath, epicHash, id)])) addHead(flagged);
 	for (const rel of companionsOf(repoPath, id)) { const abs = join(repoPath, rel); if (existsSync(abs)) files.add(abs); }
 	addHead(unitHeadOf(approval.workflow, epicHash, storyId));
 	const result = await commitImpl(repoPath, [...files], `chore(workflow): ${approval.workflow} approved — check in artifacts + tracker refs`);
 	log.info({ workflow: approval.workflow, committed: result.committed, pushed: result.pushed, reason: result.reason }, 'approve: artifact check-in');
 	return result;
+}
+
+/** The heads of the Epic `epicHash` whose drift flag names `causeId` as its upstream. */
+function flaggedBy(repoPath: string, epicHash: string, causeId: string): string[] {
+	try {
+		return readdirSync(join(repoPath, ARTIFACTS_DIR))
+			.filter(n => n.endsWith('.json') && n.includes(`-${epicHash}`) && !n.startsWith(`${causeId}.`))
+			.filter(n => {
+				try {
+					const meta = (JSON.parse(readFileSync(join(repoPath, ARTIFACTS_DIR, n), 'utf8')) as { meta?: { lifecycle?: { stale?: { upstream?: { entityId?: unknown } } } } }).meta;
+					return meta?.lifecycle?.stale?.upstream?.entityId === causeId;
+				} catch { return false; }
+			})
+			.map(n => n.slice(0, -'.json'.length));
+	} catch { return []; }
 }
 
 /** The STORY heads of the Epic `epicHash` on disk. */

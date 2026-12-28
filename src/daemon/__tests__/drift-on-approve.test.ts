@@ -128,6 +128,14 @@ describe('drift flags on approval', () => {
 			const flaggedLog = new FileSidecarStore(repo).filesOf(lldArtifactId(HASH, 's1')).log;
 			for (const f of [relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, 's1'))), flaggedLog]) assert.ok(files.includes(f), `checks in ${f}: ${files.join(', ')}`);
 			assert.ok(!files.includes(relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, 's4')))), 'an unflagged LLD is not checked in');
+
+			// a retried check-in of the approval, which already stands and carries no flagged list, still commits the flagged LLDs
+			const retry = await approveWorkflowTarget({ repoPath: repo, artifactPath: amendmentPath(repo, AMD), lifecycle: service, actor: alice });
+			assert.equal(retry.approved[0]?.result.driftFlagged, undefined);
+			await commitApprovedArtifacts(retry.approved[0]!.result);
+			const again = calls[1]!;
+			for (const s of ['s1', 's2']) assert.ok(again.includes(relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, s)))), `the retry checks in ${s}: ${again.join(', ')}`);
+			assert.ok(!again.includes(relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, 's4')))), 'the retry leaves an unflagged LLD out');
 		} finally { done(repo, cfgPrior); }
 	});
 

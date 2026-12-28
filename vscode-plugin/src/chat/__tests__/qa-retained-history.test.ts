@@ -143,6 +143,18 @@ test('isRetainedChat is true only when the retained store has the head and no ge
   assert.equal(chain.list().filter(x => x.id === id).length, 1);
 });
 
+test('a retained chat opened twice is read once, and only the newest four opened chats are kept', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: Array.from({ length: 6 }, (_, i) => ({ root: 'r1', rows: [userRow(i)] })) });
+  const history = (await load(g))!;
+  const first = history.store.get(g.ids[0]!)!;
+  assert.equal(history.store.get(g.ids[0]!), first, 'the second open hands back the chat opened before');
+  for (const id of g.ids.slice(1, 5)) history.store.get(id); // four newer chats push the first out
+  const again = history.store.get(g.ids[0]!)!;
+  assert.notEqual(again, first, 'a chat pushed out of the kept four is read again');
+  assert.equal(again.transcript.length, 1);
+  assert.equal(history.store.get(g.ids[0]!), again, 'and is kept again');
+});
+
 test('a merged chain with an empty generation store lists, opens and counts the retained sessions in the history feed', async () => {
   const sessions = [...Array.from({ length: 15 }, (_, i) => ({ root: 'a', rows: [userRow(i)] })), ...Array.from({ length: 2 }, (_, i) => ({ root: 'b', rows: [userRow(i)] }))];
   const g = buildGeneration({ roots: [{ id: 'a' }, { id: 'b', kind: 'workspace' }], sessions });

@@ -169,6 +169,8 @@ export function retainedRow(row: TranscriptEntry): TranscriptEntry {
     (r['role'] === 'diff' && typeof r['path'] === 'string' && Array.isArray(r['lines'])));
   return ok ? row : { role: 'marker', text: RETAINED_ROW_PLACEHOLDER, at };
 }
+/** How many opened retained chats are kept for the next open. */
+const RETAINED_OPEN_KEPT = 4;
 const showable = (s: ChatSession | undefined): ChatSession | undefined => s === undefined ? undefined : { ...s, transcript: s.transcript.map(retainedRow) };
 
 /** Builds the read-only stores. Throws when the ledger or the snapshot cannot be verified. */
@@ -184,7 +186,19 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
     fses.push(fs);
     const inner = createFileChatSessionStore({ root: rootDir, fs, repoKey: deps.repoKey, writeGuard: () => false, repairOnRead: () => false, maxSessions: Number.MAX_SAFE_INTEGER, evictGuard: () => false, ...(deps.logger ? { logger: deps.logger } : {}) });
     heads.push({ id: rootId, has: (id) => inner.hasHead(id) });
-    stores.push({ ...inner, get: (id) => { try { return showable(inner.get(id)); } catch (e) { deps.logger?.warn(`retained chat ${id} not shown: ${String(e)}`); return undefined; } } });
+    // The copies cannot change (a change makes one unreadable), so an opened chat is kept for the next
+    // open: reading a very long one costs seconds. Only the newest few are kept; a copy that has since
+    // become unreadable is dropped.
+    const opened = new Map<string, ChatSession>();
+    stores.push({ ...inner, get: (id) => {
+      const kept = opened.get(id);
+      if (kept !== undefined) { if (inner.hasHead(id) && inner.hasMessages(id)) { opened.delete(id); opened.set(id, kept); return kept; } opened.delete(id); }
+      try {
+        const shown = showable(inner.get(id));
+        if (shown !== undefined) { opened.set(id, shown); while (opened.size > RETAINED_OPEN_KEPT) opened.delete(opened.keys().next().value as string); }
+        return shown;
+      } catch (e) { deps.logger?.warn(`retained chat ${id} not shown: ${String(e)}`); return undefined; }
+    } });
   }
   // The first root wins on a shared id, as the merged store's first store does.
   const store = stores.reduceRight<ChatSessionStore | undefined>((rest, first) => rest === undefined ? first : createMergedChatSessionStore(first, rest), undefined)!;

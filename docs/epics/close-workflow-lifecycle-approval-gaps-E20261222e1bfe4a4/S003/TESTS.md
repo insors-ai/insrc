@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 28 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 28 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -177,3 +177,13 @@ Run at 2026-12-28T06:52:53.618Z on commit `ca2b4a8b0`. Tests check: **passed**. 
 | `src/mcp/__tests__/present-steering.test.ts` | 0 | 4 | 0.6 s |  |
 | `src/workflow/__tests__/artifact-content.test.ts` | 0 | 28 | 0.8 s |  |
 | `src/workflow/__tests__/pending.test.ts` | 0 | 20 | 0.7 s |  |
+
+## t8
+
+Run at 2026-12-28T13:38:44.111Z on commit `a6fcbe669`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+
+the gate ran no test: every named test of this Task was reported by the builder
+
+**smoke: S003/evidence/t8-smoke.md: amendment flags only the altered LLD; acknowledge and revise clear flags**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S003/evidence/t8-smoke.md (Appendix: raw records captured during the run)

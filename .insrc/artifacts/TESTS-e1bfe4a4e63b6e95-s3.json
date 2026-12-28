@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 27,
-        "contentHash": "26bb21e077b24fc5c9aa6a61f8a9f4d1c6f3530a25f93714f302c25cfa524827",
-        "at": "2026-12-28T06:52:53.739Z",
+        "number": 29,
+        "contentHash": "9d55b20c8f5abb48521f4ebac172645912790bfeb945b32d71e1be37378cbf16",
+        "at": "2026-12-28T13:38:44.185Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "e1bfe4a4e63b6e95",
     "storyId": "s3",
     "createdAt": "2026-12-28T05:29:56.615Z",
-    "updatedAt": "2026-12-28T06:52:53.618Z",
+    "updatedAt": "2026-12-28T13:38:44.111Z",
     "epicCreatedAt": "2026-12-22T06:40:36.795Z",
     "epicSlug": "close-workflow-lifecycle-approval-gaps",
-    "revision": 27
+    "revision": 29
   },
   "body": {
     "tasks": [
@@ -1100,6 +1100,27 @@
             "otherFailures": []
           }
         ]
+      },
+      {
+        "taskId": "t8",
+        "commit": "a6fcbe669",
+        "ranAt": "2026-12-28T13:38:44.111Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "S003/evidence/t8-smoke.md: amendment flags only the altered LLD; acknowledge and revise clear flags",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S003/evidence/t8-smoke.md (Appendix: raw records captured during the run)"
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
       }
     ]
   },

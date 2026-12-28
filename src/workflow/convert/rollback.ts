@@ -21,8 +21,11 @@ import { ConversionRefused } from './types.js';
 const RESTORE_MAX_BYTES = 256 * 1024 * 1024;
 const GIT_OPTS = { timeoutMs: 60_000 };
 
-/** The commands that undo by hand what {@link restoreCommittedState} could not. */
-export const MANUAL_UNDO = `git checkout -- ${PROTECTED_PATHS.join(' ')} && git clean -fd -- ${PROTECTED_PATHS.join(' ')} && rm -f ${PROGRESS_FILE}`;
+/**
+ * The commands that undo by hand what {@link restoreCommittedState} could not. Joined with `;` so each runs even when one has
+ * nothing to do, one checkout per path (git checkout restores nothing when any one pathspec has no tracked file).
+ */
+export const MANUAL_UNDO = [...PROTECTED_PATHS.map(p => `git checkout -- ${p}`), `git clean -fd -- ${PROTECTED_PATHS.join(' ')}`, `rm -f ${PROGRESS_FILE}`].join('; ');
 
 /** The paths git reports changed or untracked under the protected paths, repository-relative. */
 export async function protectedChanges(repo: string): Promise<{ tracked: string[]; untracked: string[] }> {

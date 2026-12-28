@@ -191,7 +191,7 @@ async function rolledBack(repo: string, step: ApplyStep, err: unknown, seams: Ap
 		await seams?.beforeRestore?.();
 		await restoreCommittedState(repo);
 	} catch (restoreErr) {
-		const undo = noMarkerBefore ? `${MANUAL_UNDO} && rm -f ${REPO_SCHEMA_FILE}` : MANUAL_UNDO;
+		const undo = noMarkerBefore ? `rm -f ${REPO_SCHEMA_FILE}; ${MANUAL_UNDO}` : MANUAL_UNDO;
 		const restoreFailure = `the automatic restore also failed (${(restoreErr as Error).message}); undo it by hand with: ${undo}`;
 		log.error({ step, cause, restoreFailure }, 'convert: apply failed and the restore failed');
 		return new ConversionIncomplete(`the conversion failed in the ${step} step, so it was not applied: ${cause}; ${restoreFailure}`, failures, restoreFailure);

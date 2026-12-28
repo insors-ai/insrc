@@ -265,9 +265,14 @@ describe('convert-apply', () => {
 			assert.equal(err.restoreFailure?.includes(MANUAL_UNDO), true);
 			assert.deepEqual(err.heads.map(h => h.artifactId), [`DEF-${H}`]);
 			assert.equal(existsSync(join(r.repo, PROGRESS_FILE)), true, 'the progress file is kept, so a retry is refused until the tree is clean');
-			assert.equal(existsSync(join(r.repo, '.insrc', 'schema.json')), false, 'no marker');
-			assert.ok(err.message.includes(`${MANUAL_UNDO} && rm -f .insrc/schema.json`), 'the manual undo covers the marker too');
 			await assert.rejects(applyConversion(r.repo, plan, r.deps, { deliveryReadsLifecycle: () => true }), /stopped part-way left .*restore the committed state .*or commit the changes first/);
+			assert.equal(existsSync(join(r.repo, '.insrc', 'schema.json')), false, 'no marker');
+			assert.ok(err.message.includes(`rm -f .insrc/schema.json; ${MANUAL_UNDO}`), 'the manual undo covers the marker too');
+			// and each part runs even when another has nothing to do: in a shell, the undo leaves the protected paths clean
+			execFileSync('sh', ['-c', `rm -f .insrc/schema.json; ${MANUAL_UNDO}`], { cwd: r.repo });
+			assert.equal(protectedStatus(r.git), '', 'the manual undo restores the committed state');
+			assert.equal(existsSync(join(r.repo, PROGRESS_FILE)), false);
+
 		} finally { r.done(); }
 	});
 });

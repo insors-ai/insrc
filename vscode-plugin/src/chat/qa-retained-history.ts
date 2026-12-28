@@ -49,6 +49,8 @@ interface LedgerRow { readonly key: string; readonly source: string; readonly sh
 
 const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 const refused = (what: string): never => { throw Error(`Retained history is read-only: ${what}`); };
+/** A write to a retained copy: the same error the stores raise for a write they refuse. */
+const refusedWrite = (what: string): never => { throw new WriteRefusedError(`retained history (${what})`, 'the retained custody copies, which are read-only'); };
 
 /** The roots to show and their ledger rows, or undefined when the snapshot or ledger cannot be trusted. */
 export async function readQaRetainedRoots(deps: QaRetainedHistoryDeps): Promise<ReadonlyMap<string, readonly LedgerRow[]>> {
@@ -178,16 +180,16 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
         for (let n = g.next(); !n.done; n = g.next()) await new Promise<void>(r => setImmediate(r));
       }
     },
-    mkdir: () => refused('mkdir'),
-    copyRange: () => refused('copyRange'),
-    writeText: () => refused('writeText'),
-    appendText: () => refused('appendText'),
-    rename: () => refused('rename'),
-    remove: () => refused('remove'),
-    truncate: () => refused('truncate'),
-    writeExclusive: () => refused('writeExclusive'),
-    syncFile: () => refused('syncFile'),
-    syncDirectory: () => refused('syncDirectory'),
+    mkdir: () => refusedWrite('mkdir'),
+    copyRange: () => refusedWrite('copyRange'),
+    writeText: () => refusedWrite('writeText'),
+    appendText: () => refusedWrite('appendText'),
+    rename: () => refusedWrite('rename'),
+    remove: () => refusedWrite('remove'),
+    truncate: () => refusedWrite('truncate'),
+    writeExclusive: () => refusedWrite('writeExclusive'),
+    syncFile: () => refusedWrite('syncFile'),
+    syncDirectory: () => refusedWrite('syncDirectory'),
   };
 }
 

@@ -41,7 +41,8 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
   seed.append(chat.id, { role: 'widget', at: '2026-01-01T00:01:00.000Z' } as never);
   if (opts.native) { const s = seed.get(chat.id)!; s.nativeSessionId = 'native-1'; seed.save(s); }
   const inner = createFileChatSessionStore({ root: chats, lockRoot: join(base, 'store-locks') });
-  const store: ChatSessionStore = opts.wrap ? { ...inner, get: (id) => retainedSession(inner.get(id), 'repo-key') } : inner;
+  const flagRef = { gone: false };
+  const store: ChatSessionStore = { ...(opts.wrap ? { ...inner, get: (id: string) => retainedSession(inner.get(id), 'repo-key') } : inner), get: (id: string) => flagRef.gone ? undefined : (opts.wrap ? retainedSession(inner.get(id), 'repo-key') : inner.get(id)) };
   const posted: Payload[] = [];
   let message: ((m: unknown) => void) | undefined;
   const channel = { setHtml: () => {}, postMessage: (m: unknown) => { posted.push((m as { payload: Payload }).payload); }, onMessage: (l: (m: unknown) => void) => { message = l; }, onDidDispose: () => {}, onVisibility: () => {}, reveal: () => {}, dispose: () => {} } as ChatPanelChannel;
@@ -49,15 +50,17 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
   const holds: string[] = [];
   const spy = { ...locks, hold: (...a: Parameters<typeof locks.hold>) => { holds.push(String(a[0])); return locks.hold(...a); } };
   const warnings: string[] = [];
+  const flag = { retained: true, gone: false };
+  Object.defineProperty(flag, 'gone', { get: () => flagRef.gone, set: (v: boolean) => { flagRef.gone = v; } });
   const host = createChatPanelHost({ createPanel: () => channel, providers, store, cwd: () => base,
-    ...(opts.locks ? { chatLocks: spy } : {}), isRetainedChat: opts.retained ? (id) => id === chat.id : undefined,
+    ...(opts.locks ? { chatLocks: spy } : {}), isRetainedChat: opts.retained ? (id) => id === chat.id && flag.retained : undefined,
     ...(opts.viewerTimerMs ? { viewerTimerMs: opts.viewerTimerMs } : {}),
     logger: { info: () => {}, warn: (m: string) => warnings.push(m), error: (m: string) => warnings.push(m) } });
   host.open();
   const send = (type: string, extra: Record<string, unknown> = {}) => message?.({ v: 1, payload: { type, ...extra } });
   const restored = () => posted.filter((m) => m.type === 'session-restored');
   const files = () => Object.fromEntries(fs.readdirSync(chats).map((n) => [n, fs.readFileSync(join(chats, n), 'utf8')]));
-  return { base, chat, send, posted, restored, warnings, holds, host, files, runs: () => runs, done: () => { host.dispose(); fs.rmSync(base, { recursive: true, force: true }); } };
+  return { flag, base, chat, send, posted, restored, warnings, holds, host, files, runs: () => runs, done: () => { host.dispose(); fs.rmSync(base, { recursive: true, force: true }); } };
 }
 
 for (const locks of [true, false]) {
@@ -128,5 +131,22 @@ test('a retained row of an unsupported kind shows as a labelled marker and the c
   assert.equal(rows.length, 4);
   assert.deepEqual(rows.at(-1), { role: 'marker', text: RETAINED_ROW_PLACEHOLDER, at: '2026-01-01T00:01:00.000Z' });
   assert.equal(rows[0]!.text, 'row 0');
+  w.done();
+});
+
+test('a retained chat stays read-only when its copy is damaged and the window reloads', async () => {
+  const w = setup({ locks: true, retained: true });
+  w.send('open-chat', { chatId: w.chat.id });
+  assert.equal(w.restored().at(-1)!['readOnly'], RETAINED_NOTICE);
+  // The copy is damaged: the store no longer claims the chat and cannot read it.
+  w.flag.retained = false; w.flag.gone = true;
+  w.holds.length = 0;
+  w.send('ready');
+  await tick(20);
+  assert.equal(w.restored().at(-1)!['readOnly'], RETAINED_NOTICE, 'still the retained notice after the reload');
+  assert.ok(!w.holds.includes(w.chat.id), 'no lock is taken on the stale transcript');
+  w.send('submit-turn', { text: 'hello' });
+  await tick(20);
+  assert.equal(w.runs(), 0, 'nothing is sent');
   w.done();
 });

@@ -1463,10 +1463,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   /** The chat this window holds because it shows it, and why the shown chat is read-only here. */
   let shownLock: string | undefined;
   let readOnly: string | undefined;
+  const retainedShown = new Set<string>();
   /** Gives up the chat shown before and takes `id`; false when `id` is read-only here. */
   const takeShown = (id: string): boolean => {
     const locks = deps.chatLocks;
-    if (deps.isRetainedChat?.(id) === true) { // checked first: its lock is free, so it would open writable
+    // A chat shown as retained stays read-only: when its copy is damaged the store stops claiming it, and it must not become writable on a reload.
+    if (deps.isRetainedChat?.(id) === true) retainedShown.add(id);
+    if (retainedShown.has(id)) { // checked first: its lock is free, so it would open writable
       if (shownLock !== undefined) locks?.drop(shownLock, 'shown');
       shownLock = undefined;
       readOnly = RETAINED_NOTICE;

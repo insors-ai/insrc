@@ -62,7 +62,7 @@ test('every mutator including copyRange throws and leaves the custody folder and
   const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
   const before = treeHash(g.base);
   const fs = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, logger);
-  for (const m of MUTATORS) assert.throws(() => (fs[m] as (...a: unknown[]) => unknown)('/d/x', '/d/y', 0), /read-only/, m);
+  for (const m of MUTATORS) assert.throws(() => (fs[m] as (...a: unknown[]) => unknown)('/d/x', '/d/y', 0), (e: unknown) => e instanceof WriteRefusedError, m);
   assert.deepEqual(treeHash(g.base), before);
 });
 

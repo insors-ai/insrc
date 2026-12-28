@@ -30,9 +30,9 @@ type ReviewView = NonNullable<UnitView['review']>;
 const asObject = (v: unknown): Fields | null => typeof v === 'object' && v !== null && !Array.isArray(v) ? v as Fields : null;
 const asString = (v: unknown): string | null => typeof v === 'string' ? v : null;
 
-function approvalOf(fields: Fields): UnitView['approval'] {
+function approvalOf(fields: Fields, flatAmendment: boolean): UnitView['approval'] {
 	const status = asString(fields['status']);
-	if (asString(fields['approvedAt']) !== null || status === 'approved' || status === 'applied') return 'approved';
+	if (asString(fields['approvedAt']) !== null || status === 'approved' || (flatAmendment && status === 'applied')) return 'approved';
 	if (asString(fields['rejectedAt']) !== null || status === 'rejected') return 'rejected';
 	return 'pending';
 }
@@ -78,11 +78,11 @@ export function legacyDeliveryView(heads: readonly RawHead[]): readonly UnitView
 		// a flat amendment keeps its stamps at the top; once converted to a head they sit in meta like any other head's
 		const flat = isAmendment && asObject(top['meta']) === null;
 		const meta = flat ? top : asObject(top['meta']);
-		return meta === null ? [] : [{ h, kind, top, meta, body: flat ? top['amendment'] : top['body'] }];
+		return meta === null ? [] : [{ h, kind, top, meta, flat, body: flat ? top['amendment'] : top['body'] }];
 	});
 
 	const views = rows.map((r): UnitView => {
-		const approval = approvalOf(r.meta);
+		const approval = approvalOf(r.meta, r.flat);
 		const revision = typeof r.meta['revision'] === 'number' ? r.meta['revision'] : null;
 		const feedback = asObject(r.body)?.['feedback'];
 		const openFeedback = Array.isArray(feedback) ? feedback.length : 0;

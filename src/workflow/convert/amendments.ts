@@ -37,7 +37,7 @@ export function flatToHead(flat: Obj, epicCreatedAt: string | undefined): { head
 	if (status !== undefined && !['pending', 'approved', 'rejected', 'applied'].includes(status)) return { problem: `has the unknown status '${status}'` };
 	if (epicCreatedAt === undefined) return { problem: `has no work item head to take epicCreatedAt from (epic ${epicHash})` };
 	const applied = status === 'applied';
-	const approvedAt = text(flat['approvedAt']) ?? (applied ? text(flat['appliedAt']) : undefined);
+	const approvedAt = applied ? text(flat['appliedAt']) ?? text(flat['approvedAt']) : text(flat['approvedAt']);
 	const rejectedAt = text(flat['rejectedAt']);
 	const meta: Obj = {
 		workflow: 'design.epic', epicHash, ...(text(flat['epicSlug']) !== undefined ? { epicSlug: flat['epicSlug'] } : {}),

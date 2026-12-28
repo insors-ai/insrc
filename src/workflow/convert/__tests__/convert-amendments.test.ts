@@ -15,6 +15,7 @@ import type { Actor, Lifecycle } from '../../artifact-core/types.js';
 import { amendmentRule, applyAmendments, flatToHead } from '../amendments.js';
 import { applyConversion, CONVERSION_RULES } from '../apply.js';
 import { backfillHead } from '../backfill.js';
+import { legacyDeliveryView } from '../legacy-view.js';
 import { planConversion } from '../plan.js';
 import { repairFlatAmendments } from '../repair-amendments.js';
 import type { ConversionDeps } from '../types.js';
@@ -183,6 +184,11 @@ describe('convert-amendments', () => {
 		const m2 = (noteOnly.head as { meta: Record<string, unknown>; body: Record<string, unknown> });
 		assert.deepEqual([m2.meta['approvedAt'], m2.meta['status']], [undefined, 'approved'], 'no approval stamp is invented');
 		assert.deepEqual(m2.meta['reviewOverride'], { reason: 'applied by hand' });
+		const both = flatToHead(flat(5, { status: 'applied', appliedAt: '2026-10-21T07:00:00.000Z', approvedAt: '2026-10-22T00:00:00.000Z' }), anchor);
+		assert.ok('head' in both && (both.head as { meta: Record<string, unknown> }).meta['approvedAt'] === '2026-10-21T07:00:00.000Z', 'appliedAt wins for an applied record');
+		// only a flat amendment reads 'applied' as approved; any other head with that status still reads pending
+		const views = legacyDeliveryView([{ artifactId: `AMD-${E}-1`, json: flat(1, { status: 'applied' }) }, { artifactId: `LLD-${E}-s1`, json: { meta: { epicHash: E, storyId: 's1', status: 'applied' }, body: {} } }]);
+		assert.deepEqual(views.map(v => [v.artifactId, v.approval]), [[`AMD-${E}-1`, 'approved'], [`LLD-${E}-s1`, 'pending']]);
 		const bare = flatToHead(flat(4, { status: 'applied' }), anchor);
 		assert.ok('head' in bare && (bare.head as { meta: Record<string, unknown> }).meta['reviewOverride'] === undefined, 'no note, no reason');
 		assert.deepEqual(flatToHead(flat(3, { status: 'maybe' }), anchor), { problem: "has the unknown status 'maybe'" });

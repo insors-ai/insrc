@@ -117,7 +117,7 @@ export function backfillHead(input: BackfillInput): BackfillResult {
 	// an amendment keeps its approver's name in body.approvedBy; any other head has none and keeps the legacy actor
 	const approvedByName = typeof body['approvedBy'] === 'string' && body['approvedBy'].trim() !== '' ? body['approvedBy'] : undefined;
 	// a flat 'applied' amendment (Story e1bfe4a4 s4) has no recorded approver: the migration actor records it
-	const approver: Actor = approvedByName !== undefined ? personOf(approvedByName) : body['applied'] === true ? input.actor : LEGACY_ACTOR;
+	const approver: Actor = approvedByName !== undefined ? personOf(approvedByName) : id.startsWith('AMD-') && body['applied'] === true ? input.actor : LEGACY_ACTOR;
 	const approval = existing?.status === status && existing.approval !== undefined ? existing.approval
 		: status === 'approved' ? { revision: revision.number, by: approver, at: stampedAt(approvedAt), ...(override !== undefined ? { override: { reason: override } } : {}) }
 		: undefined;

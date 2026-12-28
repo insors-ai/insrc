@@ -186,7 +186,7 @@ describe('drift flags on approval', () => {
 			const { service } = createRepoLifecycle(repo);
 			await service.apply(lldArtifactId(HASH, 's6'), 'withdraw', alice, { reason: 'replaced' });
 			const base = { repoPath: repo, epicHash: HASH, epicSlug: 'drift', createdAt: EPIC_CREATED, epicCreatedAt: EPIC_CREATED, schemaVersion: 1 };
-			const build = (story: string, deviations?: readonly string[]): string => {
+			const build = (story: string, deviations?: readonly { artifactId: string; change: string }[]): string => {
 				const id = `BUILD-${HASH}-${story}`;
 				put(repo, id, { meta: { workflow: 'build', ...base, storyId: story }, body: { tasks: [{ id: 't1', passed: true }], ...(deviations !== undefined ? { designDeviations: deviations } : {}) } });
 				return artifactJsonPath(repo, id);
@@ -195,7 +195,9 @@ describe('drift flags on approval', () => {
 			_setCheckInCommitForTests(async (_repo, files) => { calls.push([...files]); return { committed: true, pushed: false }; });
 
 			// a BUILD naming the HLD, s2's LLD and the withdrawn s6 LLD
-			const named = await approveArtifactByJsonPath(build('s2', [hldArtifactId(HASH), lldArtifactId(HASH, 's2'), lldArtifactId(HASH, 's6')]), { lifecycle: service, actor: alice, overrideReview: 'test' });
+			const named = await approveArtifactByJsonPath(build('s2', [
+				{ artifactId: hldArtifactId(HASH), change: 'split sc1' }, { artifactId: lldArtifactId(HASH, 's2'), change: 'renamed fn' }, { artifactId: lldArtifactId(HASH, 's6'), change: 'x' },
+			]), { lifecycle: service, actor: alice, overrideReview: 'test' });
 			assert.deepEqual(named.driftFlagged, [hldArtifactId(HASH), lldArtifactId(HASH, 's2')]);
 			for (const id of [hldArtifactId(HASH), lldArtifactId(HASH, 's2')]) {
 				const stale = staleOf(repo, id);
@@ -203,6 +205,7 @@ describe('drift flags on approval', () => {
 				assert.equal(stale?.upstream.type, 'BUILD');
 				assert.equal(stale?.upstream.relation, 'deviated-by');
 			}
+			assert.equal((staleOf(repo, lldArtifactId(HASH, 's2'))?.upstream as { quote?: string }).quote, 'renamed fn', 'the flag quotes what changed');
 			assert.deepEqual(named.driftFlagFailures?.map(f => [f.artifactId, f.causedBy, f.reason]), [[lldArtifactId(HASH, 's6'), `BUILD-${HASH}-s2`, 'target-ended']]);
 			assert.equal(staleOf(repo, lldArtifactId(HASH, 's6')), undefined, 'the ended target is not flagged');
 

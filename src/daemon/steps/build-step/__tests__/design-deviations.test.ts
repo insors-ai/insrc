@@ -40,9 +40,14 @@ seedIssue(repo, HASH, { createdAt: '2026-03-01T00:00:00.000Z' });
 const artifacts = join(repo, '.insrc', 'artifacts');
 mkdirSync(artifacts, { recursive: true });
 for (const id of [`LLD-${HASH}-s1`, `HLD-${HASH}`, `LLD-${OTHER}-s1`]) writeFileSync(join(artifacts, `${id}.json`), JSON.stringify({ meta: {}, body: {}, citations: [] }));
+// a directory and an unreadable head where a record should be
+mkdirSync(join(artifacts, `LLD-${HASH}-s2.json`));
+writeFileSync(join(artifacts, `LLD-${HASH}-s3.json`), '{ not json');
 const buildPath = join(artifacts, `BUILD-${HASH}-s1.json`);
 
-async function validate(designDeviations?: readonly string[]): Promise<Record<string, unknown>> {
+const dev = (artifactId: string, change = 'changed'): { artifactId: string; change: string } => ({ artifactId, change });
+
+async function validate(designDeviations?: readonly unknown[]): Promise<Record<string, unknown>> {
 	const env = await handleBuildStep({ phase: 'validate', target: 's1', repo, standalone: TRIVIAL as never, ...(designDeviations !== undefined ? { designDeviations } : {}) } as never);
 	return JSON.parse(env.content[0]!.text) as Record<string, unknown>;
 }
@@ -50,24 +55,25 @@ async function validate(designDeviations?: readonly string[]): Promise<Record<st
 describe('validate designDeviations', () => {
 	it('invalid-design-deviation refused; valid list recorded', async () => {
 		// a bad kind, a foreign Epic's record, a missing record and a malformed id: refused, nothing run or written
-		const refused = await validate([`BUILD-${HASH}-s1`, `LLD-${OTHER}-s1`, `LLD-${HASH}-s9`, 'not-an-id']);
+		const refused = await validate([dev(`BUILD-${HASH}-s1`), dev(`LLD-${OTHER}-s1`), dev(`LLD-${HASH}-s9`), dev('not-an-id'), dev(`LLD-${HASH}-s2`), dev(`LLD-${HASH}-s3`), dev(`HLD-${HASH}`, ' ')]);
 		assert.equal(refused['next'], 'error');
 		const error = refused['error'] as { code: string; message: string };
 		assert.equal(error.code, 'invalid-design-deviation');
-		for (const part of [`BUILD-${HASH}-s1 is not an HLD, LLD or DEF id`, `LLD-${OTHER}-s1 belongs to another Epic`, `LLD-${HASH}-s9 has no record`, 'not-an-id is not']) assert.ok(error.message.includes(part), error.message);
+		for (const part of [`BUILD-${HASH}-s1 is not an HLD, LLD or DEF id`, `LLD-${OTHER}-s1 belongs to another Epic`, `LLD-${HASH}-s9 has no readable record`, 'not-an-id is not',
+			`LLD-${HASH}-s2 has no readable record`, `LLD-${HASH}-s3 has no readable record`, 'entry 7 says no `change`']) assert.ok(error.message.includes(part), error.message);
 		assert.equal(judged, 0, 'nothing was judged');
 		assert.equal(existsSync(buildPath), false, 'no BUILD record was written');
 
 		// a valid list is recorded on the BUILD record
-		const ok = await validate([`LLD-${HASH}-s1`, `HLD-${HASH}`]);
+		const ok = await validate([dev(`LLD-${HASH}-s1`, 'renamed the field'), dev(`HLD-${HASH}`, 'split the contract')]);
 		assert.equal(ok['next'], 'done', JSON.stringify(ok));
 		const body = (): Record<string, unknown> => (JSON.parse(readFileSync(buildPath, 'utf8')) as { body: Record<string, unknown> }).body;
-		assert.deepEqual(body()['designDeviations'], [`LLD-${HASH}-s1`, `HLD-${HASH}`]);
+		assert.deepEqual(body()['designDeviations'], [dev(`LLD-${HASH}-s1`, 'renamed the field'), dev(`HLD-${HASH}`, 'split the contract')]);
 
 		// a later turn that names none keeps it; one that names a list replaces it
 		await validate();
-		assert.deepEqual(body()['designDeviations'], [`LLD-${HASH}-s1`, `HLD-${HASH}`]);
-		await validate([`HLD-${HASH}`]);
-		assert.deepEqual(body()['designDeviations'], [`HLD-${HASH}`]);
+		assert.deepEqual(body()['designDeviations'], [dev(`LLD-${HASH}-s1`, 'renamed the field'), dev(`HLD-${HASH}`, 'split the contract')]);
+		await validate([dev(`HLD-${HASH}`, 'kept one contract')]);
+		assert.deepEqual(body()['designDeviations'], [dev(`HLD-${HASH}`, 'kept one contract')]);
 	});
 });

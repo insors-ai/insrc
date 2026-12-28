@@ -818,9 +818,12 @@ export async function approveArtifactByJsonPath(jsonPath: string, opts: ApproveO
 		} else if (ArtifactIds.parse(id)?.kind === 'BUILD') {
 			// Story e1bfe4a4 s3: the design records the build deviated from are flagged, naming the BUILD; failures never undo the approval
 			const deviations = (artifact as { body?: { designDeviations?: unknown } }).body?.designDeviations;
-			const ids = Array.isArray(deviations) ? deviations.filter((d): d is string => typeof d === 'string') : [];
-			if (ids.length > 0) {
-				const drift = await flagRecords(lifecycle, ids, { entityId: id, type: 'BUILD', relation: 'deviated-by' }, done.lifecycle.revision.number, actor);
+			const entries = (Array.isArray(deviations) ? deviations : [])
+				.filter((d): d is { artifactId: string; change?: unknown } => typeof (d as { artifactId?: unknown } | null)?.artifactId === 'string');
+			if (entries.length > 0) {
+				// each record's flag quotes what the build changed in it
+				const quotes = new Map(entries.map(d => [d.artifactId, typeof d.change === 'string' ? d.change : undefined]));
+				const drift = await flagRecords(lifecycle, entries.map(d => d.artifactId), { entityId: id, type: 'BUILD', relation: 'deviated-by' }, done.lifecycle.revision.number, actor, quotes);
 				driftOf = { ...(drift.flagged.length > 0 ? { driftFlagged: drift.flagged } : {}), ...(drift.failures.length > 0 ? { driftFlagFailures: drift.failures } : {}) };
 			}
 		}

@@ -112,6 +112,8 @@ export async function flagRecords(
 	lifecycle: LifecycleService, ids: readonly string[],
 	upstream: { readonly entityId: string; readonly type: string; readonly relation: 'amended-by' | 'deviated-by' },
 	revision: number, by: Actor,
+	/** What changed in each record, quoted on its flag (a BUILD's designDeviations, an ISSUE's designImpact). */
+	quotes?: ReadonlyMap<string, string | undefined>,
 ): Promise<DriftFlagOutcome> {
 	const flagged: string[] = [];
 	const failures: DriftFlagFailure[] = [];
@@ -125,7 +127,8 @@ export async function flagRecords(
 				failures.push({ artifactId: id, causedBy: upstream.entityId, reason: 'target-ended' });
 				continue;
 			}
-			await lifecycle.apply(id, 'mark-stale', by, { upstream: { upstream, upstreamRevision: revision } });
+			const quote = quotes?.get(id);
+			await lifecycle.apply(id, 'mark-stale', by, { upstream: { upstream: quote !== undefined && quote.length > 0 ? { ...upstream, quote } : upstream, upstreamRevision: revision } });
 			flagged.push(id);
 		} catch (err) {
 			const reason = err instanceof Error ? err.message : String(err);

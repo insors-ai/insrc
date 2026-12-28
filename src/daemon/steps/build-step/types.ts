@@ -91,11 +91,17 @@ export interface BuildStepInputValidate {
 	 */
 	readonly tests?: readonly TestMappingEntry[] | undefined;
 	/**
-	 * OPTIONAL (Story e1bfe4a4 s3): the ids of the HLD, LLD and DEF records of the same Epic this build deviated from.
-	 * Each must be an existing head of that Epic, else the turn is refused with `invalid-design-deviation` and nothing
-	 * is run. Recorded on the BUILD record (the last turn that names any wins); approving the BUILD flags each.
+	 * OPTIONAL (Story e1bfe4a4 s3): the HLD, LLD and DEF records of the same Epic this build deviated from, each with what
+	 * changed. Each must be an existing head of that Epic, else the turn is refused with `invalid-design-deviation` and
+	 * nothing is run. Recorded on the BUILD record (the last turn that names any wins); approving the BUILD flags each.
 	 */
-	readonly designDeviations?: readonly string[] | undefined;
+	readonly designDeviations?: readonly DesignDeviation[] | undefined;
+}
+
+/** One design record a build deviated from, and what changed (LLD §4.3). */
+export interface DesignDeviation {
+	readonly artifactId: string;
+	readonly change:     string;
 }
 
 export type BuildStepInput =

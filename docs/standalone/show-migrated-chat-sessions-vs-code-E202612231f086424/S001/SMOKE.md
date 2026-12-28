@@ -54,3 +54,10 @@ generation was rerun: 17 retained chats listed and opened, 249,516 rows, 0 place
 refused with `WriteRefusedError`, 322 generation files identical and queue counts unchanged.
 
 This build has not been tried in a window. The window checks above were made on earlier builds.
+
+## Run after the backup-copy and warning fixes
+
+After `766d99ab4` (a backup copy is read from after its first line; a chat with an unusable head is
+warned about once), the extension was rebuilt and installed and the scripted checks rerun: 17 listed
+and opened, 249,516 rows, 0 placeholders, append refused with `WriteRefusedError`, 322 generation
+files identical, queue counts unchanged, no warnings through the panel host.

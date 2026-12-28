@@ -12,6 +12,8 @@
  * approval is `meta.approvedAt` or `status: approved` (rejection likewise), a flat AMD record is read at its top
  * level, a design artifact's review is `meta.review` with malformed findings dropped, resolutions applied and
  * historical verdicts retained. Reviews are informational in both snapshots, regardless of approval or override.
+ * One departure: a flat amendment with `status: applied` reads as approved (the old reader read it as pending), because
+ * the conversion converts it as approved (Story e1bfe4a4 s4).
  */
 
 import { effectiveReviewVerdict } from '../review-history/review/resolve.js';
@@ -30,7 +32,7 @@ const asString = (v: unknown): string | null => typeof v === 'string' ? v : null
 
 function approvalOf(fields: Fields): UnitView['approval'] {
 	const status = asString(fields['status']);
-	if (asString(fields['approvedAt']) !== null || status === 'approved') return 'approved';
+	if (asString(fields['approvedAt']) !== null || status === 'approved' || status === 'applied') return 'approved';
 	if (asString(fields['rejectedAt']) !== null || status === 'rejected') return 'rejected';
 	return 'pending';
 }

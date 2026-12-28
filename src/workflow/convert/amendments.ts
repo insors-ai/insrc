@@ -10,7 +10,8 @@
  *
  * `status: pending` has no stamp and becomes a draft; `approvedBy` and the side effects are kept in the body.
  * `status: applied` (an older approval name) becomes approved: `appliedAt` is its approval time when present, `appliedNote` is
- * kept in the body, and the approver stays unknown. It is never marked driftTargeted (Story e1bfe4a4 s4).
+ * the approval's reason, and the approver is the migration actor (`body.applied` tells the head migration so). It is never
+ * marked driftTargeted (Story e1bfe4a4 s4).
  */
 
 import { join } from 'node:path';
@@ -44,6 +45,7 @@ export function flatToHead(flat: Obj, epicCreatedAt: string | undefined): { head
 		...(approvedAt !== undefined ? { approvedAt } : status === 'approved' || applied ? { status: 'approved' } : {}),
 		...(rejectedAt !== undefined ? { rejectedAt } : status === 'rejected' && approvedAt === undefined ? { status: 'rejected' } : {}),
 		...(text(flat['rejectedReason']) !== undefined ? { rejectReason: flat['rejectedReason'] } : {}),
+		...(applied && text(flat['appliedNote']) !== undefined ? { reviewOverride: { reason: flat['appliedNote'] } } : {}),
 	};
 	const body: Obj = {
 		...(text(flat['id']) !== undefined ? { id: flat['id'] } : {}),
@@ -54,7 +56,7 @@ export function flatToHead(flat: Obj, epicCreatedAt: string | undefined): { head
 		proposedAt,
 		...(flat['approvedBy'] !== undefined ? { approvedBy: flat['approvedBy'] } : {}),
 		...(flat['sideEffects'] !== undefined ? { sideEffects: flat['sideEffects'] } : {}),
-		...(text(flat['appliedNote']) !== undefined ? { appliedNote: flat['appliedNote'] } : {}),
+		...(applied ? { applied: true } : {}),
 	};
 	return { head: { meta, body, citations: Array.isArray(flat['citations']) ? flat['citations'] : [] } };
 }

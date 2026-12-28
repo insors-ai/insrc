@@ -30,6 +30,7 @@ import { staleAckOf } from './artifact-core/stale-ack.js';
 import { getEffectiveHld } from './amendments/effective.js';
 import { driftFlagOf, driftReasonOf, hashedAmendmentsFor } from './amendments/staleness.js';
 import { flagApprovedAmendment, listApprovedAmendments, readAmendment } from './amendments/store.js';
+import { flagRecords } from './amendments/drift-targets.js';
 import type { DriftFlagFailure, DriftFlagOutcome } from './amendments/drift-targets.js';
 import { renderDefinePage } from './record-pages.js';
 import type { DefineArtifact, DefineStory } from './artifacts/define.js';
@@ -814,6 +815,14 @@ export async function approveArtifactByJsonPath(jsonPath: string, opts: ApproveO
 				drift = { flagged: [], failures: [{ artifactId: id, causedBy: id, reason: err instanceof Error ? err.message : String(err) }] };
 			}
 			driftOf = { ...(drift.flagged.length > 0 ? { driftFlagged: drift.flagged } : {}), ...(drift.failures.length > 0 ? { driftFlagFailures: drift.failures } : {}) };
+		} else if (ArtifactIds.parse(id)?.kind === 'BUILD') {
+			// Story e1bfe4a4 s3: the design records the build deviated from are flagged, naming the BUILD; failures never undo the approval
+			const deviations = (artifact as { body?: { designDeviations?: unknown } }).body?.designDeviations;
+			const ids = Array.isArray(deviations) ? deviations.filter((d): d is string => typeof d === 'string') : [];
+			if (ids.length > 0) {
+				const drift = await flagRecords(lifecycle, ids, { entityId: id, type: 'BUILD', relation: 'deviated-by' }, done.lifecycle.revision.number, actor);
+				driftOf = { ...(drift.flagged.length > 0 ? { driftFlagged: drift.flagged } : {}), ...(drift.failures.length > 0 ? { driftFlagFailures: drift.failures } : {}) };
+			}
 		}
 	}
 	if (rangeBase !== undefined && priorBase !== rangeBase) {

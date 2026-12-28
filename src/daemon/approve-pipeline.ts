@@ -106,8 +106,8 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	addHead(id);
 	// the records this approval flagged as drifted (Story e1bfe4a4 s3): their heads and logs changed with it. Read from disk as
 	// well as from the result, so a retried check-in of an approval that already stands still commits them.
-	// Only an amendment flags records in this Story (BUILD and ISSUE causes follow in t4/t5).
-	const flaggedOnDisk = artifactKind === 'AMD' ? flaggedBy(repoPath, epicHash, id) : [];
+	// An amendment and a BUILD flag records (the ISSUE cause follows in t5): read them back from disk too, for a retry.
+	const flaggedOnDisk = artifactKind === 'AMD' || artifactKind === 'BUILD' ? flaggedBy(repoPath, epicHash, id) : [];
 	for (const flagged of new Set([...(approval.driftFlagged ?? []), ...flaggedOnDisk])) addHead(flagged);
 	for (const rel of companionsOf(repoPath, id)) { const abs = join(repoPath, rel); if (existsSync(abs)) files.add(abs); }
 	if (artifactKind !== 'AMD') addHead(unitHeadOf(approval.workflow, epicHash, storyId));

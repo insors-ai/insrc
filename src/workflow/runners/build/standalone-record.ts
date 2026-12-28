@@ -95,6 +95,9 @@ export interface BuildRecord {
 		 *  `changeLog`. Absent / empty → no `## Summary` section (omit-slot,
 		 *  byte-identity preserved for a record that carries none — k4). */
 		readonly summary?:     string | undefined;
+		/** Story e1bfe4a4 s3: the HLD, LLD and DEF records of the same Epic this build deviated from, from the last
+		 *  validate turn that named any. Approving the BUILD flags each as drifted, naming the BUILD. */
+		readonly designDeviations?: readonly string[] | undefined;
 		/** The link to the Story's test record (TESTS.md, repo-relative). A LINK
 		 *  ONLY: it holds no totals and no results, so the build record cannot
 		 *  disagree with the test record about a run. Written by the validate turn

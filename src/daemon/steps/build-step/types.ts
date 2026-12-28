@@ -90,6 +90,12 @@ export interface BuildStepInputValidate {
 	 * trivial standalone route, which names no tests.
 	 */
 	readonly tests?: readonly TestMappingEntry[] | undefined;
+	/**
+	 * OPTIONAL (Story e1bfe4a4 s3): the ids of the HLD, LLD and DEF records of the same Epic this build deviated from.
+	 * Each must be an existing head of that Epic, else the turn is refused with `invalid-design-deviation` and nothing
+	 * is run. Recorded on the BUILD record (the last turn that names any wins); approving the BUILD flags each.
+	 */
+	readonly designDeviations?: readonly string[] | undefined;
 }
 
 export type BuildStepInput =

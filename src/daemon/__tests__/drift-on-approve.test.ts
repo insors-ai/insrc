@@ -14,7 +14,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
 import { _setCheckInCommitForTests, approvePipelineFollowOn, commitApprovedArtifacts } from '../approve-pipeline.js';
-import { approveWorkflowTarget } from '../../workflow/gates.js';
+import { approveArtifactByJsonPath, approveWorkflowTarget } from '../../workflow/gates.js';
 import { createRepoLifecycle } from '../../workflow/artifact-core/repo-lifecycle.js';
 import { FileSidecarStore } from '../../workflow/artifact-core/sidecar-store.js';
 import type { Actor } from '../../workflow/artifact-core/types.js';
@@ -177,6 +177,49 @@ describe('drift flags on approval', () => {
 			assert.equal(record.driftTargeted, true);
 			for (const s of ['s1', 's2', 's5', 's6']) assert.equal(staleOf(repo, lldArtifactId(HASH, s))?.upstream.entityId, AMD, `${s} is flagged`);
 			for (const s of ['s3', 's4']) assert.equal(staleOf(repo, lldArtifactId(HASH, s)), undefined, `${s} is not flagged`);
+		} finally { done(repo, cfgPrior); }
+	});
+
+	it('BUILD approval flags designDeviations targets; ended target skipped; none flags nothing', async () => {
+		const { repo, cfgPrior } = await seedEpic();
+		try {
+			const { service } = createRepoLifecycle(repo);
+			await service.apply(lldArtifactId(HASH, 's6'), 'withdraw', alice, { reason: 'replaced' });
+			const base = { repoPath: repo, epicHash: HASH, epicSlug: 'drift', createdAt: EPIC_CREATED, epicCreatedAt: EPIC_CREATED, schemaVersion: 1 };
+			const build = (story: string, deviations?: readonly string[]): string => {
+				const id = `BUILD-${HASH}-${story}`;
+				put(repo, id, { meta: { workflow: 'build', ...base, storyId: story }, body: { tasks: [{ id: 't1', passed: true }], ...(deviations !== undefined ? { designDeviations: deviations } : {}) } });
+				return artifactJsonPath(repo, id);
+			};
+			const calls: string[][] = [];
+			_setCheckInCommitForTests(async (_repo, files) => { calls.push([...files]); return { committed: true, pushed: false }; });
+
+			// a BUILD naming the HLD, s2's LLD and the withdrawn s6 LLD
+			const named = await approveArtifactByJsonPath(build('s2', [hldArtifactId(HASH), lldArtifactId(HASH, 's2'), lldArtifactId(HASH, 's6')]), { lifecycle: service, actor: alice, overrideReview: 'test' });
+			assert.deepEqual(named.driftFlagged, [hldArtifactId(HASH), lldArtifactId(HASH, 's2')]);
+			for (const id of [hldArtifactId(HASH), lldArtifactId(HASH, 's2')]) {
+				const stale = staleOf(repo, id);
+				assert.equal(stale?.upstream.entityId, `BUILD-${HASH}-s2`, id);
+				assert.equal(stale?.upstream.type, 'BUILD');
+				assert.equal(stale?.upstream.relation, 'deviated-by');
+			}
+			assert.deepEqual(named.driftFlagFailures?.map(f => [f.artifactId, f.causedBy, f.reason]), [[lldArtifactId(HASH, 's6'), `BUILD-${HASH}-s2`, 'target-ended']]);
+			assert.equal(staleOf(repo, lldArtifactId(HASH, 's6')), undefined, 'the ended target is not flagged');
+
+			// the check-in includes the flagged records' head and log files
+			await commitApprovedArtifacts(named);
+			const files = (calls[0] ?? []).map(f => f.startsWith('/') ? relative(repo, f) : f);
+			for (const id of [hldArtifactId(HASH), lldArtifactId(HASH, 's2')]) {
+				assert.ok(files.includes(relative(repo, artifactJsonPath(repo, id))), `${id} head checked in: ${files.join(', ')}`);
+				assert.ok(files.includes(relative(repo, artifactJsonPath(repo, id).replace(/\.json$/, '.log.jsonl'))), `${id} log checked in`);
+			}
+			assert.ok(!files.includes(relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, 's6')))), 'the ended target is not checked in');
+
+			// a BUILD without designDeviations flags nothing
+			const none = await approveArtifactByJsonPath(build('s4'), { lifecycle: service, actor: alice, overrideReview: 'test' });
+			assert.equal(none.driftFlagged, undefined);
+			assert.equal(none.driftFlagFailures, undefined);
+			assert.equal(staleOf(repo, lldArtifactId(HASH, 's4')), undefined);
 		} finally { done(repo, cfgPrior); }
 	});
 });

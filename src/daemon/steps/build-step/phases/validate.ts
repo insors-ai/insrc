@@ -19,6 +19,7 @@ import { createRoleRouter } from '../../../../analyze/context/role-router.js';
 import { familyProvider, runWithRoutingContext, currentRoutingContext } from '../../../../analyze/context/shaper-provider.js';
 import { getModelRegistry } from '../../../model-registry.js';
 import { loadAnalyzeConfig } from '../../../../config/analyze.js';
+import { existsSync } from 'node:fs';
 import { relative } from 'node:path';
 
 import { getLogger } from '../../../../shared/logger.js';
@@ -39,9 +40,9 @@ import {
 import { collectBuildChangeLog } from '../../../../workflow/runners/build/changed-files.js';
 import { mergeInProgress } from '../../../../workflow/runners/build/story-commits.js';
 import { readLldArtifact } from '../../../../workflow/gates.js';
-import { MissingAnchorError, type PathIntent } from '../../../../workflow/artifact-ids.js';
+import { ArtifactIds, MissingAnchorError, type PathIntent } from '../../../../workflow/artifact-ids.js';
 const BUILD_VALIDATE_SILENCE_MS = 300_000;
-import { inheritedStoryStandalone, lldMdRel, readEpicDefinitionCore, workItemAnchorCreatedAt, workItemKindOf } from '../../../../workflow/storage.js';
+import { artifactJsonPath, inheritedStoryStandalone, lldMdRel, readEpicDefinitionCore, workItemAnchorCreatedAt, workItemKindOf } from '../../../../workflow/storage.js';
 import { checkTestMapping, oneLine, usableStoredMapping, type NamedTest, type TestMappingEntry } from '../test-mapping.js';
 import type { BuildStandaloneContext, BuildStepDone, BuildStepError, BuildStepInputValidate } from '../types.js';
 import {
@@ -230,13 +231,15 @@ export async function handleValidate(input: BuildStepInputValidate): Promise<Bui
 	// the SAME verdict session + persist-on-verdict path and lands a BUILD record for
 	// the completion gate to approve. The plan-driven path below is untouched.
 	if (input.standalone !== undefined) {
-		return handleStandaloneValidate(repoPath, profile, input.standalone, input.summary, input.tests);
+		return handleStandaloneValidate(repoPath, profile, input.standalone, input.summary, input.tests, input.designDeviations);
 	}
 
 	const resolved = resolveTaskRef(repoPath, input.target, input.epicHash);
 	if (!resolved.ok) return err('unresolved-target', resolved.message);
 
 	const ref = resolved.ref;
+	const deviationFault = checkDesignDeviations(repoPath, ref.epicHash, input.designDeviations);
+	if (deviationFault !== undefined) return deviationFault;
 	await assertMayBuild(repoPath, ref);   // team gate: before any check runs or record is written
 	const mapping = await resolveMapping(repoPath, profile, input.tests, ref.task.tests, { epicHash: ref.epicHash, storyId: ref.storyId, taskId: ref.taskId });
 	if (!mapping.ok) return mapping.error;
@@ -244,10 +247,31 @@ export async function handleValidate(input: BuildStepInputValidate): Promise<Bui
 		epicHash: ref.epicHash,
 		storyId:  ref.storyId,
 		taskId:   ref.taskId,
+		...(input.designDeviations !== undefined ? { designDeviations: input.designDeviations } : {}),
 	}, await planTaskCheckPlan(repoPath, ref.task, mapping.entries, profile), input.summary, mapping.note);
 	if (done.next !== 'done') return done;
 	const commentSync = await runTaskCommentSync(repoPath, ref.epicHash, ref.storyId, ref.taskId);
 	return commentSync === undefined ? done : { ...done, commentSync };
+}
+
+/** The heads a BUILD may name as design deviations (Story e1bfe4a4 s3). */
+const DEVIATION_KINDS: ReadonlySet<string> = new Set(['HLD', 'LLD', 'DEF']);
+
+/**
+ * Refuse a `designDeviations` list naming anything other than an existing HLD, LLD or DEF head of the Epic `epicHash`,
+ * before any check runs: nothing is run, judged or written. Undefined when the list is absent or every id is valid.
+ */
+function checkDesignDeviations(repoPath: string, epicHash: string, ids: readonly string[] | undefined): BuildStepError | undefined {
+	if (ids === undefined) return undefined;
+	const faults: string[] = [];
+	for (const id of ids) {
+		const key = typeof id === 'string' ? ArtifactIds.parse(id) : undefined;
+		if (key === undefined || !DEVIATION_KINDS.has(key.kind)) faults.push(`${String(id)} is not an HLD, LLD or DEF id`);
+		else if (key.epicHash !== epicHash) faults.push(`${id} belongs to another Epic (${key.epicHash}), not ${epicHash}`);
+		else if (!existsSync(artifactJsonPath(repoPath, id))) faults.push(`${id} has no record in this repository`);
+	}
+	return faults.length === 0 ? undefined : err('invalid-design-deviation',
+		`insrc_build_step[validate]: \`designDeviations\` is wrong, so nothing was run: ${faults.join('; ')}.`);
 }
 
 /**
@@ -341,6 +365,7 @@ async function handleStandaloneValidate(
 	ctx:      BuildStandaloneContext,
 	summary?: string,
 	suppliedTests?: readonly TestMappingEntry[],
+	designDeviations?: readonly string[],
 ): Promise<BuildStepDone | BuildStepError> {
 	const sizeClass = ctx.sizeClass ?? 'small';
 	const producesLld = sizeClass !== 'trivial';
@@ -351,6 +376,8 @@ async function handleStandaloneValidate(
 			: `insrc_build_step[validate]: a build with no design requires \`standalone.epicHash\`, the hash of its approved ISSUE.`);
 	}
 	const storyId = ctx.storyId ?? 's1';
+	const deviationFault = checkDesignDeviations(repoPath, epicHash, designDeviations);
+	if (deviationFault !== undefined) return deviationFault;
 	await assertMayBuild(repoPath, { epicHash, storyId });   // team gate: before any check runs or record is written
 	if (!producesLld) {
 		// As at implement: a build with no design runs only under its approved ISSUE.
@@ -397,6 +424,7 @@ async function handleStandaloneValidate(
 	// selects a prompt and must not be stamped on a record as if it had been declared.
 	return runValidateSession(repoPath, prompt, {
 		epicHash, storyId, taskId: storyId,
+		...(designDeviations !== undefined ? { designDeviations } : {}),
 		standalone: {
 			...(ctx.sizeClass !== undefined && ctx.sizeClass.length > 0 ? { sizeClass: ctx.sizeClass } : {}),
 			...(ctx.triageRationale !== undefined && ctx.triageRationale.length > 0 ? { triageRationale: ctx.triageRationale } : {}),
@@ -426,6 +454,8 @@ async function runValidateTurn(
 	prompt:   (evidence: string) => string,
 	ident:    {
 		readonly epicHash: string; readonly storyId: string; readonly taskId: string;
+		/** The design records this build deviated from, when the turn named any (already checked). */
+		readonly designDeviations?: readonly string[] | undefined;
 		/** Present ONLY on the standalone branch: the route the caller declared. */
 		readonly standalone?: { readonly sizeClass?: string; readonly triageRationale?: string } | undefined;
 	},
@@ -628,6 +658,8 @@ async function runValidateTurn(
 					body: {
 						tasks: [{ id: taskId, passed }],
 						...(narrative !== undefined && narrative.length > 0 ? { summary: narrative } : {}),
+						// the last turn that names any wins; a turn that names none keeps the earlier list
+						...(ident.designDeviations !== undefined ? { designDeviations: [...ident.designDeviations] } : {}),
 						// A LINK only, and only when a test record is on disk: the
 						// results are in the test record, each with its own run's commit.
 						...(testRecordMd() !== undefined ? { testRecord: { md: testRecordMd()! } } : {}),

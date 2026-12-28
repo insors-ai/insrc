@@ -110,7 +110,7 @@ export async function flagAmendmentDrift(
 /** Mark each of `ids` stale naming `upstream` at `revision`; an ended target is skipped as 'target-ended'. */
 export async function flagRecords(
 	lifecycle: LifecycleService, ids: readonly string[],
-	upstream: { readonly entityId: string; readonly type: string; readonly relation: 'amended-by' },
+	upstream: { readonly entityId: string; readonly type: string; readonly relation: 'amended-by' | 'deviated-by' },
 	revision: number, by: Actor,
 ): Promise<DriftFlagOutcome> {
 	const flagged: string[] = [];

@@ -1,0 +1,73 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Procix Software India. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/**
+ * Story e1bfe4a4 s3 t4 — a validate turn's `designDeviations` is checked before anything runs and recorded on the BUILD
+ * record (the last turn that names any wins).
+ * Run: npx tsx --test-force-exit src/daemon/steps/build-step/__tests__/design-deviations.test.ts
+ */
+
+import { after, describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+
+import { handleBuildStep } from '../handler.js';
+import { _setBuildValidateCheckRunnerForTests, _setBuildValidateClockForTests, _setBuildValidateProviderForTests } from '../phases/validate.js';
+import type { ValidationCheckResults } from '../validation-checks.js';
+import '../../../../workflow/__tests__/helpers/converted-repos.js';
+import { seedIssue } from '../../../../workflow/__tests__/helpers/approved-issue.js';
+
+const HASH = 'b1c2d3e4f5a6b7c8';
+const OTHER = 'c2d3e4f5a6b7c8d9';
+const TRIVIAL = { standalone: true, epicHash: HASH, storyId: 's1', sizeClass: 'trivial', focus: 'a guard' };
+const PASSING: ValidationCheckResults = {
+	typecheck: { ok: true, command: 'npx tsc --noEmit', exitCode: 0, timedOut: false, durationMs: 1, outputTail: '' },
+	tests:     { ok: true, command: 'npx tsx --test x.test.ts', exitCode: 0, timedOut: false, durationMs: 1, outputTail: '' },
+};
+_setBuildValidateCheckRunnerForTests(async () => PASSING);
+_setBuildValidateClockForTests(() => '2026-12-28T00:00:00.000Z');
+let judged = 0;
+_setBuildValidateProviderForTests({ async runReadOnlySession<T>() { judged++; return { taskId: 's1', passed: true, checks: [], scopeRespected: true, reason: 'ok' } as T; } });
+after(() => { _setBuildValidateProviderForTests(undefined); _setBuildValidateClockForTests(undefined); _setBuildValidateCheckRunnerForTests(undefined); });
+
+const repo = mkdtempSync(join(tmpdir(), 'insrc-deviations-'));
+after(() => rmSync(repo, { recursive: true, force: true }));
+seedIssue(repo, HASH, { createdAt: '2026-03-01T00:00:00.000Z' });
+const artifacts = join(repo, '.insrc', 'artifacts');
+mkdirSync(artifacts, { recursive: true });
+for (const id of [`LLD-${HASH}-s1`, `HLD-${HASH}`, `LLD-${OTHER}-s1`]) writeFileSync(join(artifacts, `${id}.json`), JSON.stringify({ meta: {}, body: {}, citations: [] }));
+const buildPath = join(artifacts, `BUILD-${HASH}-s1.json`);
+
+async function validate(designDeviations?: readonly string[]): Promise<Record<string, unknown>> {
+	const env = await handleBuildStep({ phase: 'validate', target: 's1', repo, standalone: TRIVIAL as never, ...(designDeviations !== undefined ? { designDeviations } : {}) } as never);
+	return JSON.parse(env.content[0]!.text) as Record<string, unknown>;
+}
+
+describe('validate designDeviations', () => {
+	it('invalid-design-deviation refused; valid list recorded', async () => {
+		// a bad kind, a foreign Epic's record, a missing record and a malformed id: refused, nothing run or written
+		const refused = await validate([`BUILD-${HASH}-s1`, `LLD-${OTHER}-s1`, `LLD-${HASH}-s9`, 'not-an-id']);
+		assert.equal(refused['next'], 'error');
+		const error = refused['error'] as { code: string; message: string };
+		assert.equal(error.code, 'invalid-design-deviation');
+		for (const part of [`BUILD-${HASH}-s1 is not an HLD, LLD or DEF id`, `LLD-${OTHER}-s1 belongs to another Epic`, `LLD-${HASH}-s9 has no record`, 'not-an-id is not']) assert.ok(error.message.includes(part), error.message);
+		assert.equal(judged, 0, 'nothing was judged');
+		assert.equal(existsSync(buildPath), false, 'no BUILD record was written');
+
+		// a valid list is recorded on the BUILD record
+		const ok = await validate([`LLD-${HASH}-s1`, `HLD-${HASH}`]);
+		assert.equal(ok['next'], 'done', JSON.stringify(ok));
+		const body = (): Record<string, unknown> => (JSON.parse(readFileSync(buildPath, 'utf8')) as { body: Record<string, unknown> }).body;
+		assert.deepEqual(body()['designDeviations'], [`LLD-${HASH}-s1`, `HLD-${HASH}`]);
+
+		// a later turn that names none keeps it; one that names a list replaces it
+		await validate();
+		assert.deepEqual(body()['designDeviations'], [`LLD-${HASH}-s1`, `HLD-${HASH}`]);
+		await validate([`HLD-${HASH}`]);
+		assert.deepEqual(body()['designDeviations'], [`HLD-${HASH}`]);
+	});
+});

@@ -32,8 +32,9 @@ type ReviewView = NonNullable<UnitView['review']>;
 const asObject = (v: unknown): Fields | null => typeof v === 'object' && v !== null && !Array.isArray(v) ? v as Fields : null;
 const asString = (v: unknown): string | null => typeof v === 'string' ? v : null;
 
-// the statuses the head migration (backfill.ts) counts as approved or beyond
-const APPROVED_OR_BEYOND: ReadonlySet<string> = new Set(['approved', 'in-signoff', 'changes-requested', 'signed-off', 'completed', 'superseded']);
+// the statuses the sweep (sweep.ts) counts as approved or beyond when it checks a head kept its approval; a superseded or
+// withdrawn head is neither approved nor rejected there, so it reads as pending here and the sweep accepts it unchanged
+const APPROVED_OR_BEYOND: ReadonlySet<string> = new Set(['approved', 'in-signoff', 'changes-requested', 'signed-off', 'completed']);
 
 /** As the head migration decides: a legacy stamp wins; a head with no stamp keeps the status its lifecycle already has. */
 function approvalOf(fields: Fields, flatAmendment: boolean): UnitView['approval'] {

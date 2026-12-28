@@ -118,7 +118,9 @@ export async function applyConversion(repo: string, plan: ConversionPlan, deps: 
 	if (current.problems.length > 0) {
 		throw new ConversionRefused(`the plan lists ${current.problems.length} files that cannot be converted: ${current.problems.slice(0, 3).map(p => `${p.file} (${p.reason})`).join('; ')}`);
 	}
-	if (progress === undefined) writeAtomic(join(repo, PROGRESS_FILE), JSON.stringify({ snapshot: current.snapshot }, null, 2) + '\n');
+	// a repository with no head and nothing to change (no workflow records yet) needs no progress file: only the marker is written
+	const nothingToConvert = current.snapshot.length === 0 && current.changes.length === 0;
+	if (progress === undefined && !nothingToConvert) writeAtomic(join(repo, PROGRESS_FILE), JSON.stringify({ snapshot: current.snapshot }, null, 2) + '\n');
 
 	const seams = options.seams;
 	const done = async (step: ApplyStep): Promise<void> => { log.info({ step }, 'convert: step done'); await seams?.afterStep?.(step); };

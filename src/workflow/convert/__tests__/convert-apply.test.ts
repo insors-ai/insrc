@@ -149,9 +149,11 @@ describe('convert-apply', () => {
 			const deps = { store: kit.k.store, history: new History(kit.k.sidecar), taskSets: kit.sets, now: () => new Date('2026-10-22T00:00:00.000Z'), actor: MIGRATION } as unknown as ConversionDeps;
 			const plan = await planConversion(repo, { rules: CONVERSION_RULES });
 			assert.deepEqual([plan.changes, plan.problems], [[], []]);
-			const result = await applyConversion(repo, plan, deps, { deliveryReadsLifecycle: () => true });
+			const progressSeen: boolean[] = [];
+			const result = await applyConversion(repo, plan, deps, { deliveryReadsLifecycle: () => true, seams: { afterStep: () => { progressSeen.push(existsSync(join(repo, PROGRESS_FILE))); } } });
 			assert.equal(result.markerWritten, true);
 			assert.deepEqual(result.written, []);
+			assert.ok(progressSeen.length > 0 && progressSeen.every(p => !p), 'no progress file is written at any step');
 			assert.deepEqual(readdirSync(join(repo, '.insrc')), ['schema.json'], 'nothing but the marker under .insrc');
 			assert.equal(JSON.parse(readFileSync(join(repo, '.insrc', 'schema.json'), 'utf8')).version, 2);
 			assert.deepEqual(git('status', '--porcelain', '--untracked-files=all').trim().split('\n'), ['?? .insrc/schema.json'], 'the marker is the only change');
@@ -162,11 +164,13 @@ describe('convert-apply', () => {
 		const r = legacyFixture();
 		try {
 			await applyConversion(r.repo, await planConversion(r.repo, { rules: CONVERSION_RULES }), r.deps, { deliveryReadsLifecycle: () => true });
+			// a record ended as superseded is kept as it is too
+			await r.kit.service.apply(`LLD-${H}-s3`, 'supersede', MIGRATION, { supersededBy: { entityId: `LLD-${H}-s1`, type: 'artifact', relation: 'superseded-by' } });
 			rmSync(join(r.repo, '.insrc', 'schema.json'));
 			r.git('add', '-A'); r.git('commit', '-q', '-m', 'written in the new shape, without the marker');
-			const statuses = async (): Promise<string[]> => Promise.all([`DEF-${H}`, `LLD-${H}-s1`, `LLD-${H}-s3`, `AMD-${H}-1`].map(async id => (await r.kit.k.store.read(id)).lifecycle.status));
+			const statuses = async (): Promise<string[]> => Promise.all([`DEF-${H}`, `LLD-${H}-s1`, `LLD-${H}-s2`, `LLD-${H}-s3`, `AMD-${H}-1`].map(async id => (await r.kit.k.store.read(id)).lifecycle.status));
 			const before = await statuses();
-			assert.deepEqual(before, ['approved', 'approved', 'rejected', 'approved']);
+			assert.deepEqual(before, ['approved', 'approved', 'draft', 'superseded', 'approved']);
 			const plan = await planConversion(r.repo, { rules: CONVERSION_RULES });
 			assert.deepEqual(plan.problems, []);
 			const result = await applyConversion(r.repo, plan, r.deps, { deliveryReadsLifecycle: () => true });

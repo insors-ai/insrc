@@ -104,6 +104,18 @@ describe('LifecycleService.updateContent drift flags', () => {
 			assert.equal((await k.store.readWithHistory(ID)).changeLog.length, logBefore);
 			assert.deepEqual((await k.store.read(ID)).lifecycle.stale, flagged.lifecycle.stale);
 
+			// The same content with its keys in another order is canonically identical: nothing is written and the flag stays.
+			const body = flagged.payload.body as Record<string, unknown>;
+			const reordered = Object.fromEntries(Object.entries({ ...body, zz: 1 }).reverse());
+			await svc.updateContent(ID, alice, { body: { ...body, zz: 1 }, citations: [] });
+			const reflagged = await k.store.read(ID);
+			assert.equal(reflagged.lifecycle.stale, undefined, 'a real change clears the flag');
+			await svc.apply(ID, 'mark-stale', alice, { upstream: { upstream: amd, upstreamRevision: 1 } });
+			const logAgain = (await k.store.readWithHistory(ID)).changeLog.length;
+			await svc.updateContent(ID, alice, { body: reordered, citations: [] });
+			assert.equal((await k.store.readWithHistory(ID)).changeLog.length, logAgain);
+			assert.ok((await k.store.read(ID)).lifecycle.stale, 'key order alone leaves the flag');
+
 			// A content change clears it and the update entry carries resolution 'updated' with the cleared cause, kept beside a caller's outcome.
 			await svc.updateContent(ID, alice, { body: { text: 'revised' }, citations: [] }, { outcome: { result: 'revised', summary: 'why' } });
 			const { changeLog, ...head } = await k.store.readWithHistory(ID);

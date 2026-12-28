@@ -13,7 +13,7 @@ import type { CleanupResult } from '../review-history/compatibility.js';
 import { randomUUID } from 'node:crypto';
 import { ArtifactIds } from '../artifact-ids.js';
 import { getLogger } from '../../shared/logger.js';
-import { LIFECYCLE_TABLE, checkHeadIntegrity, checkIntegrity, isLifecycleOperation, nextLifecycle, rollUp, storyTaskHolds, unitMembers } from './lifecycle.js';
+import { LIFECYCLE_TABLE, checkHeadIntegrity, contentHash, checkIntegrity, isLifecycleOperation, nextLifecycle, rollUp, storyTaskHolds, unitMembers } from './lifecycle.js';
 import type { ChildStatusReader, CompletionEvidence, Integrity, TransitionDetail } from './lifecycle.js';
 import type { HeadPayload } from './codecs.js';
 import type { ArtifactStore, WriteOptions } from './store.js';
@@ -302,9 +302,11 @@ export class LifecycleService {
 		try {
 			return await this.deps.store.update(id, by, current => {
 				const { changeLog: _log, ...head } = current;
+				// Canonically identical content (same body and citations, key order aside) keeps the stored bytes, so nothing is written.
+				if (contentHash(head.description, head.payload) === contentHash(head.description, payload)) return { next: head, options };
 				const stale = head.lifecycle.stale;
-				// A content change on a drift-flagged record resolves the flag (sc4 DriftResolution 'updated'); identical content leaves it.
-				if (stale === undefined || JSON.stringify(head.payload) === JSON.stringify(payload)) return { next: { ...head, payload }, options };
+				// A content change on a drift-flagged record resolves the flag (sc4 DriftResolution 'updated').
+				if (stale === undefined) return { next: { ...head, payload }, options };
 				const { stale: _cleared, ...lifecycle } = head.lifecycle;
 				const driftResolution = { flaggedArtifactId: id, resolution: 'updated' as const, resolvedAt: this.at(), cleared: stale };
 				const outcome = opts.outcome !== undefined

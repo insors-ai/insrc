@@ -13,7 +13,9 @@ import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { QaNativeFiles } from './qa-migration-files.js';
 import { readQaVerifiedLedger } from './qa-custody-ledger.js';
-import { createFileChatSessionStore, readRows, sessionPaths } from './session-file-store.js';
+import { createFileChatSessionStore, parseRows, sessionPaths } from './session-file-store.js';
+import { readQaTranscriptRef } from './qa-session-state.js';
+import type { QaSessionScope } from './qa-session-state.js';
 import type { SessionFilesFs, FileStoreLogger } from './session-file-store.js';
 import { createMergedChatSessionStore } from './session-store.js';
 import type { ChatSession, ChatSessionStore, TranscriptEntry } from './session-store.js';
@@ -79,6 +81,8 @@ const SLICE = 4 * 1024 * 1024;
 
 export interface QaRetainedFs extends SessionFilesFs {
   /** Verifies every copy of this root without blocking the host for long; failures are logged once. */
+  /** Whether a copy of this name is in the ledger but failed verification, as against one the ledger never had. */
+  damaged(path: string): boolean;
   verifyAll(): Promise<void>;
 }
 
@@ -137,6 +141,7 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
     // A copy that failed verification looks absent: a head without rows has no messages, a missing head is no session.
     stat: (path) => { const r = rowOf(path); return r === undefined || verified.get(r.key) === null ? undefined : { size: r.bytes, mtimeMs: 0 }; },
     list: (dir) => dir === rootDir ? [...byName.entries()].filter(([, r]) => verified.get(r.key) !== null).map(([n]) => n) : [],
+    damaged: (path) => { const r = rowOf(path); return r !== undefined && verified.get(r.key) === null; },
     async verifyAll() {
       for (const row of byName.values()) {
         if (verified.has(row.key)) continue;
@@ -159,11 +164,11 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
 
 const TEXT_ROLES: ReadonlySet<string> = new Set(['user', 'assistant', 'marker']);
 /** A retained row the panel cannot show becomes a visible marker in its own place. */
-export function retainedRow(row: TranscriptEntry): TranscriptEntry {
+export function retainedRow(row: TranscriptEntry, scope?: QaSessionScope): TranscriptEntry {
   const r = row as unknown as Record<string, unknown> | null;
   const at = typeof r?.['at'] === 'string' ? r['at'] : '';
   const ok = r !== null && typeof r === 'object' && (
-    (r['role'] === 'qa' && typeof r['identity'] === 'object' && r['identity'] !== null) ||
+    (r['role'] === 'qa' && scope !== undefined && readQaTranscriptRef(row, scope) !== undefined) ||
     (TEXT_ROLES.has(String(r['role'])) && typeof r['text'] === 'string') ||
     (r['role'] === 'tool-result' && typeof r['output'] === 'string') ||
     (r['role'] === 'permission-outcome' && typeof r['toolName'] === 'string') ||
@@ -173,7 +178,9 @@ export function retainedRow(row: TranscriptEntry): TranscriptEntry {
 }
 /** How many opened retained chats are kept for the next open. */
 const RETAINED_OPEN_KEPT = 4;
-const showable = (s: ChatSession | undefined): ChatSession | undefined => s === undefined ? undefined : { ...s, transcript: s.transcript.map(retainedRow) };
+/** A damaged chat too long to read whole shows only this many of its newest rows. */
+const RETAINED_SALVAGE_ROWS = 2000;
+const showable = (s: ChatSession | undefined, repoKey: string): ChatSession | undefined => s === undefined ? undefined : { ...s, transcript: s.transcript.map(r => retainedRow(r, { repoKey, sessionId: s.id })) };
 
 /** Builds the read-only stores. Throws when the ledger or the snapshot cannot be verified. */
 export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promise<QaRetainedHistory | undefined> {
@@ -202,18 +209,25 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       try { head = JSON.parse(text) as Record<string, unknown>; } catch { return undefined; }
       if (head['v'] !== 1 || typeof head['id'] !== 'string') return undefined;
       const { v: _v, updatedAt: _u, rows: _r, checkpoint: _c, ...fields } = head;
-      const size = fs.stat(p.rows)?.size ?? 0;
-      if (size > READ_WHOLE_BYTES) { deps.logger?.warn(`retained chat ${id} has a damaged history too long to recover; it is not shown`); return undefined; }
-      return { ...fields, transcript: size === 0 ? [] : readRows(fs, p.rows, deps.logger, false).rows } as unknown as ChatSession;
+      // The rows that exist: the current copy, else the previous one; a copy that failed verification is not read.
+      const path = fs.stat(p.rows) !== undefined ? p.rows : fs.stat(p.backup) !== undefined ? p.backup : undefined;
+      const transcript: TranscriptEntry[] = [];
+      if (path !== undefined && (fs.stat(path)?.size ?? 0) > 0) {
+        let seen = 0;
+        // A very long damaged history is read by streaming: only its newest rows are held.
+        parseRows(fs, path, { fromByte: 0 }, (row) => { seen++; transcript.push(row); if (transcript.length > RETAINED_SALVAGE_ROWS) transcript.shift(); }, { log: deps.logger });
+        if (seen > transcript.length) deps.logger?.warn(`retained chat ${id}: only the newest ${transcript.length} of ${seen} rows are shown`);
+      }
+      return { ...fields, transcript } as unknown as ChatSession;
     };
     stores.push({ ...inner,
       // A chat whose current rows copy failed verification has no messages, even when an older rows copy exists.
-      hasMessages: (id) => inner.hasMessages(id) && fs.stat(rowsPath(id)) !== undefined,
+      hasMessages: (id) => inner.hasMessages(id) && !fs.damaged(rowsPath(id)),
       get: (id) => {
         const kept = opened.get(id);
         if (kept !== undefined) { if (inner.hasHead(id) && inner.hasMessages(id)) { opened.delete(id); opened.set(id, kept); return kept; } opened.delete(id); }
         try {
-          const shown = showable(inner.get(id) ?? (inner.hasHead(id) ? salvage(id) : undefined));
+          const shown = showable(inner.get(id) ?? (inner.hasHead(id) ? salvage(id) : undefined), deps.repoKey);
           if (shown !== undefined) { opened.set(id, shown); while (opened.size > RETAINED_OPEN_KEPT) opened.delete(opened.keys().next().value as string); }
           return shown;
         } catch (e) { deps.logger?.warn(`retained chat ${id} not shown: ${String(e)}`); return undefined; }

@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { createQaRetainedFs, isQaRetainedChat, loadQaRetainedHistory, readQaRetainedRoots, RETAINED_ROW_PLACEHOLDER, retainedRow } from '../qa-retained-history.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
 import { createInMemoryChatSessionStore, createMergedChatSessionStore, WriteRefusedError } from '../session-store.js';
+import { qaPending, qaScope } from './qa-session-fixture.js';
 import { buildGeneration, ledgerRows, REPO_KEY, treeHash, userRow } from './qa-retained-fixture.js';
 
 const MUTATORS = ['mkdir', 'copyRange', 'writeText', 'appendText', 'rename', 'remove', 'truncate', 'writeExclusive', 'syncFile', 'syncDirectory'] as const;
@@ -181,6 +182,23 @@ test('a damaged current rows copy leaves the chat out of the feed even when an o
   assert.ok(warnings.some(w => w.includes(`chat ${g.ids[0]!}`) && w.includes('is not shown')), 'the warning names the chat: ' + warnings.join(' | '));
 });
 
+test('a chat with only a previous rows copy opens with those rows', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1), userRow(2)] }], dropRows: true, extraRowsFile: true });
+  const history = (await load(g))!;
+  assert.equal(history.store.hasMessages(g.ids[0]!), true);
+  assert.deepEqual(history.store.get(g.ids[0]!)!.transcript.map(r => (r as { text: string }).text), ['row 1', 'row 2']);
+});
+
+test('a damaged history over 16 MB opens with its newest rows instead of being refused', async () => {
+  const big = 'x'.repeat(6 * 1024 * 1024);
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [{ ...userRow(1), text: big }, { ...userRow(2), text: big }, { ...userRow(3), text: big }, { ...userRow(4), text: big }] }], keepRows: 3 });
+  warnings.length = 0;
+  const history = (await load(g))!;
+  const opened = history.store.get(g.ids[0]!)!;
+  assert.equal(opened.transcript.length, 3);
+  assert.equal(history.store.hasMessages(g.ids[0]!), true);
+});
+
 test('a save that would evict an old chat is refused before anything is removed, over a store with a small cap', async () => {
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: Array.from({ length: 4 }, (_, i) => ({ root: 'r1', rows: [userRow(i)] })) });
   const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
@@ -217,8 +235,12 @@ test('a retained row of an unsupported kind becomes a labelled marker in its pla
   assert.equal((odd as { text: string }).text, RETAINED_ROW_PLACEHOLDER);
   assert.equal(retainedRow(null as never).role, 'marker');
   assert.equal(retainedRow({ role: 'qa', at: 'x' } as never).role, 'marker', 'a qa row with no identity');
-  const qa = { role: 'qa', identity: { requestId: 'r' }, at: 'x' } as never;
-  assert.equal(retainedRow(qa), qa);
+  const loose = { role: 'qa', identity: { requestId: 'r' }, at: '2026-01-01T00:00:00.000Z' } as never;
+  assert.equal(retainedRow(loose, qaScope).role, 'marker', 'an identity with no request snapshot is not a valid reference');
+  assert.equal(retainedRow(loose).role, 'marker', 'and without a scope no qa row is trusted');
+  const pending = qaPending();
+  const valid = { role: 'qa', at: '2026-01-01T00:00:00.000Z', identity: pending.identity, requestSnapshot: pending.request } as never;
+  assert.equal(retainedRow(valid, qaScope), valid, 'a valid reference is shown as it is');
   assert.equal(retainedRow({ role: 'user', at: 'x' } as never).role, 'marker');
 });
 
@@ -234,5 +256,5 @@ test('building and reading the retained stores leaves queue rows and every file 
 test('the retained-history module imports no migration, publication or maintenance module', () => {
   const src = readFileSync(new URL('../qa-retained-history.ts', import.meta.url), 'utf8');
   const imports = [...src.matchAll(/from '(\.[^']+)'/g)].map(m => m[1]);
-  assert.deepEqual([...new Set(imports)].sort(), ['./qa-custody-ledger.js', './qa-migration-files.js', './session-file-store.js', './session-store.js']);
+  assert.deepEqual([...new Set(imports)].sort(), ['./qa-custody-ledger.js', './qa-migration-files.js', './qa-session-state.js', './session-file-store.js', './session-store.js']);
 });

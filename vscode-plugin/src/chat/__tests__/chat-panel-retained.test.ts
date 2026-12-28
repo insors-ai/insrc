@@ -14,11 +14,22 @@ import { retainedRow, RETAINED_ROW_PLACEHOLDER } from '../qa-retained-history.js
 import type { ChatSessionStore, TranscriptEntry } from '../session-store.js';
 import type { ProviderRegistry, StreamAdapter } from '../cli-adapter.js';
 import { tick } from './fixtures.js';
+import type { WebviewToHostType } from '../protocol.js';
 
 type Payload = { type: string; [k: string]: unknown };
 const row = (n: number): TranscriptEntry => ({ role: 'user', text: `row ${n}`, at: new Date(Date.UTC(2026, 0, 1, 0, 0, n)).toISOString() } as TranscriptEntry);
 
-function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean }) {
+const CHANGING: Partial<Record<WebviewToHostType, Record<string, unknown>>> = {
+  'submit-turn': { text: 'hello' },
+  'outbox-cancel': { seq: 1 }, 'outbox-dismiss': { seq: 1 }, 'outbox-resend': { seq: 1 }, 'outbox-retry-now': { seq: 1 },
+  'cancel-turn': {}, 'set-run-config': { model: 'opus', effort: 'high' }, 'set-edit-mode': { mode: 'auto' }, 'set-permission-mode': { mode: 'auto' },
+  'edit-decision': { path: 'a.ts', accept: false }, 'permission-decision': { requestId: 'r1', decision: 'approve' }, 'selection-decision': { requestId: 'r1', selected: ['a'] },
+  'attach-image': { mime: 'image/png', dataBase64: 'AAAA' }, 'pick-attachments': {}, 'remove-attachment': { attachmentId: 'x' },
+  'qa-recover': {}, 'qa-source-recover': {}, 'qa-transfer': {}, 'qa-draft': {}, 'qa-resolve': {},
+  'docs-decision': { artifactId: 'a', decision: 'approve', comments: [] }, 'open-companion': { artifactId: 'a', relPath: 'b' }, 'open-doc': { artifactId: 'a' },
+};
+
+function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean }) {
   const base = fs.mkdtempSync(join(tmpdir(), 'chat-retained-panel-'));
   const chats = join(base, 'chats'), lockDir = join(base, 'chat-locks');
   let runs = 0;
@@ -28,8 +39,9 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
   const chat = seed.create('claude');
   for (let i = 0; i < 3; i++) seed.append(chat.id, row(i));
   seed.append(chat.id, { role: 'widget', at: '2026-01-01T00:01:00.000Z' } as never);
+  if (opts.native) { const s = seed.get(chat.id)!; s.nativeSessionId = 'native-1'; seed.save(s); }
   const inner = createFileChatSessionStore({ root: chats, lockRoot: join(base, 'store-locks') });
-  const store: ChatSessionStore = opts.wrap ? { ...inner, get: (id) => { const s = inner.get(id); return s && { ...s, transcript: s.transcript.map(retainedRow) }; } } : inner;
+  const store: ChatSessionStore = opts.wrap ? { ...inner, get: (id) => { const s = inner.get(id); return s && { ...s, transcript: s.transcript.map(r => retainedRow(r)) }; } } : inner;
   const posted: Payload[] = [];
   let message: ((m: unknown) => void) | undefined;
   const channel = { setHtml: () => {}, postMessage: (m: unknown) => { posted.push((m as { payload: Payload }).payload); }, onMessage: (l: (m: unknown) => void) => { message = l; }, onDidDispose: () => {}, onVisibility: () => {}, reveal: () => {}, dispose: () => {} } as ChatPanelChannel;
@@ -66,6 +78,25 @@ for (const locks of [true, false]) {
     w.done();
   });
 }
+
+test('every changing message is refused in a retained chat, including a chat with a native session, and nothing changes', async () => {
+  for (const native of [false, true]) {
+    const w = setup({ locks: true, retained: true, native });
+    w.send('open-chat', { chatId: w.chat.id });
+    const before = w.files();
+    for (const [type, extra] of Object.entries(CHANGING)) {
+      const warned = w.warnings.length;
+      w.send(type, extra);
+      assert.ok(w.warnings.slice(warned).some((m) => m.includes(`${type} refused`)), `${type} (native ${native})`);
+    }
+    assert.equal((w.host.submitExternal('from the review pane') as { kind: string }).kind, 'unavailable', 'a message from the review pane is not queued');
+    await tick(20);
+    assert.equal(w.runs(), 0, 'nothing is dispatched or continued natively');
+    assert.deepEqual(w.files(), before);
+    assert.ok(!w.holds.includes(w.chat.id));
+    w.done();
+  }
+});
 
 test('no viewer timer runs for a retained chat, so it is not re-rendered or made writable', async () => {
   const w = setup({ locks: true, retained: true, viewerTimerMs: 10 });

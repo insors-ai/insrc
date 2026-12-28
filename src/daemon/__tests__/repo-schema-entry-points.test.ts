@@ -38,3 +38,24 @@ async function frames(run: (send: (m: IpcStreamMessage) => void) => Promise<void
 	await run(m => out.push(m));
 	return JSON.stringify(out);
 }
+
+test('repo-schema-entry-points.test.ts: a repository with no heads is admitted; a head with no marker is refused', async () => {
+	const repo = mkdtempSync(join(tmpdir(), 'insrc-schema-entry-'));
+	try {
+		execFileSync('git', ['init', '-q'], { cwd: repo });
+		// no .insrc at all, then an .insrc/artifacts holding no head: both admitted, and admitting writes nothing
+		assert.equal(repoSchemaRefusalOfInput({ repo }), undefined, 'no .insrc');
+		mkdirSync(join(repo, '.insrc', 'artifacts'), { recursive: true });
+		assert.equal(repoSchemaRefusalOfInput({ repo }), undefined, 'an .insrc/artifacts with no head');
+
+		// a head with no marker: refused, naming the conversion offered at registration and repo.convert
+		writeFileSync(join(repo, '.insrc', 'artifacts', 'DEF-0123456789abcdef.json'), '{}');
+		const refusal = repoSchemaRefusalOfInput({ repo }) ?? '';
+		assert.match(refusal, NAMING);
+		assert.match(refusal, /registering it offers the conversion/);
+
+		// repo.convert stays exempt: its preview runs on the unconverted repository
+		const preview = await handleRepoConvert({ repo }, undefined);
+		assert.ok(!('error' in preview) || !/schema version/.test(preview.error), JSON.stringify(preview));
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});

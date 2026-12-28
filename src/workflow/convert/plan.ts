@@ -122,7 +122,7 @@ const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 export async function planConversion(repo: string, options: PlanOptions = {}): Promise<ConversionPlan> {
 	let version: number;
-	try { version = RepoSchemaGate.read(repo).version; }
+	try { version = RepoSchemaGate.marker(repo)?.version ?? 1; }
 	catch (err) { throw new ConversionRefused(`the repository marker cannot be read: ${(err as Error).message}`); }
 	if (version >= 2 && options.anySchema !== true) return EMPTY_PLAN;
 	if (options.resume !== true) await assertCleanTree(repo);

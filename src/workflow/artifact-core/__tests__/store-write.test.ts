@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { ArtifactIds } from '../../artifact-ids.js';
 import type { ArtifactIdKind, ArtifactKey } from '../../artifact-ids.js';
@@ -8,6 +9,7 @@ import { artifactJsonPath, workItemAnchorCreatedAt } from '../../storage.js';
 import { renderDefineMarkdown } from '../../artifacts/define.js';
 import type { DefineArtifact } from '../../artifacts/define.js';
 import { registeredKinds } from '../codecs.js';
+import { REPO_SCHEMA_FILE, RepoSchemaGate } from '../repo-schema.js';
 import { ArtifactShapeError } from '../types.js';
 import type { Reference } from '../types.js';
 import { InvalidArtifactKeyError } from '../../artifact-ids.js';
@@ -229,5 +231,29 @@ describe('ArtifactStore.write', () => {
 			assert.equal(await k.journal.pending(id), undefined, 'nothing was staged');
 			assert.equal((await k.store.readWithHistory(id)).changeLog.length, 6);
 		} finally { k.done(); }
+	});
+	it('store-write.test.ts: the first head writes the marker; a repository with heads gets none', async () => {
+		const k = kit();
+		try {
+			assert.equal(RepoSchemaGate.marker(k.repo), undefined, 'a new repository has no marker');
+			const id = ArtifactIds.make(keyFor('DEF'));
+			await k.store.write(artifact(id), alice);
+			assert.equal(RepoSchemaGate.marker(k.repo)?.version, 2, 'its first head writes the version-2 marker');
+			// a later head leaves the marker as it is
+			const before = readFileSync(join(k.repo, REPO_SCHEMA_FILE), 'utf8');
+			await k.store.write(artifact(ArtifactIds.make(keyFor('HLD'))), alice);
+			assert.equal(readFileSync(join(k.repo, REPO_SCHEMA_FILE), 'utf8'), before);
+		} finally { k.done(); }
+
+		// a repository that already has a head and no marker (unconverted) gets no marker from the store
+		const legacy = kit();
+		try {
+			const dir = join(legacy.repo, '.insrc', 'artifacts');
+			mkdirSync(dir, { recursive: true });
+			writeFileSync(join(dir, `LLD-${H}-s9.json`), '{}');
+			await legacy.store.write(artifact(ArtifactIds.make(keyFor('DEF'))), alice);
+			assert.equal(RepoSchemaGate.marker(legacy.repo), undefined, 'no marker for a repository that has heads');
+			assert.equal(existsSync(join(legacy.repo, REPO_SCHEMA_FILE)), false);
+		} finally { legacy.done(); }
 	});
 });

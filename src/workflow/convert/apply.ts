@@ -119,7 +119,7 @@ export async function migrateHeads(repo: string, deps: ConversionDeps, seams: Mi
 export async function applyConversion(repo: string, plan: ConversionPlan, deps: ConversionDeps, options: ApplyOptions = {}): Promise<ConversionResult> {
 	// a progress file left by an older build's stopped run (even one stopped after its marker): removed on a clean tree, refused on a dirty one
 	if (existsSync(join(repo, PROGRESS_FILE))) await clearLeftoverProgress(repo);
-	if (RepoSchemaGate.read(repo).version >= 2) return { written: [], markerWritten: false, trackerFailures: [] }; // converted already: nothing to write
+	if ((RepoSchemaGate.marker(repo)?.version ?? 1) >= 2) return { written: [], markerWritten: false, trackerFailures: [] }; // converted already: nothing to write
 	if (!(options.deliveryReadsLifecycle ?? deliveryReadsLifecycle)()) {
 		throw new ConversionRefused('the delivery reader still reads the legacy approval and review stamps, which the conversion removes: run the conversion with a build whose readers read the lifecycle');
 	}

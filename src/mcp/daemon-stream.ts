@@ -394,7 +394,8 @@ export interface CorrectionPresentable {
 	/** The exact content this headHash was computed from -- the WHOLE of what the lifecycle hash covers. */
 	readonly description:   string;
 	readonly body:          Readonly<Record<string, unknown>>;
-	readonly citations:     readonly unknown[];
+	readonly citations:     readonly unknown[];	/** Story e1bfe4a4 s3: the record's drift flag, when it carries one. */
+	readonly drift?:        Readonly<Record<string, unknown>> | undefined;
 }
 
 /** Forward a request to the daemon `workflow.correctionPresentable` IPC: which of `names` identify a

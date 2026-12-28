@@ -1704,7 +1704,7 @@ export async function handleInsrcPresent(
 		// below, so the summary the controller presents for approval is bound to the exact content the
 		// eventual correction call will certify -- not a separate, differently-timed read of its own.
 		const correctionContent: Record<string, { description: string; body: Readonly<Record<string, unknown>>; citations: readonly unknown[] }> = {};
-		let mismatched: { presentable: readonly { requestedName: string; artifactId: string; mdPath: string; headHash: string; description: string; body: Readonly<Record<string, unknown>>; citations: readonly unknown[] }[] } | { error: string };
+		let mismatched: { presentable: readonly { requestedName: string; artifactId: string; mdPath: string; headHash: string; description: string; body: Readonly<Record<string, unknown>>; citations: readonly unknown[]; drift?: Readonly<Record<string, unknown>> | undefined }[] } | { error: string };
 		try { mismatched = await correctionPresentableWorkflow({ repo, names }, deps); }
 		catch { mismatched = { error: 'unreachable' }; }
 		const corrected = !('error' in mismatched) && Array.isArray(mismatched.presentable) ? mismatched.presentable : [];
@@ -1713,6 +1713,7 @@ export async function handleInsrcPresent(
 			correctionContent[p.requestedName] = { description: p.description, body: p.body, citations: p.citations };
 		}
 		const correctedNames = new Set(corrected.map((p) => p.requestedName));
+		const correctionDrift = new Map(corrected.filter((p) => p.drift !== undefined).map((p) => [p.requestedName, p.drift!] as const));
 		// A name that matches more than one document (a bare `PLAN.md` among several Stories') is
 		// ambiguous: it is reported as not presented rather than guessed at. A name the correction check
 		// already resolved is presented through THAT answer and never re-matched against the primary list.
@@ -1753,7 +1754,12 @@ export async function handleInsrcPresent(
 		// absent when no such entry carries a digest (an older daemon sends none).
 		const headDigests: Record<string, string> = {};
 		for (const n of presented) {
-			if (correctedNames.has(n)) continue;
+			if (correctedNames.has(n)) {
+				// a correction-presented record keeps its drift flag (the correction answer carries it)
+				const flag = correctionDrift.get(n);
+				if (flag !== undefined) drift[n] = flag;
+				continue;
+			}
 			const entry = openable.find((a) => namesPending(n, a));
 			const hash = entry?.headHash;
 			if (typeof hash === 'string' && hash.length > 0) headDigests[n] = hash;

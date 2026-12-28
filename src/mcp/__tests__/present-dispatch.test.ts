@@ -402,3 +402,19 @@ test('insrc_workflow_ack_drift: a missing digest or blank reason is refused with
 		assert.equal((JSON.parse(text(out)) as { error: string }).error, 'not-flagged');
 	} finally { await refused.close(); }
 });
+
+test('insrc_present (Story e1bfe4a4 s3): a flagged record presented through the correction path keeps its drift entry', async () => {
+	const flag = { causedBy: { artifactId: 'AMD-abc-1', kind: 'amendment', revision: 1 }, since: '2026-12-28T00:00:00.000Z' };
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': PENDING,
+		'workflow.correctionPresentable': { presentable: [
+			{ requestedName: 'LLD-abc-s7', artifactId: 'LLD-abc-s7', mdPath: '', headHash: 'm7', description: 'd', body: {}, citations: [], drift: flag },
+			{ requestedName: 'LLD-abc-s8', artifactId: 'LLD-abc-s8', mdPath: '', headHash: 'm8', description: 'd', body: {}, citations: [] },
+		] },
+	});
+	try {
+		const r = JSON.parse(text(await handleInsrcPresent({ documents: ['LLD-abc-s7', 'LLD-abc-s8'] }, { connect: daemon.connect, resolveRepo: repoIs('/repo') }))) as Record<string, unknown>;
+		assert.deepEqual(r['presented'], ['LLD-abc-s7', 'LLD-abc-s8']);
+		assert.deepEqual(r['drift'], { 'LLD-abc-s7': flag }, 'the unflagged correction target carries no drift entry');
+	} finally { await daemon.close(); }
+});

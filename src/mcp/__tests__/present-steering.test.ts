@@ -77,3 +77,21 @@ test('tool-surface golden snapshot lists insrc_workflow_revise', () => {
 	assert.match(revise.description ?? '', /NEVER approves/);
 	assert.match(readSteeringBlock(), /\| `insrc_workflow_revise` \|/, 'the steering catalog lists it');
 });
+
+test('steering catalog lists every registered insrc_* tool', () => {
+	// Story e1bfe4a4 s3: the catalog in the steering block and in the checked-in CLAUDE.md / AGENTS.md copies has
+	// one row per tool on the recorded MCP surface (the golden), so a new tool such as insrc_workflow_ack_drift
+	// cannot ship without its row.
+	const golden = JSON.parse(readFileSync(join(HERE, 'fixtures', 'tool-surface.golden.json'), 'utf8')) as { name: string }[];
+	const names = golden.map(t => t.name);
+	assert.ok(names.includes('insrc_workflow_ack_drift'), 'the golden lists insrc_workflow_ack_drift');
+	const sources: Record<string, string> = {
+		'steering block': stripGuideSections(readSteeringBlock()),
+		'CLAUDE.md': readFileSync(join(HERE, '../../../CLAUDE.md'), 'utf8'),
+		'AGENTS.md': readFileSync(join(HERE, '../../../AGENTS.md'), 'utf8'),
+	};
+	for (const [where, text] of Object.entries(sources)) {
+		const missing = names.filter(n => !text.includes(`| \`${n}\` |`));
+		assert.deepEqual(missing, [], `${where} catalog lists every registered tool`);
+	}
+});

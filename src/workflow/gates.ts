@@ -28,7 +28,7 @@ import { approvalOverrideReasonOf, approvalStateOf, lifecycleReviewOf } from './
 import { createCompletionEvidence } from './artifact-core/completion-evidence.js';
 import { staleAckOf } from './artifact-core/stale-ack.js';
 import { getEffectiveHld } from './amendments/effective.js';
-import { driftFlagOf, driftReasonOf, hashedAmendmentsFor } from './amendments/staleness.js';
+import { driftFlagOf, driftReasonOf, driftViewOf, hashedAmendmentsFor, type DriftView } from './amendments/staleness.js';
 import { flagApprovedAmendment, listApprovedAmendments, readAmendment } from './amendments/store.js';
 import { flagRecords } from './amendments/drift-targets.js';
 import { isDesignImpact } from './artifacts/issue.js';
@@ -1007,7 +1007,11 @@ export interface HashMismatchedArtifact {
 	readonly description: string;
 	readonly body:         Readonly<Record<string, unknown>>;
 	readonly citations:    readonly unknown[];
+	/** Story e1bfe4a4 s3: the record's drift flag, when it carries one (a correction target can be flagged too). */
+	readonly drift?:       DriftView | undefined;
 }
+
+const driftOfHead = (lifecycle: unknown): DriftView | undefined => driftViewOf({ lifecycle });
 
 export function hashMismatchedArtifact(repoPath: string, name: string): HashMismatchedArtifact | undefined {
 	let jsonPath: string;
@@ -1051,6 +1055,7 @@ export function hashMismatchedArtifact(repoPath: string, name: string): HashMism
 		return {
 			artifactId: id, jsonPath, headHash: headHashOf(rawBytes),
 			description: decoded.artifact.description, body: decoded.artifact.payload.body, citations: decoded.artifact.payload.citations,
+			...(driftOfHead(decoded.artifact.lifecycle) !== undefined ? { drift: driftOfHead(decoded.artifact.lifecycle) } : {}),
 		};
 	} catch { return undefined; }
 }

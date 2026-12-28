@@ -41,6 +41,8 @@ export type ConversionPreview = (repo: string) => Promise<ConversionPlan>;
 
 const defaultPreview: ConversionPreview = repo => planConversion(repo, { rules: CONVERSION_RULES });
 
+const messageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+
 const relativeTo = (repo: string, path: string): string => (isAbsolute(path) ? relative(repo, path) || '.' : path);
 
 /** Classify the repository's record format, running the preview for an older one. Never throws. */
@@ -51,7 +53,7 @@ export async function classifyConversion(repo: string, preview: ConversionPrevie
 		if (marker === undefined && !hasWorkflowHeads(repo)) return { schema: 'none', conversion: 'not-needed' };
 	} catch (err) {
 		// an unreadable marker: the repository cannot be classified, and the conversion would refuse it too
-		return { schema: 'older', conversion: 'failed', failures: [{ path: '.insrc/schema.json', reason: (err as Error).message }] };
+		return { schema: 'older', conversion: 'failed', failures: [{ path: '.insrc/schema.json', reason: messageOf(err) }] };
 	}
 	try {
 		const plan = await preview(repo);
@@ -60,7 +62,7 @@ export async function classifyConversion(repo: string, preview: ConversionPrevie
 		}
 		return { schema: 'older', conversion: 'offered', changes: plan.changes.length };
 	} catch (err) {
-		const reason = (err as Error).message;
+		const reason = messageOf(err);
 		log.info({ repo, reason }, 'repo.add: the conversion preview refused the repository');
 		// a refusal that names paths (uncommitted changes) lists each; any other (not a git repository, a crash) is one failure
 		const paths = err instanceof ConversionRefused ? err.paths : [];

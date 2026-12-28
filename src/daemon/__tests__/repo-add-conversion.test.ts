@@ -13,38 +13,15 @@ import { join } from 'node:path';
 
 const HOME = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-repo-add-conversion-')));
 process.env['HOME'] = HOME;
-const { buildHandlerRuntime } = await import('../handler-runtime.js');
+const { repoAddOver } = await import('./helpers/repo-add.js');
 const { classifyConversion } = await import('../repo-add-conversion.js');
-const { closeGraphStore, setGraphStorePath } = await import('../../db/graph/store.js');
 const { legacyRepo } = await import('../../workflow/convert/__tests__/legacy-repo.js');
 const { writeRepoSchema } = await import('../../workflow/artifact-core/repo-schema.js');
 const { handleRepoConvert } = await import('../repo-convert.js');
 type Preview = import('../repo-add-conversion.js').ConversionPreview;
 
 const listing = (dir: string): string[] => readdirSync(dir, { recursive: true }).map(String).sort();
-const untouchable = (name: string): never => new Proxy({}, { get: () => { throw new Error(`${name} touched`); } }) as never;
-
-/** The real repo.add handler over a temporary registry and repo-config.json, with a stand-in indexer. */
-async function repoAdd(repo: string, preview?: Preview): Promise<{ ok: boolean; conversion: unknown }> {
-	const dir = mkdtempSync(join(tmpdir(), 'insrc-rac-add-'));
-	setGraphStorePath(join(dir, 'graph.lmdb'));
-	const previous = process.env['INSRC_REPO_CONFIG'];
-	process.env['INSRC_REPO_CONFIG'] = join(dir, 'repo-config.json');
-	try {
-		const runtime = buildHandlerRuntime({
-			db: undefined as never, configStore: untouchable('configStore'), queue: untouchable('queue'),
-			indexer: { addRepo: async () => {} } as never,
-			startedAt: 0, shutdown: () => { throw new Error('shutdown called'); }, attachedClients: () => [], understandingService: () => undefined,
-			buildDefaultsWriter: async () => {},
-			...(preview !== undefined ? { conversionPreview: preview } : {}),
-		});
-		return await runtime.rpcHandlers['repo.add']!({ path: repo }) as { ok: boolean; conversion: unknown };
-	} finally {
-		await closeGraphStore();
-		if (previous === undefined) delete process.env['INSRC_REPO_CONFIG']; else process.env['INSRC_REPO_CONFIG'] = previous;
-		rmSync(dir, { recursive: true, force: true });
-	}
-}
+const repoAdd = (repo: string, preview?: Preview) => repoAddOver(repo, preview);
 
 test('repo-add-conversion.test.ts: a current repository is not-needed without running the preview', async () => {
 	const repo = mkdtempSync(join(tmpdir(), 'insrc-rac-current-'));
@@ -126,6 +103,13 @@ test('repo-add-conversion.test.ts: a preview that throws is reported as failed, 
 		const added = await repoAdd(r.repo, crash);
 		assert.equal(added.ok, true);
 		assert.deepEqual(added.conversion, { schema: 'older', conversion: 'failed', failures: [{ path: '.', reason: 'preview crashed' }] });
+		// a rejection that is not an Error (null, undefined, a string) is still reported, never thrown
+		for (const value of [null, undefined, 'no reason']) {
+			const odd = await repoAdd(r.repo, (() => Promise.reject(value)) as Preview) as { ok: boolean; conversion: { conversion: string; failures: { reason: string }[] } };
+			assert.equal(odd.ok, true);
+			assert.equal(odd.conversion.conversion, 'failed');
+			assert.equal(odd.conversion.failures[0]?.reason, String(value));
+		}
 
 		// an unreadable marker cannot be classified: failed, naming the marker
 		writeFileSync(join(r.repo, '.insrc', 'schema.json'), '{not json');

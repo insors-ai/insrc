@@ -26,6 +26,7 @@ import { listTemplatesRpc } from '../artifacts-rpc.js';
 import { repoSchemaRefusalOfInput } from '../repo-schema-guard.js';
 import { handleRepoConvert } from '../repo-convert.js';
 import { classifyConversion } from '../repo-add-conversion.js';
+import { repoAddOver } from './helpers/repo-add.js';
 import { legacyRepo } from '../../workflow/convert/__tests__/legacy-repo.js';
 import { handleTrackerAttach } from '../tracker-attach.js';
 import { handleTrackerSyncComments } from '../tracker-sync-comments.js';
@@ -62,7 +63,7 @@ test('repo-schema-entry-points.test.ts: a repository with no heads is admitted; 
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
 
-test('repo-schema-entry-points.test.ts: after apply the gate admits the repository and its conversion status is current, not-needed', async () => {
+test('repo-schema-entry-points.test.ts: after apply the gate admits the repository and repo.add reports current, not-needed', async () => {
 	const r = legacyRepo();
 	try {
 		assert.match(repoSchemaRefusalOfInput({ repo: r.repo }) ?? '', NAMING, 'refused before the conversion');
@@ -70,7 +71,8 @@ test('repo-schema-entry-points.test.ts: after apply the gate admits the reposito
 		const applied = await handleRepoConvert({ repo: r.repo, mode: 'apply' }, undefined, { deliveryReadsLifecycle: () => true });
 		assert.ok(!('error' in applied), JSON.stringify(applied));
 		assert.equal(repoSchemaRefusalOfInput({ repo: r.repo }), undefined, 'admitted after the conversion');
-		// what repo.add returns as its conversion field (repo-add-conversion.test.ts drives repo.add itself)
-		assert.deepEqual(await classifyConversion(r.repo), { schema: 'current', conversion: 'not-needed' });
+		const added = await repoAddOver(r.repo);
+		assert.equal(added.ok, true);
+		assert.deepEqual(added.conversion, { schema: 'current', conversion: 'not-needed' }, 'repo.add reports the converted repository as current');
 	} finally { r.done(); }
 });

@@ -451,12 +451,10 @@
             "type": "object",
             "properties": {
               "artifactId": {
-                "type": "string",
-                "description": "The id of an HLD, LLD or DEF record of the same Epic, for example `LLD-<hash>-s2`."
+                "description": "A string: the id of an HLD, LLD or DEF record of the same Epic, for example `LLD-<hash>-s2`."
               },
               "change": {
-                "type": "string",
-                "description": "What the build changed against that record, in a sentence."
+                "description": "A string: what the build changed against that record, in a sentence."
               }
             },
             "required": [

@@ -744,8 +744,9 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 					.describe('Only for phase=validate. The mapping from the Task\'s named tests to the test cases that carry them. The daemon runs each mapped file itself, reads a result per case (pass / fail / skipped / not found) and writes them to the Story\'s test record (TESTS.md beside BUILD.md); a case that failed, was skipped or was not found fails the tests check. Omit it to reuse the mapping stored for the Task by an earlier validate turn; with neither, only a test name that begins with `<file>.test.ts:` can be run. A wrong mapping is refused with `invalid-test-mapping` and nothing is run. Ignored for a Trivial standalone build.')
 					.optional(),
 				designDeviations: z.array(z.object({
-					artifactId: z.string().describe('The id of an HLD, LLD or DEF record of the same Epic, for example `LLD-<hash>-s2`.'),
-					change:     z.string().describe('What the build changed against that record, in a sentence.'),
+					// deliberately untyped here: the daemon checks every entry and refuses a bad one as invalid-design-deviation
+					artifactId: z.unknown().describe('A string: the id of an HLD, LLD or DEF record of the same Epic, for example `LLD-<hash>-s2`.'),
+					change:     z.unknown().describe('A string: what the build changed against that record, in a sentence.'),
 				}))
 					.describe('Only for phase=validate. OPTIONAL: the design records of the same Epic this build deviated from, each with what changed. Each must be an existing record of that Epic, else the turn is refused with `invalid-design-deviation` and nothing is run. Recorded on the BUILD record (the last turn that names any wins); approving the BUILD flags each as drifted, naming the BUILD.')
 					.optional(),

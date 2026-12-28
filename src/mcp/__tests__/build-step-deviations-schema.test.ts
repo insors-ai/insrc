@@ -17,14 +17,11 @@ import { dirname, join } from 'node:path';
 
 const golden = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'tool-surface.golden.json'), 'utf8')) as { name: string; inputSchema: { properties: Record<string, { items?: { properties?: Record<string, { minLength?: number }>; additionalProperties?: unknown } }> } }[];
 
-test('designDeviations entries are not length-checked by the MCP schema, so the daemon refuses them', async () => {
+test('designDeviations entries are not length-checked by the MCP schema, so the daemon refuses them', () => {
 	const tool = golden.find(t => t.name === 'insrc_build_step')!;
-	const item = tool.inputSchema.properties['designDeviations']?.items;
-	assert.ok(item?.properties?.['artifactId'] !== undefined && item.properties['change'] !== undefined);
-	assert.equal(item.properties['artifactId']!.minLength, undefined);
-	assert.equal(item.properties['change']!.minLength, undefined);
-	// nor typed: a non-string id reaches the daemon too
-	assert.equal((item.properties['artifactId'] as { type?: unknown }).type, undefined);
-	assert.equal((item.properties['change'] as { type?: unknown }).type, undefined);
-	// the daemon refusal of such an entry is design-deviations.test.ts
+	const prop = tool.inputSchema.properties['designDeviations'] as Record<string, unknown> | undefined;
+	assert.ok(prop !== undefined, 'the argument is declared');
+	// untyped: no type, items or length rule, so any value reaches the daemon, which refuses a bad one itself
+	for (const rule of ['type', 'items', 'minItems', 'minLength']) assert.equal(prop[rule], undefined, rule);
+	assert.match(String(prop['description']), /artifactId, change/);
 });

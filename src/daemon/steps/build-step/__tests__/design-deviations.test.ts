@@ -65,6 +65,13 @@ describe('validate designDeviations', () => {
 		assert.equal(judged, 0, 'nothing was judged');
 		assert.equal(existsSync(buildPath), false, 'no BUILD record was written');
 
+		// a value that is not a list, and an entry that is not an object, are refused the same way
+		for (const bad of [{ artifactId: `HLD-${HASH}` }, 'HLD', [null]] as unknown[]) {
+			const r = await validate(bad as readonly unknown[]);
+			assert.equal((r['error'] as { code: string } | undefined)?.code, 'invalid-design-deviation', JSON.stringify(r));
+		}
+		assert.equal(judged, 0);
+
 		// a valid list is recorded on the BUILD record
 		const ok = await validate([dev(`LLD-${HASH}-s1`, 'renamed the field'), dev(`HLD-${HASH}`, 'split the contract')]);
 		assert.equal(ok['next'], 'done', JSON.stringify(ok));

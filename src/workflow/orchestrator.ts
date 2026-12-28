@@ -704,7 +704,7 @@ function brainstormSynthesizer(
 
 function finalizeBrainstorm(
 	intent:      WorkflowIntent,
-	stepOutputs: Readonly<Record<string, unknown>>,
+	_stepOutputs: Readonly<Record<string, unknown>>,
 	runId:       string,
 	elapsedMs:   number,
 	llmResponse: Record<string, unknown>,
@@ -714,7 +714,7 @@ function finalizeBrainstorm(
 	if (typeof llmResponse !== 'object' || llmResponse === null) {
 		return { ok: false, failure: schemaFailure(`synthesizer response is not an object`) };
 	}
-	let body        = (llmResponse as { body?: unknown }).body;
+	const body      = (llmResponse as { body?: unknown }).body;
 	const citations = (llmResponse as { citations?: unknown }).citations;
 	if (!isSpecBody(body)) {
 		return { ok: false, failure: schemaFailure(`body does not match SpecArtifactBody shape (needs non-empty category/intent/scopeBoundary + string arrays)`) };

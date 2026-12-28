@@ -29,7 +29,7 @@ import { writeAtomic } from '../storage.js';
 import { applyAmendments, amendmentRule } from './amendments.js';
 import { backfillHead } from './backfill.js';
 import { applyFeedback, feedbackRule } from './feedback-rule.js';
-import { PROGRESS_FILE, readProgress, writeMarkerIfClean } from './marker.js';
+import { PROGRESS_FILE, writeMarkerIfClean } from './marker.js';
 import { writeMigratedHead } from './migrated-head.js';
 import type { MigratedHeadSeams } from './migrated-head.js';
 import { planConversion, plansEqual } from './plan.js';
@@ -117,11 +117,12 @@ export async function migrateHeads(repo: string, deps: ConversionDeps, seams: Mi
  * are written; the schema marker is not (the sweep writes it once every head has passed its checks).
  */
 export async function applyConversion(repo: string, plan: ConversionPlan, deps: ConversionDeps, options: ApplyOptions = {}): Promise<ConversionResult> {
+	// a progress file left by an older build's stopped run (even one stopped after its marker): removed on a clean tree, refused on a dirty one
+	if (existsSync(join(repo, PROGRESS_FILE))) await clearLeftoverProgress(repo);
 	if (RepoSchemaGate.read(repo).version >= 2) return { written: [], markerWritten: false, trackerFailures: [] }; // converted already: nothing to write
 	if (!(options.deliveryReadsLifecycle ?? deliveryReadsLifecycle)()) {
 		throw new ConversionRefused('the delivery reader still reads the legacy approval and review stamps, which the conversion removes: run the conversion with a build whose readers read the lifecycle');
 	}
-	if (readProgress(repo) !== undefined || existsSync(join(repo, PROGRESS_FILE))) await clearLeftoverProgress(repo);
 	const current = await planConversion(repo, { tracker: deps.tracker, rules: CONVERSION_RULES });
 	if (!plansEqual(plan, current)) {
 		throw new ConversionRefused('the repository changed since the plan was made: run the preview again');
@@ -131,7 +132,6 @@ export async function applyConversion(repo: string, plan: ConversionPlan, deps: 
 	}
 	// a repository with no head and nothing to change (no workflow records yet) needs no progress file: only the marker is written
 	const nothingToConvert = current.snapshot.length === 0 && current.changes.length === 0;
-	if (!nothingToConvert) writeAtomic(join(repo, PROGRESS_FILE), JSON.stringify({ snapshot: current.snapshot }, null, 2) + '\n');
 
 	const seams = options.seams;
 	const done = async (step: ApplyStep): Promise<void> => { log.info({ step }, 'convert: step done'); await seams?.afterStep?.(step); };
@@ -149,7 +149,9 @@ export async function applyConversion(repo: string, plan: ConversionPlan, deps: 
 			await done(step);
 			return { written: [], markerWritten: true, trackerFailures: [], verification: { differences: [] } };
 		}
-		step = 'rename';        applyRenames(repo);                                await done(step);
+		step = 'rename';
+		writeAtomic(join(repo, PROGRESS_FILE), JSON.stringify({ snapshot: current.snapshot }, null, 2) + '\n');
+		applyRenames(repo);                                                        await done(step);
 		step = 'stamp';         applyStamps(repo);                                 await done(step);
 		step = 'amendments';    applyAmendments(repo);                             await done(step);
 		step = 'feedback';      await applyFeedback(repo, deps);                   await done(step);

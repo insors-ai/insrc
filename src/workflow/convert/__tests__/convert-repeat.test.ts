@@ -108,6 +108,11 @@ describe('convert-repeat', () => {
 			assert.equal(done.result?.markerWritten, true);
 			assert.deepEqual(done.result?.verification?.differences, []);
 			assert.equal(existsSync(join(r.repo, PROGRESS_FILE)), false);
+
+			// a run stopped after its marker but before removing its progress file: still refused while the tree is dirty
+			writeFileSync(join(r.repo, PROGRESS_FILE), JSON.stringify({ snapshot: [] }));
+			writeFileSync(join(r.repo, '.insrc', 'artifacts', 'stray.json'), '{}');
+			await assert.rejects(runConversion(r.repo, 'apply', r.deps, { deliveryReadsLifecycle: () => true }), /stopped part-way/);
 		} finally { r.done(); }
 	});
 });

@@ -71,3 +71,12 @@ is refused, the user reported: "confirmed, all three window checks pass."
 On the same build, asked to open each of the 17 earlier chats from the history dropdown and check
 that each opens read-only with the notice, the user reported: "all 17 open read-only with the
 notice".
+
+## Run after the Q&A read-route fix
+
+Build with a772ad204 and 07001d1aa (the second shows the upgrade status only in locked chats),
+packaged and installed as 0.5.24. The same scripted run on the real generation: 17 listed and
+opened, 249,516 rows, 0 placeholders, append refused with WriteRefusedError, 328 generation files
+identical, queue counts unchanged. Through the panel host: 17 chats, files identical, queue counts
+unchanged, 0 warnings. None of the 17 retained heads carries Q&A state, so the fixed route did not
+affect them. The window checks have not yet been repeated on this build.

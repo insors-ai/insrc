@@ -223,6 +223,8 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
     const opened = new Map<string, ChatSession>();
     const salvaged = new Map<string, TranscriptLog>();
     const rowsPath = (id: string) => sessionPaths(rootDir, id).rows;
+    /** A chat with a current or previous rows copy that failed verification neither lists with messages nor opens. */
+    const damagedChat = (id: string): boolean => fs.damaged(rowsPath(id)) || fs.damaged(sessionPaths(rootDir, id).backup);
     /** A chat whose rows the file store will not accept (fewer than its head records): opened with the rows that parse. */
     const salvage = (id: string): ChatSession | undefined => {
       const p = sessionPaths(rootDir, id);
@@ -254,9 +256,10 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       append: (id) => { throw new WriteRefusedError(id, rootDir); },
       setStatus: (id) => { throw new WriteRefusedError(id, rootDir); },
       // A chat whose current rows copy failed verification has no messages, even when an older rows copy exists.
-      hasMessages: (id) => deps.ownedElsewhere?.(id) !== true && inner.hasMessages(id) && !fs.damaged(rowsPath(id)) && !fs.damaged(sessionPaths(rootDir, id).backup),
+      list: () => inner.list().filter((x) => deps.ownedElsewhere?.(x.id) !== true),
+      hasMessages: (id) => deps.ownedElsewhere?.(id) !== true && inner.hasMessages(id) && !damagedChat(id),
       get: (id) => {
-        if (deps.ownedElsewhere?.(id) === true) return undefined;
+        if (deps.ownedElsewhere?.(id) === true || damagedChat(id)) return undefined;
         const kept = opened.get(id);
         if (kept !== undefined) { if (inner.hasHead(id) && inner.hasMessages(id)) { opened.delete(id); opened.set(id, kept); return kept; } opened.delete(id); }
         try {

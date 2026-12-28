@@ -288,6 +288,8 @@ test('a retained chat never opens in place of a generation chat of the same id, 
   assert.equal(chain.get(id), undefined, 'the retained transcript does not open');
   assert.equal(chain.hasMessages(id), false);
   assert.equal(history.store.get(id), undefined);
+  assert.deepEqual(history.store.list().map((s) => s.id), [], 'it is not listed');
+  assert.equal(history.sessionCount, 0, 'and not counted');
 });
 
 test('a retained chat is never active, even when its head was left as working', async () => {
@@ -320,6 +322,7 @@ test('a damaged previous rows copy leaves the chat out of the feed even when the
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1), userRow(2)] }], extraRowsFile: true, corrupt: (_k, name) => name.endsWith('.rows.previous.ndjson') });
   const history = (await load(g))!;
   assert.equal(history.store.hasMessages(g.ids[0]!), false);
+  assert.equal(history.store.get(g.ids[0]!), undefined, 'it does not open either');
 });
 
 test('a save that would evict an old chat is refused before anything is removed, over a store with a small cap', async () => {

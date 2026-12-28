@@ -76,5 +76,9 @@ describe('legacy-view', () => {
 		assert.equal(m?.approval, 'approved', 'the approval stamp wins over a draft lifecycle, as the head migration decides');
 		assert.equal(m?.revision, 4, 'the head migration keeps the existing lifecycle revision');
 		assert.equal(m?.fromLifecycle, undefined, 'a head with a legacy field left is still compared in full');
+		const cr = head(`CR-${H}-s1`, { lifecycle: lc('approved'), envelope: {} }, { verdict: 'warn', counts: { high: 0, med: 1, low: 0 } });
+		const crView = view([cr], `CR-${H}-s1`);
+		assert.equal(crView?.review?.verdict, 'warn');
+		assert.equal(crView?.fromLifecycle, undefined, 'a code-review record keeps its verdict in its body, so it is still compared');
 	});
 });

@@ -109,8 +109,9 @@ export function legacyDeliveryView(heads: readonly RawHead[]): readonly UnitView
 			const d = designReview(r.meta);
 			if (d !== null) review = { ...d, blocking: false };
 		}
-		// only a head already fully in the new shape (a lifecycle and no legacy field left) skips the review and feedback comparison
-		const fromLifecycle = asObject(r.meta['lifecycle']) !== null && LEGACY_META_FIELDS.every(f => r.meta[f] === undefined) && feedback === undefined;
+		// only a head already fully in the new shape (a lifecycle and no legacy field left) skips the review and feedback comparison;
+		// a code-review record keeps its verdict in its body in both shapes, so it is always compared
+		const fromLifecycle = r.kind !== 'CR' && asObject(r.meta['lifecycle']) !== null && LEGACY_META_FIELDS.every(f => r.meta[f] === undefined) && feedback === undefined;
 		return { artifactId: r.h.artifactId, kind: r.kind, approval, revision, review, openFeedback, ...(fromLifecycle ? { fromLifecycle: true as const } : {}) };
 	});
 	return views.sort((a, b) => a.artifactId < b.artifactId ? -1 : a.artifactId > b.artifactId ? 1 : 0);

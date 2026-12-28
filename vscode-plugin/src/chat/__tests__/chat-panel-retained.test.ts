@@ -29,7 +29,7 @@ const CHANGING: Partial<Record<WebviewToHostType, Record<string, unknown>>> = {
   'docs-decision': { artifactId: 'a', decision: 'approve', comments: [] }, 'open-companion': { artifactId: 'a', relPath: 'b' }, 'open-doc': { artifactId: 'a' },
 };
 
-function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean }) {
+function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean; upgrade?: { verified: boolean } }) {
   const base = fs.mkdtempSync(join(tmpdir(), 'chat-retained-panel-'));
   const chats = join(base, 'chats'), lockDir = join(base, 'chat-locks');
   let runs = 0;
@@ -55,6 +55,11 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
   const host = createChatPanelHost({ createPanel: () => channel, providers, store, cwd: () => base,
     ...(opts.locks ? { chatLocks: spy } : {}), isRetainedChat: opts.retained ? (id) => id === chat.id && flag.retained : undefined,
     ...(opts.viewerTimerMs ? { viewerTimerMs: opts.viewerTimerMs } : {}),
+    // The chat-storage upgrade as the panel sees it: a verified one gives a status projection for any chat, an unverified one none.
+    ...(opts.upgrade ? {
+      migrationMaintenance: { notice: 'Upgrade not verified.', command: async () => undefined },
+      queue: () => ({ windowKey: 'w', onChange: () => {}, dispose: () => {}, migrationProjection: () => opts.upgrade!.verified ? { retained: 1, rows: [] } : undefined }) as never,
+    } : {}),
     logger: { info: () => {}, warn: (m: string) => warnings.push(m), error: (m: string) => warnings.push(m) } });
   host.open();
   const send = (type: string, extra: Record<string, unknown> = {}) => message?.({ v: 1, payload: { type, ...extra } });
@@ -149,4 +154,24 @@ test('a retained chat stays read-only when its copy is damaged and the window re
   await tick(20);
   assert.equal(w.runs(), 0, 'nothing is sent');
   w.done();
+});
+
+test('the verified upgrade status is sent for a locked chat only; the unverified warning is sent for every chat', () => {
+  for (const verified of [true, false]) {
+    const w = setup({ locks: true, retained: true, upgrade: { verified } });
+    const status = () => w.posted.filter((m) => m.type === 'migration-state').at(-1)!;
+    w.send('open-chat', { chatId: w.chat.id });
+    assert.equal(w.restored().at(-1)!['readOnly'], RETAINED_NOTICE);
+    assert.equal(status()['hidden'], undefined, `locked, verified=${verified}`);
+    assert.equal(status()['projection'] !== undefined, verified);
+    w.send('new-chat', { provider: 'claude' });
+    assert.equal(w.restored().at(-1)!['readOnly'], undefined);
+    assert.equal(status()['hidden'], verified ? true : undefined, `writable, verified=${verified}`);
+    assert.equal(status()['message'], verified ? undefined : 'Upgrade not verified.');
+    w.send('migration-query');
+    assert.equal(status()['hidden'], verified ? true : undefined, `a status query in a writable chat, verified=${verified}`);
+    w.send('open-chat', { chatId: w.chat.id });
+    assert.equal(status()['hidden'], undefined, `back in the locked chat, verified=${verified}`);
+    w.done();
+  }
 });

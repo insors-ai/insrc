@@ -24,3 +24,17 @@ test('migration controls keep explicit selections and scoped confirmations witho
   assert.match(QA_MIGRATION_STYLE,/currentColor|--vscode-icon-foreground/);assert.match(QA_MIGRATION_STYLE,/\[hidden\].*display:none!important/);
  }finally{ui.dispose();}
 });
+test('a hidden migration status hides the panel, and the next shown one brings it back without the old selection', () => {
+ const document=new QaTestDocument(),target={repoKey:'repo',sessionId:'chat',generationId:randomUUID(),migrationId:randomUUID(),viewGeneration:3};
+ const factory=new Function('crypto','setTimeout','clearTimeout','return ('+qaMigrationUiSource()+')')({randomUUID},()=>1,()=>{});
+ const ui=factory(document,document.root,()=>{},()=>target);
+ const state={type:'migration-state',sessionId:'chat',viewGeneration:3,projection:{target,revision:0,retained:1,canRecover:true,retainedItems:[],retainedOffset:0,rows:[{seq:2,hash:'a'.repeat(64),kind:'never-started',state:'held',preview:'Queued intent'}]}};
+ const panel=()=>walk(document.root).find(n=>n.attrs['aria-label']==='Saved-chat upgrade')!;
+ const box=()=>walk(document.root).find(n=>n.attrs['aria-label']==='Resume queued message 2');
+ try{
+  ui.update(state);assert.equal(panel().hidden,false);box()!.click();assert.equal(box()!.checked,true);
+  ui.update({type:'migration-state',sessionId:'chat',viewGeneration:3,hidden:true});assert.equal(panel().hidden,true);
+  ui.update(state);assert.equal(panel().hidden,false);assert.equal(box()!.checked,false);
+ }finally{ui.dispose();}
+});
+

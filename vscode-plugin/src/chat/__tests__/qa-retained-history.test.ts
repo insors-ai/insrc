@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createQaRetainedFs, isQaRetainedChat, loadQaRetainedHistory, readQaRetainedRoots, RETAINED_ROW_PLACEHOLDER, retainedRow, retainedSession } from '../qa-retained-history.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
@@ -272,6 +272,43 @@ test('roots are returned in snapshot order, so the first listed root wins a shar
   const g = buildGeneration({ roots: [{ id: 'zz-first' }, { id: 'aa-second' }, { id: 'mm-third' }], sessions: [{ root: 'aa-second', rows: [userRow(1)] }, { root: 'mm-third', rows: [userRow(2)] }, { root: 'zz-first', rows: [userRow(3)] }] });
   const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
   assert.deepEqual([...roots.keys()], ['zz-first', 'aa-second', 'mm-third']);
+});
+
+test('a custody copy changed without changing its size is still refused', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1), userRow(2)] }], corruptSameSize: (_k, name) => name.endsWith('.rows.ndjson') });
+  const history = (await load(g))!;
+  assert.equal(history.store.hasMessages(g.ids[0]!), false);
+  assert.equal(history.store.get(g.ids[0]!), undefined);
+});
+
+test('a chat held in memory no longer opens once its custody copy is deleted or replaced', async () => {
+  for (const how of ['delete', 'replace'] as const) {
+    const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1), userRow(2)] }] });
+    const history = (await load(g))!;
+    const id = g.ids[0]!;
+    assert.ok(history.store.get(id), 'it opens first, and is kept');
+    const key = [...g.itemKeys.entries()].find(([n]) => n.endsWith('.rows.ndjson'))![1];
+    const file = join(g.chatHome, 'migration', 'retained', key);
+    if (how === 'delete') unlinkSync(file); else { const same = readFileSync(file); unlinkSync(file); writeFileSync(file, Buffer.from(same)); }
+    assert.equal(history.store.hasMessages(id), false, how);
+    assert.equal(history.store.get(id), undefined, how);
+  }
+});
+
+test('the newest four opened chats are kept over all roots together, not four for each root', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }, { id: 'r2' }], sessions: [...Array.from({ length: 3 }, (_, i) => ({ root: 'r1', rows: [userRow(i)] })), ...Array.from({ length: 3 }, (_, i) => ({ root: 'r2', rows: [userRow(i)] }))] });
+  const history = (await load(g))!;
+  const first = history.store.get(g.ids[0]!)!;
+  for (const id of [g.ids[1]!, g.ids[2]!, g.ids[3]!, g.ids[4]!]) history.store.get(id);
+  assert.notEqual(history.store.get(g.ids[0]!), first, 'the first is pushed out although its own root holds only three');
+});
+
+test('a chat held by two roots opens from the root the snapshot lists first', async () => {
+  const g = buildGeneration({ roots: [{ id: 'first' }, { id: 'second' }], sessions: [{ root: 'second', rows: [userRow(1)] }, { root: 'first', rows: [], sameAs: 0 }] });
+  const history = (await load(g))!;
+  const id = g.ids[0]!;
+  assert.equal(g.ids[1], id, 'the same chat id sits in both roots');
+  assert.equal((history.store.get(id)!.transcript[0] as { text: string }).text, 'dup 1', 'the first listed root wins');
 });
 
 test('a row whose role is not a string becomes a marker instead of throwing', () => {

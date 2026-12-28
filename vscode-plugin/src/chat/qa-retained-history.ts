@@ -9,7 +9,7 @@
  * This module imports no migration, publication or maintenance code.
  */
 import { createHash } from 'node:crypto';
-import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
+import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { QaNativeFiles } from './qa-migration-files.js';
 import { readQaVerifiedLedger } from './qa-custody-ledger.js';
@@ -107,6 +107,19 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
   const chatOf = (row: LedgerRow): string => decodeURIComponent(row.source.slice(row.source.indexOf('/') + 1)).replace(/\.(head\.json|rows\.ndjson|rows\.previous\.ndjson)$/, '');
   const verified = new Map<string, Seen | null>();
   const custody = (row: LedgerRow) => join(chatHome, 'migration', 'retained', row.key);
+  /** A verified copy still has the identity it was verified with; one that changed or vanished is marked damaged. */
+  const intact = (row: LedgerRow): boolean => {
+    const known = verified.get(row.key);
+    if (known === null) return false;
+    if (known === undefined) return true;
+    try {
+      const s = lstatSync(custody(row), { bigint: true });
+      if (sameSeen({ ino: s.ino, size: s.size, mtimeNs: s.mtimeNs, ctimeNs: s.ctimeNs }, known)) return true;
+    } catch { /* gone or unreadable */ }
+    verified.set(row.key, null);
+    logger?.warn(`retained item ${row.key} changed after verification; chat ${chatOf(row)} is not shown`);
+    return false;
+  };
   const rowOf = (path: string): LedgerRow | undefined => dirname(path) === rootDir ? byName.get(basename(path)) : undefined;
   const open = (row: LedgerRow): number => openSync(custody(row), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   /** Hashes the copy slice by slice, yielding between slices; the result is recorded once. */
@@ -133,7 +146,8 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
   const range = (row: LedgerRow, offset: number, length: number): Uint8Array => {
     const known = verifyNow(row);
     if (known === null) throw Error(`Retained item ${row.key} failed verification`);
-    const fd = open(row);
+    let fd: number;
+    try { fd = open(row); } catch (e) { verified.set(row.key, null); throw e; }
     try {
       if (!sameSeen(seenOf(fd), known)) { verified.set(row.key, null); throw Error(`Retained item ${row.key} changed after verification`); }
       const out = Buffer.alloc(Math.max(0, Math.min(length, row.bytes - offset))); let got = 0;
@@ -146,9 +160,9 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
     readText: (path) => { const r = rowOf(path); return r === undefined ? undefined : r.bytes > READ_WHOLE_BYTES ? refused('a file this large is read by range only') : Buffer.from(range(r, 0, r.bytes)).toString('utf8'); },
     readBytes: (path, offset, length) => { const r = rowOf(path); return r === undefined ? undefined : range(r, offset, length); },
     // A copy that failed verification looks absent: a head without rows has no messages, a missing head is no session.
-    stat: (path) => { const r = rowOf(path); return r === undefined || verified.get(r.key) === null ? undefined : { size: r.bytes, mtimeMs: 0 }; },
-    list: (dir) => dir === rootDir ? [...byName.entries()].filter(([, r]) => verified.get(r.key) !== null).map(([n]) => n) : [],
-    damaged: (path) => { const r = rowOf(path); return r !== undefined && verified.get(r.key) === null; },
+    stat: (path) => { const r = rowOf(path); return r === undefined || !intact(r) ? undefined : { size: r.bytes, mtimeMs: 0 }; },
+    list: (dir) => dir === rootDir ? [...byName.entries()].filter(([, r]) => intact(r)).map(([n]) => n) : [],
+    damaged: (path) => { const r = rowOf(path); return r !== undefined && !intact(r); },
     async verifyAll() {
       for (const row of byName.values()) {
         if (verified.has(row.key)) continue;
@@ -211,6 +225,9 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
   const heads: { id: string; has(id: string): boolean }[] = [];
   const stores: ChatSessionStore[] = [];
   const fses: QaRetainedFs[] = [];
+  // One bound over every root: the newest few opened chats are kept for the next open.
+  const opened = new Map<string, ChatSession>();
+  const salvaged = new Map<string, TranscriptLog>();
   for (const [rootId, rows] of roots) {
     const rootDir = join(deps.location.chatHome, 'migration', 'retained-roots', rootId);
     const fs = createQaRetainedFs(rootDir, rows, deps.location.chatHome, deps.logger);
@@ -220,8 +237,7 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
     // The copies cannot change (a change makes one unreadable), so an opened chat is kept for the next
     // open: reading a very long one costs seconds. Only the newest few are kept; a copy that has since
     // become unreadable is dropped.
-    const opened = new Map<string, ChatSession>();
-    const salvaged = new Map<string, TranscriptLog>();
+    const at = (id: string) => `${rootId}\u0000${id}`;
     const rowsPath = (id: string) => sessionPaths(rootDir, id).rows;
     /** A chat with a current or previous rows copy that failed verification neither lists with messages nor opens. */
     const damagedChat = (id: string): boolean => fs.damaged(rowsPath(id)) || fs.damaged(sessionPaths(rootDir, id).backup);
@@ -241,7 +257,7 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
         // Read by segment, as the file store reads any long history: the newest rows are held and older ones come from the file.
         const read = (offset: number, length: number) => fs.readBytes(path, offset, length);
         const log = openSegmentedLog({ fs, path, read }).log;
-        salvaged.set(id, log);
+        salvaged.set(at(id), log);
         transcript = log.rows;
       }
       return { ...fields, transcript } as unknown as ChatSession;
@@ -249,7 +265,7 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
     const wrapped: ChatSessionStore & { log(id: string): TranscriptLog | undefined } = { ...inner,
       // Retained history never holds live Q&A state: the physical stores' Q&A routing must not claim a retained chat over a generation one.
       qa: { ...inner.qa, presence: () => 'absent' as const },
-      log: (id) => inner.log(id) ?? salvaged.get(id),
+      log: (id) => inner.log(id) ?? salvaged.get(at(id)),
       // A retained chat is never running: a head left as working must not be followed or restored.
       activeChats: () => [],
       // The file store returns quietly from these when it cannot read a chat itself (a damaged one opened by salvage): refuse them always.
@@ -260,11 +276,17 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       hasMessages: (id) => deps.ownedElsewhere?.(id) !== true && inner.hasMessages(id) && !damagedChat(id),
       get: (id) => {
         if (deps.ownedElsewhere?.(id) === true || damagedChat(id)) return undefined;
-        const kept = opened.get(id);
-        if (kept !== undefined) { if (inner.hasHead(id) && inner.hasMessages(id)) { opened.delete(id); opened.set(id, kept); return kept; } opened.delete(id); }
+        const kept = opened.get(at(id));
+        if (kept !== undefined) { if (inner.hasHead(id) && inner.hasMessages(id)) { opened.delete(at(id)); opened.set(at(id), kept); return kept; } opened.delete(at(id)); salvaged.delete(at(id)); }
         try {
-          const shown = retainedSession(inner.get(id) ?? (inner.hasHead(id) ? salvage(id) : undefined), deps.repoKey);
-          if (shown !== undefined) { opened.set(id, shown); while (opened.size > RETAINED_OPEN_KEPT) opened.delete(opened.keys().next().value as string); }
+          const read = inner.get(id);
+          // Reading may have found a copy changed: a damaged chat never opens, and is not salvaged.
+          if (damagedChat(id)) return undefined;
+          const shown = retainedSession(read ?? (inner.hasHead(id) ? salvage(id) : undefined), deps.repoKey);
+          if (shown !== undefined) {
+            opened.set(at(id), shown);
+            while (opened.size > RETAINED_OPEN_KEPT) { const oldest = opened.keys().next().value as string; opened.delete(oldest); salvaged.delete(oldest); }
+          }
           return shown;
         } catch (e) { deps.logger?.warn(`retained chat ${id} not shown: ${String(e)}`); return undefined; }
       } };

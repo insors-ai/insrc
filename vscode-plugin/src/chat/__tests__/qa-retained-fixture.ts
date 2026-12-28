@@ -13,7 +13,11 @@ import type { TranscriptEntry } from '../session-store.js';
 export const REPO_KEY = 'repo-key-1';
 const sha = (v: string | Uint8Array) => createHash('sha256').update(v).digest('hex');
 
-export interface FixtureSession { readonly root: string; readonly rows: readonly unknown[]; readonly title?: string }
+export interface FixtureSession {
+  readonly root: string; readonly rows: readonly unknown[]; readonly title?: string;
+  /** The chat of the session at this index, kept again under this root with rows whose text reads dup n instead of row n. */
+  readonly sameAs?: number;
+}
 export interface FixtureRoot { readonly id: string; readonly kind?: string; readonly repoKeys?: readonly string[] }
 export interface RetainedFixture {
   readonly base: string; readonly chatHome: string; readonly queuePath: string;
@@ -39,6 +43,8 @@ export function buildGeneration(opts: {
   /** Extra ledger rows that are not session files (queue backup etc.), one per count. */
   readonly noise?: number;
   readonly corrupt?: (key: string, name: string) => boolean;
+  /** Change the content of a copy without changing its size, so only the hash can tell. */
+  readonly corruptSameSize?: (key: string, name: string) => boolean;
   readonly dropReceiptHash?: boolean;
   readonly extraRowsFile?: boolean;
   /** Cut the last row of each rows file in half, as a crash mid-append leaves it (the ledger records the torn bytes). */
@@ -56,11 +62,18 @@ export function buildGeneration(opts: {
   const ids: string[] = [], itemKeys = new Map<string, string>(), items: Record<string, unknown>[] = [];
   const addItem = (rootId: string, name: string, content: string) => {
     const source = `${rootId}/${encodeURIComponent(name)}`, key = sha(source);
-    writeFileSync(join(retained, key), opts.corrupt?.(key, name) ? content + 'X' : content);
+    const stored = opts.corrupt?.(key, name) ? content + 'X' : opts.corruptSameSize?.(key, name) ? content.slice(0, -1) + (content.endsWith('Z') ? 'Y' : 'Z') : content;
+    writeFileSync(join(retained, key), stored);
     items.push({ key, source, retained: join(retained, key), sha256: sha(content), bytes: Buffer.byteLength(content), disposition: 'read-only', active_path: null });
     itemKeys.set(`${rootId}/${name}`, key);
   };
   for (const [i, s] of opts.sessions.entries()) {
+    if (s.sameAs !== undefined) {
+      const from = join(base, 'scratch', String(s.sameAs));
+      for (const name of readdirSync(from)) if (/\.(head\.json|rows\.ndjson|rows\.previous\.ndjson)$/.test(name)) addItem(s.root, name, readFileSync(join(from, name), 'utf8').replaceAll('"text":"row ', '"text":"dup '));
+      ids.push(ids[s.sameAs]!);
+      continue;
+    }
     const scratch = join(base, 'scratch', String(i));
     const store = createFileChatSessionStore({ root: scratch, lockRoot: join(base, 'scratch-locks'), repoKey: REPO_KEY });
     const chat = store.create('claude');

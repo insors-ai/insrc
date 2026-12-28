@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-df760e2d-a648-472b-b9db-6a3fdf902914",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T14:41:58.646Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Convert flat 'applied' amendments",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "045584602c5e12d8c88f27d317beea94170e0d323a7eb3e2f6ca4be6c1763f95",
+        "at": "2026-12-28T14:41:58.646Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-28T14:41:58.647Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Convert flat 'applied' amendments",
+    "summary": "flatToHead accepts status 'applied' as approved: approval time from appliedAt when present, the applied note kept as the approval reason, approver the migration actor, never driftTargeted. Any other unknown status is still a plan problem. repairFlatAmendments inherits it through convertAll.",
+    "size": "S",
+    "order": 1,
+    "acceptanceChecks": [
+      "A flat amendment with status 'applied' and appliedAt converts to an approved head whose approval time is appliedAt and whose approver is the migration actor",
+      "A flat 'applied' amendment with only appliedNote converts with the note kept and no approval time invented",
+      "No converted amendment carries driftTargeted",
+      "A status such as 'maybe' is still reported as 'has the unknown status'"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "src/workflow/convert/__tests__/convert-amendments.test.ts: 'applied' with appliedAt, 'applied' with only a note, unknown status still refused"
+      },
+      {
+        "level": "integration",
+        "name": "src/workflow/convert/__tests__/convert-amendments.test.ts: apply on a legacy repository with flat 'applied' amendments; amendment readers and staleness read them without driftTargeted"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

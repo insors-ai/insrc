@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-4fd9cef0-de2e-404a-a6ed-dd266996cc79",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T14:41:58.648Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Convert empty and already new-shape repositories",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "be5080c8c304c1b2c6c7f910da2cc09497256e0b4aafad643e878d5bb9594e34",
+        "at": "2026-12-28T14:41:58.649Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-28T14:41:58.650Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Convert empty and already new-shape repositories",
+    "summary": "applyConversion treats a missing .insrc/artifacts as an empty conversion and writes the marker; the before-snapshot reads a head's lifecycle when it has one, so lifecycle-shaped heads without a marker pass the sweep.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "apply on a git repository with no .insrc writes .insrc/schema.json version 2 and nothing else",
+      "apply on a repository holding approved lifecycle-shaped heads and no marker succeeds and writes the marker",
+      "The existing convert-apply, convert-verify and legacy-view tests pass unchanged"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "src/workflow/convert/__tests__/convert-apply.test.ts: no .insrc writes only the marker"
+      },
+      {
+        "level": "integration",
+        "name": "src/workflow/convert/__tests__/convert-apply.test.ts: lifecycle-shaped heads with no marker convert"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

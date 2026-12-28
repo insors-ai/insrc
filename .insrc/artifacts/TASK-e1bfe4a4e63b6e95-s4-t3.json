@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-3cbd7f3b-9f72-438a-a0ae-c3ecbeec9b2a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T14:41:58.651Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Roll back a conversion that fails part-way",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e00d5dd70125d6bed0b0c8fe0b923549e218fc4a5bdb40c2d8a4e81250e7d820",
+        "at": "2026-12-28T14:41:58.651Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-28T14:41:58.653Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Roll back a conversion that fails part-way",
+    "summary": "When applyConversion fails after writing began, restore the protected paths to the committed state from git, remove files the apply created there and .insrc/convert-progress.json, write no marker, and report each record that could not be converted. If the restore itself fails, report both and name the manual undo. handleRepoConvert returns { error, failures }. Rollback replaces resuming a stopped run: a progress file left by an older build with a dirty tree is refused with a message to restore or commit first.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "A step forced to throw after writes leaves `git status --porcelain` empty under the protected paths, no progress file and no marker",
+      "The error lists each record that could not be converted with its reason",
+      "repo.convert apply returns { error, failures } with paths relative to the repository",
+      "A failing restore is reported together with the conversion failure and names the manual undo command",
+      "A leftover progress file with a dirty tree is refused with a message to restore or commit first",
+      "The resume tests in convert-repeat.test.ts are updated to the rollback behaviour, each change stated in the task summary"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "src/workflow/convert/__tests__/convert-apply.test.ts: forced part-way failure restores the committed state, removes the progress file and names each record"
+      },
+      {
+        "level": "integration",
+        "name": "src/workflow/convert/__tests__/convert-apply.test.ts: failing restore reports both errors and the manual undo"
+      },
+      {
+        "level": "integration",
+        "name": "src/workflow/convert/__tests__/convert-repeat.test.ts: leftover progress file with a dirty tree is refused"
+      },
+      {
+        "level": "integration",
+        "name": "src/daemon/__tests__/repo-convert.test.ts: failed apply returns { error, failures }"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

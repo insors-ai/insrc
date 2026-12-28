@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-f9c4bc48-38bf-43ac-b03f-fe4e8f793a44",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T14:41:58.657Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Report the conversion status from repo.add",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "34936e9ff8e1a8fd27fd4e477b6b667afdfff496f3ebcf3e87b741710d436659",
+        "at": "2026-12-28T14:41:58.657Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-28T14:41:58.659Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Report the conversion status from repo.add",
+    "summary": "After registering, repo.add classifies the record format and, for an older repository, runs the read-only preview, returning the sc5 `conversion` field (current/none not-needed; older offered with changes, or failed with failures). A classification error is reported as failed, never thrown. repo.add writes no repository file and its audit row stays unchanged. docs/daemon.md describes the field and the failed-apply failures.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "repo.add on a version-2 repository returns conversion { schema: 'current', conversion: 'not-needed' } without running the preview",
+      "repo.add on a repository with no records returns schema 'none', 'not-needed'",
+      "repo.add on an older repository returns 'offered' with changes and leaves `git status` unchanged",
+      "A preview with problems or a refusal (not git, uncommitted changes) returns 'failed' with failures; registration still succeeds",
+      "repo.add's audit row still says it writes no repository file",
+      "docs/daemon.md describes the conversion field and repo.convert's failures"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "src/daemon/__tests__/repo-add-conversion.test.ts (new): current, none, older-offered, older-failed with failures, preview throwing reported as failed"
+      },
+      {
+        "level": "unit",
+        "name": "src/daemon/__tests__/repo-call-audit.test.ts: repo.add row unchanged"
+      },
+      {
+        "level": "integration",
+        "name": "src/daemon/__tests__/repo-schema-entry-points.test.ts: after apply the gate admits the repository and repo.add reports current/not-needed"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

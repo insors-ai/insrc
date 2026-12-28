@@ -47,8 +47,9 @@ export const LIFECYCLE_TABLE: Readonly<Record<LifecycleOperation, Step>> = Objec
 	'reopen':          { from: ['completed'], to: 'draft' },
 	'withdraw':        { from: NON_TERMINAL, to: 'withdrawn' },
 	'supersede':       { from: NON_TERMINAL, to: 'superseded' },
-	'mark-stale':      { from: NON_TERMINAL, to: 'same' },
-	'ack-stale':       { from: NON_TERMINAL, to: 'same' },
+	// A completed record can still drift from a later approved change (sc4), so both are allowed from 'completed' too.
+	'mark-stale':      { from: [...NON_TERMINAL, 'completed'], to: 'same' },
+	'ack-stale':       { from: [...NON_TERMINAL, 'completed'], to: 'same' },
 	'record-override': { from: ['approved', 'in-signoff', 'signed-off'], to: 'same' },
 	/** Reconciles a stale revision.contentHash with the artifact's REAL current content (review r-s1, hash-mismatch repair) -- status-preserving like 'mark-stale'/'ack-stale', and deliberately excluded from `INTEGRITY_CHECKED` in lifecycle-service.ts so it can run against an artifact that check already refuses every other operation on. */
 	// 'draft', never 'same': a hash-mismatch means the content under any existing approval/review could not be

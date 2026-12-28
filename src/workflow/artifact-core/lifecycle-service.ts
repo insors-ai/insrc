@@ -302,7 +302,15 @@ export class LifecycleService {
 		try {
 			return await this.deps.store.update(id, by, current => {
 				const { changeLog: _log, ...head } = current;
-				return { next: { ...head, payload }, options };
+				const stale = head.lifecycle.stale;
+				// A content change on a drift-flagged record resolves the flag (sc4 DriftResolution 'updated'); identical content leaves it.
+				if (stale === undefined || JSON.stringify(head.payload) === JSON.stringify(payload)) return { next: { ...head, payload }, options };
+				const { stale: _cleared, ...lifecycle } = head.lifecycle;
+				const driftResolution = { flaggedArtifactId: id, resolution: 'updated' as const, resolvedAt: this.at(), cleared: stale };
+				const outcome = opts.outcome !== undefined
+					? { ...opts.outcome, data: { ...(isPlainObject(opts.outcome.data) ? opts.outcome.data : opts.outcome.data !== undefined ? { value: opts.outcome.data } : {}), driftResolution } }
+					: { result: 'updated', summary: `drift flag from ${stale.upstream.entityId} cleared by a content update`, data: { driftResolution } };
+				return { next: { ...head, lifecycle, payload }, options: { ...options, outcome } };
 			}, opts.expectedHeadHash !== undefined ? { expectedHeadHash: opts.expectedHeadHash } : {});
 		} catch (err) {
 			if (!(err instanceof ArtifactNotFoundError) || opts.create !== true) throw err;
@@ -428,4 +436,8 @@ export class LifecycleService {
 			throw new IllegalTransitionError(`${id} cannot be reopened while ${parentId} is completed`);
 		}
 	}
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+	return typeof v === 'object' && v !== null && !Array.isArray(v);
 }

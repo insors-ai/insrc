@@ -85,3 +85,36 @@ describe('LifecycleService.apply integrity', () => {
 		} finally { k.done(); }
 	});
 });
+
+describe('LifecycleService.updateContent drift flags', () => {
+	it("updateContent clears the flag with resolution 'updated'; identical content leaves it", async () => {
+		const k = kit();
+		try {
+			const svc = service(k, stubEvidence([]));
+			await k.store.write(artifact(`DEF-${H}`), alice);
+			await k.store.write(artifact(ID), alice);
+			const amd = { entityId: `AMD-${H}-1`, type: 'AMD', relation: 'derived-from' as const };
+			await svc.apply(ID, 'mark-stale', alice, { upstream: { upstream: amd, upstreamRevision: 1 } });
+			const flagged = await k.store.read(ID);
+			assert.ok(flagged.lifecycle.stale);
+
+			// Identical content: nothing is written and the flag stays.
+			const logBefore = (await k.store.readWithHistory(ID)).changeLog.length;
+			await svc.updateContent(ID, alice, flagged.payload);
+			assert.equal((await k.store.readWithHistory(ID)).changeLog.length, logBefore);
+			assert.deepEqual((await k.store.read(ID)).lifecycle.stale, flagged.lifecycle.stale);
+
+			// A content change clears it and the update entry carries resolution 'updated' with the cleared cause, kept beside a caller's outcome.
+			await svc.updateContent(ID, alice, { body: { text: 'revised' }, citations: [] }, { outcome: { result: 'revised', summary: 'why' } });
+			const { changeLog, ...head } = await k.store.readWithHistory(ID);
+			assert.equal(head.lifecycle.stale, undefined);
+			const entry = changeLog[changeLog.length - 1];
+			assert.equal(entry?.operation, 'update');
+			assert.equal(entry?.outcome?.result, 'revised');
+			const resolution = (entry?.outcome?.data as { driftResolution?: { resolution: string; flaggedArtifactId: string; cleared: { upstream: { entityId: string } } } }).driftResolution;
+			assert.equal(resolution?.resolution, 'updated');
+			assert.equal(resolution?.flaggedArtifactId, ID);
+			assert.equal(resolution?.cleared.upstream.entityId, amd.entityId);
+		} finally { k.done(); }
+	});
+});

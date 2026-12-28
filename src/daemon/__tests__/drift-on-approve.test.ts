@@ -256,6 +256,14 @@ describe('drift flags on approval', () => {
 			assert.equal(approvedIssue.driftFlagged, undefined);
 			assert.equal(staleOf(repo, lldArtifactId(HASH, 's2')), undefined, 'the ISSUE approval flags nothing');
 
+			// an ordinary (not deferred) approval of an ISSUE with designImpact flags nothing either
+			const ORDINARY = 'b2c3d4e5f6071829';
+			withImpact(ORDINARY, [{ artifactId: lldArtifactId(HASH, 's2'), change: 'also changed' }]);
+			const ordinary = await approveArtifactByJsonPath(artifactJsonPath(repo, issueArtifactId(ORDINARY)), { lifecycle: service, actor: alice });
+			assert.equal(ordinary.driftFlagged, undefined);
+			assert.equal(ordinary.driftFlagFailures, undefined);
+			assert.equal(staleOf(repo, lldArtifactId(HASH, 's2')), undefined, 'an ordinary ISSUE approval flags nothing');
+
 			// the bugfix's own BUILD flags the named records, naming the ISSUE; the ended one is reported
 			const buildId = `BUILD-${ISSUE_HASH}-s1`;
 			put(repo, buildId, { meta: { workflow: 'build', repoPath: repo, epicHash: ISSUE_HASH, storyId: 's1', createdAt: EPIC_CREATED, epicCreatedAt: EPIC_CREATED, schemaVersion: 1, standalone: true }, body: { tasks: [{ id: 's1', passed: true }] } });

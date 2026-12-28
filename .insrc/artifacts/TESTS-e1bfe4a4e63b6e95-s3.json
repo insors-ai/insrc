@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 10,
-        "contentHash": "3f2093285f876a02feb8ebdd3c504a52d696358fba7fe6140a57a2cdce163fe5",
-        "at": "2026-12-28T05:58:55.565Z",
+        "number": 12,
+        "contentHash": "5b48b7c57ebc7b75a97fe038a028c3e71645aa72910f01121d0de4319807082e",
+        "at": "2026-12-28T06:05:39.118Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "e1bfe4a4e63b6e95",
     "storyId": "s3",
     "createdAt": "2026-12-28T05:29:56.615Z",
-    "updatedAt": "2026-12-28T05:58:55.487Z",
+    "updatedAt": "2026-12-28T06:05:39.027Z",
     "epicCreatedAt": "2026-12-22T06:40:36.795Z",
     "epicSlug": "close-workflow-lifecycle-approval-gaps",
-    "revision": 10
+    "revision": 12
   },
   "body": {
     "tasks": [
@@ -211,6 +211,85 @@
               },
               {
                 "title": "driftTargetStories",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "be2718258",
+        "ranAt": "2026-12-28T06:05:39.027Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/__tests__/gates-stale.test.ts: flagged LLD refused; drift-marked amendments ignored in the hash check; legacy amendments unchanged",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/__tests__/gates-stale.test.ts",
+                "title": "flagged LLD refused; drift-marked amendments ignored in the hash check; legacy amendments unchanged",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/__tests__/gates-stale.test.ts",
+                "title": "a flagged standalone LLD is refused by the plan gate and shown STALE with its cause",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/workflow/amendments/__tests__/staleness.test.ts: stored flags reported with cause; chain status shows it",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/amendments/__tests__/staleness.test.ts",
+                "title": "stored flags reported with cause; chain status shows it",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/__tests__/gates-stale.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 694,
+            "titles": [
+              {
+                "title": "flagged LLD refused; drift-marked amendments ignored in the hash check; legacy amendments unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "a flagged standalone LLD is refused by the plan gate and shown STALE with its cause",
+                "result": "pass"
+              },
+              {
+                "title": "requireApprovedLld and stored drift flags",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/amendments/__tests__/staleness.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 694,
+            "titles": [
+              {
+                "title": "stored flags reported with cause; chain status shows it",
+                "result": "pass"
+              },
+              {
+                "title": "scanLldStaleness and stored drift flags",
                 "result": "pass"
               }
             ],

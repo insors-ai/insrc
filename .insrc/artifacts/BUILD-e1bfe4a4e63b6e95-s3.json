@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 10,
-        "contentHash": "b42e320427dde43e9607f06ee61972f328c21f21297bcd6ed547cb002672c641",
-        "at": "2026-12-28T06:00:13.674Z",
+        "number": 12,
+        "contentHash": "db13e5a045d0f61872d7e78c6008468d1bccb2ce9f561081d54621ff627d3c81",
+        "at": "2026-12-28T06:07:02.230Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -29,8 +29,8 @@
     "schemaVersion": 1,
     "epicHash": "e1bfe4a4e63b6e95",
     "storyId": "s3",
-    "revision": 10,
-    "updatedAt": "2026-12-28T05:58:55.487Z",
+    "revision": 12,
+    "updatedAt": "2026-12-28T06:05:39.027Z",
     "authoredBy": "controller",
     "epicSlug": "close-workflow-lifecycle-approval-gaps"
   },
@@ -43,6 +43,10 @@
       {
         "id": "t2",
         "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
       }
     ],
     "testRecord": {
@@ -54,122 +58,178 @@
           "file": "src/workflow/artifact-core/__tests__/lifecycle-service.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/__tests__/lifecycle-table.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/__tests__/lifecycle.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/lifecycle-service.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/lifecycle.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/cli/services/workflow.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/daemon/__tests__/drift-on-approve.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/daemon/approve-pipeline.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/workflow/amendments/__tests__/drift-targets.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/workflow/amendments/drift-targets.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/workflow/amendments/store.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/workflow/amendments/types.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/decode.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/workflow/artifact-core/types.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/workflow/gates.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/cli/__tests__/approve-amendment-pipeline.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
       },
       {
         "target": {
           "file": "src/cli/panes/WorkflowsPane.tsx"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-28T05:58:55.487Z"
+        "timestamp": "2026-12-28T06:05:39.027Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-e1bfe4a4e63b6e95-s3.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T06:05:39.027Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/workflow-step/__tests__/amendments-e2e.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T06:05:39.027Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/__tests__/gates-stale.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T06:05:39.027Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/__tests__/helpers/stale-epic.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T06:05:39.027Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/amendments/__tests__/effective-and-staleness.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T06:05:39.027Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/amendments/__tests__/staleness.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T06:05:39.027Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/amendments/staleness.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T06:05:39.027Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/chain.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T06:05:39.027Z"
       }
     ],
-    "commit": "e6d71f181"
+    "commit": "be2718258"
   },
   "citations": []
 }

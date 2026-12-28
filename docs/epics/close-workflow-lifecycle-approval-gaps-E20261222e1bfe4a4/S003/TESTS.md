@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 10 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -55,3 +55,27 @@ Run at 2026-12-28T05:58:55.487Z on commit `e6d71f181`. Tests check: **passed**. 
 | `src/cli/__tests__/approve-amendment-pipeline.test.ts` | 0 | 1 | 0.7 s |  |
 | `src/daemon/__tests__/drift-on-approve.test.ts` | 0 | 4 | 0.6 s |  |
 | `src/workflow/amendments/__tests__/drift-targets.test.ts` | 0 | 2 | 0.6 s |  |
+
+## t3
+
+Run at 2026-12-28T06:05:39.027Z on commit `be2718258`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: src/workflow/__tests__/gates-stale.test.ts: flagged LLD refused; drift-marked amendments ignored in the hash check; legacy amendments unchanged**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | flagged LLD refused; drift-marked amendments ignored in the hash check; legacy amendments unchanged | `src/workflow/__tests__/gates-stale.test.ts` |
+| pass | a flagged standalone LLD is refused by the plan gate and shown STALE with its cause | `src/workflow/__tests__/gates-stale.test.ts` |
+
+**unit: src/workflow/amendments/__tests__/staleness.test.ts: stored flags reported with cause; chain status shows it**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | stored flags reported with cause; chain status shows it | `src/workflow/amendments/__tests__/staleness.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/workflow/__tests__/gates-stale.test.ts` | 0 | 3 | 0.7 s |  |
+| `src/workflow/amendments/__tests__/staleness.test.ts` | 0 | 2 | 0.7 s |  |

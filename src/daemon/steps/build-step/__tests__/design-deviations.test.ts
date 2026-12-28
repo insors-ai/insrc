@@ -43,6 +43,7 @@ for (const id of [`LLD-${HASH}-s1`, `HLD-${HASH}`, `LLD-${OTHER}-s1`]) writeFile
 // a directory and an unreadable head where a record should be
 mkdirSync(join(artifacts, `LLD-${HASH}-s2.json`));
 writeFileSync(join(artifacts, `LLD-${HASH}-s3.json`), '{ not json');
+writeFileSync(join(artifacts, `LLD-${HASH}-s4.json`), JSON.stringify({ meta: {} }));   // no body: the store's decoder rejects it
 const buildPath = join(artifacts, `BUILD-${HASH}-s1.json`);
 
 const dev = (artifactId: string, change = 'changed'): { artifactId: string; change: string } => ({ artifactId, change });
@@ -55,12 +56,12 @@ async function validate(designDeviations?: readonly unknown[]): Promise<Record<s
 describe('validate designDeviations', () => {
 	it('invalid-design-deviation refused; valid list recorded', async () => {
 		// a bad kind, a foreign Epic's record, a missing record and a malformed id: refused, nothing run or written
-		const refused = await validate([dev(`BUILD-${HASH}-s1`), dev(`LLD-${OTHER}-s1`), dev(`LLD-${HASH}-s9`), dev('not-an-id'), dev(`LLD-${HASH}-s2`), dev(`LLD-${HASH}-s3`), dev(`HLD-${HASH}`, ' ')]);
+		const refused = await validate([dev(`BUILD-${HASH}-s1`), dev(`LLD-${OTHER}-s1`), dev(`LLD-${HASH}-s9`), dev('not-an-id'), dev(`LLD-${HASH}-s2`), dev(`LLD-${HASH}-s3`), dev(`HLD-${HASH}`, ' '), dev(`LLD-${HASH}-s4`)]);
 		assert.equal(refused['next'], 'error');
 		const error = refused['error'] as { code: string; message: string };
 		assert.equal(error.code, 'invalid-design-deviation');
 		for (const part of [`BUILD-${HASH}-s1 is not an HLD, LLD or DEF id`, `LLD-${OTHER}-s1 belongs to another Epic`, `LLD-${HASH}-s9 has no readable record`, 'not-an-id is not',
-			`LLD-${HASH}-s2 has no readable record`, `LLD-${HASH}-s3 has no readable record`, 'entry 7 says no `change`']) assert.ok(error.message.includes(part), error.message);
+			`LLD-${HASH}-s2 has no readable record`, `LLD-${HASH}-s3 has no readable record`, 'entry 7 says no `change`', `LLD-${HASH}-s4 has no readable record`]) assert.ok(error.message.includes(part), error.message);
 		assert.equal(judged, 0, 'nothing was judged');
 		assert.equal(existsSync(buildPath), false, 'no BUILD record was written');
 

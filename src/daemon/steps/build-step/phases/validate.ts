@@ -41,6 +41,7 @@ import { collectBuildChangeLog } from '../../../../workflow/runners/build/change
 import { mergeInProgress } from '../../../../workflow/runners/build/story-commits.js';
 import { readLldArtifact } from '../../../../workflow/gates.js';
 import { ArtifactIds, MissingAnchorError, type PathIntent } from '../../../../workflow/artifact-ids.js';
+import { decodeArtifactHead } from '../../../../workflow/artifact-core/decode.js';
 const BUILD_VALIDATE_SILENCE_MS = 300_000;
 import { artifactJsonPath, inheritedStoryStandalone, lldMdRel, readEpicDefinitionCore, workItemAnchorCreatedAt, workItemKindOf } from '../../../../workflow/storage.js';
 import { checkTestMapping, oneLine, usableStoredMapping, type NamedTest, type TestMappingEntry } from '../test-mapping.js';
@@ -273,18 +274,18 @@ function checkDesignDeviations(repoPath: string, epicHash: string, entries: read
 		if (typeof change !== 'string' || change.trim().length === 0) faults.push(`entry ${i + 1} says no \`change\``);
 		if (key === undefined || !DEVIATION_KINDS.has(key.kind)) { faults.push(`${typeof id === 'string' ? id : `entry ${i + 1}`} is not an HLD, LLD or DEF id`); continue; }
 		if (key.epicHash !== epicHash) { faults.push(`${id as string} belongs to another Epic (${key.epicHash}), not ${epicHash}`); continue; }
-		if (!isReadableHead(artifactJsonPath(repoPath, id as string))) faults.push(`${id as string} has no readable record in this repository`);
+		if (!isReadableHead(id as string, artifactJsonPath(repoPath, id as string))) faults.push(`${id as string} has no readable record in this repository`);
 	}
 	return faults.length === 0 ? undefined : err('invalid-design-deviation',
 		`insrc_build_step[validate]: \`designDeviations\` is wrong, so nothing was run: ${faults.join('; ')}.`);
 }
 
-/** Whether `path` is a file holding a JSON head with a meta object. */
-function isReadableHead(path: string): boolean {
+/** Whether `path` is a file the artifact store's own decoder reads as the head `id`. */
+function isReadableHead(id: string, path: string): boolean {
 	try {
 		if (!statSync(path).isFile()) return false;
-		const head = JSON.parse(readFileSync(path, 'utf8')) as { meta?: unknown };
-		return typeof head.meta === 'object' && head.meta !== null;
+		decodeArtifactHead(id, readFileSync(path, 'utf8'));
+		return true;
 	} catch { return false; }
 }
 

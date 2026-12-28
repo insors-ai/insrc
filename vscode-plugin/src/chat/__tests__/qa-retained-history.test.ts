@@ -565,11 +565,35 @@ for (const salvaged of [false, true]) {
 }
 
 test('a chat whose head records another chat id does not open, with rows or through salvage', async () => {
-  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)], headId: 'another-chat' }] });
+  for (const salvaged of [false, true]) {
+    const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)], headId: 'another-chat' }], ...(salvaged ? { dropRows: true } : {}) });
+    const history = (await load(g))!;
+    warnings.length = 0;
+    assert.deepEqual(history.store.list().map((x) => x.id).filter((id) => history.store.hasMessages(id)), [], 'nothing is in the history feed');
+    for (let i = 0; i < 3; i++) assert.equal(history.store.get(g.ids[0]!), undefined);
+    assert.equal(history.store.get('another-chat'), undefined);
+    assert.equal(warnings.length, 1, warnings.join(' | '));
+    assert.ok(warnings[0]!.includes(g.ids[0]!) && warnings[0]!.includes('another chat'), warnings[0]);
+  }
+});
+
+test('a chat whose head cannot be read does not open, and one warning names it', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)], rawHead: '{"v":1}' }] });
   const history = (await load(g))!;
-  assert.equal(history.store.get(g.ids[0]!), undefined);
-  assert.equal(history.store.get('another-chat'), undefined);
-  assert.deepEqual(history.store.list().map((x) => x.id).filter((id) => history.store.hasMessages(id)), [], 'nothing is in the history feed');
+  warnings.length = 0;
+  assert.deepEqual(history.store.list().map((x) => x.id).filter((id) => history.store.hasMessages(id)), []);
+  for (let i = 0; i < 3; i++) assert.equal(history.store.get(g.ids[0]!), undefined);
+  assert.equal(warnings.length, 1, warnings.join(' | '));
+  assert.ok(warnings[0]!.includes(g.ids[0]!) && warnings[0]!.includes('cannot be read'), warnings[0]);
+});
+
+test('the first line of a previous rows copy is never read as a row, even when it parses', async () => {
+  // Digits alone are a JSON number, and this hash belongs to no head.
+  const rows = [userRow(0), userRow(1), userRow(2)];
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows }], extraRowsFile: true, dropRows: true, previousHash: '1'.repeat(64) });
+  const opened = (await load(g))!.store.get(g.ids[0]!)!;
+  assert.equal(opened.transcript.length, 3);
+  assert.deepEqual(opened.transcript.map((r) => (r as { text: string }).text), ['row 0', 'row 1', 'row 2']);
 });
 
 for (const salvaged of [false, true]) {

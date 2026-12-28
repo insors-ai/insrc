@@ -19,6 +19,8 @@ export interface FixtureSession {
   readonly sameAs?: number;
   /** An id the head records instead of the chat's own; the file names keep the chat's. */
   readonly headId?: string;
+  /** The whole text of this session's head, in place of the stored one. */
+  readonly rawHead?: string;
   /** Lines of the retained rows copy to replace, by row number, with text the chat store would not write itself. */
   readonly rawLines?: Readonly<Record<number, string>>;
 }
@@ -51,6 +53,8 @@ export function buildGeneration(opts: {
   readonly corruptSameSize?: (key: string, name: string) => boolean;
   readonly dropReceiptHash?: boolean;
   readonly extraRowsFile?: boolean;
+  /** The first line of the previous rows copy, in place of the hash of the session's head. */
+  readonly previousHash?: string;
   /** Cut the last row of each rows file in half, as a crash mid-append leaves it (the ledger records the torn bytes). */
   readonly tornRows?: boolean;
   /** Leave out each session's current rows file, so its head records rows that no copy holds. */
@@ -86,7 +90,8 @@ export function buildGeneration(opts: {
     ids.push(chat.id);
     for (const name of readdirSync(scratch)) if (/\.(head\.json|rows\.ndjson|rows\.previous\.ndjson)$/.test(name)) { const stored = readFileSync(join(scratch, name), 'utf8');
       const current = name.endsWith('.rows.ndjson');
-      const text = s.headId !== undefined && name.endsWith('.head.json') ? stored.replace(`"id":"${chat.id}"`, `"id":"${s.headId}"`)
+      const text = s.rawHead !== undefined && name.endsWith('.head.json') ? s.rawHead
+        : s.headId !== undefined && name.endsWith('.head.json') ? stored.replace(`"id":"${chat.id}"`, `"id":"${s.headId}"`)
         : current && s.rawLines !== undefined ? stored.split('\n').map((line, n) => s.rawLines![n] ?? line).join('\n') : stored;
       if (current && opts.dropRows) continue;
       const kept = current && opts.keepRows !== undefined ? text.split('\n').slice(0, opts.keepRows).join('\n') + '\n' : text;
@@ -94,7 +99,7 @@ export function buildGeneration(opts: {
     if (opts.extraRowsFile) {
       // As the store writes a previous copy: the hash of the head it belongs to, then the rows.
       const head = readdirSync(scratch).find(n => n.endsWith('.head.json'))!;
-      addItem(s.root, head.replace('.head.json', '.rows.previous.ndjson'), sha(readFileSync(join(scratch, head), 'utf8')) + '\n' + s.rows.map(r => JSON.stringify(r)).join('\n') + '\n');
+      addItem(s.root, head.replace('.head.json', '.rows.previous.ndjson'), (opts.previousHash ?? sha(readFileSync(join(scratch, head), 'utf8'))) + '\n' + s.rows.map(r => JSON.stringify(r)).join('\n') + '\n');
     }
   }
   for (let n = 0; n < (opts.noise ?? 0); n++) addItem('other', `noise-${n}.bin`, `noise ${n}`);

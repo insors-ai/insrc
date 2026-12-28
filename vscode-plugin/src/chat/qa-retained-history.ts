@@ -13,9 +13,9 @@ import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from '
 import { basename, dirname, join } from 'node:path';
 import { QaNativeFiles } from './qa-migration-files.js';
 import { readQaVerifiedLedger } from './qa-custody-ledger.js';
-import { createFileChatSessionStore, sessionPaths } from './session-file-store.js';
+import { createFileChatSessionStore, readHead, sessionPaths } from './session-file-store.js';
 import { openSegmentedLog } from './segmented-log.js';
-import { backupMatchesHead } from './session-row-backup.js';
+import { BACKUP_ROWS_FROM, backupHeadHash, backupMatchesHead } from './session-row-backup.js';
 import type { SegmentedLog } from './segmented-log.js';
 import { bindLog, boundLog } from './session-index.js';
 import type { TranscriptLog } from './session-index.js';
@@ -298,6 +298,22 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       const p = sessionPaths(rootDir, id);
       return backupMatchesHead(fs, p.backup, fs.readText(p.head)) || (fs.stat(p.rows) === undefined && fs.stat(p.backup) !== undefined);
     };
+    /**
+     * A head that cannot be read, or records another chat id (it would open under it, past the checks made for this one):
+     * the chat is asked for neither from the file store nor by salvage, and is named once.
+     */
+    const refused = new Set<string>();
+    const unusableHead = (id: string): boolean => {
+      const path = sessionPaths(rootDir, id).head;
+      if (fs.stat(path) === undefined) return false;
+      const head = readHead(fs, path);
+      if (head?.id === id) return false;
+      if (!refused.has(id)) {
+        refused.add(id);
+        deps.logger?.warn(`retained chat ${id} not shown: its head ${head === undefined ? 'cannot be read' : 'records another chat'}`);
+      }
+      return true;
+    };
     /** A chat opened here with the rows that parse: one the file store will not accept (fewer than its head records), or one read from its previous rows copy. */
     const salvage = (id: string, previous: boolean): ChatSession | undefined => {
       const p = sessionPaths(rootDir, id);
@@ -305,15 +321,16 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       if (text === undefined) return undefined;
       let head: Record<string, unknown>;
       try { head = JSON.parse(text) as Record<string, unknown>; } catch { return undefined; }
-      // The head is this chat's own: one that records another id would open under it, past the checks made for this one.
-      if (head['v'] !== 1 || head['id'] !== id) { deps.logger?.warn(`retained chat ${id} not shown: its head records another chat`); return undefined; }
+      if (head['v'] !== 1) return undefined;
       const { v: _v, updatedAt: _u, rows: _r, checkpoint: _c, ...fields } = head;
       // The rows that exist: the current copy, unless the previous one is what this head committed; a copy that failed verification is not read.
       const path = !previous && fs.stat(p.rows) !== undefined ? p.rows : fs.stat(p.backup) !== undefined ? p.backup : undefined;
       let transcript: TranscriptEntry[] = [];
       if (path !== undefined && (fs.stat(path)?.size ?? 0) > 0) {
         // Read by segment, as the file store reads any long history: the newest rows are held and older ones come from the file.
-        const read = (offset: number, length: number) => fs.readBytes(path, offset, length);
+        // A previous copy begins with the hash of the head it was written for: that line is not a row.
+        const from = path === p.backup && backupHeadHash(fs, path) !== undefined ? BACKUP_ROWS_FROM : 0;
+        const read = (offset: number, length: number) => fs.readBytes(path, from + offset, length);
         const log = openSegmentedLog({ fs, path, read }).log;
         salvaged.set(at(id), log);
         transcript = log.rows;
@@ -337,6 +354,7 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
         const kept = opened.get(at(id));
         if (kept !== undefined) { if (inner.hasHead(id) && inner.hasMessages(id)) { opened.delete(at(id)); opened.set(at(id), kept); return kept; } opened.delete(at(id)); salvaged.delete(at(id)); }
         try {
+          if (unusableHead(id)) return undefined;
           const previous = fromPrevious(id);
           const read = previous ? undefined : inner.get(id);
           // Reading may have found a copy changed: a damaged chat never opens, and is not salvaged.

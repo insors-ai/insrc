@@ -324,4 +324,10 @@ test('insrc_present (Story e1bfe4a4 s2): an approved record insrc_workflow_revis
 		assert.deepEqual(JSON.parse(text(out)), { presented: ['LLD-abc-s5'], notPending: [] }, 'nothing left unresolved: no revision check, no revisable fields');
 		assert.deepEqual(none.seen, ['workflow.pending', 'workflow.correctionPresentable']);
 	} finally { await none.close(); }
+
+	const proto = await fakeDaemonByMethod({ 'workflow.pending': PENDING, 'workflow.correctionPresentable': { presentable: [] }, 'workflow.revisionPresentable': { presentable: [] } });
+	try {
+		const out = await handleInsrcPresent({ documents: ['constructor', 'toString', '__proto__'] }, { connect: proto.connect, resolveRepo: repoIs('/repo') });
+		assert.deepEqual(JSON.parse(text(out)), { presented: [], notPending: ['constructor', 'toString', '__proto__'] }, 'a name matching an inherited object member is never revisable');
+	} finally { await proto.close(); }
 });

@@ -1654,8 +1654,8 @@ export async function handleInsrcPresent(
 		// reported apart, as `revisable`, with the digest and the content that digest covers -- never as
 		// `presented`, so nothing reads it as up for approval. Tolerant of an older daemon or an error reply.
 		const leftover = names.filter((n) => !presented.includes(n));
-		const revisionDigests: Record<string, string> = {};
-		const revisionContent: Record<string, { artifactId: string; status: string; description: string; body: Readonly<Record<string, unknown>>; citations: readonly unknown[] }> = {};
+		const revisionDigests: Record<string, string> = Object.create(null) as Record<string, string>;
+		const revisionContent = Object.create(null) as Record<string, { artifactId: string; status: string; description: string; body: Readonly<Record<string, unknown>>; citations: readonly unknown[] }>;
 		if (leftover.length > 0) {
 			let revisions: Awaited<ReturnType<typeof revisionPresentableWorkflow>>;
 			try { revisions = await revisionPresentableWorkflow({ repo, names: leftover }, deps); }
@@ -1667,8 +1667,9 @@ export async function handleInsrcPresent(
 				revisionContent[r.requestedName] = { artifactId: r.artifactId, status: r.status, description: r.description, body: r.body, citations: r.citations };
 			}
 		}
-		const revisable = leftover.filter((n) => revisionDigests[n] !== undefined);
-		const notPending = leftover.filter((n) => revisionDigests[n] === undefined);
+		// Own keys only: a declared name such as `constructor` must not match an inherited Object.prototype member.
+		const revisable = leftover.filter((n) => Object.hasOwn(revisionDigests, n));
+		const notPending = leftover.filter((n) => !Object.hasOwn(revisionDigests, n));
 		// name -> the headHash the daemon read for a name presented through the pending list (a pending
 		// record or a deferred ISSUE): what insrc_workflow_end / insrc_workflow_resume bind to. Additive and
 		// absent when no such entry carries a digest (an older daemon sends none).

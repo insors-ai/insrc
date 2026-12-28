@@ -106,8 +106,10 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	addHead(id);
 	// the records this approval flagged as drifted (Story e1bfe4a4 s3): their heads and logs changed with it. Read from disk as
 	// well as from the result, so a retried check-in of an approval that already stands still commits them.
-	// An amendment and a BUILD flag records (the ISSUE cause follows in t5): read them back from disk too, for a retry.
+	// An amendment and a BUILD flag records, and a bugfix BUILD flags those its ISSUE names (anywhere in the repository,
+	// with the ISSUE as cause): read them back from disk too, for a retry.
 	const flaggedOnDisk = artifactKind === 'AMD' || artifactKind === 'BUILD' ? flaggedBy(repoPath, epicHash, id) : [];
+	if (artifactKind === 'BUILD') flaggedOnDisk.push(...flaggedBy(repoPath, undefined, ArtifactIds.make({ kind: 'ISSUE', epicHash })));
 	for (const flagged of new Set([...(approval.driftFlagged ?? []), ...flaggedOnDisk])) addHead(flagged);
 	for (const rel of companionsOf(repoPath, id)) { const abs = join(repoPath, rel); if (existsSync(abs)) files.add(abs); }
 	if (artifactKind !== 'AMD') addHead(unitHeadOf(approval.workflow, epicHash, storyId));
@@ -119,10 +121,10 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 const isAmendmentPath = (path: string): boolean => ArtifactIds.parse(basename(path).replace(/\.json$/, ''))?.kind === 'AMD';
 
 /** The heads of the Epic `epicHash` whose drift flag names `causeId` as its upstream. */
-function flaggedBy(repoPath: string, epicHash: string, causeId: string): string[] {
+function flaggedBy(repoPath: string, epicHash: string | undefined, causeId: string): string[] {
 	try {
 		return readdirSync(join(repoPath, ARTIFACTS_DIR))
-			.filter(n => n.endsWith('.json') && n.includes(`-${epicHash}`) && !n.startsWith(`${causeId}.`))
+			.filter(n => n.endsWith('.json') && (epicHash === undefined || n.includes(`-${epicHash}`)) && !n.startsWith(`${causeId}.`))
 			.filter(n => {
 				try {
 					const meta = (JSON.parse(readFileSync(join(repoPath, ARTIFACTS_DIR, n), 'utf8')) as { meta?: { lifecycle?: { stale?: { upstream?: { entityId?: unknown } } } } }).meta;

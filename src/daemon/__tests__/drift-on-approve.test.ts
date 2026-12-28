@@ -21,7 +21,9 @@ import type { Actor } from '../../workflow/artifact-core/types.js';
 import { approveAmendment, proposeAmendment, readAmendment, amendmentPath } from '../../workflow/amendments/store.js';
 import type { LifecycleService } from '../../workflow/artifact-core/lifecycle-service.js';
 import { mkAmendmentRepo, EPIC_CREATED } from '../../workflow/amendments/__tests__/epic-head.js';
-import { artifactJsonPath, hldArtifactId, lldArtifactId } from '../../workflow/storage.js';
+import { artifactJsonPath, hldArtifactId, issueArtifactId, lldArtifactId } from '../../workflow/storage.js';
+import { seedIssue } from '../../workflow/__tests__/helpers/approved-issue.js';
+import { renderIssueMarkdown, isIssueBody } from '../../workflow/artifacts/issue.js';
 
 const HASH = 'b4e5c6d7e8f9a0b1';
 const AMD = `AMD-${HASH}-1`;
@@ -223,6 +225,66 @@ describe('drift flags on approval', () => {
 			assert.equal(none.driftFlagged, undefined);
 			assert.equal(none.driftFlagFailures, undefined);
 			assert.equal(staleOf(repo, lldArtifactId(HASH, 's4')), undefined);
+		} finally { done(repo, cfgPrior); }
+	});
+
+	it("bugfix BUILD approval flags the ISSUE's designImpact targets; ISSUE approval or defer flags nothing", async () => {
+		const { repo, cfgPrior } = await seedEpic();
+		try {
+			const { service } = createRepoLifecycle(repo);
+			const ISSUE_HASH = 'f1e2d3c4b5a69788';
+			const issueId = issueArtifactId(ISSUE_HASH);
+			const impact = [{ artifactId: lldArtifactId(HASH, 's2'), change: 'the retry no longer double-counts' }, { artifactId: lldArtifactId(HASH, 's6'), change: 'x' }];
+			const withImpact = (hash: string, designImpact?: unknown): void => {
+				seedIssue(repo, hash, { approved: false, kind: 'defect' });
+				const path = artifactJsonPath(repo, issueArtifactId(hash));
+				const head = JSON.parse(readFileSync(path, 'utf8')) as { meta: Record<string, unknown>; body: Record<string, unknown> };
+				writeFileSync(path, JSON.stringify({ ...head, body: { ...head.body, ...(designImpact !== undefined ? { designImpact } : {}) } }, null, 2));
+			};
+			withImpact(ISSUE_HASH, impact);
+			await service.apply(lldArtifactId(HASH, 's6'), 'withdraw', alice, { reason: 'replaced' });
+			const calls: string[][] = [];
+			_setCheckInCommitForTests(async (_repo, files) => { calls.push([...files]); return { committed: true, pushed: false }; });
+
+			// the body stays a valid ISSUE and renders its design impact
+			const body = (JSON.parse(readFileSync(artifactJsonPath(repo, issueId), 'utf8')) as { body: unknown }).body;
+			assert.ok(isIssueBody(body));
+			assert.match(renderIssueMarkdown({ meta: {} , body, citations: [] } as never), /## Design impact[\s\S]*the retry no longer double-counts/);
+
+			// approving (with defer) the ISSUE flags nothing
+			const approvedIssue = await approveArtifactByJsonPath(artifactJsonPath(repo, issueId), { lifecycle: service, actor: alice, defer: 'later' });
+			assert.equal(approvedIssue.driftFlagged, undefined);
+			assert.equal(staleOf(repo, lldArtifactId(HASH, 's2')), undefined, 'the ISSUE approval flags nothing');
+
+			// the bugfix's own BUILD flags the named records, naming the ISSUE; the ended one is reported
+			const buildId = `BUILD-${ISSUE_HASH}-s1`;
+			put(repo, buildId, { meta: { workflow: 'build', repoPath: repo, epicHash: ISSUE_HASH, storyId: 's1', createdAt: EPIC_CREATED, epicCreatedAt: EPIC_CREATED, schemaVersion: 1, standalone: true }, body: { tasks: [{ id: 's1', passed: true }] } });
+			const built = await approveArtifactByJsonPath(artifactJsonPath(repo, buildId), { lifecycle: service, actor: alice, overrideReview: 'test' });
+			assert.deepEqual(built.driftFlagged, [lldArtifactId(HASH, 's2')]);
+			const stale = staleOf(repo, lldArtifactId(HASH, 's2')) as { upstream: { entityId: string; type: string; relation: string; quote?: string } } | undefined;
+			assert.equal(stale?.upstream.entityId, issueId);
+			assert.equal(stale?.upstream.type, 'ISSUE');
+			assert.equal(stale?.upstream.relation, 'fixed-by');
+			assert.equal(stale?.upstream.quote, 'the retry no longer double-counts');
+			assert.deepEqual(built.driftFlagFailures?.map(f => [f.artifactId, f.causedBy, f.reason]), [[lldArtifactId(HASH, 's6'), issueId, 'target-ended']]);
+			// the flagged LLD (another work item) is checked in with the BUILD, also on a retry that reads it from disk
+			await commitApprovedArtifacts(built);
+			await commitApprovedArtifacts({ ...built, driftFlagged: undefined });
+			for (const call of calls) {
+				const files = call.map(f => f.startsWith('/') ? relative(repo, f) : f);
+				assert.ok(files.includes(relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, 's2')))), files.join(', '));
+			}
+
+			// an ISSUE without designImpact (an existing one) stays valid, and its BUILD flags nothing
+			const PLAIN = 'a1b2c3d4e5f60718';
+			withImpact(PLAIN);
+			const plainBody = (JSON.parse(readFileSync(artifactJsonPath(repo, issueArtifactId(PLAIN)), 'utf8')) as { body: unknown }).body;
+			assert.ok(isIssueBody(plainBody));
+			await approveArtifactByJsonPath(artifactJsonPath(repo, issueArtifactId(PLAIN)), { lifecycle: service, actor: alice });
+			put(repo, `BUILD-${PLAIN}-s1`, { meta: { workflow: 'build', repoPath: repo, epicHash: PLAIN, storyId: 's1', createdAt: EPIC_CREATED, epicCreatedAt: EPIC_CREATED, schemaVersion: 1, standalone: true }, body: { tasks: [{ id: 's1', passed: true }] } });
+			const plain = await approveArtifactByJsonPath(artifactJsonPath(repo, `BUILD-${PLAIN}-s1`), { lifecycle: service, actor: alice, overrideReview: 'test' });
+			assert.equal(plain.driftFlagged, undefined);
+			assert.equal(plain.driftFlagFailures, undefined);
 		} finally { done(repo, cfgPrior); }
 	});
 });

@@ -48,6 +48,27 @@ export interface IssueArtifactBody {
 	readonly rootCause:    string;
 	/** What the correction will do (intent, not implementation). */
 	readonly fixIntent:    string;
+	/** Story e1bfe4a4 s3: the HLD, LLD or DEF records this fix changes, each with what changes. Optional: when the
+	 *  bugfix's own BUILD is approved, each is flagged as drifted, naming this ISSUE. Absent → nothing is flagged. */
+	readonly designImpact?: readonly DesignImpactEntry[] | undefined;
+}
+
+/** One design record a fix changes, and what changes in it. */
+export interface DesignImpactEntry {
+	readonly artifactId: string;
+	readonly change:     string;
+}
+
+const DESIGN_KINDS: ReadonlySet<string> = new Set(['HLD', 'LLD', 'DEF']);
+
+/** Whether `v` is a valid designImpact list: { artifactId (an HLD, LLD or DEF id), change (non-empty) }[]. */
+export function isDesignImpact(v: unknown): v is readonly DesignImpactEntry[] {
+	return Array.isArray(v) && v.every(e => {
+		if (typeof e !== 'object' || e === null) return false;
+		const r = e as Record<string, unknown>;
+		const id = r['artifactId'];
+		return typeof id === 'string' && DESIGN_KINDS.has(id.split('-')[0] ?? '') && isNonEmptyString(r['change']) && (r['change'] as string).trim().length > 0;
+	});
 }
 
 export type IssueArtifact = WorkflowArtifact<IssueArtifactBody>;
@@ -79,6 +100,12 @@ export function renderIssueMarkdown(artifact: IssueArtifact): string {
 		lines.push(`## ${headings[i]}`);
 		lines.push('');
 		lines.push(sections[i] ?? '');
+		lines.push('');
+	}
+	if (body.designImpact !== undefined && body.designImpact.length > 0) {
+		lines.push('## Design impact');
+		lines.push('');
+		for (const d of body.designImpact) lines.push(`- \`${d.artifactId}\`: ${d.change}`);
 		lines.push('');
 	}
 
@@ -115,6 +142,7 @@ export function isIssueBody(v: unknown): v is IssueArtifactBody {
 	if (!isNonEmptyString(r['reproduction'])) return false;
 	if (!isNonEmptyString(r['rootCause']))    return false;
 	if (!isNonEmptyString(r['fixIntent']))    return false;
+	if (r['designImpact'] !== undefined && !isDesignImpact(r['designImpact'])) return false;
 	return true;
 }
 

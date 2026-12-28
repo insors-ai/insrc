@@ -110,7 +110,7 @@ export async function flagAmendmentDrift(
 /** Mark each of `ids` stale naming `upstream` at `revision`; an ended target is skipped as 'target-ended'. */
 export async function flagRecords(
 	lifecycle: LifecycleService, ids: readonly string[],
-	upstream: { readonly entityId: string; readonly type: string; readonly relation: 'amended-by' | 'deviated-by' },
+	upstream: { readonly entityId: string; readonly type: string; readonly relation: 'amended-by' | 'deviated-by' | 'fixed-by' },
 	revision: number, by: Actor,
 	/** What changed in each record, quoted on its flag (a BUILD's designDeviations, an ISSUE's designImpact). */
 	quotes?: ReadonlyMap<string, string | undefined>,

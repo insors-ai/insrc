@@ -31,6 +31,7 @@ import { getEffectiveHld } from './amendments/effective.js';
 import { driftFlagOf, driftReasonOf, hashedAmendmentsFor } from './amendments/staleness.js';
 import { flagApprovedAmendment, listApprovedAmendments, readAmendment } from './amendments/store.js';
 import { flagRecords } from './amendments/drift-targets.js';
+import { isDesignImpact } from './artifacts/issue.js';
 import type { DriftFlagFailure, DriftFlagOutcome } from './amendments/drift-targets.js';
 import { renderDefinePage } from './record-pages.js';
 import type { DefineArtifact, DefineStory } from './artifacts/define.js';
@@ -820,12 +821,18 @@ export async function approveArtifactByJsonPath(jsonPath: string, opts: ApproveO
 			const deviations = (artifact as { body?: { designDeviations?: unknown } }).body?.designDeviations;
 			const entries = (Array.isArray(deviations) ? deviations : [])
 				.filter((d): d is { artifactId: string; change?: unknown } => typeof (d as { artifactId?: unknown } | null)?.artifactId === 'string');
+			const flagged: string[] = [];
+			const failures: DriftFlagFailure[] = [];
 			if (entries.length > 0) {
 				// each record's flag quotes what the build changed in it
 				const quotes = new Map(entries.map(d => [d.artifactId, typeof d.change === 'string' ? d.change : undefined]));
 				const drift = await flagRecords(lifecycle, entries.map(d => d.artifactId), { entityId: id, type: 'BUILD', relation: 'deviated-by' }, done.lifecycle.revision.number, actor, quotes);
-				driftOf = { ...(drift.flagged.length > 0 ? { driftFlagged: drift.flagged } : {}), ...(drift.failures.length > 0 ? { driftFlagFailures: drift.failures } : {}) };
+				flagged.push(...drift.flagged); failures.push(...drift.failures);
 			}
+			// the BUILD of a bugfix: the design records its ISSUE says the fix changes are flagged, naming the ISSUE
+			const issue = await flagIssueDesignImpact(dirname(dirname(dirname(jsonPath))), ArtifactIds.parse(id)!.epicHash, lifecycle, actor);
+			flagged.push(...issue.flagged); failures.push(...issue.failures);
+			driftOf = { ...(flagged.length > 0 ? { driftFlagged: flagged } : {}), ...(failures.length > 0 ? { driftFlagFailures: failures } : {}) };
 		}
 	}
 	if (rangeBase !== undefined && priorBase !== rangeBase) {
@@ -1199,6 +1206,28 @@ function pendingArtifactJsonPaths(repoPath: string, epicHash: string): string[] 
 }
 
 const GATE_ACTOR: Actor = { id: 'insrc:approval', kind: 'system', properties: {} };
+/**
+ * Story e1bfe4a4 s3: when the BUILD of the bugfix whose ISSUE is `issueHash` is approved, mark each design record the
+ * ISSUE's `designImpact` names as drifted, upstream = the ISSUE at its current revision. No ISSUE, or one without
+ * designImpact, flags nothing; an unreadable ISSUE is reported as a failure and never undoes the approval.
+ */
+async function flagIssueDesignImpact(repoPath: string, issueHash: string, lifecycle: LifecycleService, actor: Actor): Promise<DriftFlagOutcome> {
+	const issueId = issueArtifactId(issueHash);
+	const path = artifactJsonPath(repoPath, issueId);
+	if (!existsSync(path)) return { flagged: [], failures: [] };
+	try {
+		const impact = (JSON.parse(readFileSync(path, 'utf8')) as { body?: { designImpact?: unknown } }).body?.designImpact;
+		if (impact === undefined) return { flagged: [], failures: [] };
+		if (!isDesignImpact(impact)) throw new Error(`the designImpact of ${issueId} is not a list of { artifactId, change }`);
+		if (impact.length === 0) return { flagged: [], failures: [] };
+		const revision = (await lifecycle.inspect(issueId))?.lifecycle.revision.number ?? 0;
+		const quotes = new Map(impact.map(d => [d.artifactId, d.change]));
+		return await flagRecords(lifecycle, impact.map(d => d.artifactId), { entityId: issueId, type: 'ISSUE', relation: 'fixed-by' }, revision, actor, quotes);
+	} catch (err) {
+		return { flagged: [], failures: [{ artifactId: issueId, causedBy: issueId, reason: err instanceof Error ? err.message : String(err) }] };
+	}
+}
+
 const artifactIdOf = (jsonPath: string): string => basename(jsonPath).replace(/\.json$/, '');
 const REVIEWED_KINDS: readonly string[] = ['DEF', 'HLD', 'LLD'];
 const APPROVED_OR_BEYOND: readonly string[] = ['approved', 'in-signoff', 'changes-requested', 'signed-off', 'completed'];

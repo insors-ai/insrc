@@ -865,6 +865,18 @@ function issueSynthesizer(
 					reproduction: { type: 'string', minLength: 1 },
 					rootCause:    { type: 'string', minLength: 1 },
 					fixIntent:    { type: 'string', minLength: 1 },
+					designImpact: {
+								type: 'array',
+								items: {
+									type: 'object',
+									additionalProperties: false,
+									required: ['artifactId', 'change'],
+									properties: {
+										artifactId: { type: 'string', pattern: '^(HLD|LLD|DEF)-' },
+										change:     { type: 'string', minLength: 1 },
+									},
+								},
+							},
 				},
 				additionalProperties: false,
 			},
@@ -904,7 +916,7 @@ function finalizeIssue(
 	const body      = (llmResponse as { body?: unknown }).body;
 	const citations = (llmResponse as { citations?: unknown }).citations;
 	if (!isIssueBody(body)) {
-		return { ok: false, failure: schemaFailure(`body does not match IssueArtifactBody shape (needs non-empty title/reproduction/rootCause/fixIntent)`) };
+		return { ok: false, failure: schemaFailure(`body does not match IssueArtifactBody shape (needs non-empty title/reproduction/rootCause/fixIntent; an optional designImpact is a list of { artifactId: an HLD, LLD or DEF id, change })`) };
 	}
 	if (!isIssueCitationArray(citations)) {
 		return { ok: false, failure: schemaFailure(`citations must be an array of { id, kind, ref }`) };

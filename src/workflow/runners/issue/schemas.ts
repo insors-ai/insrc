@@ -23,6 +23,19 @@ export const issueCaptureSchema: StructuredSchema = {
 		reproduction: { type: 'string', minLength: 1 },
 		rootCause:    { type: 'string', minLength: 1 },
 		fixIntent:    { type: 'string', minLength: 1 },
+		// Story e1bfe4a4 s3: optional — the design records this fix changes, flagged when the bugfix BUILD is approved
+		designImpact: {
+			type: 'array',
+			items: {
+				type: 'object',
+				additionalProperties: false,
+				required: ['artifactId', 'change'],
+				properties: {
+					artifactId: { type: 'string', pattern: '^(HLD|LLD|DEF)-' },
+					change:     { type: 'string', minLength: 1 },
+				},
+			},
+		},
 		citations: {
 			type: 'array',
 			minItems: 1,

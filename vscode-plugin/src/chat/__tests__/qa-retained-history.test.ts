@@ -311,6 +311,15 @@ test('a chat held by two roots opens from the root the snapshot lists first', as
   assert.equal((history.store.get(id)!.transcript[0] as { text: string }).text, 'dup 1', 'the first listed root wins');
 });
 
+test('a damaged head leaves the chat without messages and unopenable, whatever the rows hold', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1), userRow(2)] }], corruptSameSize: (_k, name) => name.endsWith('.head.json') });
+  const history = (await load(g))!;
+  const id = g.ids[0]!;
+  assert.equal(history.store.hasMessages(id), false);
+  assert.equal(history.store.get(id), undefined);
+  assert.deepEqual(history.store.list().map((s) => s.id), []);
+});
+
 test('a row whose role is not a string becomes a marker instead of throwing', () => {
   assert.equal(retainedRow({ role: { toString: 'x' }, text: 'a', at: 'x' } as never).role, 'marker');
   assert.equal(retainedRow({ role: ['user'], text: 'a', at: 'x' } as never).role, 'marker');

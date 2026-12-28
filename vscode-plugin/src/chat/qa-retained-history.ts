@@ -239,8 +239,8 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
     // become unreadable is dropped.
     const at = (id: string) => `${rootId}\u0000${id}`;
     const rowsPath = (id: string) => sessionPaths(rootDir, id).rows;
-    /** A chat with a current or previous rows copy that failed verification neither lists with messages nor opens. */
-    const damagedChat = (id: string): boolean => fs.damaged(rowsPath(id)) || fs.damaged(sessionPaths(rootDir, id).backup);
+    /** A chat with a head, current rows or previous rows copy that failed verification neither lists with messages nor opens. */
+    const damagedChat = (id: string): boolean => fs.damaged(sessionPaths(rootDir, id).head) || fs.damaged(rowsPath(id)) || fs.damaged(sessionPaths(rootDir, id).backup);
     /** A chat whose rows the file store will not accept (fewer than its head records): opened with the rows that parse. */
     const salvage = (id: string): ChatSession | undefined => {
       const p = sessionPaths(rootDir, id);

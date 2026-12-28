@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 10 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 13 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -79,3 +79,28 @@ Run at 2026-12-28T06:05:39.027Z on commit `be2718258`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `src/workflow/__tests__/gates-stale.test.ts` | 0 | 3 | 0.7 s |  |
 | `src/workflow/amendments/__tests__/staleness.test.ts` | 0 | 2 | 0.7 s |  |
+
+## t4
+
+Run at 2026-12-28T06:23:23.209Z on commit `996ed9528`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: src/daemon/steps/build-step/__tests__/design-deviations.test.ts: invalid-design-deviation refused; valid list recorded**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | invalid-design-deviation refused; valid list recorded | `src/daemon/steps/build-step/__tests__/design-deviations.test.ts` |
+| pass | designDeviations entries are not length-checked by the MCP schema, so the daemon refuses them | `src/mcp/__tests__/build-step-deviations-schema.test.ts` |
+
+**integration: src/daemon/__tests__/drift-on-approve.test.ts: BUILD approval flags designDeviations targets; ended target skipped; none flags nothing**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | BUILD approval flags designDeviations targets; ended target skipped; none flags nothing | `src/daemon/__tests__/drift-on-approve.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/daemon/__tests__/drift-on-approve.test.ts` | 0 | 5 | 0.7 s |  |
+| `src/daemon/steps/build-step/__tests__/design-deviations.test.ts` | 0 | 2 | 0.9 s |  |
+| `src/mcp/__tests__/build-step-deviations-schema.test.ts` | 0 | 1 | 0.3 s |  |

@@ -8,9 +8,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 12,
-        "contentHash": "5b48b7c57ebc7b75a97fe038a028c3e71645aa72910f01121d0de4319807082e",
-        "at": "2026-12-28T06:05:39.118Z",
+        "number": 18,
+        "contentHash": "3de39fd3d0f674df4743f9e5eaee3f1828a7449d786b7bb9422c03a1cbfceb4a",
+        "at": "2026-12-28T06:23:23.375Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,10 +23,10 @@
     "epicHash": "e1bfe4a4e63b6e95",
     "storyId": "s3",
     "createdAt": "2026-12-28T05:29:56.615Z",
-    "updatedAt": "2026-12-28T06:05:39.027Z",
+    "updatedAt": "2026-12-28T06:23:23.209Z",
     "epicCreatedAt": "2026-12-22T06:40:36.795Z",
     "epicSlug": "close-workflow-lifecycle-approval-gaps",
-    "revision": 12
+    "revision": 18
   },
   "body": {
     "tasks": [
@@ -290,6 +290,106 @@
               },
               {
                 "title": "scanLldStaleness and stored drift flags",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "996ed9528",
+        "ranAt": "2026-12-28T06:23:23.209Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/daemon/steps/build-step/__tests__/design-deviations.test.ts: invalid-design-deviation refused; valid list recorded",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/steps/build-step/__tests__/design-deviations.test.ts",
+                "title": "invalid-design-deviation refused; valid list recorded",
+                "result": "pass"
+              },
+              {
+                "file": "src/mcp/__tests__/build-step-deviations-schema.test.ts",
+                "title": "designDeviations entries are not length-checked by the MCP schema, so the daemon refuses them",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/daemon/__tests__/drift-on-approve.test.ts: BUILD approval flags designDeviations targets; ended target skipped; none flags nothing",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/drift-on-approve.test.ts",
+                "title": "BUILD approval flags designDeviations targets; ended target skipped; none flags nothing",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/drift-on-approve.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 689,
+            "titles": [
+              {
+                "title": "AMD approval flags owning and consuming LLDs only; failure reported in driftFlagFailures; check-in includes flagged files",
+                "result": "pass"
+              },
+              {
+                "title": "an earlier approved amendment that no longer replays is reported and does not hide the new targets",
+                "result": "pass"
+              },
+              {
+                "title": "the amendment approval of the store flags the same LLDs by default",
+                "result": "pass"
+              },
+              {
+                "title": "BUILD approval flags designDeviations targets; ended target skipped; none flags nothing",
+                "result": "pass"
+              },
+              {
+                "title": "drift flags on approval",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/steps/build-step/__tests__/design-deviations.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 948,
+            "titles": [
+              {
+                "title": "invalid-design-deviation refused; valid list recorded",
+                "result": "pass"
+              },
+              {
+                "title": "validate designDeviations",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/mcp/__tests__/build-step-deviations-schema.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 344,
+            "titles": [
+              {
+                "title": "designDeviations entries are not length-checked by the MCP schema, so the daemon refuses them",
                 "result": "pass"
               }
             ],

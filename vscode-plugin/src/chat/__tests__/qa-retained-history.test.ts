@@ -4,7 +4,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { linkSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createQaRetainedFs, isQaRetainedChat, loadQaRetainedHistory, readQaRetainedRoots, RETAINED_ROW_PLACEHOLDER, retainedRow, retainedSession } from '../qa-retained-history.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
@@ -429,4 +430,75 @@ test('the retained-history module imports no migration, publication or maintenan
   const src = readFileSync(new URL('../qa-retained-history.ts', import.meta.url), 'utf8');
   const imports = [...src.matchAll(/from '(\.[^']+)'/g)].map(m => m[1]);
   assert.deepEqual([...new Set(imports)].sort(), ['./qa-custody-ledger.js', './qa-migration-files.js', './qa-session-state.js', './segmented-log.js', './session-file-store.js', './session-index.js', './session-store.js']);
+});
+
+const keyOf = (root: string, name: string) => createHash('sha256').update(`${root}/${encodeURIComponent(name)}`).digest('hex');
+
+test('a chat whose copy in the first-listed root is damaged does not open from a later root', async () => {
+  const g = buildGeneration({ roots: [{ id: 'first' }, { id: 'second' }], sessions: [{ root: 'second', rows: [userRow(1)] }, { root: 'first', rows: [], sameAs: 0 }],
+    corruptSameSize: (key, name) => name.endsWith('.rows.ndjson') && key === keyOf('first', name) });
+  const history = (await load(g))!;
+  const id = g.ids[0]!;
+  assert.equal(g.ids[1], id, 'the same chat id sits in both roots');
+  assert.equal(history.store.hasMessages(id), false);
+  assert.equal(history.store.get(id), undefined, 'the second root does not stand in for the first');
+  assert.deepEqual(history.store.list().filter((x) => history.store.hasMessages(x.id)), [], 'and the feed does not show it from the second root either');
+});
+
+test('a copy with a second hard link is refused', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }, { root: 'r1', rows: [userRow(2)] }] });
+  const rows = [...g.itemKeys.entries()].filter(([n]) => n.endsWith('.rows.ndjson')).map(([, k]) => k)[0]!;
+  const file = join(g.chatHome, 'migration', 'retained', rows);
+  linkSync(file, join(g.base, 'alias'));
+  warnings.length = 0;
+  const history = (await load(g))!;
+  assert.equal(history.store.list().filter((x) => history.store.hasMessages(x.id)).length, 1, 'only the other chat is shown');
+  assert.equal(warnings.filter((w) => w.includes('failed verification')).length, 1);
+});
+
+test('a copy owned by another user is refused, and says so', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }] });
+  const original = process.getuid;
+  (process as { getuid?: unknown }).getuid = () => (original!() + 1);
+  warnings.length = 0;
+  try {
+    const history = (await load(g))!;
+    assert.deepEqual(history.store.list().filter((x) => history.store.hasMessages(x.id)), []);
+    assert.ok(warnings.some((w) => w.includes('failed verification')));
+  } finally { process.getuid = original; }
+});
+
+test('a copy that changes after verification is damaged on stat, list and damaged, with one warning naming its chat', async () => {
+  for (const how of ['delete', 'replace'] as const) {
+    const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }] });
+    const rows = (await readQaRetainedRoots({ location: g, repoKey: REPO_KEY })).get('r1')!;
+    const fs = createQaRetainedFs('/d', rows, g.chatHome, logger);
+    await fs.verifyAll();
+    const name = [...g.itemKeys.keys()].find((n) => n.endsWith('.rows.ndjson'))!.slice('r1/'.length), path = join('/d', name);
+    assert.ok(fs.stat(path) !== undefined && !fs.damaged(path) && fs.list('/d').includes(name), 'intact first');
+    const file = join(g.chatHome, 'migration', 'retained', g.itemKeys.get(`r1/${name}`)!);
+    if (how === 'delete') unlinkSync(file); else { const same = readFileSync(file); unlinkSync(file); writeFileSync(file, Buffer.from(same)); }
+    warnings.length = 0;
+    assert.equal(fs.stat(path), undefined, how);
+    assert.ok(!fs.list('/d').includes(name), how);
+    assert.equal(fs.damaged(path), true, how);
+    assert.equal(warnings.filter((w) => w.includes('changed after verification') && w.includes(g.ids[0]!)).length, 1, `${how}: one warning, naming the chat`);
+  }
+});
+
+test('a copy that changes under a read is damaged and the read says so once', async () => {
+  for (const how of ['delete', 'replace'] as const) {
+    const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }] });
+    const rows = (await readQaRetainedRoots({ location: g, repoKey: REPO_KEY })).get('r1')!;
+    const fs = createQaRetainedFs('/d', rows, g.chatHome, logger);
+    const name = [...g.itemKeys.keys()].find((n) => n.endsWith('.rows.ndjson'))!.slice('r1/'.length), path = join('/d', name);
+    assert.ok(fs.readBytes(path, 0, 4), 'reads once, which verifies the copy');
+    const file = join(g.chatHome, 'migration', 'retained', g.itemKeys.get(`r1/${name}`)!);
+    if (how === 'delete') unlinkSync(file); else { const same = readFileSync(file); unlinkSync(file); writeFileSync(file, Buffer.from(same)); }
+    warnings.length = 0;
+    assert.throws(() => fs.readBytes(path, 0, 4), how);
+    assert.throws(() => fs.readBytes(path, 0, 4), how);
+    assert.equal(fs.damaged(path), true, how);
+    assert.equal(warnings.filter((w) => w.includes(g.ids[0]!) && w.includes('is not shown')).length, 1, `${how}: one warning`);
+  }
 });

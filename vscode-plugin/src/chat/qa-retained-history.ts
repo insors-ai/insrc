@@ -89,6 +89,8 @@ const SLICE = 4 * 1024 * 1024;
 export interface QaRetainedFs extends SessionFilesFs {
   /** Whether a copy of this name is in the ledger but failed verification, as against one the ledger never had. */
   damaged(path: string): boolean;
+  /** Whether the ledger has a copy of this name at all, damaged or not. */
+  holds(path: string): boolean;
   /** Verifies every copy of this root without blocking the host for long; failures are logged once. */
   verifyAll(): Promise<void>;
 }
@@ -107,6 +109,12 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
   const chatOf = (row: LedgerRow): string => decodeURIComponent(row.source.slice(row.source.indexOf('/') + 1)).replace(/\.(head\.json|rows\.ndjson|rows\.previous\.ndjson)$/, '');
   const verified = new Map<string, Seen | null>();
   const custody = (row: LedgerRow) => join(chatHome, 'migration', 'retained', row.key);
+  /** Marks a copy damaged, once, and says which chat it takes out of the history. */
+  const damage = (row: LedgerRow, why: string): void => {
+    if (verified.get(row.key) === null) return;
+    verified.set(row.key, null);
+    logger?.warn(`retained item ${row.key} ${why}; chat ${chatOf(row)} is not shown`);
+  };
   /** A verified copy still has the identity it was verified with; one that changed or vanished is marked damaged. */
   const intact = (row: LedgerRow): boolean => {
     const known = verified.get(row.key);
@@ -116,8 +124,7 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
       const s = lstatSync(custody(row), { bigint: true });
       if (sameSeen({ ino: s.ino, size: s.size, mtimeNs: s.mtimeNs, ctimeNs: s.ctimeNs }, known)) return true;
     } catch { /* gone or unreadable */ }
-    verified.set(row.key, null);
-    logger?.warn(`retained item ${row.key} changed after verification; chat ${chatOf(row)} is not shown`);
+    damage(row, 'changed after verification');
     return false;
   };
   const rowOf = (path: string): LedgerRow | undefined => dirname(path) === rootDir ? byName.get(basename(path)) : undefined;
@@ -147,12 +154,12 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
     const known = verifyNow(row);
     if (known === null) throw Error(`Retained item ${row.key} failed verification`);
     let fd: number;
-    try { fd = open(row); } catch (e) { verified.set(row.key, null); throw e; }
+    try { fd = open(row); } catch (e) { damage(row, 'could not be opened after verification'); throw e; }
     try {
-      if (!sameSeen(seenOf(fd), known)) { verified.set(row.key, null); throw Error(`Retained item ${row.key} changed after verification`); }
+      if (!sameSeen(seenOf(fd), known)) { damage(row, 'changed after verification'); throw Error(`Retained item ${row.key} changed after verification`); }
       const out = Buffer.alloc(Math.max(0, Math.min(length, row.bytes - offset))); let got = 0;
       while (got < out.length) { const n = readSync(fd, out, got, out.length - got, offset + got); if (!n) break; got += n; }
-      if (!sameSeen(seenOf(fd), known)) { verified.set(row.key, null); throw Error(`Retained item ${row.key} changed during the read`); }
+      if (!sameSeen(seenOf(fd), known)) { damage(row, 'changed during a read'); throw Error(`Retained item ${row.key} changed during the read`); }
       return out.subarray(0, got);
     } finally { closeSync(fd); }
   };
@@ -162,6 +169,7 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
     // A copy that failed verification looks absent: a head without rows has no messages, a missing head is no session.
     stat: (path) => { const r = rowOf(path); return r === undefined || !intact(r) ? undefined : { size: r.bytes, mtimeMs: 0 }; },
     list: (dir) => dir === rootDir ? [...byName.entries()].filter(([, r]) => intact(r)).map(([n]) => n) : [],
+    holds: (path) => rowOf(path) !== undefined,
     damaged: (path) => { const r = rowOf(path); return r !== undefined && !intact(r); },
     async verifyAll() {
       for (const row of byName.values()) {
@@ -228,10 +236,14 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
   // One bound over every root: the newest few opened chats are kept for the next open.
   const opened = new Map<string, ChatSession>();
   const salvaged = new Map<string, TranscriptLog>();
+  const rootDirs: string[] = [];
   for (const [rootId, rows] of roots) {
     const rootDir = join(deps.location.chatHome, 'migration', 'retained-roots', rootId);
     const fs = createQaRetainedFs(rootDir, rows, deps.location.chatHome, deps.logger);
-    fses.push(fs);
+    const position = fses.length;
+    fses.push(fs); rootDirs.push(rootDir);
+    /** An earlier root's ledger holds this chat's head, damaged or not: that root owns the chat, and a later one never stands in for it. */
+    const ownedEarlier = (id: string): boolean => fses.slice(0, position).some((f, i) => f.holds(sessionPaths(rootDirs[i]!, id).head));
     const inner = createFileChatSessionStore({ root: rootDir, fs, repoKey: deps.repoKey, writeGuard: () => false, repairOnRead: () => false, maxSessions: Number.MAX_SAFE_INTEGER, evictGuard: () => false, ...(deps.logger ? { logger: deps.logger } : {}) });
     heads.push({ id: rootId, has: (id) => inner.hasHead(id) });
     // The copies cannot change (a change makes one unreadable), so an opened chat is kept for the next
@@ -272,10 +284,10 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       append: (id) => { throw new WriteRefusedError(id, rootDir); },
       setStatus: (id) => { throw new WriteRefusedError(id, rootDir); },
       // A chat whose current rows copy failed verification has no messages, even when an older rows copy exists.
-      list: () => inner.list().filter((x) => deps.ownedElsewhere?.(x.id) !== true),
-      hasMessages: (id) => deps.ownedElsewhere?.(id) !== true && inner.hasMessages(id) && !damagedChat(id),
+      list: () => inner.list().filter((x) => deps.ownedElsewhere?.(x.id) !== true && !ownedEarlier(x.id)),
+      hasMessages: (id) => deps.ownedElsewhere?.(id) !== true && !ownedEarlier(id) && inner.hasMessages(id) && !damagedChat(id),
       get: (id) => {
-        if (deps.ownedElsewhere?.(id) === true || damagedChat(id)) return undefined;
+        if (deps.ownedElsewhere?.(id) === true || ownedEarlier(id) || damagedChat(id)) return undefined;
         const kept = opened.get(at(id));
         if (kept !== undefined) { if (inner.hasHead(id) && inner.hasMessages(id)) { opened.delete(at(id)); opened.set(at(id), kept); return kept; } opened.delete(at(id)); salvaged.delete(at(id)); }
         try {

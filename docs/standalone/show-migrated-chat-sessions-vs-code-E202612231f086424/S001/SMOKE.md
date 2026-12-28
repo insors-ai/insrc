@@ -12,7 +12,7 @@ by the builder against the real generation `~/.insrc/chat-generations/e49cade17d
 
 ## Scripted, real generation (builder)
 
-- 17 sessions listed and opened, 249,516 rows; 0 placeholder rows among the newest 200 rows of each chat (the panel reads a chat in windows like this; reading all 250k rows one by one through the lazy view takes about 1 ms a row, so the script does not).
+- 17 sessions listed and opened, 249,516 rows; 0 placeholder rows among all 249,516 rows (every row of every chat read through the lazy view in one 8-second run, after revision 4's fixes; an earlier run checked only the newest 200 rows of each chat).
 - Every custody copy is now verified before the history is handed out (about 0.4 s for the real generation).
 - Appending to a retained session is refused with `WriteRefusedError`.
 - Every generation file identical before and after the run, and `qa_import_items` and `messages`

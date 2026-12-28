@@ -314,7 +314,7 @@ test('Bad amendment proposal is dropped; the LLD still synthesizes', async () =>
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
 
-test('Approving amendment marks existing LLD stale via effective-hash mismatch', async () => {
+test('Approving an amendment leaves the LLD that proposed it current', async () => {
 	await _clearWorkflowStateStoreForTests();
 	registerWorkflowRunners();
 	const repo = mkdtempSync(join(tmpdir(), 'insrc-amend-e2e-'));
@@ -332,14 +332,13 @@ test('Approving amendment marks existing LLD stale via effective-hash mismatch',
 		const pending = amendments[0]!;
 		await approveAmendment(repo, pending.id, 'human');
 
-		// The s1 LLD was written before amendment approval; its
-		// hldEffectiveHash reflects pre-approval state. After approval,
-		// the current effective hash differs.
+		// Story e1bfe4a4 s3: the approval flags the LLDs the amendment alters, never the one that proposed it (s1 already
+		// designs against its own proposal), and a drift-marked amendment does not hash-stale an LLD it did not flag.
 		const base = readBaseHld(repo, slug);
 		const rows = scanLldStaleness(repo, slug, base);
 		const s1 = rows.find(r => r.storyId === 's1')!;
-		assert.equal(s1.stale, true);
-		assert.equal(s1.staleReason, `amendment-${pending.id}`);
+		assert.equal(s1.stale, false, JSON.stringify(s1));
+		assert.equal(s1.driftFlag, undefined);
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
 

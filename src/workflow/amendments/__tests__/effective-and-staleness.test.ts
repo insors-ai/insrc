@@ -179,7 +179,7 @@ test('scanLldStaleness reports up-to-date when LLD hash matches current effectiv
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
 
-test('scanLldStaleness reports amendment-<id> when a new amendment lands', async () => {
+test('scanLldStaleness reports the drift flag a newly approved amendment stores on an LLD it alters', async () => {
 	const repo = mkAmendmentRepo(HASH);
 	try {
 		const base = seedHld(repo, HASH, 'hld-1', baseBody(), true);
@@ -188,8 +188,9 @@ test('scanLldStaleness reports amendment-<id> when a new amendment lands', async
 		await proposeAmendment(repo, pendingAmendmentRecord(HASH, AMD1));
 		await approveAmendment(repo, AMD1, 'alice');
 		const rows = scanLldStaleness(repo, HASH, base);
+		// Story e1bfe4a4 s3: the approval flags s1 (it owns sc1) and the scan reports that flag, not a hash reason
 		assert.equal(rows[0]!.stale, true);
-		assert.equal(rows[0]!.staleReason, `amendment-${AMD1}`);
+		assert.equal(rows[0]!.staleReason, `drift: ${AMD1} (amended-by) r1`);
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
 

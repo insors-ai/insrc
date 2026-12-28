@@ -28,6 +28,7 @@ import { approvalOverrideReasonOf, approvalStateOf, lifecycleReviewOf } from './
 import { createCompletionEvidence } from './artifact-core/completion-evidence.js';
 import { staleAckOf } from './artifact-core/stale-ack.js';
 import { getEffectiveHld } from './amendments/effective.js';
+import { driftFlagOf, driftReasonOf, hashedAmendmentsFor } from './amendments/staleness.js';
 import { flagApprovedAmendment, listApprovedAmendments, readAmendment } from './amendments/store.js';
 import type { DriftFlagFailure, DriftFlagOutcome } from './amendments/drift-targets.js';
 import { renderDefinePage } from './record-pages.js';
@@ -439,11 +440,20 @@ export function requireApprovedLld(repoPath: string, epicHash: string, storyId: 
 	if (lld.meta.standalone === true) {
 		return lld;
 	}
+	// A stored drift flag (Story e1bfe4a4 s3): stale until the LLD is updated or the flag acknowledged.
+	const drift = driftFlagOf(lld.meta);
+	if (drift !== undefined) {
+		throw new ArtifactNotApprovedError(
+			`LLD for Story '${storyId}' of Epic '${label}' (${epicHash}) is stale (${driftReasonOf(drift)}): ` +
+			`a later approved change altered what it designs against. Update it with insrc_workflow_revise, ` +
+			`or acknowledge the drift with insrc_workflow_ack_drift and a reason, before plan.`,
+		);
+	}
 	// Staleness — recompute the current effective HLD hash the same way
 	// `scanLldStaleness` does, and compare to the LLD's stored value.
 	if (staleAckOf(repoPath, lldArtifactId(epicHash, storyId)) === undefined) {
 		const baseHld = readBaseHld(repoPath, epicHash);
-		const amendmentIds = listApprovedAmendments(repoPath, epicHash).map(a => a.id);
+		const amendmentIds = hashedAmendmentsFor(listApprovedAmendments(repoPath, epicHash), lld.meta.hldAmendmentsApplied).map(a => a.id);
 		const currentEffective = computeHldEffectiveHash(baseHld.meta.runId, amendmentIds);
 		if (lld.meta.hldEffectiveHash !== currentEffective) {
 			const reason = lld.meta.hldBaseRunId !== baseHld.meta.runId ? 'hld-rerun' : 'hld-amended';

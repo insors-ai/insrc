@@ -24,12 +24,18 @@
     "authoredBy": "controller",
     "epicCreatedAt": "2026-10-19T06:47:16.542Z",
     "envelope": {
-      "references": [],
-      "attachments": [],
-      "description": ""
+      "description": "",
+      "references": [
+        {
+          "entityId": "STORY-e1bfe4a4e63b6e95-s2",
+          "type": "STORY",
+          "relation": "supersedes"
+        }
+      ],
+      "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "superseded",
       "revision": {
         "number": 0,
         "contentHash": "735a89f9beaa372b0e54ec1f598ae85217669374d737e73616a60d5168728a9a",

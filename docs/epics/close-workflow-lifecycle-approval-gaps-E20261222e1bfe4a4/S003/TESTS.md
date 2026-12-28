@@ -8,7 +8,7 @@ What the build validation gate ran for each Task of this Story, and what each te
 
 ## t1
 
-Run at 2026-12-28T05:34:12.914Z on commit `b429d9192`. Tests check: **passed**. 2 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-28T13:50:09.514Z on commit `bc65c3727`. Tests check: **passed**. 2 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: src/workflow/artifact-core/__tests__/lifecycle.test.ts: mark-stale / ack-stale from completed keep status; withdrawn and superseded refuse**
 
@@ -26,7 +26,7 @@ Run at 2026-12-28T05:34:12.914Z on commit `b429d9192`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/workflow/artifact-core/__tests__/lifecycle-service.test.ts` | 0 | 5 | 0.6 s |  |
+| `src/workflow/artifact-core/__tests__/lifecycle-service.test.ts` | 0 | 6 | 0.6 s |  |
 | `src/workflow/artifact-core/__tests__/lifecycle.test.ts` | 0 | 2 | 0.5 s |  |
 
 ## t2

@@ -137,4 +137,25 @@ describe('LifecycleService.updateContent drift flags', () => {
 			assert.equal(resolution?.cleared.upstream.entityId, amd.entityId);
 		} finally { k.done(); }
 	});
+
+	it('updateContent on an unflagged record writes reordered but canonically identical content as before', async () => {
+		const k = kit();
+		try {
+			const svc = service(k, stubEvidence([]));
+			await k.store.write(artifact(`DEF-${H}`), alice);
+			await k.store.write(artifact(ID), alice);
+			await svc.updateContent(ID, alice, { body: { a: 1, b: 2 }, citations: [] });
+			const before = await k.store.readWithHistory(ID);
+			assert.equal(before.lifecycle.stale, undefined);
+			// the same body with its keys in another order: an unflagged record is written and logged with its outcome, as before
+			// Story e1bfe4a4 s3 (only a drift-flagged record skips canonically identical content)
+			const wrote = await svc.updateContent(ID, alice, { body: { b: 2, a: 1 }, citations: [] }, { outcome: { result: 'passed', summary: 'round 2' } });
+			assert.equal(wrote, true);
+			const after = await k.store.readWithHistory(ID);
+			assert.equal(after.changeLog.length, before.changeLog.length + 1);
+			const entry = after.changeLog[after.changeLog.length - 1];
+			assert.equal(entry?.operation, 'update');
+			assert.equal(entry?.outcome?.summary, 'round 2');
+		} finally { k.done(); }
+	});
 });

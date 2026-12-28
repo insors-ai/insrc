@@ -14,7 +14,7 @@ import { rmSync } from 'node:fs';
 
 import { readBaseHld } from '../../gates.js';
 import { buildChainReport, formatChainReport } from '../../chain.js';
-import { scanLldStaleness } from '../staleness.js';
+import { driftViewOf, scanLldStaleness } from '../staleness.js';
 import { HASH, approvedAmendment, flag, mkStaleEpic, seedLld } from '../../__tests__/helpers/stale-epic.js';
 
 describe('scanLldStaleness and stored drift flags', () => {
@@ -41,5 +41,11 @@ describe('scanLldStaleness and stored drift flags', () => {
 			assert.match(report, new RegExp(`s1: One — STALE \\(drift: ${marked} \\(amended-by\\) r1\\)`));
 			assert.match(report, new RegExp(`s2: Two — STALE \\(amendment-${legacy}\\)`));
 		} finally { rmSync(repo, { recursive: true, force: true }); }
+	});
+
+	it('driftViewOf reports an unknown or prototype-named relation as an upstream-change', () => {
+		const view = (relation: string | undefined) => driftViewOf({ lifecycle: { stale: { upstream: { entityId: 'AMD-x-1', type: 'AMD', ...(relation !== undefined ? { relation } : {}) }, upstreamRevision: 2, since: 't' } } });
+		assert.equal(view('amended-by')?.causedBy.kind, 'amendment');
+		for (const r of ['constructor', 'toString', '__proto__', 'derived-from', undefined]) assert.equal(view(r)?.causedBy.kind, 'upstream-change', String(r));
 	});
 });

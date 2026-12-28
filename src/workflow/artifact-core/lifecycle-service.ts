@@ -302,11 +302,12 @@ export class LifecycleService {
 		try {
 			return await this.deps.store.update(id, by, current => {
 				const { changeLog: _log, ...head } = current;
-				// Canonically identical content (same body and citations, key order and formatting aside) is no update: nothing is written.
-				if (contentHash(head.description, head.payload) === contentHash(head.description, payload)) return undefined;
 				const stale = head.lifecycle.stale;
-				// A content change on a drift-flagged record resolves the flag (sc4 DriftResolution 'updated').
+				// An unflagged record is written as before, identical content included (its change-log entry carries the outcome).
 				if (stale === undefined) return { next: { ...head, payload }, options };
+				// On a drift-flagged record, canonically identical content (key order and formatting aside) is no update:
+				// nothing is written and the flag stays. A content change resolves the flag (sc4 DriftResolution 'updated').
+				if (contentHash(head.description, head.payload) === contentHash(head.description, payload)) return undefined;
 				const { stale: _cleared, ...lifecycle } = head.lifecycle;
 				const driftResolution = { flaggedArtifactId: id, resolution: 'updated' as const, resolvedAt: this.at(), cleared: stale };
 				const outcome = opts.outcome !== undefined

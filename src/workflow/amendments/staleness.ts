@@ -78,7 +78,7 @@ export function driftViewOf(meta: unknown): DriftView | undefined {
 	const relation = flag.upstream.relation as keyof typeof DRIFT_KIND | undefined;
 	const quote = (flag.upstream as { quote?: unknown }).quote;
 	return {
-		causedBy: { artifactId: flag.upstream.entityId, kind: (relation !== undefined ? DRIFT_KIND[relation] : undefined) ?? 'upstream-change', revision: flag.upstreamRevision },
+		causedBy: { artifactId: flag.upstream.entityId, kind: (relation !== undefined && Object.hasOwn(DRIFT_KIND, relation) ? DRIFT_KIND[relation] : undefined) ?? 'upstream-change', revision: flag.upstreamRevision },
 		since: flag.since,
 		...(typeof quote === 'string' && quote.length > 0 ? { quote } : {}),
 	};

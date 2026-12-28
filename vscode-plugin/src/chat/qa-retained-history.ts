@@ -13,7 +13,9 @@ import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { QaNativeFiles } from './qa-migration-files.js';
 import { readQaVerifiedLedger } from './qa-custody-ledger.js';
-import { createFileChatSessionStore, parseRows, sessionPaths } from './session-file-store.js';
+import { createFileChatSessionStore, sessionPaths } from './session-file-store.js';
+import { openSegmentedLog } from './segmented-log.js';
+import type { TranscriptLog } from './session-index.js';
 import { readQaTranscriptRef } from './qa-session-state.js';
 import type { QaSessionScope } from './qa-session-state.js';
 import type { SessionFilesFs, FileStoreLogger } from './session-file-store.js';
@@ -163,13 +165,15 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
 }
 
 const TEXT_ROLES: ReadonlySet<string> = new Set(['user', 'assistant', 'marker']);
+/** A user row's attachments, when it has any, are objects with a string id: the renderer reads that id. */
+const attachmentsOk = (r: Record<string, unknown>): boolean => r['attachments'] === undefined || (Array.isArray(r['attachments']) && r['attachments'].every((a) => typeof a === 'object' && a !== null && typeof (a as Record<string, unknown>)['id'] === 'string'));
 /** A retained row the panel cannot show becomes a visible marker in its own place. */
 export function retainedRow(row: TranscriptEntry, scope?: QaSessionScope): TranscriptEntry {
   const r = row as unknown as Record<string, unknown> | null;
   const at = typeof r?.['at'] === 'string' ? r['at'] : '';
   const ok = r !== null && typeof r === 'object' && (
     (r['role'] === 'qa' && scope !== undefined && readQaTranscriptRef(row, scope) !== undefined) ||
-    (TEXT_ROLES.has(String(r['role'])) && typeof r['text'] === 'string') ||
+    (TEXT_ROLES.has(String(r['role'])) && typeof r['text'] === 'string' && attachmentsOk(r)) ||
     (r['role'] === 'tool-result' && typeof r['output'] === 'string') ||
     (r['role'] === 'permission-outcome' && typeof r['toolName'] === 'string') ||
     (r['role'] === 'selection-outcome' && Array.isArray(r['chosen'])) ||
@@ -178,9 +182,20 @@ export function retainedRow(row: TranscriptEntry, scope?: QaSessionScope): Trans
 }
 /** How many opened retained chats are kept for the next open. */
 const RETAINED_OPEN_KEPT = 4;
-/** A damaged chat too long to read whole shows only this many of its newest rows. */
-const RETAINED_SALVAGE_ROWS = 2000;
-const showable = (s: ChatSession | undefined, repoKey: string): ChatSession | undefined => s === undefined ? undefined : { ...s, transcript: s.transcript.map(r => retainedRow(r, { repoKey, sessionId: s.id })) };
+/**
+ * The chat as it is shown: each row is checked as it is read, never copied up front. A long chat's
+ * transcript is a view over its file that reads a row from its segment when asked for, so copying it
+ * would read the whole file.
+ */
+export function retainedSession(s: ChatSession | undefined, repoKey: string): ChatSession | undefined {
+  if (s === undefined) return undefined;
+  const scope = { repoKey, sessionId: s.id };
+  const rows = new Proxy(s.transcript, { get(target, key) {
+    const value = Reflect.get(target, key, target) as unknown;
+    return typeof key === 'string' && /^\d+$/.test(key) && value !== undefined ? retainedRow(value as TranscriptEntry, scope) : value;
+  } });
+  return { ...s, transcript: rows };
+}
 
 /** Builds the read-only stores. Throws when the ledger or the snapshot cannot be verified. */
 export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promise<QaRetainedHistory | undefined> {
@@ -199,6 +214,7 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
     // open: reading a very long one costs seconds. Only the newest few are kept; a copy that has since
     // become unreadable is dropped.
     const opened = new Map<string, ChatSession>();
+    const salvaged = new Map<string, TranscriptLog>();
     const rowsPath = (id: string) => sessionPaths(rootDir, id).rows;
     /** A chat whose rows the file store will not accept (fewer than its head records): opened with the rows that parse. */
     const salvage = (id: string): ChatSession | undefined => {
@@ -211,27 +227,32 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       const { v: _v, updatedAt: _u, rows: _r, checkpoint: _c, ...fields } = head;
       // The rows that exist: the current copy, else the previous one; a copy that failed verification is not read.
       const path = fs.stat(p.rows) !== undefined ? p.rows : fs.stat(p.backup) !== undefined ? p.backup : undefined;
-      const transcript: TranscriptEntry[] = [];
+      let transcript: TranscriptEntry[] = [];
       if (path !== undefined && (fs.stat(path)?.size ?? 0) > 0) {
-        let seen = 0;
-        // A very long damaged history is read by streaming: only its newest rows are held.
-        parseRows(fs, path, { fromByte: 0 }, (row) => { seen++; transcript.push(row); if (transcript.length > RETAINED_SALVAGE_ROWS) transcript.shift(); }, { log: deps.logger });
-        if (seen > transcript.length) deps.logger?.warn(`retained chat ${id}: only the newest ${transcript.length} of ${seen} rows are shown`);
+        // Read by segment, as the file store reads any long history: the newest rows are held and older ones come from the file.
+        const read = (offset: number, length: number) => fs.readBytes(path, offset, length);
+        const log = openSegmentedLog({ fs, path, read }).log;
+        salvaged.set(id, log);
+        transcript = log.rows;
       }
       return { ...fields, transcript } as unknown as ChatSession;
     };
-    stores.push({ ...inner,
+    const wrapped: ChatSessionStore & { log(id: string): TranscriptLog | undefined } = { ...inner,
+      // Retained history never holds live Q&A state: the physical stores' Q&A routing must not claim a retained chat over a generation one.
+      qa: { ...inner.qa, presence: () => 'absent' as const },
+      log: (id) => inner.log(id) ?? salvaged.get(id),
       // A chat whose current rows copy failed verification has no messages, even when an older rows copy exists.
       hasMessages: (id) => inner.hasMessages(id) && !fs.damaged(rowsPath(id)),
       get: (id) => {
         const kept = opened.get(id);
         if (kept !== undefined) { if (inner.hasHead(id) && inner.hasMessages(id)) { opened.delete(id); opened.set(id, kept); return kept; } opened.delete(id); }
         try {
-          const shown = showable(inner.get(id) ?? (inner.hasHead(id) ? salvage(id) : undefined), deps.repoKey);
+          const shown = retainedSession(inner.get(id) ?? (inner.hasHead(id) ? salvage(id) : undefined), deps.repoKey);
           if (shown !== undefined) { opened.set(id, shown); while (opened.size > RETAINED_OPEN_KEPT) opened.delete(opened.keys().next().value as string); }
           return shown;
         } catch (e) { deps.logger?.warn(`retained chat ${id} not shown: ${String(e)}`); return undefined; }
-      } });
+      } };
+    stores.push(wrapped);
   }
   // The first root wins on a shared id, as the merged store's first store does.
   const store = stores.reduceRight<ChatSessionStore | undefined>((rest, first) => rest === undefined ? first : createMergedChatSessionStore(first, rest), undefined)!;

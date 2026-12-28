@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createQaRetainedFs, isQaRetainedChat, loadQaRetainedHistory, readQaRetainedRoots, RETAINED_ROW_PLACEHOLDER, retainedRow } from '../qa-retained-history.js';
+import { createQaRetainedFs, isQaRetainedChat, loadQaRetainedHistory, readQaRetainedRoots, RETAINED_ROW_PLACEHOLDER, retainedRow, retainedSession } from '../qa-retained-history.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
 import { createInMemoryChatSessionStore, createMergedChatSessionStore, WriteRefusedError } from '../session-store.js';
 import { qaPending, qaScope } from './qa-session-fixture.js';
@@ -199,6 +199,45 @@ test('a damaged history over 16 MB opens with its newest rows instead of being r
   assert.equal(history.store.hasMessages(g.ids[0]!), true);
 });
 
+test('a user row with malformed attachments becomes a marker and one with well-formed attachments is shown as it is', () => {
+  const at = '2026-01-01T00:00:00.000Z';
+  assert.equal(retainedRow({ role: 'user', text: 'x', at, attachments: [null] } as never).role, 'marker');
+  assert.equal(retainedRow({ role: 'user', text: 'x', at, attachments: 'nope' } as never).role, 'marker');
+  const good = { role: 'user', text: 'x', at, attachments: [{ id: 'a' }] } as never;
+  assert.equal(retainedRow(good), good);
+});
+
+test('the retained store holds no Q&A authority, so a retained chat never wins over a generation chat of the same id', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }] });
+  const history = (await load(g))!;
+  assert.equal(history.store.qa?.presence(g.ids[0]!), 'absent');
+});
+
+test('a long retained chat is shown lazily: opening reads no more than the file store needs, and older rows are read when asked for', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: Array.from({ length: 350 }, (_, i) => userRow(i)) }] });
+  const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
+  const base = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, logger);
+  let reads = 0;
+  const counting = { ...base, readBytes: (p: string, o: number, l: number) => { reads++; return base.readBytes(p, o, l); } };
+  const store = createFileChatSessionStore({ root: '/d', fs: counting, repoKey: REPO_KEY, writeGuard: () => false, repairOnRead: () => false });
+  const opened = retainedSession(store.get(g.ids[0]!), REPO_KEY)!;
+  const afterOpen = reads;
+  assert.equal(opened.transcript.length, 350);
+  assert.equal(reads, afterOpen, 'asking for the length reads nothing');
+  assert.equal((opened.transcript[0] as { text: string }).text, 'row 0');
+  assert.ok(reads > afterOpen, 'an older row is read from the file when asked for');
+  assert.equal(opened.transcript.filter(r => r.role === 'user').length, 350);
+});
+
+test('a damaged long chat keeps every row that parses, not only the newest', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: Array.from({ length: 400 }, (_, i) => userRow(i)) }], keepRows: 350 });
+  const history = (await load(g))!;
+  const opened = history.store.get(g.ids[0]!)!;
+  assert.equal(opened.transcript.length, 350);
+  assert.equal((opened.transcript[0] as { text: string }).text, 'row 0');
+  assert.equal((opened.transcript[349] as { text: string }).text, 'row 349');
+});
+
 test('a save that would evict an old chat is refused before anything is removed, over a store with a small cap', async () => {
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: Array.from({ length: 4 }, (_, i) => ({ root: 'r1', rows: [userRow(i)] })) });
   const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
@@ -256,5 +295,5 @@ test('building and reading the retained stores leaves queue rows and every file 
 test('the retained-history module imports no migration, publication or maintenance module', () => {
   const src = readFileSync(new URL('../qa-retained-history.ts', import.meta.url), 'utf8');
   const imports = [...src.matchAll(/from '(\.[^']+)'/g)].map(m => m[1]);
-  assert.deepEqual([...new Set(imports)].sort(), ['./qa-custody-ledger.js', './qa-migration-files.js', './qa-session-state.js', './session-file-store.js', './session-store.js']);
+  assert.deepEqual([...new Set(imports)].sort(), ['./qa-custody-ledger.js', './qa-migration-files.js', './qa-session-state.js', './segmented-log.js', './session-file-store.js', './session-index.js', './session-store.js']);
 });

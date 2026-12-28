@@ -18,8 +18,10 @@ by the builder against the real generation `~/.insrc/chat-generations/e49cade17d
   row counts unchanged (321 files on the first run, 322 on the second; the live extension window
   writes into the generation between the runs, and each run compares only against its own start).
 
-## Known limitation
+## Open time of the largest chats (corrected)
 
-The first open of the largest retained chats takes 14–37 s: the shared session file store parses
-every row of a long history file to index it. Repeat opens are served from a small cache. The shared
-reader is to be fixed in its own tracked Story.
+An earlier version of this record said the first open of the largest retained chats took 14-37 s and
+blamed the shared session file store. That was wrong: the retained wrapper copied every row up front,
+which forced the whole file to be read. With rows checked lazily as they are read, on the real
+generation (scripted, `get()` per chat): the largest chat opens in about 1.0 s (was 36 s), all 17
+together take about 3 s (was about 2 minutes), and the process holds 419 MB (was 1.1 GB).

@@ -9,6 +9,8 @@
  * gives it its lifecycle and log entries from its own approval and rejection stamps, as it does for every other kind.
  *
  * `status: pending` has no stamp and becomes a draft; `approvedBy` and the side effects are kept in the body.
+ * `status: applied` (an older approval name) becomes approved: `appliedAt` is its approval time when present, `appliedNote` is
+ * kept in the body, and the approver stays unknown. It is never marked driftTargeted (Story e1bfe4a4 s4).
  */
 
 import { join } from 'node:path';
@@ -31,14 +33,15 @@ export function flatToHead(flat: Obj, epicCreatedAt: string | undefined): { head
 	if (!isObj(flat['amendment'])) return { problem: 'has no amendment' };
 	if (proposedAt === undefined) return { problem: 'has no proposedAt to date it by' };
 	const status = text(flat['status']);
-	if (status !== undefined && !['pending', 'approved', 'rejected'].includes(status)) return { problem: `has the unknown status '${status}'` };
+	if (status !== undefined && !['pending', 'approved', 'rejected', 'applied'].includes(status)) return { problem: `has the unknown status '${status}'` };
 	if (epicCreatedAt === undefined) return { problem: `has no work item head to take epicCreatedAt from (epic ${epicHash})` };
-	const approvedAt = text(flat['approvedAt']);
+	const applied = status === 'applied';
+	const approvedAt = text(flat['approvedAt']) ?? (applied ? text(flat['appliedAt']) : undefined);
 	const rejectedAt = text(flat['rejectedAt']);
 	const meta: Obj = {
 		workflow: 'design.epic', epicHash, ...(text(flat['epicSlug']) !== undefined ? { epicSlug: flat['epicSlug'] } : {}),
 		createdAt: proposedAt, epicCreatedAt,
-		...(approvedAt !== undefined ? { approvedAt } : status === 'approved' ? { status: 'approved' } : {}),
+		...(approvedAt !== undefined ? { approvedAt } : status === 'approved' || applied ? { status: 'approved' } : {}),
 		...(rejectedAt !== undefined ? { rejectedAt } : status === 'rejected' && approvedAt === undefined ? { status: 'rejected' } : {}),
 		...(text(flat['rejectedReason']) !== undefined ? { rejectReason: flat['rejectedReason'] } : {}),
 	};
@@ -51,6 +54,7 @@ export function flatToHead(flat: Obj, epicCreatedAt: string | undefined): { head
 		proposedAt,
 		...(flat['approvedBy'] !== undefined ? { approvedBy: flat['approvedBy'] } : {}),
 		...(flat['sideEffects'] !== undefined ? { sideEffects: flat['sideEffects'] } : {}),
+		...(text(flat['appliedNote']) !== undefined ? { appliedNote: flat['appliedNote'] } : {}),
 	};
 	return { head: { meta, body, citations: Array.isArray(flat['citations']) ? flat['citations'] : [] } };
 }

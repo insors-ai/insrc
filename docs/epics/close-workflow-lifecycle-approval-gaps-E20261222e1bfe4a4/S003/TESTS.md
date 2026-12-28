@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 19 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 28 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -142,3 +142,38 @@ Run at 2026-12-28T06:41:22.812Z on commit `3db51fdc7`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `src/daemon/__tests__/repo-gate-dispatch.test.ts` | 0 | 6 | 0.9 s |  |
 | `src/daemon/__tests__/workflow-ack-drift.test.ts` | 0 | 3 | 0.7 s |  |
+
+## t7
+
+Run at 2026-12-28T06:52:53.618Z on commit `ca2b4a8b0`. Tests check: **passed**. 9 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: src/workflow/__tests__/pending.test.ts and artifact-content tests: drift present on a flagged record, absent otherwise**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | pending list (Story e1bfe4a4 s3): a flagged record carries drift (cause, kind, revision, since, quote); an unflagged one carries none | `src/workflow/__tests__/pending.test.ts` |
+| pass | handleArtifactContent (Story e1bfe4a4 s3): a flagged record carries drift; an unflagged one carries none | `src/workflow/__tests__/artifact-content.test.ts` |
+| pass | workflow.revisionPresentable reports a drift flag, and lists a flagged completed record as acknowledge-only (never revisable) | `src/daemon/__tests__/workflow-ack-drift.test.ts` |
+| pass | workflow.correctionPresentable (Story e1bfe4a4 s3): a hash-mismatched record that carries a drift flag reports it; an unflagged one does not | `src/daemon/__tests__/workflow-correct-fixtures.test.ts` |
+
+**integration: src/mcp/__tests__/present-dispatch.test.ts: drift map for presented and revisable names; ack tool argument checks; tool-surface golden**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | insrc_present (Story e1bfe4a4 s3): drift map for presented and revisable names; a flagged completed record is acknowledgeable with driftDigests, never revisable | `src/mcp/__tests__/present-dispatch.test.ts` |
+| pass | insrc_present (Story e1bfe4a4 s3): a flagged record presented through the correction path keeps its drift entry | `src/mcp/__tests__/present-dispatch.test.ts` |
+| pass | insrc_workflow_ack_drift: a missing digest or blank reason is refused without calling the daemon; otherwise the answer is relayed | `src/mcp/__tests__/present-dispatch.test.ts` |
+| pass | MCP tool surface matches the recorded names, descriptions and input schemas | `src/mcp/__tests__/forward-step.test.ts` |
+| pass | steering catalog lists every registered insrc_* tool | `src/mcp/__tests__/present-steering.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/daemon/__tests__/workflow-ack-drift.test.ts` | 0 | 4 | 0.7 s |  |
+| `src/daemon/__tests__/workflow-correct-fixtures.test.ts` | 0 | 9 | 0.7 s |  |
+| `src/mcp/__tests__/forward-step.test.ts` | 0 | 6 | 3.6 s |  |
+| `src/mcp/__tests__/present-dispatch.test.ts` | 0 | 15 | 0.8 s |  |
+| `src/mcp/__tests__/present-steering.test.ts` | 0 | 4 | 0.6 s |  |
+| `src/workflow/__tests__/artifact-content.test.ts` | 0 | 28 | 0.8 s |  |
+| `src/workflow/__tests__/pending.test.ts` | 0 | 20 | 0.7 s |  |

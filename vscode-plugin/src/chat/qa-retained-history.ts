@@ -33,6 +33,8 @@ export interface QaRetainedHistoryDeps {
   /** The active repository's key: only roots that list it are shown. */
   readonly repoKey: string;
   readonly logger?: FileStoreLogger | undefined;
+  /** Whether a generation store holds this chat: a retained chat never opens in place of one the generation owns, even when that one cannot be read. */
+  readonly ownedElsewhere?: ((id: string) => boolean) | undefined;
 }
 export interface QaRetainedHistory {
   /** One read-only store over every retained root, first root winning on a shared id. */
@@ -72,7 +74,10 @@ export async function readQaRetainedRoots(deps: QaRetainedHistoryDeps): Promise<
     if (!wanted.has(root) || r['disposition'] !== 'read-only' || typeof r['key'] !== 'string' || typeof r['sha256'] !== 'string' || typeof r['bytes'] !== 'number') continue;
     (byRoot.get(root) ?? byRoot.set(root, []).get(root)!).push({ key: r['key'], source, sha256: r['sha256'], bytes: r['bytes'] });
   }
-  return byRoot;
+  // Snapshot order is the order roots are listed in: the first listed root wins a shared id.
+  const ordered = new Map<string, readonly LedgerRow[]>();
+  for (const r of snapshot.roots ?? []) { const held = byRoot.get(r.id); if (held !== undefined && !ordered.has(r.id)) ordered.set(r.id, held); }
+  return ordered;
 }
 
 /** What the verifying read saw of one custody copy: any change since makes it unreadable. */
@@ -173,7 +178,7 @@ export function retainedRow(row: TranscriptEntry, scope?: QaSessionScope): Trans
   const at = typeof r?.['at'] === 'string' ? r['at'] : '';
   const ok = r !== null && typeof r === 'object' && (
     (r['role'] === 'qa' && scope !== undefined && readQaTranscriptRef(row, scope) !== undefined) ||
-    (TEXT_ROLES.has(String(r['role'])) && typeof r['text'] === 'string' && attachmentsOk(r)) ||
+    (typeof r['role'] === 'string' && TEXT_ROLES.has(r['role']) && typeof r['text'] === 'string' && attachmentsOk(r)) ||
     (r['role'] === 'tool-result' && typeof r['output'] === 'string') ||
     (r['role'] === 'permission-outcome' && typeof r['toolName'] === 'string') ||
     (r['role'] === 'selection-outcome' && Array.isArray(r['chosen'])) ||
@@ -247,8 +252,9 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       append: (id) => { throw new WriteRefusedError(id, rootDir); },
       setStatus: (id) => { throw new WriteRefusedError(id, rootDir); },
       // A chat whose current rows copy failed verification has no messages, even when an older rows copy exists.
-      hasMessages: (id) => inner.hasMessages(id) && !fs.damaged(rowsPath(id)),
+      hasMessages: (id) => deps.ownedElsewhere?.(id) !== true && inner.hasMessages(id) && !fs.damaged(rowsPath(id)),
       get: (id) => {
+        if (deps.ownedElsewhere?.(id) === true) return undefined;
         const kept = opened.get(id);
         if (kept !== undefined) { if (inner.hasHead(id) && inner.hasMessages(id)) { opened.delete(id); opened.set(id, kept); return kept; } opened.delete(id); }
         try {

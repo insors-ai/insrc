@@ -871,7 +871,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     let retainedHistory: QaRetainedHistory | undefined;
     if (chatGeneration && generationPaths) {
       try {
-        retainedHistory = await loadQaRetainedHistory({ location: { queuePath: generationPaths.queuePath, chatHome: generationPaths.chatHome }, repoKey: readQaVerifiedGeneration(chatGeneration).identity.repoKey, logger: panelLog });
+        retainedHistory = await loadQaRetainedHistory({ location: { queuePath: generationPaths.queuePath, chatHome: generationPaths.chatHome }, repoKey: readQaVerifiedGeneration(chatGeneration).identity.repoKey, logger: panelLog, ownedElsewhere: (id) => [localChatStore, fallbackChatStore, legacyChatStore].some(s => s.hasHead(id)) });
       } catch (e) { panelLog.warn(`Earlier chats are not shown: ${e instanceof Error ? e.message : String(e)}`); }
     }
     // Write target first (wins duplicates), then the private fallback, then legacy global, then retained.

@@ -268,6 +268,28 @@ test('append and setStatus on a chat opened by salvage are refused, not silently
   assert.equal(history.store.get(id)!.transcript.length, 2);
 });
 
+test('roots are returned in snapshot order, so the first listed root wins a shared id', async () => {
+  const g = buildGeneration({ roots: [{ id: 'zz-first' }, { id: 'aa-second' }, { id: 'mm-third' }], sessions: [{ root: 'aa-second', rows: [userRow(1)] }, { root: 'mm-third', rows: [userRow(2)] }, { root: 'zz-first', rows: [userRow(3)] }] });
+  const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
+  assert.deepEqual([...roots.keys()], ['zz-first', 'aa-second', 'mm-third']);
+});
+
+test('a row whose role is not a string becomes a marker instead of throwing', () => {
+  assert.equal(retainedRow({ role: { toString: 'x' }, text: 'a', at: 'x' } as never).role, 'marker');
+  assert.equal(retainedRow({ role: ['user'], text: 'a', at: 'x' } as never).role, 'marker');
+});
+
+test('a retained chat never opens in place of a generation chat of the same id, even when the generation one cannot be read', async () => {
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1), userRow(2)] }] });
+  const id = g.ids[0]!;
+  const history = (await loadQaRetainedHistory({ location: g, repoKey: REPO_KEY, logger, ownedElsewhere: (x) => x === id }))!;
+  const damaged = { ...createInMemoryChatSessionStore({ now: () => '2026-01-01T00:00:00.000Z' }), get: () => undefined, hasHead: (x: string) => x === id };
+  const chain = createMergedChatSessionStore(damaged, history.store);
+  assert.equal(chain.get(id), undefined, 'the retained transcript does not open');
+  assert.equal(chain.hasMessages(id), false);
+  assert.equal(history.store.get(id), undefined);
+});
+
 test('a save that would evict an old chat is refused before anything is removed, over a store with a small cap', async () => {
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: Array.from({ length: 4 }, (_, i) => ({ root: 'r1', rows: [userRow(i)] })) });
   const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });

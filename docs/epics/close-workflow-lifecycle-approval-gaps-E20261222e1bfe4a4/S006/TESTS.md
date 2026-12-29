@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 43 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 45 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -163,3 +163,20 @@ Run at 2026-12-29T12:15:14.287Z on commit `fa8ed27a6`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `src/workflow/__tests__/definition-notes-readers.test.ts` | 0 | 6 | 0.7 s |  |
 | `src/workflow/amendments/__tests__/definition-notes.test.ts` | 0 | 11 | 0.6 s |  |
+
+## t6
+
+Run at 2026-12-29T12:24:12.285Z on commit `2538b2f7f`. Tests check: **passed**. 2 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: src/workflow/__tests__/definition-notes-readers.test.ts: renderDefinePage and each re-render path show the note; no-notes output is unchanged**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | renderDefinePage shows each note beside its item with its reason and deciding record, and a Define with no notes renders byte-for-byte as before | `src/workflow/__tests__/definition-notes-readers.test.ts` |
+| pass | every DEF page re-render path keeps the notes: extend, tracker link, question resolution, revise and the tracker auto-push relink | `src/workflow/__tests__/definition-notes-readers.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/workflow/__tests__/definition-notes-readers.test.ts` | 0 | 8 | 0.9 s |  |

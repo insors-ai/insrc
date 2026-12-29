@@ -66,6 +66,9 @@ export function driftTargetStories(record: AmendmentRecord, hld: DriftHld): stri
 		case 'storyBoundary.addConsumer':
 			ofContract(a.contractId);
 			break;
+		case 'definition.supersede':
+			// A definition note changes the Define, not the HLD: no LLD is altered.
+			return [];
 		default:
 			// storyBoundary.addStory, nonFunctional.retarget and rollout.*: no Story's contract changes.
 			return [];

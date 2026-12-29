@@ -35,7 +35,7 @@ import {
 } from '../storage.js';
 import { effectiveDriftHld, flagAmendmentDrift } from './drift-targets.js';
 import type { DriftFlagOutcome } from './drift-targets.js';
-import { isAmendmentRecord } from './types.js';
+import { isAmendmentRecord, isDefinitionNote } from './types.js';
 import type { AmendmentRecord, AmendmentStatus } from './types.js';
 
 type Obj = Record<string, unknown>;
@@ -112,6 +112,7 @@ function bodyOf(record: AmendmentRecord): Obj {
 		id: record.id, epicSlug: record.epicSlug, hldBaseRunId: record.hldBaseRunId,
 		amendment: record.amendment, rationale: record.rationale, proposedBy: record.proposedBy, proposedAt: record.proposedAt,
 		...(record.sideEffects !== undefined ? { sideEffects: record.sideEffects } : {}),
+		...(record.definitionBaseHash !== undefined ? { definitionBaseHash: record.definitionBaseHash } : {}),
 	};
 }
 
@@ -151,6 +152,7 @@ export function amendmentOfHead(repoPath: string, raw: unknown): AmendmentRecord
 		proposedBy:   body['proposedBy'],
 		proposedAt:   body['proposedAt'],
 		...(body['sideEffects'] !== undefined ? { sideEffects: body['sideEffects'] } : {}),
+		...(body['definitionBaseHash'] !== undefined ? { definitionBaseHash: body['definitionBaseHash'] } : {}),
 		status:       (state === 'approved' ? 'approved' : state === 'rejected' ? 'rejected' : 'pending') satisfies AmendmentStatus,
 		...(approvedAt !== undefined ? { approvedAt } : {}),
 		...(approvedBy !== undefined && state === 'approved' ? { approvedBy } : {}),
@@ -288,12 +290,15 @@ export function listApprovedAmendments(
 	return approvedInApplyOrder(listAmendments(repoPath, epicHash));
 }
 
-/** The approved amendments among `records` in the order the applier and the
+/** The approved HLD amendments among `records` in the order the applier and the
  *  effective-HLD hash use them: numeric id suffix, then a stable sort by rising
- *  approvedAt. Pure; shared with readers that hold the records in memory. */
+ *  approvedAt. Pure; shared with readers that hold the records in memory.
+ *  Definition notes (Story e1bfe4a4 s6) change the Define, not the HLD, so they are
+ *  left out here: the effective HLD, its hash, staleness, the plan gate, drift and
+ *  delivery currency all read through this one filter. */
 export function approvedInApplyOrder(records: readonly AmendmentRecord[]): AmendmentRecord[] {
 	return records
-		.filter(a => a.status === 'approved' && typeof a.approvedAt === 'string')
+		.filter(a => a.status === 'approved' && typeof a.approvedAt === 'string' && !isDefinitionNote(a.amendment))
 		.sort((a, b) => amendmentSuffixNum(a.id) - amendmentSuffixNum(b.id))
 		.sort((a, b) => (a.approvedAt ?? '').localeCompare(b.approvedAt ?? ''));
 }

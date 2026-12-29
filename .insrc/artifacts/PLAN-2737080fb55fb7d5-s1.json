@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1798524427719-771h4m",
+    "runId": "wf-1798542144494-v866ts",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-29T06:08:52.199Z",
+    "createdAt": "2026-12-29T11:03:36.083Z",
     "epicCreatedAt": "2026-12-29T05:36:41.484Z",
     "standalone": true,
     "attribution": {
@@ -16,21 +16,21 @@
         }
       ]
     },
-    "elapsedMs": 98723,
+    "elapsedMs": 70075,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "2737080fb55fb7d5",
     "epicSlug": "start-new-chat-from-locked-chat",
     "storyId": "s1",
-    "lldRunId": "wf-1798524124697-nq5905",
-    "lldEffectiveHash": "4590a37440d05bc4426d403fa238803455b0ab4265dd5c277df76a66a3596a29",
+    "lldRunId": "wf-1798540753251-5hfs0b",
+    "lldEffectiveHash": "58048405de985a974602e0b5243cafb1bdbbaa19750da67b344c7078f94cecd0",
     "authoredBy": "controller",
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 1,
-        "contentHash": "aa60b495429af7f746e0a1a3ebe116d05a91e1dd0978f70f0ecc66e7ce11cc00",
-        "at": "2026-12-29T06:08:54.053Z",
+        "number": 2,
+        "contentHash": "fa13970ab0a5d3115a41c760f7c4acc1f9f6b5a79dbd759b49579be7ed490bd9",
+        "at": "2026-12-29T11:03:36.550Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -39,26 +39,26 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 1,
+        "revision": 2,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-29T06:10:21.867Z"
+        "at": "2026-12-29T11:10:39.512Z"
       }
     },
-    "revision": 1,
     "envelope": {
       "description": "",
       "references": [],
       "attachments": []
     },
-    "rangeBase": "e9c417fae775a7d21500fa3c252e0c2ead688821"
+    "revision": 2,
+    "rangeBase": "0ed4d7a7fb6de3e74ca57293313ba49876d2a459"
   },
   "body": {
     "summary": {
-      "prose": "First the daemon learns to condense a chat with the cheap model, then the plugin builds the text from a locked chat, offers the button and hands over to a new chat. Last, the upgrade panel is put right so its controls show in chats that can be typed in.",
+      "prose": "The daemon learns to condense a chat with the cheap model, the plugin offers the button on a locked chat and hands over to a new one, and the upgrade panel is put right. All four tasks are built; this revision leaves one small piece in t3: the new chat also takes the old chat's model and effort.",
       "audience": "technical"
     },
     "tasks": [
@@ -124,7 +124,7 @@
       {
         "id": "t3",
         "title": "Offer Start new chat in a locked chat and hand over to a new one",
-        "summary": "Add the handover-start and handover-state messages, the button and its working and failed lines in a locked chat, and the handoff: build the source, call the daemon with a five-minute deadline, then open a new chat with the old chat's provider (or the first installed one) and mode, title it, and send the handover note and context as an ordinary message. Accept handover-start in a read-only chat and nothing else new.",
+        "summary": "Add the handover-start and handover-state messages, the button and its working and failed lines in a locked chat, and the handoff: build the source, call the daemon with a five-minute deadline, then open a new chat with the old chat's provider (or the first installed one) and mode, with the old chat's model and effort when the provider is the same, title it, and send the handover note and context as an ordinary message. Accept handover-start in a read-only chat and nothing else new. Everything but the model and effort is already built.",
         "size": "M",
         "order": 3,
         "dependsOn": [
@@ -133,7 +133,9 @@
         ],
         "acceptanceChecks": [
           "The button shows exactly when the chat is read-only",
-          "The new chat has the old provider and mode, no model or effort, the title 'Handover: <old title>' and a first message of the note and context, stating when only the newest part was read",
+          "The new chat has the old provider and mode, the title 'Handover: <old title>' and a first message of the note and context, stating when only the newest part was read",
+          "With the old provider the new chat has the old chat's model and effort; with another provider, or when the old chat stores none, it has neither",
+          "A model the CLI no longer lists is dropped with its effort, and an effort the model does not offer is dropped, before the message is sent",
           "The old chat is unchanged",
           "A failure makes no chat and offers the button again; a second press while working does nothing; switching chats or closing the tab drops the result",
           "A daemon that is down or too old, an unregistered repo, a model failure or deadline, a damaged retained copy, no installed CLI and a chat with nothing to hand over each show their own sentence"
@@ -149,6 +151,10 @@
           {
             "level": "integration",
             "name": "Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged"
+          },
+          {
+            "level": "integration",
+            "name": "Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists"
           },
           {
             "level": "integration",
@@ -261,6 +267,12 @@
       },
       {
         "lldStrategyItem": "Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists",
         "coveredByTaskIds": [
           "t3"
         ]

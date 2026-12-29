@@ -20,7 +20,7 @@ import { createFileSidecarStore } from '../workflow/artifact-core/sidecar-store.
 import type { Actor } from '../workflow/artifact-core/types.js';
 import { CONVERSION_RULES } from '../workflow/convert/apply.js';
 import type { ApplyOptions } from '../workflow/convert/apply.js';
-import { planConversion } from '../workflow/convert/plan.js';
+import { EMPTY_PLAN, planConversion } from '../workflow/convert/plan.js';
 import { isRepairMode, runRepair } from '../workflow/convert/repair.js';
 import type { RepairMode } from '../workflow/convert/repair.js';
 import { runConversion } from '../workflow/convert/run.js';
@@ -60,7 +60,14 @@ export async function handleRepoConvert(params: unknown, repoEnv: string | undef
 		// a preview opens no store and no sidecar: opening them creates files, and a preview writes nothing
 		// `needed`: the repository is still below the current schema, so an apply is needed even when the plan lists no change
 		// (a version-1 marker with no record: only the marker is upgraded) (Story e1bfe4a4 s4 / t10)
-		if (mode === 'preview') return { mode, plan: await planConversion(repoPath, { rules: CONVERSION_RULES, ...('port' in gate ? { tracker: gate.port } : {}) }), needed: RepoSchemaGate.read(repoPath).version < CURRENT_REPO_SCHEMA };
+		// a repository the gate already admits (a version-2 marker, or no marker and no record) has nothing to convert: answer that before
+		// planning, so its working tree (uncommitted documents, no git) never turns "nothing to convert" into a refusal. The apply path
+		// is unchanged and keeps its clean-tree check (Story e1bfe4a4 s4 / t10)
+		if (mode === 'preview') {
+			const needed = RepoSchemaGate.read(repoPath).version < CURRENT_REPO_SCHEMA;
+			if (!needed) return { mode, plan: EMPTY_PLAN, needed };
+			return { mode, plan: await planConversion(repoPath, { rules: CONVERSION_RULES, ...('port' in gate ? { tracker: gate.port } : {}) }), needed };
+		}
 		// Opening the store adds its rules to .gitattributes and .gitignore, outside the paths a failed apply restores: keep their
 		// bytes so an apply that does not succeed leaves them as they were.
 		restoreRules = keepRepoRuleFiles(repoPath);

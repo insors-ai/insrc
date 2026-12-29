@@ -12,7 +12,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -106,6 +106,15 @@ test('repo-convert.test.ts: a preview reports needed, a repository with no recor
 		assert.equal((dirtyFresh as { plan: { changes: unknown[] } }).plan.changes.length, 0);
 		assert.equal((dirtyFresh as { needed?: boolean }).needed, false);
 		rmSync(join(repo, 'docs'), { recursive: true, force: true });
+		// a directory that is not a git repository and holds no record is current too: nothing to convert, no refusal
+		const plain = mkdtempSync(join(tmpdir(), 'insrc-repo-convert-plain-'));
+		try {
+			const out = await handleRepoConvert({ repo: plain }, undefined);
+			assert.ok(!('error' in out), JSON.stringify(out));
+			assert.equal((out as { needed?: boolean }).needed, false);
+			// an apply on it still refuses a non-git directory: only the preview answers early
+			assert.match(JSON.stringify(await handleRepoConvert({ repo: plain, mode: 'apply' }, undefined)), /error/);
+		} finally { rmSync(plain, { recursive: true, force: true }); }
 
 		// an explicit version-1 marker and no record: no planned change, but the upgrade is still needed
 		execFileSync('mkdir', ['-p', join(repo, '.insrc')]);
@@ -117,6 +126,14 @@ test('repo-convert.test.ts: a preview reports needed, a repository with no recor
 		assert.equal((preview as { plan: { changes: unknown[] } }).plan.changes.length, 0);
 		assert.equal((preview as { needed?: boolean }).needed, true);
 
+		// a marker-only apply still refuses uncommitted documents, so a rollback never touches them
+		mkdirSync(join(repo, 'docs', 'epics'), { recursive: true });
+		writeFileSync(join(repo, 'docs', 'epics', 'wip.md'), '# work in progress\n');
+		const refused = await handleRepoConvert({ repo, mode: 'apply' }, undefined);
+		assert.ok('error' in refused && /uncommitted changes/.test(refused.error), JSON.stringify(refused));
+		assert.equal(readFileSync(join(repo, 'docs', 'epics', 'wip.md'), 'utf8'), '# work in progress\n');
+		assert.equal((JSON.parse(readFileSync(join(repo, '.insrc', 'schema.json'), 'utf8')) as { version: number }).version, 1);
+		rmSync(join(repo, 'docs'), { recursive: true, force: true });
 		const applied = await handleRepoConvert({ repo, mode: 'apply' }, undefined);
 		assert.ok(!('error' in applied), JSON.stringify(applied));
 		assert.equal((JSON.parse(readFileSync(join(repo, '.insrc', 'schema.json'), 'utf8')) as { version: number }).version, 2);

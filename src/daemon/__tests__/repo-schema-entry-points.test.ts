@@ -33,7 +33,7 @@ import { handleTrackerSyncComments } from '../tracker-sync-comments.js';
 import { prepareWorkflowRun } from '../workflow-rpc.js';
 import { workflowReviewStart } from '../workflow-review-rpc.js';
 
-const NAMING = /schema version 1 but version 2 is needed.*repo\.convert/s;
+const NAMING = /schema version 1 but version 2 is needed.*insrc: Convert workflow records/s;
 const text = (env: { content: readonly { text: string }[] }): string => env.content[0]?.text ?? '';
 
 async function frames(run: (send: (m: IpcStreamMessage) => void) => Promise<void>): Promise<string> {
@@ -51,11 +51,11 @@ test('repo-schema-entry-points.test.ts: a repository with no heads is admitted; 
 		mkdirSync(join(repo, '.insrc', 'artifacts'), { recursive: true });
 		assert.equal(repoSchemaRefusalOfInput({ repo }), undefined, 'an .insrc/artifacts with no head');
 
-		// a head with no marker: refused, naming the conversion offered at registration and repo.convert
+		// a head with no marker: refused, naming where to convert from (no raw daemon call)
 		writeFileSync(join(repo, '.insrc', 'artifacts', 'DEF-0123456789abcdef.json'), '{}');
 		const refusal = repoSchemaRefusalOfInput({ repo }) ?? '';
 		assert.match(refusal, NAMING);
-		assert.match(refusal, /insrc: Convert workflow records/);
+		assert.doesNotMatch(refusal, /repo\.convert/, "the refusal suggests no raw daemon call");
 
 		// repo.convert stays exempt: its preview runs on the unconverted repository
 		const preview = await handleRepoConvert({ repo }, undefined);

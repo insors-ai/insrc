@@ -11,7 +11,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -20,11 +20,14 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 
 import { buildInsrcMcpServer, handleInsrcPresent, handleWorkflowApprove } from '../server.js';
 
-const NAMING = /schema version 1 but version 2 is needed.*repo\.convert/s;
+const NAMING = /schema version 1 but version 2 is needed.*insrc: Convert workflow records/s;
 const textOf = (r: { content?: unknown }): string => ((r.content as { text?: string }[] | undefined)?.[0]?.text ?? '').replace(/\\n/g, ' ');
 
 test('repo-schema-guard.test.ts: the MCP artifact tools refuse an unconverted repository', async () => {
 	const repo = mkdtempSync(join(tmpdir(), 'insrc-mcp-gate-'));
+	// one record and no marker: unconverted (a repository with no record is admitted as current since Story e1bfe4a4 s4 / t4)
+	mkdirSync(join(repo, '.insrc', 'artifacts'), { recursive: true });
+	writeFileSync(join(repo, '.insrc', 'artifacts', 'DEF-a3f4b8c9d1e2f3a4.json'), '{}');
 	const server = buildInsrcMcpServer();
 	const [a, b] = InMemoryTransport.createLinkedPair();
 	await server.connect(a);

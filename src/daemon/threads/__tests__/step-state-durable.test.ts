@@ -380,6 +380,19 @@ test('reload (same token in a new store, leftovers, supersedes, ageing, bad file
 			assert.equal(files(pruneDir, 'analyze').length, 1_000);
 		} finally { rmSync(pruneDir, { recursive: true, force: true }); }
 
+		// A null-payload entry that ages out while the daemon is down for over 7 days expires at reload (not pruned).
+		const downDir = tempDir();
+		try {
+			let dt = Date.parse('2026-12-01T10:00:00.000Z');
+			const before = new LocalStepStateStore(() => dt, undefined, downDir);
+			const nullLive = await before.mint('workflow', null);
+			utimesSync(join(downDir, 'workflow', `${nullLive}.json`), new Date(dt), new Date(dt));
+			dt += 10 * 24 * HOUR;
+			const after = new LocalStepStateStore(() => dt, undefined, downDir);
+			assert.deepEqual(await after.read('workflow', nullLive), { error: 'step-expired', token: nullLive, touchedAt: '2026-12-01T10:00:00.000Z' });
+			assert.equal(fs.existsSync(join(downDir, 'workflow', `${nullLive}.json`)), true, 'its expired file is kept');
+		} finally { rmSync(downDir, { recursive: true, force: true }); }
+
 		// A missing directory loads nothing and throws nothing.
 		const missing = join(dir, 'does-not-exist');
 		const empty = new LocalStepStateStore(() => t, undefined, missing);

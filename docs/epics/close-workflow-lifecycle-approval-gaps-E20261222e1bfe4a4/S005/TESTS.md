@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 11 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 15 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -108,3 +108,28 @@ Run at 2026-12-29T09:11:06.046Z on commit `bf0b7d660`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `src/daemon/steps/__tests__/step-lookup-messages.test.ts` | 0 | 2 | 0.8 s |  |
 | `src/mcp/__tests__/mcp-process-e2e.test.ts` | 0 | 4 | 11.3 s |  |
+
+## t5
+
+Run at 2026-12-29T09:25:03.440Z on commit `0873a92be`. Tests check: **passed**. 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: src/daemon/steps/__tests__/workflow-step-restart.test.ts**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | a stub workflow run continues with the same token after the step-state store is rebuilt | `src/daemon/steps/__tests__/workflow-step-restart.test.ts` |
+
+**integration: src/daemon/steps/__tests__/analyze-step-restart.test.ts**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | an analysis part-way through (after plan) continues after the step-state store is rebuilt | `src/daemon/steps/__tests__/analyze-step-restart.test.ts` |
+| pass | a session-memory analysis writes no file | `src/daemon/steps/__tests__/analyze-step-restart.test.ts` |
+| pass | a security review confirm_wait payload is written to disk | `src/daemon/steps/__tests__/analyze-step-restart.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/daemon/steps/__tests__/analyze-step-restart.test.ts` | 0 | 3 | 0.8 s |  |
+| `src/daemon/steps/__tests__/workflow-step-restart.test.ts` | 0 | 1 | 0.7 s |  |

@@ -26,6 +26,7 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { registerRunner } from '../../executor.js';
 import { requireApprovedEpic, requireApprovedHld } from '../../gates.js';
+import { notedBody, orphanedNotes } from '../../amendments/effective-definition.js';
 import { extractHldContextSlice } from '../../artifacts/lld.js';
 import { ANTI_OVERREACH_RULE, PATH_FORM_RULE, SMALLEST_SHAPE_RULE } from '../scope-prompts.js';
 import { ER_CONTENT_GATE_RULE } from '../../artifacts/companion/er-schema.js';
@@ -98,12 +99,15 @@ function readUpstream(ctx: StepRunnerContext): StandaloneStoryContext {
 	const storyId  = storyIdFrom(ctx);
 	const epic  = requireApprovedEpic(ctx.intent.repoPath, epicHash);
 	const hld   = requireApprovedHld(ctx.intent.repoPath, epicHash);
-	const story = epic.body.stories.find(s => s.id === storyId);
+	// Story e1bfe4a4 s6: each noted item carries its approved definition note beside its stored text.
+	const body  = notedBody(epic);
+	const story = body.stories.find(s => s.id === storyId);
 	if (story === undefined) {
 		throw new Error(`design.story: Story '${storyId}' not found in Epic '${epicHash}'.`);
 	}
 	const hldSlice = extractHldContextSlice(hld, storyId);
-	return { flavor: epic.body.flavor, constraints: epic.body.constraints, story, hldSlice };
+	const removed = orphanedNotes(epic);
+	return { flavor: body.flavor, constraints: body.constraints, story, hldSlice, ...(removed.length > 0 ? { notesOnRemovedItems: removed } : {}) };
 }
 
 // ---------------------------------------------------------------------------
@@ -140,7 +144,7 @@ function llmPauseRunner(spec: {
 const contextAssemble = llmPauseRunner({
 	id: 'context.assemble',
 	buildPrompt: (ctx) => {
-		const { flavor, story, hldSlice } = readUpstream(ctx);
+		const { flavor, story, hldSlice, notesOnRemovedItems } = readUpstream(ctx);
 		const impact = epicImpactPromptParts(ctx.intent.repoPath, epicHashFrom(ctx), story.id);   // ISSUE-1b3caadf04023d33
 		return {
 			prompt: [
@@ -179,6 +183,9 @@ const contextAssemble = llmPauseRunner({
 				'```json',
 				JSON.stringify(story, null, 2),
 				'```',
+				...(notesOnRemovedItems !== undefined
+					? ['', 'Approved definition notes on items no longer in the Define (listed apart, never attached to another item):', '```json', JSON.stringify(notesOnRemovedItems, null, 2), '```']
+					: []),
 				priorScopeAnalyzeBlock(ctx),
 				'',
 				'Emit the LldContext JSON now.',

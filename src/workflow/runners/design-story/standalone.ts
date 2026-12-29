@@ -19,12 +19,15 @@
 
 import type { DefineConstraint, DefineFlavor, DefineStory } from '../../artifacts/define.js';
 import type { HldContextSlice } from '../../artifacts/lld.js';
+import type { DefinitionNoteView } from '../../amendments/effective-definition.js';
 
 export interface StandaloneStoryContext {
 	readonly flavor:      DefineFlavor;
 	readonly constraints: readonly DefineConstraint[];
 	readonly story:       DefineStory;
 	readonly hldSlice:    HldContextSlice;
+	/** Approved definition notes whose item is no longer in the Define (Story e1bfe4a4 s6); absent when none. */
+	readonly notesOnRemovedItems?: readonly DefinitionNoteView[];
 }
 
 /** True when this run was routed here by triage as a standalone feature. */

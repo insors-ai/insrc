@@ -22,6 +22,8 @@ import { dirname } from 'node:path';
 
 import { approvalStateOf } from '../../artifact-core/approval-view.js';
 import { readAmendment } from '../../amendments/store.js';
+import { notedBody, noteLine } from '../../amendments/effective-definition.js';
+import type { ItemNote } from '../../amendments/effective-definition.js';
 import { readBaseHld, readDefineArtifact, requireApprovedDefinition, requireApprovedEpic } from '../../gates.js';
 import { readLldArtifact } from '../../artifacts/lld-io.js';
 import type { IssueArtifact } from '../../artifacts/issue.js';
@@ -63,12 +65,17 @@ export async function assemblePushContext(ctx: StepRunnerContext): Promise<PushC
 	// (body marker) all agree on the issue the normal push created.
 	const epicBodyMd = epic !== undefined ? renderEpicBody(epic, epicSlug) : renderIssueEpicBody(issue!, epicSlug, undefined, issueArtifactId(epicHash));
 
-	const stories = epic !== undefined ? epic.body.stories.map(s => ({
+	const stories = epic !== undefined ? notedBody(epic).stories.map(s => ({
 		id: s.id, title: s.title,
 		bodyMd: [
 			`## User value`, s.userValue, '',
 			`## Acceptance criteria`,
-			...s.acceptanceCriteria.map(ac => `- **${ac.id}:** Given ${ac.given}, when ${ac.when}, then ${ac.then}.`),
+			// Story e1bfe4a4 s6: a noted criterion keeps its stored text with its approved note beside it.
+			...s.acceptanceCriteria.flatMap(ac => {
+				const note = (ac as { note?: ItemNote }).note;
+				const line = `- **${ac.id}:** Given ${ac.given}, when ${ac.when}, then ${ac.then}.`;
+				return note === undefined ? [line] : [line, `  - _Definition note:_ ${noteLine(note)}`];
+			}),
 		].join('\n'),
 	})) : impliedIssueStories(issue!).map(s => ({
 		id: s.id, title: s.title,

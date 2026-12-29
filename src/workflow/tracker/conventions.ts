@@ -20,6 +20,8 @@ import { ArtifactIds } from '../artifact-ids.js';
 import { issueNumber } from './refs.js';
 import { artifactIdMarker, defineMdRel, hldMdRel, lldMdRel, planMdRel, IMPLIED_ISSUE_STORY_ID } from '../storage.js';
 import type { DefineArtifact, DefineStory } from '../artifacts/define.js';
+import { notedBody, noteLine, orphanedNotes, targetKey } from '../amendments/effective-definition.js';
+import type { DefinitionNoteView, ItemNote } from '../amendments/effective-definition.js';
 import type { IssueArtifact } from '../artifacts/issue.js';
 import type { HldArtifact } from '../artifacts/hld.js';
 import type { LldArtifact } from '../artifacts/lld.js';
@@ -97,8 +99,9 @@ function docRef(label: string, path: string, repo?: RepoRef): string {
 	return `- ${label}: [\`${path}\`](https://github.com/${repo.owner}/${repo.repo}/blob/${branch}/${path})`;
 }
 
-export function renderEpicBody(define: DefineArtifact, epicSlug: string, repo?: RepoRef, artifactId?: string): string {
-	const body = define.body;
+export function renderEpicBody(define: DefineArtifact & { readonly definitionNotes?: readonly DefinitionNoteView[] | undefined }, epicSlug: string, repo?: RepoRef, artifactId?: string): string {
+	// Story e1bfe4a4 s6: a noted constraint keeps its stored text with its note beside it; no notes, no change.
+	const body = notedBody(define);
 	const lines: string[] = [];
 	if (artifactId !== undefined && artifactId.length > 0) lines.push(idMarker(artifactId));
 	lines.push('## Problem', '', body.problem, '');
@@ -109,7 +112,17 @@ export function renderEpicBody(define: DefineArtifact, epicSlug: string, repo?: 
 	}
 	if (body.constraints.length > 0) {
 		lines.push('## Constraints', '');
-		for (const c of body.constraints) lines.push(`- **${c.id}** (${c.type}): ${c.text}`);
+		for (const c of body.constraints) {
+			lines.push(`- **${c.id}** (${c.type}): ${c.text}`);
+			const note = (c as { note?: ItemNote }).note;
+			if (note !== undefined) lines.push(`  - _Definition note:_ ${noteLine(note)}`);
+		}
+		lines.push('');
+	}
+	const removed = orphanedNotes(define);
+	if (removed.length > 0) {
+		lines.push('## Notes on removed items', '');
+		for (const n of removed) lines.push(`- ${targetKey(n.target)}: ${noteLine(n)}`);
 		lines.push('');
 	}
 	lines.push('## Stories', '');

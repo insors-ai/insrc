@@ -19,6 +19,8 @@
  * unapproved / stale LLD aborts the run before any Task is enumerated.
  */
 
+import { noteLine, targetKey } from '../../amendments/effective-definition.js';
+import type { DefinitionNoteView } from '../../amendments/effective-definition.js';
 import { registerRunner } from '../../executor.js';
 import { readPlanUpstream } from '../../gates.js';
 import { ANTI_OVERREACH_RULE } from '../scope-prompts.js';
@@ -50,6 +52,17 @@ function storyIdFrom(ctx: StepRunnerContext): string {
 		throw new Error(`plan requires intent.params.storyId`);
 	}
 	return id;
+}
+
+/** The approved definition notes bearing on this Story (Story e1bfe4a4 s6): each item's original text with its
+ *  new wording or 'Retired' and the reason. No lines at all when there are none, so the prompt reads as before. */
+function definitionNotesPart(notes: readonly DefinitionNoteView[] | undefined): string[] {
+	if (notes === undefined || notes.length === 0) return [];
+	return [
+		'Approved definition notes (they reword or retire Define items; the note, not the original text, is current):',
+		...notes.map(n => `- ${targetKey(n.target)}${n.orphaned === true ? ' (item no longer in the Define)' : ''}${n.replacedBy !== undefined ? ` (replaced by ${n.replacedBy})` : ''}: original "${n.originalText}". ${noteLine(n)}`),
+		'',
+	];
 }
 
 /** Read the approved+non-stale LLD + HLD slice + story dependency edges.
@@ -87,7 +100,7 @@ function llmPauseRunner(spec: {
 const contextAssemble = llmPauseRunner({
 	id: 'context.assemble',
 	buildPrompt: (ctx) => {
-		const { lld, hldSlice, storyDependsOn } = upstream(ctx);
+		const { lld, hldSlice, storyDependsOn, definitionNotes } = upstream(ctx);
 		const impact = epicImpactPromptParts(ctx.intent.repoPath, epicHashFrom(ctx), storyIdFrom(ctx));   // ISSUE-1b3caadf04023d33
 		return {
 			prompt: [
@@ -115,6 +128,7 @@ const contextAssemble = llmPauseRunner({
 				JSON.stringify(storyDependsOn, null, 2),
 				'```',
 				'',
+				...definitionNotesPart(definitionNotes),
 				...(hldSlice !== null
 					? ['HLD context slice (for cross-cutting context):', '```json', JSON.stringify(hldSlice, null, 2), '```', '']
 					: []),
@@ -138,7 +152,7 @@ const contextAssemble = llmPauseRunner({
 const tasksEnumerate = llmPauseRunner({
 	id: 'tasks.enumerate',
 	buildPrompt: (ctx) => {
-		const { lld, storyDependsOn } = upstream(ctx);
+		const { lld, storyDependsOn, definitionNotes } = upstream(ctx);
 		return {
 			prompt: [
 				'You are running the `tasks.enumerate` step of the `plan` workflow.',
@@ -164,6 +178,7 @@ const tasksEnumerate = llmPauseRunner({
 				JSON.stringify(storyDependsOn, null, 2),
 				'```',
 				'',
+				...definitionNotesPart(definitionNotes),
 				'Approved LLD handoff:',
 				'```json',
 				JSON.stringify(lld.body, null, 2),

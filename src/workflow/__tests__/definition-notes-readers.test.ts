@@ -1,0 +1,168 @@
+/**
+ * Story e1bfe4a4e63b6e95/s6, task t5: the definition readers show each approved definition note beside its item's
+ * original text: requireApprovedEpic, readPlanUpstream (plan, and build through the plan), the design.story and
+ * design.epic contexts and the tracker context. A Define with no notes reads exactly as before.
+ * Run: npm test -- src/workflow/__tests__/definition-notes-readers.test.ts
+ */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { registerDesignStoryRunners } from '../runners/design-story/index.js';
+import { registerDesignEpicRunners } from '../runners/design-epic/index.js';
+import { registerPlanRunners } from '../runners/plan/index.js';
+import { assemblePushContext } from '../runners/tracker/context.js';
+import { getRunner } from '../executor.js';
+import { readPlanUpstream, requireApprovedEpic } from '../gates.js';
+import { approveAmendment, proposeAmendment } from '../amendments/store.js';
+import type { DefinitionSupersede } from '../amendments/types.js';
+import { defineArtifactId, hldArtifactId, lldArtifactId } from '../storage.js';
+import { computeHldEffectiveHash } from '../artifacts/lld.js';
+import { approvedMeta, writeHead } from './lifecycle-fixtures.js';
+import type { StepRunnerContext } from '../types.js';
+
+registerDesignStoryRunners();
+registerDesignEpicRunners();
+registerPlanRunners();
+
+const HASH = 'd4e5f6a7b8c9d0e1';
+const AT = '2026-01-01T00:00:00.000Z';
+
+function epicRepo(): string {
+	const repo = mkdtempSync(join(tmpdir(), 'insrc-defnote-readers-'));
+	const meta = { epicHash: HASH, epicSlug: 'notes', createdAt: AT, epicCreatedAt: AT, ...approvedMeta() };
+	writeHead(repo, defineArtifactId(HASH), {
+		meta: { workflow: 'define', ...meta },
+		body: {
+			flavor: 'enhancement', problem: 'Readers show approved wording changes. Second sentence.', nonGoals: [], assumptions: [], openQuestions: [],
+			constraints: [{ id: 'k1', text: 'Global rule', type: 'convention', source: 'c1' }],
+			stories: [{ id: 's1', title: 'One', userValue: 'uv', dependsOn: [],
+				acceptanceCriteria: [{ id: 'ac1', given: 'g', when: 'w', then: 't', operationalizes: [] }, { id: 'ac2', given: 'g2', when: 'w2', then: 't2', operationalizes: [] }] }],
+		},
+		citations: [{ id: 'c1', kind: 'analyze-bundle', ref: 'x' }],
+	});
+	writeHead(repo, hldArtifactId(HASH), {
+		meta: { workflow: 'design.epic', runId: 'r', ...meta },
+		body: { frameworkSummary: 'f', sharedContracts: [], storyBoundaries: [{ storyId: 's1', owns: [], depends: [], internal: 'x' }], rolloutOverview: { phases: [] }, nonFunctional: {} },
+		citations: [],
+	});
+	writeHead(repo, lldArtifactId(HASH, 's1'), {
+		meta: { workflow: 'design.story', runId: 'r', storyId: 's1', hldBaseRunId: 'r', hldEffectiveHash: computeHldEffectiveHash('r', []), ...meta },
+		body: { contractDetails: { api: [] }, testStrategy: { testLevels: [], acceptanceMapping: [] } },
+		citations: [],
+	});
+	return repo;
+}
+
+async function approvedNote(repo: string, n: number, amendment: DefinitionSupersede): Promise<string> {
+	const id = `AMD-${HASH}-${n}`;
+	await proposeAmendment(repo, {
+		id, epicHash: HASH, epicSlug: 'notes', hldBaseRunId: '', definitionBaseHash: 'base-hash',
+		amendment, rationale: amendment.reason, citations: [],
+		proposedBy: { workflow: 'definition-note', runId: 'r', stepId: 'propose' },
+		proposedAt: '2026-12-29T00:00:00Z', status: 'pending',
+	});
+	await approveAmendment(repo, id, 'tester');
+	return id;
+}
+
+/** Two notes on s1/ac2 (the later retires it), one rewording k1, and one on a criterion the Define no longer has. */
+async function addNotes(repo: string): Promise<{ first: string; second: string; glob: string; gone: string }> {
+	const first  = await approvedNote(repo, 1, { type: 'definition.supersede', target: { kind: 'criterion', storyId: 's1', criterionId: 'ac2' }, effect: { kind: 'replaced', text: 'First rewording of ac2' }, reason: 'ac2 was ambiguous' });
+	const second = await approvedNote(repo, 2, { type: 'definition.supersede', target: { kind: 'criterion', storyId: 's1', criterionId: 'ac2' }, effect: { kind: 'retired' }, reason: 'ac2 no longer applies' });
+	const glob   = await approvedNote(repo, 3, { type: 'definition.supersede', target: { kind: 'constraint', constraintId: 'k1' }, effect: { kind: 'replaced', text: 'Reworded global rule' }, reason: 'k1 was too strict' });
+	const gone   = await approvedNote(repo, 4, { type: 'definition.supersede', target: { kind: 'criterion', storyId: 's1', criterionId: 'ac9' }, effect: { kind: 'retired' }, reason: 'ac9 was dropped' });
+	return { first, second, glob, gone };
+}
+
+const ctxOf = (repo: string, workflow: string, params: Record<string, unknown> = {}): StepRunnerContext =>
+	({ intent: { workflow, repoPath: repo, focus: 'f', params: { epicHash: HASH, storyId: 's1', ...params } } } as unknown as StepRunnerContext);
+
+async function promptOf(workflow: 'design.story' | 'design.epic' | 'plan', repo: string): Promise<string> {
+	const r = await getRunner(workflow, 'context.assemble').run(ctxOf(repo, workflow));
+	assert.equal(r.type, 'llm-pause');
+	const p = r as unknown as { prompt: string; userTurn: string };
+	return `${p.prompt}\n${p.userTurn}`;
+}
+
+async function trackerBodies(repo: string): Promise<{ epicBodyMd: string; storyBodyMd: string }> {
+	const cfg = join(repo, 'repo-config.json');
+	writeFileSync(cfg, JSON.stringify({ repos: { [repo]: { type: 'github', owner: 'acme', repo: 'demo' } } }));
+	const prior = process.env['INSRC_REPO_CONFIG'];
+	process.env['INSRC_REPO_CONFIG'] = cfg;
+	try {
+		const c = await assemblePushContext(ctxOf(repo, 'tracker.push')) as unknown as { epicBodyMd: string; stories: { bodyMd: string }[] };
+		return { epicBodyMd: c.epicBodyMd, storyBodyMd: c.stories[0]!.bodyMd };
+	} finally {
+		if (prior === undefined) delete process.env['INSRC_REPO_CONFIG']; else process.env['INSRC_REPO_CONFIG'] = prior;
+	}
+}
+
+test('requireApprovedEpic and readPlanUpstream return the stored Define with its approved notes; plan sees the Story notes', async () => {
+	const repo = epicRepo();
+	try {
+		const { first, second, glob, gone } = await addNotes(repo);
+		const epic = requireApprovedEpic(repo, HASH);
+		assert.equal(epic.body.stories[0]!.acceptanceCriteria[1]!.then, 't2', 'the stored text is unchanged');
+		const views = new Map(epic.definitionNotes.map(n => [n.amendmentId, n]));
+		assert.equal(views.get(first)!.replacedBy, second);
+		assert.equal(views.get(gone)!.orphaned, true);
+		const up = readPlanUpstream(repo, HASH, 's1');
+		assert.deepEqual(up.definitionNotes?.map(n => n.amendmentId), [first, second, glob, gone]);
+		const plan = await promptOf('plan', repo);
+		assert.match(plan, /original "Given g2, when w2, then t2\."\. Retired \(AMD-d4e5f6a7b8c9d0e1-2\)\. Reason: ac2 no longer applies/);
+		assert.match(plan, /original "Global rule"\. Now reads: Reworded global rule/);
+		assert.match(plan, new RegExp(`\\(replaced by ${second}\\)`));
+		assert.match(plan, /\(item no longer in the Define\)/);
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});
+
+test('the design.story and design.epic contexts show each note beside the original item text, and notes on removed items apart', async () => {
+	const repo = epicRepo();
+	try {
+		const { first, second, glob, gone } = await addNotes(repo);
+		for (const wf of ['design.story', 'design.epic'] as const) {
+			const p = await promptOf(wf, repo);
+			assert.match(p, /"then": "t2",\s*"operationalizes": \[\],\s*"note": \{\s*"status": "retired",\s*"reason": "ac2 no longer applies"/, `${wf}: ac2 keeps its text with the current note`);
+			assert.match(p, new RegExp(`"earlierNotes": \\[\\s*"${first}"\\s*\\]`), `${wf}: the earlier note is shown as replaced`);
+			assert.ok(p.includes(second));
+			if (wf === 'design.epic') {
+				assert.match(p, /"text": "Global rule",[\s\S]*?"note": \{\s*"status": "replaced",\s*"text": "Reworded global rule"/, 'k1 keeps its text with the note');
+				assert.ok(p.includes(glob));
+			}
+			assert.match(p, /notesOnRemovedItems|items no longer in the Define/, `${wf}: removed-item notes listed apart`);
+			assert.ok(p.includes(gone));
+		}
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});
+
+test('the tracker context shows the note beside the criterion and the constraint, and lists removed-item notes apart', async () => {
+	const repo = epicRepo();
+	try {
+		const { second, glob, gone } = await addNotes(repo);
+		const { epicBodyMd, storyBodyMd } = await trackerBodies(repo);
+		assert.ok(storyBodyMd.includes(`- **ac2:** Given g2, when w2, then t2.\n  - _Definition note:_ Retired (${second}). Reason: ac2 no longer applies`), storyBodyMd);
+		assert.ok(epicBodyMd.includes(`- **k1** (convention): Global rule\n  - _Definition note:_ Now reads: Reworded global rule (${glob}). Reason: k1 was too strict`), epicBodyMd);
+		assert.ok(epicBodyMd.includes(`## Notes on removed items\n\n- criterion:s1:ac9: Retired (${gone}). Reason: ac9 was dropped`), epicBodyMd);
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});
+
+test('a Define with no notes reads exactly as before in every reader', async () => {
+	const repo = epicRepo();
+	try {
+		const epic = requireApprovedEpic(repo, HASH);
+		assert.deepEqual(epic.definitionNotes, []);
+		assert.equal('definitionNotes' in readPlanUpstream(repo, HASH, 's1'), false);
+		for (const wf of ['design.story', 'design.epic', 'plan'] as const) {
+			const p = await promptOf(wf, repo);
+			assert.equal(/"note":|definition note|notesOnRemovedItems/i.test(p), false, `${wf} shows no note`);
+		}
+		const { epicBodyMd, storyBodyMd } = await trackerBodies(repo);
+		assert.equal(storyBodyMd, ['## User value', 'uv', '', '## Acceptance criteria', '- **ac1:** Given g, when w, then t.', '- **ac2:** Given g2, when w2, then t2.'].join('\n'));
+		assert.ok(epicBodyMd.includes('## Constraints\n\n- **k1** (convention): Global rule\n\n## Stories'), epicBodyMd);
+		assert.equal(epicBodyMd.includes('Notes on removed items'), false);
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});

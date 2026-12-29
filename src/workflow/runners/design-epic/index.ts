@@ -25,6 +25,7 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { registerRunner } from '../../executor.js';
 import { requireApprovedEpic } from '../../gates.js';
+import { notedBody, orphanedNotes } from '../../amendments/effective-definition.js';
 import { assertEpicHash } from '../../hash.js';
 import { scopeAnalyzeCachePath } from '../../storage.js';
 import type { StepRunner, StepRunnerContext } from '../../types.js';
@@ -102,15 +103,19 @@ function priorScopeAnalyzeBlock(ctx: StepRunnerContext): string {
 function approvedEpicSummary(ctx: StepRunnerContext): string {
 	const hash = epicHashFrom(ctx);
 	const epic = requireApprovedEpic(ctx.intent.repoPath, hash);
+	// Story e1bfe4a4 s6: each noted item carries its approved definition note beside its stored text.
+	const body = notedBody(epic);
+	const removed = orphanedNotes(epic);
 	return JSON.stringify({
-		flavor:       epic.body.flavor,
-		problem:      epic.body.problem,
-		constraints:  epic.body.constraints,
-		stories: epic.body.stories.map(s => ({
+		flavor:       body.flavor,
+		problem:      body.problem,
+		constraints:  body.constraints,
+		stories: body.stories.map(s => ({
 			id: s.id, title: s.title, userValue: s.userValue,
 			acceptanceCriteria: s.acceptanceCriteria,
 			dependsOn: s.dependsOn,
 		})),
+		...(removed.length > 0 ? { notesOnRemovedItems: removed } : {}),
 	}, null, 2);
 }
 

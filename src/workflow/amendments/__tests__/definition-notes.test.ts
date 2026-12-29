@@ -351,3 +351,58 @@ test('proposeDefinitionAmendment refuses a Define changed after its approval or 
 		rmSync(repo, { recursive: true, force: true });
 	}
 });
+
+// --- t5: the effective definition -------------------------------------------------------------------------------
+
+import { getEffectiveDefinition, notedBody, orphanedNotes } from '../effective-definition.js';
+import type { DefinitionSupersede } from '../types.js';
+
+async function approvedNote(repo: string, n: number, amendment: DefinitionSupersede): Promise<string> {
+	const id = `AMD-${HASH}-${n}`;
+	await proposeAmendment(repo, {
+		id, epicHash: HASH, epicSlug: 'test-epic', hldBaseRunId: '', definitionBaseHash: 'base-hash',
+		amendment, rationale: amendment.reason, citations: [],
+		proposedBy: { workflow: 'definition-note', runId: 'r', stepId: 'propose' },
+		proposedAt: '2026-12-29T00:00:00Z', status: 'pending',
+	});
+	await approveAmendment(repo, id, 'tester');
+	return id;
+}
+
+test('getEffectiveDefinition: the latest approved note on an item is current, earlier ones are replacedBy it, a note on a removed item is orphaned, and no notes reads as before', async () => {
+	const repo = seedDefineRepo(true);
+	try {
+		const def = JSON.parse(readFileSync(defineArtifactPaths(repo, HASH, DEF_CREATED, 'epic', 'test-epic').json, 'utf8')) as Parameters<typeof getEffectiveDefinition>[2];
+		// no notes: the stored body object itself, no views
+		const plain = getEffectiveDefinition(repo, HASH, def);
+		assert.deepEqual(plain.definitionNotes, []);
+		assert.equal(notedBody(plain), def.body, 'a Define with no notes reads exactly as before');
+		assert.deepEqual(orphanedNotes(plain), []);
+
+		const first  = await approvedNote(repo, 1, { type: 'definition.supersede', target: { kind: 'criterion', storyId: 's1', criterionId: 'ac2' }, effect: { kind: 'replaced', text: 'First rewording' }, reason: 'r1' });
+		const second = await approvedNote(repo, 2, { type: 'definition.supersede', target: { kind: 'criterion', storyId: 's1', criterionId: 'ac2' }, effect: { kind: 'retired' }, reason: 'r2', decidingRecord: `DEF-${HASH}` });
+		const glob   = await approvedNote(repo, 3, { type: 'definition.supersede', target: { kind: 'constraint', constraintId: 'k1' }, effect: { kind: 'replaced', text: 'New global rule' }, reason: 'r3' });
+		const gone   = await approvedNote(repo, 4, { type: 'definition.supersede', target: { kind: 'criterion', storyId: 's1', criterionId: 'ac7' }, effect: { kind: 'retired' }, reason: 'r4' });
+
+		const eff = getEffectiveDefinition(repo, HASH, def);
+		assert.deepEqual(eff.body, def.body, 'the stored definition is unchanged');
+		const byId = new Map(eff.definitionNotes.map(n => [n.amendmentId, n]));
+		assert.equal(byId.get(first)!.replacedBy, second, 'the earlier note names the later one');
+		assert.equal(byId.get(first)!.originalText, 'Given g2, when w2, then t2.');
+		assert.equal(byId.get(second)!.replacedBy, undefined, 'the later note is current');
+		assert.equal(byId.get(glob)!.originalText, 'Global rule');
+		assert.equal(byId.get(gone)!.orphaned, true);
+		assert.equal(byId.get(gone)!.originalText, '');
+		assert.deepEqual(orphanedNotes(eff).map(n => n.amendmentId), [gone], 'a note on a removed item is listed apart');
+
+		const body = notedBody(eff);
+		const ac2 = body.stories[0]!.acceptanceCriteria[1] as unknown as { then: string; note: Record<string, unknown> };
+		assert.equal(ac2.then, 't2', 'the original text stays');
+		assert.deepEqual(ac2.note, { status: 'retired', reason: 'r2', amendmentId: second, decidingRecord: `DEF-${HASH}`, earlierNotes: [first] });
+		const k1 = body.constraints[0] as unknown as { text: string; note: Record<string, unknown> };
+		assert.equal(k1.text, 'Global rule');
+		assert.deepEqual(k1.note, { status: 'replaced', text: 'New global rule', reason: 'r3', amendmentId: glob });
+		assert.equal((body.stories[0]!.acceptanceCriteria[0] as { note?: unknown }).note, undefined, 'an item with no note is unchanged');
+		assert.equal(JSON.stringify(body).includes('ac7'), false, 'an orphaned note is never attached to another item');
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});

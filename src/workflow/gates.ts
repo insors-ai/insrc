@@ -31,6 +31,8 @@ import { getEffectiveHld } from './amendments/effective.js';
 import { driftFlagOf, driftReasonOf, driftViewOf, hashedAmendmentsFor, type DriftView } from './amendments/staleness.js';
 import { flagApprovedAmendment, listApprovedAmendments, readAmendment } from './amendments/store.js';
 import { flagRecords } from './amendments/drift-targets.js';
+import { getEffectiveDefinition, storyNotes } from './amendments/effective-definition.js';
+import type { DefinitionNoteView, EffectiveDefinition } from './amendments/effective-definition.js';
 import { isDesignImpact } from './artifacts/issue.js';
 import type { DriftFlagFailure, DriftFlagOutcome } from './amendments/drift-targets.js';
 import { renderDefinePage } from './record-pages.js';
@@ -241,8 +243,10 @@ export function appendStoryToDefine(repoPath: string, epicHash: string, story: D
 }
 
 /** Same as `readDefineArtifact` but refuses when the artifact is
- *  not approved. Downstream runners (`design.epic` s1) call this. */
-export function requireApprovedEpic(repoPath: string, epicHash: string): DefineArtifact {
+ *  not approved. Downstream runners (`design.epic` s1) call this. The answer is
+ *  the effective definition (Story e1bfe4a4 s6): the stored Define unchanged plus
+ *  its approved definition notes, which the readers show beside each item. */
+export function requireApprovedEpic(repoPath: string, epicHash: string): EffectiveDefinition {
 	const define = readDefineArtifact(repoPath, epicHash);
 	const label  = define.meta.epicSlug ?? epicHash;
 	if (approvalStateOf(define.meta) === 'rejected') {
@@ -258,7 +262,7 @@ export function requireApprovedEpic(repoPath: string, epicHash: string): DefineA
 			`Run \`insrc workflow approve ${path}\` before starting design.epic.`,
 		);
 	}
-	return define;
+	return getEffectiveDefinition(repoPath, epicHash, define);
 }
 
 /** The work item's head artifact plus which kind answered: `DEF-<hash>.json`
@@ -479,6 +483,9 @@ export interface PlanUpstream {
 	 *  standalone (no-HLD) story — the HLD read is skipped in that case. */
 	readonly hldSlice:       HldContextSlice | null;
 	readonly storyDependsOn: readonly string[];
+	/** Approved definition notes bearing on this Story (its criteria and local constraints, and the global
+	 *  constraints), Story e1bfe4a4 s6. Absent when there are none, so a Story with no notes reads as before. */
+	readonly definitionNotes?: readonly DefinitionNoteView[];
 }
 
 /** Compose the plan's upstream inputs: `requireApprovedLld` (gates the
@@ -501,7 +508,8 @@ export function readPlanUpstream(repoPath: string, epicHash: string, storyId: st
 	const define = requireApprovedEpic(repoPath, epicHash);
 	const story = define.body.stories.find(s => s.id === storyId);
 	const storyDependsOn = story?.dependsOn ?? [];
-	return { lld, hldSlice, storyDependsOn };
+	const notes = storyNotes(define, storyId);
+	return { lld, hldSlice, storyDependsOn, ...(notes.length > 0 ? { definitionNotes: notes } : {}) };
 }
 
 // ---------------------------------------------------------------------------

@@ -171,3 +171,22 @@ test('Repos add flow: two adds whose offers overlap are asked one after the othe
 	assert.doesNotMatch(flatFrame(r.lastFrame()), /convert them to the current format now/, 'no prompt is left open');
 	r.unmount();
 });
+
+test('Repos add flow: an add that finishes after the user left Repos and came back is asked in the reopened pane', async () => {
+	const svc = fakeServices();
+	const converts: string[] = [];
+	let release!: () => void;
+	const pending = new Promise<void>(res => { release = res; });
+	svc.repo.add = async p => { await pending; return { path: p, conversion: { schema: 'older', conversion: 'offered', changes: 1 } }; };
+	svc.repo.convert = async p => { converts.push(p); return { ok: true }; };
+	const r = render(createElement(App, { services: svc, pollMs: 0 }));
+	await settle(); await addThroughPane(r.stdin);
+	r.stdin.write('1'); await settle();             // leave Repos while repo.add is pending
+	r.stdin.write('2'); await settle();             // and come back before it answers
+	release(); await settle(); await settle();
+	assert.match(flatFrame(r.lastFrame()), /convert them to the current format now/, 'the reopened pane asks the offer');
+	assert.deepEqual(converts, []);
+	r.stdin.write('n'); await settle();
+	assert.deepEqual(converts, [], 'declining converts nothing');
+	r.unmount();
+});

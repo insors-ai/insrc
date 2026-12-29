@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 3,
+        "contentHash": "29cdc96d8be450cfec81019b4520c3041f603093e310247d97030dd32e6b7744",
+        "at": "2026-12-29T04:55:11.024Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "3e5a3ba316fc9a7a",
+    "storyId": "s1",
+    "createdAt": "2026-12-29T04:52:48.729Z",
+    "updatedAt": "2026-12-29T04:55:10.900Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-29T04:48:57.311Z",
+    "epicSlug": "audit-gate-security-review-step-repository",
+    "revision": 3
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "93cf905d7",
+        "ranAt": "2026-12-29T04:55:10.900Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/daemon/steps/__tests__/security-review-repo-gate.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/daemon/steps/__tests__/security-review-repo-gate.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/steps/__tests__/security-review-repo-gate.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1103,
+            "titles": [
+              {
+                "title": "security-review-repo-gate.test.ts: a fresh security review naming an unregistered or relative repoPath is refused before the step runs",
+                "result": "pass"
+              },
+              {
+                "title": "security-review-repo-gate.test.ts: a resumed security review (state + proceed, no repoPath) passes through to the step unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "security-review-repo-gate.test.ts: the step-phase inventory and the audit both list security-review-step.start as a modifying call on repoPath",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

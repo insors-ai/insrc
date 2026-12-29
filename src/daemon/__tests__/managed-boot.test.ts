@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -12,6 +13,7 @@ import { privateRuntimeEnvironment, runtimeStorePaths } from '../../installer/ru
 import { managerFixture } from '../../installer/__tests__/_manager-fixture.js';
 import { installedControlFixture } from '../../installer/__tests__/_installed-control-fixture.js';
 import { ownedRuntimeHome } from '../../installer/__tests__/_owned-runtime-home.js';
+import { qualificationDeliverySocket } from '../../installer/qualification-delivery.js';
 import { openInstallerPrivateDelivery } from '../../../scripts/installer-private-delivery.mjs';
 import { spawnFixture, stopOwnedChildren } from '../tools/__tests__/_proc.js';
 
@@ -161,6 +163,25 @@ test('installed daemon preflights its exact home and runtime, then obtains a liv
 				assert.equal(existsSync(tracePath), false);
 				assert.equal(probeDataLease(f.location), 'released');
 			} finally { renameSync(displaced, scratch); }
+			const endpoint = join(capture.root, qualificationDeliverySocket);
+			let interruptedRequests = 0;
+			const interrupted = createServer((_request, response) => {
+				interruptedRequests++;
+				response.writeHead(200, { 'content-type': 'text/plain', 'content-length': 7 });
+				response.write('slow-', () => response.destroy());
+			});
+			const listening = once(interrupted, 'listening');
+			interrupted.listen(endpoint);
+			await listening;
+			try {
+				chmodSync(endpoint, 0o600);
+				const truncated = await launch({ admit: true, hint: lastHint });
+				assert.equal(interruptedRequests, 1);
+				assert.equal(truncated.code, 1, truncated.stderr);
+				assert.match(truncated.stderr, /^admission-unavailable:/m);
+				assert.equal(existsSync(tracePath), false);
+				assert.equal(probeDataLease(f.location), 'released');
+			} finally { await new Promise<void>((resolve, reject) => interrupted.close(error => error ? reject(error) : resolve())); }
 		});
 		await t.test('Normal unmanaged and migration paths cannot infer private timing from the ambient selector', async () => {
 			const unmanaged = await launch({ mode: 'source', entry: join(out, 'daemon/index.js'), home: join(home, 'source') });

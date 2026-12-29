@@ -140,10 +140,12 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
         if (response.status === 204) { response.body.resume(); return false; }
         if (response.status !== 200) throw unavailable();
         let profile = '';
-        for await (const chunk of response.body) {
-          profile += String(chunk);
-          if (profile.length > 7) throw unavailable();
-        }
+        try {
+          for await (const chunk of response.body) {
+            profile += String(chunk);
+            if (profile.length > 7) throw unavailable();
+          }
+        } catch (cause) { throw unavailable(cause); }
         if (profile !== 'slow-vm' || target.os !== process.platform || (target.os !== 'darwin' && target.os !== 'linux')) throw unavailable();
         admitQualification(profile);
         return true;

@@ -171,6 +171,11 @@ export function noteLine(note: ItemNote | DefinitionNoteView, replaces: readonly
 	return `${effectText(note)} (${note.amendmentId}${by}). Reason: ${note.reason}${earlier}`;
 }
 
+/** ' Replaced by <id>.' for a note a later note on the same item replaced, else ''. */
+export function replacedByText(n: DefinitionNoteView): string {
+	return n.replacedBy !== undefined ? ` Replaced by ${n.replacedBy}.` : '';
+}
+
 /** A readable label for the item a target names. */
 export function targetLabel(t: DefinitionTarget): string {
 	return t.kind === 'criterion' ? `Story ${t.storyId} criterion ${t.criterionId}`
@@ -193,11 +198,11 @@ export function definitionNoteLines(notes: readonly DefinitionNoteView[] | undef
 	}
 	if (replaced.length > 0) {
 		out.push('', 'Earlier notes, replaced by a later note on the same item:');
-		for (const n of replaced) out.push(`- ${targetLabel(n.target)}: ${noteLine(n, [])} Replaced by ${n.replacedBy}.`);
+		for (const n of replaced) out.push(`- ${targetLabel(n.target)}: ${noteLine(n, [])}${replacedByText(n)}`);
 	}
 	if (removed.length > 0) {
 		out.push('', 'Notes on items no longer in the Define (listed apart, never attached to another item):');
-		for (const n of removed) out.push(`- ${targetLabel(n.target)}: ${noteLine(n, [])}`);
+		for (const n of removed) out.push(`- ${targetLabel(n.target)}: ${noteLine(n, [])}${replacedByText(n)}`);
 	}
 	out.push('');
 	return out;

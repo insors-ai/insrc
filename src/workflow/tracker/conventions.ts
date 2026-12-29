@@ -20,7 +20,7 @@ import { ArtifactIds } from '../artifact-ids.js';
 import { issueNumber } from './refs.js';
 import { artifactIdMarker, defineMdRel, hldMdRel, lldMdRel, planMdRel, IMPLIED_ISSUE_STORY_ID } from '../storage.js';
 import type { DefineArtifact, DefineStory } from '../artifacts/define.js';
-import { notedBody, noteLine, orphanedNotes, targetKey } from '../amendments/effective-definition.js';
+import { notedBody, noteLine, orphanedNotes, targetKey, replacedByText } from '../amendments/effective-definition.js';
 import type { DefinitionNoteView, ItemNote } from '../amendments/effective-definition.js';
 import type { IssueArtifact } from '../artifacts/issue.js';
 import type { HldArtifact } from '../artifacts/hld.js';
@@ -122,7 +122,7 @@ export function renderEpicBody(define: DefineArtifact & { readonly definitionNot
 	const removed = orphanedNotes(define);
 	if (removed.length > 0) {
 		lines.push('## Notes on removed items', '');
-		for (const n of removed) lines.push(`- ${targetKey(n.target)}: ${noteLine(n)}`);
+		for (const n of removed) lines.push(`- ${targetKey(n.target)}: ${noteLine(n)}${replacedByText(n)}`);
 		lines.push('');
 	}
 	lines.push('## Stories', '');

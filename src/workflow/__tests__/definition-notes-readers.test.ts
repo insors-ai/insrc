@@ -199,3 +199,19 @@ test('the build implement prompt shows the Story notes beside the original text,
 		assert.equal(renderImplementPrompt(repo, TASK, ''), before, 'an unapproved Define gives build no notes');
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
+
+test('two notes on a removed item: the earlier is shown as replaced by the later in plan, build, the design contexts and the tracker', async () => {
+	const repo = epicRepo();
+	try {
+		const { gone } = await addNotes(repo);
+		const later = await approvedNote(repo, 6, { type: 'definition.supersede', target: { kind: 'criterion', storyId: 's1', criterionId: 'ac9' }, effect: { kind: 'replaced', text: 'ac9 moved to s2' }, reason: 'ac9 was moved' });
+		const replacedLine = `- Story s1 criterion ac9: Retired (${gone}). Reason: ac9 was dropped Replaced by ${later}.`;
+		assert.ok((await promptOf('plan', repo)).includes(replacedLine), 'plan');
+		assert.ok(renderImplementPrompt(repo, TASK, '').includes(replacedLine), 'build');
+		for (const wf of ['design.story', 'design.epic'] as const) {
+			assert.match(await promptOf(wf, repo), new RegExp(`"amendmentId": "${gone}",[\\s\\S]*?"replacedBy": "${later}"`), wf);
+		}
+		const { epicBodyMd } = await trackerBodies(repo);
+		assert.ok(epicBodyMd.includes(`- criterion:s1:ac9: Retired (${gone}). Reason: ac9 was dropped Replaced by ${later}.`), epicBodyMd);
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});

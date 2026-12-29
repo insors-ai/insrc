@@ -125,7 +125,7 @@ test('Repos add flow: conversion surfaced, prompt before repo.convert, decline c
 	d.unmount();
 });
 
-test('Repos add flow: an offer that arrives after the pane is left shows a message and leaves the keyboard free', async () => {
+test('Repos add flow: an offer that arrives after the pane is left is asked when the Repos pane opens again, and the keyboard stays free meanwhile', async () => {
 	const svc = fakeServices();
 	const converts: string[] = [];
 	let release!: () => void;
@@ -136,11 +136,15 @@ test('Repos add flow: an offer that arrives after the pane is left shows a messa
 	await settle(); await addThroughPane(r.stdin);
 	r.stdin.write('1'); await settle();             // leave the Repos pane while repo.add is pending
 	release(); await settle(); await settle();
-	assert.match(flatFrame(r.lastFrame()), /add it again from the Repos pane to convert/, 'the offer is reported as a message');
+	assert.match(flatFrame(r.lastFrame()), /open the Repos pane to convert/, 'the user is told where to answer');
 	r.stdin.write('3'); await settle();             // tab switching still works: the keyboard was not captured
 	assert.match(r.lastFrame() ?? '', /│ Workflows/, 'the Workflows pane body is shown');
 	assert.doesNotMatch(flatFrame(r.lastFrame()), /convert them to the current format now/);
-	assert.deepEqual(converts, []);
+	r.stdin.write('2'); await settle(); await settle(); // back to Repos: the held offer is asked
+	assert.match(flatFrame(r.lastFrame()), /convert them to the current format now/, 'the held offer is asked');
+	assert.deepEqual(converts, [], 'nothing converts before an answer');
+	r.stdin.write('y'); await settle(); await settle();
+	assert.deepEqual(converts, ['/tmp/older-repo']);
 	r.unmount();
 });
 

@@ -30,6 +30,12 @@ const STATUS_COLOR: Record<RegisteredRepo['status'], string> = {
 	ready: 'green', indexing: 'yellow', pending: 'gray', error: 'red',
 };
 
+/** A conversion offer waiting for the user's answer. */
+interface ConvertOffer { readonly path: string; readonly changes: number | undefined }
+
+/** Offers whose add finished while the Repos pane was not on screen; the pane asks them when it opens again. */
+const heldOffers: ConvertOffer[] = [];
+
 type Modal = 'none' | 'add' | 'steer-claude' | 'steer-agents' | 'steer-vibe' | 'convert' | 'confirm-remove' | 'tracker' | 'settings' | 'models';
 
 export function ReposPane(props: {
@@ -56,7 +62,7 @@ export function ReposPane(props: {
 	const [report, setReport] = useState<TrackerSetupReport | null>(null);
 	// Story e1bfe4a4 s4: a repository added with older-format records is offered a conversion; nothing converts before the user's yes.
 	// Offers wait in a queue and are asked one at a time, whenever no other prompt is open.
-	const [offers, setOffers] = useState<ReadonlyArray<{ path: string; changes: number | undefined }>>([]);
+	const [offers, setOffers] = useState<readonly ConvertOffer[]>(() => heldOffers.splice(0));
 	const convertOffer = offers[0] ?? null;
 	// The add is awaited after the prompt closes; the pane may be gone (another tab) when its result arrives.
 	const mounted = useRef(true);
@@ -73,8 +79,8 @@ export function ReposPane(props: {
 			const mcpLine = formatMcpOutcome(mcp);
 			const line = `registered ${registered} — indexing started${picks ? ` · steering → ${picks}` : ''}${mcpLine ? ` · mcp: ${mcpLine}` : ''}`;
 			if (conversion?.conversion === 'offered') {
-				// A pane that is no longer on screen cannot ask; say so and leave the keyboard alone.
-				if (!mounted.current) return `${line} · its workflow records are in an older format: add it again from the Repos pane to convert them`;
+				// A pane that is no longer on screen cannot ask: hold the offer until the pane opens again.
+				if (!mounted.current) { heldOffers.push({ path: registered, changes: conversion.changes }); return `${line} · its workflow records are in an older format: open the Repos pane to convert them`; }
 				// Queued: asked now if no other prompt is open, otherwise when the open one closes.
 				setOffers(q => [...q, { path: registered, changes: conversion.changes }]);
 				return `${line} · its workflow records are in an older format`;

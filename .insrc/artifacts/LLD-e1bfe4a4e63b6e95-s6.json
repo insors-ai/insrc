@@ -58,6 +58,15 @@
       "description": "",
       "references": [],
       "attachments": []
+    },
+    "questionResolutions": {
+      "q68487446": {
+        "question": "cd1 (partial): the daemon call workflow.proposeDefinitionNote and the MCP tool insrc_definition_note are new names not in the HLD; s6 owns no shared contract, so they are treated as s6's internal scope. Confirm, or name them in an HLD amendment.",
+        "status": "resolved",
+        "choice": "Confirm s6 scope",
+        "rationale": "User chose: both names are internal to s6, kept in the s6 LLD; no HLD change.",
+        "resolvedAt": "2026-12-29T11:01:16.321Z"
+      }
     }
   },
   "body": {

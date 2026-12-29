@@ -335,3 +335,20 @@ Same data model and choke-point filter as a1. Instead of a dedicated tool, the d
 
 - cd1 (partial): the daemon call workflow.proposeDefinitionNote and the MCP tool insrc_definition_note are new names not in the HLD; s6 owns no shared contract, so they are treated as s6's internal scope. Confirm, or name them in an HLD amendment.
 - sbdry5 (partial): adding the re-rendered DEF page to a note approval's check-in uses s2's approval check-in (s2 owns its widened file set). The design adds one entry for the new AMD kind and does not change s2's rule for other kinds.
+
+## Resolved questions
+
+- `q68487446` — cd1 (partial): the daemon call workflow.proposeDefinitionNote and the MCP tool insrc_definition_note are new names not in the HLD; s6 owns no shared contract, so they are treated as s6's internal scope. Confirm, or name them in an HLD amendment.
+  - **resolved**: Confirm s6 scope — User chose: both names are internal to s6, kept in the s6 LLD; no HLD change. _(2026-12-29T11:01:16.321Z)_
+
+## Citations
+
+- **[[c1]]** `step-output` `s1 context.assemble`
+- **[[c2]]** `prior-artifact` `DEF-e1bfe4a4e63b6e95 capability c2 (ended records stay readable)`
+- **[[c3]]** `code` `src/workflow/amendments/store.ts:294`
+- **[[c4]]** `prior-artifact` `DEF-e1bfe4a4e63b6e95 capability c4 (approval only through the approval tool)`
+- **[[c5]]** `prior-artifact` `docs/standalone/definition-amendments-constraints-acceptance-criteria-E20261222a9c381c4/S001/LLD.md`
+- **[[c6]]** `step-output` `s8 checklist.verify`
+- **[[c7]]** `step-output` `s3 alternatives.judge`
+- **[[c8]]** `code` `src/workflow/gates.ts:245`
+- **[[c12]]** `prior-artifact` `DEF-e1bfe4a4e63b6e95 capability c12 (daemon owns storage; accuracy first)`

@@ -1,0 +1,269 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1798523115528-loyxf7",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-29T05:47:24.220Z",
+    "epicCreatedAt": "2026-12-29T05:24:10.874Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 128443,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "234a7cbf82f2e3df",
+    "epicSlug": "apply-macos-qualification-timing-installed-daemon",
+    "storyId": "s1",
+    "lldRunId": "wf-1798522421432-ixco9g",
+    "lldEffectiveHash": "d100c12c95b84df80d3d8851c0ff133ae0e165149794514a3dce73bc0eda97f6",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e4bca6b61e347c06526e0c05c038265c4b0afb65625b10895f477705cd35e962",
+        "at": "2026-12-29T05:47:24.322Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T05:52:28.552Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "c36459a88b1a35f553728ff61a4d5c60718ce873"
+  },
+  "body": {
+    "summary": {
+      "prose": "Admit the fixed private timing profile inside the verified installed daemon, and capture the effective policy through the lifetime wrapper's readiness channel. Match those observations to the exact live installations before advancing the qualification transition. Use focused local tests and one isolated macOS UTM transition to verify the behavior and retain evidence for the release gate.",
+      "audience": "technical"
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Admit private timing during installed-daemon boot",
+        "summary": "Extend the private delivery client and broker role for daemon activation, then admit the fixed policy after the installed entry and live launch have been verified and before data lease acquisition and application import. Scope the call to the approved activation path. Exercise the existing normal, private normal, source and migration paths with focused tests.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "A selected live private activation admits the owner-approved slow-vm profile in the exact child process before the data lease and application start.",
+          "A missing or invalid private owner fails through the existing admission error and leaves no new lease or application startup.",
+          "Ordinary managed, source and migration launches keep their existing behavior. An ambient selector cannot opt them into private timing."
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2"
+        ],
+        "tests": [
+          {
+            "name": "Only a verified installed activation with the current private owner admits the fixed timing profile",
+            "level": "unit"
+          },
+          {
+            "name": "Normal unmanaged and migration paths cannot infer private timing from the ambient selector",
+            "level": "unit"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Retain timing evidence from the owned daemon fork",
+        "summary": "Add the qualification-only readiness observation to the selected daemon and verify it in the installed lifetime wrapper. Reuse the admitted identity, owned IPC channel and broker scope for bounded delivery. Track the private receipt through closure and keep existing public status and shutdown frames compatible.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "The daemon reads its effective profile and budget values at readiness and reports them with its PID on the owned child channel.",
+          "The wrapper checks the PID, boot binding, readiness identity and policy before forwarding the record. Missing, malformed or unadmitted observations cannot pass.",
+          "The broker correlates the record to its active phase and expected launch. An identical retry is idempotent before phase change. Stale or conflicting records are rejected without replacing prior evidence or exposing credentials.",
+          "Ordinary readiness, migration, and graceful shutdown remain compatible, including if private submission fails."
+        ],
+        "derivedFrom": [
+          "c2",
+          "c3",
+          "c4"
+        ],
+        "tests": [
+          {
+            "name": "Private readiness rejects absent malformed mismatched and replayed daemon timing evidence",
+            "level": "integration"
+          },
+          {
+            "name": "The broker retains one matching daemon timing observation per expected endpoint",
+            "level": "integration"
+          },
+          {
+            "name": "The selected installed daemon reports its effective timing at readiness",
+            "level": "integration"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Require matching live-daemon evidence in exact qualification",
+        "summary": "Match each required observation to the installed manager's independent release, operation and instance inspection while that endpoint is live. Wait for bounded evidence submission before changing the broker selection or stopping the final daemon. Extend exact timing evidence and targeted tests for delayed or failed submissions and endpoint rotation.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "A predecessor and successor selected for proof each have one matching observation for their own installed daemon identity and operation.",
+          "A role-delivery entry, stale side of the transition, wrong release or instance, absent record and normal policy cannot satisfy the slow-profile proof.",
+          "Reused launch and retained shutdown evidence, failure records and closure behavior stay intact. Existing exact normal-profile and native-control runs retain their scope.",
+          "An observation racing predecessor-to-successor selection is either collected under the matching live predecessor or rejected within the existing owned budget. The scenario cannot silently proceed without it."
+        ],
+        "derivedFrom": [
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "name": "The timing verdict matches exact inspected release instance and operation identity",
+            "level": "integration"
+          },
+          {
+            "level": "integration",
+            "name": "The exact runner correlates the live predecessor before switching endpoints"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Qualify one exact transition on macOS UTM",
+        "summary": "After focused local validation, preflight frozen proof-capable inputs with distinct release identities, exact source provenance and a dedicated VM qualification home. Run one private slow-vm transition on the SSD-backed macOS UTM guest with no concurrent guest qualification. Verify the protected installation sentinel and confirm owned cleanup before another guest run. Retain the precise sealed identity and timing evidence for S8 T6.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t3"
+        ],
+        "acceptanceChecks": [
+          "The run records source, release, target, Node runtime, artifacts, evidence scope and owned closure for the exact native scenario.",
+          "The exact live predecessor and successor report slow-vm with the expected effective budget values; installation, upgrade and owned shutdown evidence agree with those instances.",
+          "Historical evidence remains attributed to its original candidate. A blocked or partially verified run cannot establish this proof.",
+          "The protected installation sentinel is unchanged and the two sealed release identities and daemon instances are independently distinguishable."
+        ],
+        "derivedFrom": [
+          "c5",
+          "c6"
+        ],
+        "tests": [
+          {
+            "name": "An isolated macOS exact installer transition records process-local slow-vm timing for each required live daemon",
+            "level": "smoke"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "Only a verified installed activation with the current private owner admits the fixed timing profile",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Normal unmanaged and migration paths cannot infer private timing from the ambient selector",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Private readiness rejects absent malformed mismatched and replayed daemon timing evidence",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "The broker retains one matching daemon timing observation per expected endpoint",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "The selected installed daemon reports its effective timing at readiness",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "The timing verdict matches exact inspected release instance and operation identity",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "An isolated macOS exact installer transition records process-local slow-vm timing for each required live daemon",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone ISSUE, although its result supplies evidence for installer epic S8 T6.",
+      "storiesCovered": [],
+      "findings": "",
+      "sources": []
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/apply-macos-qualification-timing-installed-daemon-E20261229234a7cbf/S001/LLD.md:39-57"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/apply-macos-qualification-timing-installed-daemon-E20261229234a7cbf/S001/LLD.md:59-79"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/apply-macos-qualification-timing-installed-daemon-E20261229234a7cbf/S001/LLD.md:81-126"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/apply-macos-qualification-timing-installed-daemon-E20261229234a7cbf/S001/LLD.md:132-164"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/apply-macos-qualification-timing-installed-daemon-E20261229234a7cbf/S001/LLD.md:166-191"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/apply-macos-qualification-timing-installed-daemon-E20261229234a7cbf/S001/LLD.md:193-206"
+    }
+  ]
+}

@@ -30,7 +30,7 @@ const CHANGING: Partial<Record<WebviewToHostType, Record<string, unknown>>> = {
   'docs-decision': { artifactId: 'a', decision: 'approve', comments: [] }, 'open-companion': { artifactId: 'a', relPath: 'b' }, 'open-doc': { artifactId: 'a' },
 };
 
-function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean; upgrade?: { verified: boolean }; handover?: (params: { repo: string; transcript: string }) => Promise<{ context: string; usedChars: number; model: string }>; installed?: boolean; rows?: number; chat?: { provider?: 'claude' | 'codex'; model?: string; effort?: string }; models?: readonly { id: string; aliases: string[]; efforts: string[] }[]; submit?: (text: string) => { ok: true } | { ok: false; note: string } }) {
+function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean; upgrade?: { verified: boolean }; handover?: (params: { repo: string; transcript: string }) => Promise<{ context: string; usedChars: number; model: string }>; installed?: boolean; rows?: number; chat?: { provider?: 'claude' | 'codex'; model?: string; effort?: string }; models?: readonly { id: string; aliases: string[]; efforts: string[] }[]; submit?: (text: string) => { ok: true } | { ok: false; note: string }; refuseSave?: () => boolean }) {
   const base = fs.mkdtempSync(join(tmpdir(), 'chat-retained-panel-'));
   const chats = join(base, 'chats'), lockDir = join(base, 'chat-locks');
   let runs = 0;
@@ -44,7 +44,8 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
   if (opts.native) { const s = seed.get(chat.id)!; s.nativeSessionId = 'native-1'; seed.save(s); }
   const inner = createFileChatSessionStore({ root: chats, lockRoot: join(base, 'store-locks') });
   const flagRef = { gone: false };
-  const store: ChatSessionStore = { ...(opts.wrap ? { ...inner, get: (id: string) => retainedSession(inner.get(id), 'repo-key') } : inner), get: (id: string) => flagRef.gone ? undefined : (opts.wrap ? retainedSession(inner.get(id), 'repo-key') : inner.get(id)) };
+  const store: ChatSessionStore = { ...(opts.wrap ? { ...inner, get: (id: string) => retainedSession(inner.get(id), 'repo-key') } : inner), get: (id: string) => flagRef.gone ? undefined : (opts.wrap ? retainedSession(inner.get(id), 'repo-key') : inner.get(id)),
+    save: (...a: Parameters<ChatSessionStore['save']>) => { if (opts.refuseSave?.()) throw new Error('disk full'); inner.save(...a); } };
   const posted: Payload[] = [];
   let message: ((m: unknown) => void) | undefined;
   const channel = { setHtml: () => {}, postMessage: (m: unknown) => { posted.push((m as { payload: Payload }).payload); }, onMessage: (l: (m: unknown) => void) => { message = l; }, onDidDispose: () => {}, onVisibility: () => {}, reveal: () => {}, dispose: () => {} } as ChatPanelChannel;
@@ -53,6 +54,7 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
   const spy = { ...locks, hold: (...a: Parameters<typeof locks.hold>) => { holds.push(String(a[0])); return locks.hold(...a); } };
   const warnings: string[] = [];
   const actions: string[] = [];
+  const cancelled: number[] = [];
   const flag = { retained: true, gone: false };
   Object.defineProperty(flag, 'gone', { get: () => flagRef.gone, set: (v: boolean) => { flagRef.gone = v; } });
   const host = createChatPanelHost({ createPanel: () => channel, providers, store, cwd: () => base,
@@ -69,13 +71,14 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
     } : {}),
     // A queue that only answers whether it took a message; nothing is dispatched.
     ...(opts.submit ? { queue: () => ({ windowKey: 'w', onChange: () => ({ dispose: () => {} }), dispose: () => {}, liveSessionIds: () => new Set<string>(),
-      submit: (m: { text: string }) => opts.submit!(m.text) }) as never } : {}),
+      submit: (m: { text: string }) => { const r = opts.submit!(m.text); return r.ok ? { ok: true, message: { seq: 7 } } : r; },
+      act: (seq: number, action: string) => { if (action === 'cancel') cancelled.push(seq); return { ok: true }; } }) as never } : {}),
     logger: { info: () => {}, warn: (m: string) => warnings.push(m), error: (m: string) => warnings.push(m) } });
   host.open();
   const send = (type: string, extra: Record<string, unknown> = {}) => message?.({ v: 1, payload: { type, ...extra } });
   const restored = () => posted.filter((m) => m.type === 'session-restored');
   const files = () => Object.fromEntries(fs.readdirSync(chats).map((n) => [n, fs.readFileSync(join(chats, n), 'utf8')]));
-  return { flag, base, chat, send, posted, restored, warnings, actions, holds, host, files, runs: () => runs, done: () => { host.dispose(); fs.rmSync(base, { recursive: true, force: true }); } };
+  return { flag, base, chat, send, posted, restored, warnings, actions, cancelled, holds, host, files, runs: () => runs, done: () => { host.dispose(); fs.rmSync(base, { recursive: true, force: true }); } };
 }
 
 for (const locks of [true, false]) {
@@ -267,6 +270,19 @@ test("Panel: the new chat takes the old chat's model and effort, and neither wit
   }
 });
 
+test('Panel: showing a locked chat whose saved model is no longer listed changes none of its files', async () => {
+  const models = [{ id: 'model-a', aliases: ['a'], efforts: ['low', 'high'] }];
+  const w = setup({ locks: true, retained: true, chat: { model: 'model-gone', effort: 'high' }, models });
+  const before = w.files();
+  w.send('open-chat', { chatId: w.chat.id }); // shown before the model list is read, and again when it arrives
+  await tick(20);
+  w.send('ready');
+  await tick(20);
+  assert.equal(w.restored().at(-1)!['readOnly'], RETAINED_NOTICE);
+  assert.deepEqual(w.files(), before);
+  w.done();
+});
+
 test('Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result', async () => {
   const cases: readonly (readonly [string, RegExp])[] = [
     ['daemon is not running — start it with: insrc daemon start', /the daemon is not running/],
@@ -315,6 +331,27 @@ test('Panel: a failure makes no chat and offers the button again; a second press
     assert.equal(sent.length, 1);
     assert.match(sent[0]!, /^This is a handover from an earlier chat\./);
     assert.equal(listed().length, 1, 'the chat is saved once the queue has its message');
+    w.done();
+  }
+  // the new chat cannot be saved, with a queue and without one: the message is withdrawn and the locked chat stays
+  for (const queued of [true, false]) {
+    let broken = false;
+    const w = setup({ locks: true, retained: true, handover: async () => ({ context: 'c', usedChars: 1, model: 'm' }),
+      refuseSave: () => broken, ...(queued ? { submit: () => ({ ok: true }) as const } : {}) });
+    w.send('open-chat', { chatId: w.chat.id });
+    const before = w.files();
+    broken = true;
+    w.send('handover-start');
+    await tick(50);
+    assert.equal(w.restored().at(-1)!['sessionId'], w.chat.id, `the locked chat stays on screen, queued=${queued}`);
+    assert.equal(states(w.posted).at(-1)!['text'], 'Could not start a new chat: the new chat could not be saved.');
+    assert.deepEqual(w.cancelled, queued ? [7] : []);
+    assert.equal(w.runs(), 0);
+    assert.deepEqual(w.files(), before);
+    broken = false;
+    w.send('handover-start');
+    await tick(50);
+    assert.notEqual(w.restored().at(-1)!['sessionId'], w.chat.id, 'pressed again, it works');
     w.done();
   }
   // no installed CLI, and a damaged copy: the daemon is not called

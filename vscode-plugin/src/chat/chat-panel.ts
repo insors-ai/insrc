@@ -429,6 +429,8 @@ const READ_ONLY_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
 ]);
 /** Story E20261211a21e8a34:S001 t7: why a chat that is waiting for a save takes nothing new. */
 export const SAVE_BLOCKED_NOTICE = 'This chat could not be saved. It is paused and will continue by itself once saving works again.';
+/** Why a handover made no chat when the store did not take the new one. */
+const NOT_SAVED_NOTE = 'the new chat could not be saved';
 /** The webview messages refused while the shown chat is waiting for a save: each would add rows. */
 const SAVE_BLOCKED_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
   'submit-turn', 'edit-decision', 'permission-decision', 'selection-decision', 'outbox-resend', 'outbox-retry-now',
@@ -1584,9 +1586,12 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     next.title = `${HANDOVER_TITLE_PREFIX}${old.title}`;
     if (old.mode !== undefined) next.mode = old.mode;
     const message = handoverMessage(out.context, read.partial || out.usedChars < read.text.length);
-    // The queue takes the message before the new chat is saved or shown: a refusal leaves no chat,
-    // and the locked one stays on screen with its button.
-    const refused = worker === undefined ? undefined : submitTyped(worker, next, message, [], 'if-taken');
+    // The queue takes the message before the new chat is saved or shown, and without a queue the chat
+    // is saved before it is shown: a refusal or a failed save leaves no chat, and the locked one stays
+    // on screen with its button.
+    const refused = worker === undefined
+      ? (savedNow(next) ? undefined : NOT_SAVED_NOTE)
+      : submitTyped(worker, next, message, [], 'if-taken');
     if (refused !== undefined) return fail(refused.replace(/\.$/, ''));
     handover = undefined;
     showDraft(next);
@@ -1686,6 +1691,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   const reconcileSessionConfig = (s: ChatSession, proposed: RunConfig = s): RunConfig => {
     if (!runCatalogReady) return {};
     const next = reconcileRunConfig(s.provider, proposed, runCatalog);
+    if (readOnly !== undefined && s.id === session?.id) return next; // a chat locked here is never changed
     if (s.model !== next.model || s.effort !== next.effort) {
       s.model = next.model;
       s.effort = next.effort;
@@ -4979,22 +4985,31 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
    * Epic E20261014613abdb3 Story S001: a message the user sent goes into the repository's queue; it
    * never touches the running turn. A refused message (the queue is full or busy) is said in the chat.
    */
+  /** Saves a chat now; false, with the reason logged, when the store does not take it. */
+  const savedNow = (s: ChatSession): boolean => {
+    try {
+      deps.store.save(s);
+      return true;
+    } catch (err) {
+      log.warn(`[chat] session ${s.id} not saved: ${err instanceof Error ? err.message : String(err)}`);
+      return false;
+    }
+  };
   /**
    * Hands a typed message to the queue: nothing when it took it, else the sentence why not. A draft chat is saved so its
    * queued message finds it: before the offer, or with `save` 'if-taken' only after it, so a refusal saves no chat.
-   * The queue dispatches later, on a timer, so either is soon enough.
+   * The queue dispatches later, on a timer, so either is soon enough. With 'if-taken' a save that fails withdraws the
+   * message again; one that has already started stays taken.
    */
   const submitTyped = (w: ChatQueueWorker, s: ChatSession, text: string, files: readonly AttachmentRef[], save: 'first' | 'if-taken' = 'first'): string | undefined => {
     const had = queuedHolds.has(s.id);
     if (!holdQueued(s.id)) return OPEN_ELSEWHERE_NOTICE;
     if (save === 'first') trySave(s);
     const res = w.submit({ sessionId: s.id, text, origin: 'typed', attachments: files });
-    if (res.ok) {
-      if (save === 'if-taken') trySave(s);
-      return undefined;
-    }
-    if (!had) dropQueued(s.id);
-    return res.note;
+    let refused = res.ok ? undefined : res.note;
+    if (res.ok && save === 'if-taken' && !savedNow(s) && w.act(res.message.seq, 'cancel').ok) refused = NOT_SAVED_NOTE;
+    if (refused !== undefined && !had) dropQueued(s.id);
+    return refused;
   };
   const enqueueTyped = (w: ChatQueueWorker, s: ChatSession, text: string, files: readonly AttachmentRef[]): void => {
     const refused = submitTyped(w, s, text, files);

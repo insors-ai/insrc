@@ -71,7 +71,10 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
   const hint = process.env[qualificationDeliveryHint];
   if (hint === undefined) return undefined;
   if (target.os === 'win32') throw unavailable();
-  const { scope, secret } = readReference(hint, home, target, installationId);
+  let reference: Reference;
+  try { reference = readReference(hint, home, target, installationId); }
+  catch (cause) { throw unavailable(cause); }
+  const { scope, secret } = reference;
   const socketPath = join(dirname(home), qualificationDeliverySocket);
   const lockPath = join(dirname(home), qualificationDeliveryLock);
   const request = (operation: string, signal?: AbortSignal): Promise<DownloadResponse> => {

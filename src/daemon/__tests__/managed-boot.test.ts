@@ -122,6 +122,7 @@ test('installed daemon preflights its exact home and runtime, then obtains a liv
 		await t.test('Only a verified installed activation with the current private owner admits the fixed timing profile', {
 			skip: process.platform === 'win32',
 		}, async () => {
+			let lastHint: string | undefined;
 			for (const timingProfile of ['normal', 'slow-vm']) {
 				let current = true, checkingBoot = false;
 				const broker = await openInstallerPrivateDelivery({ root: capture.root, scope, timingProfile, assets: new Map(), descriptors: {},
@@ -133,6 +134,7 @@ test('installed daemon preflights its exact home and runtime, then obtains a liv
 						}
 					},
 				});
+				lastHint = broker.hint;
 				try {
 					checkingBoot = true;
 					const verified = await launch({ admit: true, hint: broker.hint });
@@ -149,6 +151,16 @@ test('installed daemon preflights its exact home and runtime, then obtains a liv
 					assert.equal(probeDataLease(f.location), 'released');
 				} finally { await broker.close(); }
 			}
+			assert.ok(lastHint);
+			const displaced = join(capture.root, 'displaced-scratch');
+			renameSync(scratch, displaced);
+			try {
+				const stale = await launch({ admit: true, hint: lastHint });
+				assert.equal(stale.code, 1, stale.stderr);
+				assert.match(stale.stderr, /^admission-unavailable:/m);
+				assert.equal(existsSync(tracePath), false);
+				assert.equal(probeDataLease(f.location), 'released');
+			} finally { renameSync(displaced, scratch); }
 		});
 		await t.test('Normal unmanaged and migration paths cannot infer private timing from the ambient selector', async () => {
 			const unmanaged = await launch({ mode: 'source', entry: join(out, 'daemon/index.js'), home: join(home, 'source') });

@@ -7,7 +7,7 @@
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -48,5 +48,39 @@ for (const [kind, switches] of [['claude', CLAUDE_NO_TOOLS_ARGS], ['codex', CODE
 		assert.ok(off.includes(kind === 'claude' ? '--no-session-persistence' : '--ephemeral'), 'no session is saved');
 		const on = await run(false);
 		for (const flag of switches.filter(s => s.startsWith('--'))) assert.ok(!on.includes(flag), flag);
+	});
+}
+
+for (const kind of ['claude', 'codex'] as const) {
+	test(`${kind} complete: a failed noTools call keeps none of its output`, async () => {
+		const failing = join(dir, `${kind}-fails.mjs`);
+		writeFileSync(failing, `#!/usr/bin/env node
+for await (const _ of process.stdin) { /* drain the prompt */ }
+process.stdout.write('the private transcript '.repeat(2000));
+process.stderr.write('model not available');
+process.exit(1);
+`);
+		chmodSync(failing, 0o755);
+		const provider = new CliProvider({ kind, binPath: failing });
+		const tmp = mkdtempSync(join(dir, 'tmp-'));
+		const saved = process.env['TMPDIR'];
+		process.env['TMPDIR'] = tmp;
+		const failure = async (noTools: boolean): Promise<string> => {
+			try {
+				await provider.complete([{ role: 'user', content: 'hi' }], noTools ? { noTools } : {});
+			} catch (err) { return (err as Error).message; }
+			throw new Error('the call did not fail');
+		};
+		try {
+			const unkept = await failure(true);
+			assert.match(unkept, /exited with 1\. model not available/);
+			assert.ok(!unkept.includes('private transcript'), unkept);
+			assert.equal(existsSync(join(tmp, 'insrc-cli-failures')), false);
+			// without the option the output is kept, as before
+			await failure(false);
+			assert.equal(existsSync(join(tmp, 'insrc-cli-failures')), true);
+		} finally {
+			if (saved === undefined) delete process.env['TMPDIR']; else process.env['TMPDIR'] = saved;
+		}
 	});
 }

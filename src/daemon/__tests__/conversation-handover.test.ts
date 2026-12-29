@@ -13,6 +13,7 @@ import { join } from 'node:path';
 
 import { conversationHandover, HANDOVER_CONTEXT_MAX_CHARS, HANDOVER_ROLE, type HandoverDeps } from '../conversation-handover.js';
 import { RPC_AUDIT } from '../repo-call-audit.js';
+import { registeredMethods } from './helpers/call-inventory.js';
 import { methodClasses } from '../threads/method-class.js';
 import { roleDescriptor } from '../../config/role-taxonomy.js';
 import { CLI_RESERVE_CHARS, DEFAULT_INPUT_BUDGET_CHARS } from '../../analyze/context/handling.js';
@@ -113,4 +114,8 @@ test('conversation.handover: writes nothing', async () => {
 test('conversation.handover is listed in the method-class table and the repo-call audit', () => {
 	assert.equal(methodClasses.classOf('conversation.handover'), 'session');
 	assert.equal(RPC_AUDIT['conversation.handover']?.kind, 'read-only');
+	// the audit lists exactly the registered methods, this one among them
+	const methods = registeredMethods();
+	assert.ok(methods.includes('conversation.handover'));
+	assert.deepEqual(Object.keys(RPC_AUDIT).sort(), methods);
 });

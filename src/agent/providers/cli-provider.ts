@@ -575,7 +575,7 @@ export class CliProvider implements LLMProvider {
 			const prompt = serialiseMessages(messages);
 			if (this.kind === 'claude') {
 				const args = ['--print', '--output-format', 'json', ...(opts?.noTools === true ? CLAUDE_NO_TOOLS_ARGS : []), ...this.modelArgs(opts)];
-				const { envelope } = await this.runClaude(args, prompt, this.execIn(opts?.cwd, undefined, opts?.signal));
+				const { envelope } = await this.runClaude(args, prompt, { ...this.execIn(opts?.cwd, undefined, opts?.signal), keepNoOutput: opts?.noTools });
 				return {
 					text: envelope.result ?? '',
 					stopReason: 'end_turn' as const,
@@ -583,7 +583,7 @@ export class CliProvider implements LLMProvider {
 			}
 			if (this.kind === 'codex') {
 				const args = ['exec', '--json', ...(opts?.noTools === true ? CODEX_NO_TOOLS_ARGS : []), ...this.modelArgs(opts)];
-				const { agentText } = await this.runCodex(args, prompt, this.execIn(opts?.cwd, undefined, opts?.signal));
+				const { agentText } = await this.runCodex(args, prompt, { ...this.execIn(opts?.cwd, undefined, opts?.signal), keepNoOutput: opts?.noTools });
 				return {
 					text: agentText ?? '',
 					stopReason: 'end_turn' as const,
@@ -1104,7 +1104,7 @@ export class CliProvider implements LLMProvider {
 			const r = runSubprocess(this.binPath, args, prompt, exec?.timeoutMs ?? this.timeoutMs, exec?.cwd, undefined, exec?.signal, env);
 			r.then(out => {
 				if (out.exitCode !== 0) {
-					return reject(cliExitError('claude', out.exitCode, out.stdout, out.stderr, undefined));
+					return reject(cliExitError('claude', out.exitCode, out.stdout, out.stderr, exec?.keepNoOutput === true ? null : undefined));
 				}
 				let envelope: ClaudeEnvelope;
 				try { envelope = JSON.parse(out.stdout) as ClaudeEnvelope; }
@@ -1143,7 +1143,7 @@ export class CliProvider implements LLMProvider {
 			throw sizeRefusalOr(message, said, () => new Error(message));
 		}
 		if (out.exitCode !== 0) {
-			throw cliExitError('codex', out.exitCode, out.stdout, out.stderr, undefined);
+			throw cliExitError('codex', out.exitCode, out.stdout, out.stderr, exec?.keepNoOutput === true ? null : undefined);
 		}
 		// A tool-using run narrates before it answers: the answer is the LAST message.
 		const agentMsg = events.filter(e => e.type === 'item.completed' && e.item?.type === 'agent_message').at(-1);
@@ -1241,6 +1241,8 @@ interface ExecOverride {
 	readonly stallMs?: number | undefined;
 	/** Cancels the run in flight: its process group is killed and AbortError thrown (Epic 8315a11f s1). */
 	readonly signal?: AbortSignal | undefined;
+	/** Keep nothing of a failed run's output (`CompletionOpts.noTools`). */
+	readonly keepNoOutput?: boolean | undefined;
 	/** Full child environment (vibe: VIBE_ACTIVE_MODEL pin). When absent the
 	 *  child inherits the daemon's environment. */
 	readonly env?: NodeJS.ProcessEnv | undefined;
@@ -1267,6 +1269,8 @@ export function isTransientCliError(message: string): boolean {
 
 /** Above this length a CLI's output is not put in a message: it is written whole to a file the message names. */
 export const CLI_OUTPUT_INLINE_CHARS = 2_000;
+/** How much of the cause a failure with no kept output carries (`cliExitError`, `dir` null). */
+const CLI_UNKEPT_CAUSE_CHARS = 500;
 
 /** Files of a CLI's failed output older than this are removed when the next one is written. */
 export const CLI_FAILURE_FILE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -1372,13 +1376,17 @@ export function transienceText(err: unknown): string {
  * up to CLI_OUTPUT_INLINE_CHARS it follows in the message; beyond that it is
  * written whole to a temporary file and the message names the file, keeping
  * the error output in the message as well whenever that alone fits.
+ *
+ * `dir` null keeps no output at all (a `noTools` call, whose output can quote
+ * its input): nothing is written, stdout is left out and the message carries
+ * only the cause, cut to CLI_UNKEPT_CAUSE_CHARS.
  */
 export function cliExitError(
 	cli:      CliKind,
 	exitCode: number,
 	stdout:   string,
 	stderr:   string,
-	dir:      string = join(tmpdir(), 'insrc-cli-failures'),
+	dir:      string | null = join(tmpdir(), 'insrc-cli-failures'),
 ): CliExitError {
 	const head = `${cli} exited with ${exitCode}.`;
 	let result = '';
@@ -1395,6 +1403,7 @@ export function cliExitError(
 		const sizes = classifyInputTooLarge(said);
 		return sizes !== undefined ? new InputTooLargeError(message, said, sizes) : new CliExitError(message, said);
 	};
+	if (dir === null) return make(`${head} ${said.slice(0, CLI_UNKEPT_CAUSE_CHARS)}`);
 	if (output.length <= CLI_OUTPUT_INLINE_CHARS) return make(`${head}${lead} ${output}`);
 	try {
 		const path = writeCliFailureFile(dir, cli, stdout, stderr);

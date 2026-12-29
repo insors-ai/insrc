@@ -361,6 +361,14 @@ test('proposeDefinitionAmendment refuses a Define changed after its approval or 
 		const na = await proposeDefinitionAmendment(repo, input());
 		assert.ok('error' in na && na.error === 'definition-not-approved', JSON.stringify(na));
 		assert.match(na.detail, /malformed approval/);
+		// an approval of an earlier revision does not cover the current one
+		const older = JSON.parse(readFileSync(path + '.orig', 'utf8')) as { meta: { lifecycle: { revision: { number: number }; approval: { revision: number } } } };
+		older.meta.lifecycle.approval.revision = older.meta.lifecycle.revision.number;
+		older.meta.lifecycle.revision.number += 1;
+		writeFileSync(path, JSON.stringify(older));
+		const ol = await proposeDefinitionAmendment(repo, input());
+		assert.ok('error' in ol && ol.error === 'definition-not-approved', JSON.stringify(ol));
+		assert.match(ol.detail, /its approval covers revision/);
 		// a hashed Define whose stories hold a malformed entry
 		const nestedHashed = JSON.parse(nested) as { meta: { lifecycle: { revision: { contentHash: string } } }; body: unknown; citations: unknown };
 		nestedHashed.meta.lifecycle.revision.contentHash = contentHash('', { body: nestedHashed.body, citations: nestedHashed.citations });

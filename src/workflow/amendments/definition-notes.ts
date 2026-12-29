@@ -137,6 +137,9 @@ async function proposeNow(repoPath: string, input: DefinitionNoteInput, opts: Am
 	if (approvedHash === '') {
 		return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} records no approved revision hash to note against` };
 	}
+	if (lifecycle.approval.revision !== lifecycle.revision.number) {
+		return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} is at revision ${lifecycle.revision.number} but its approval covers revision ${lifecycle.approval.revision}` };
+	}
 	if (approvedHash !== baseHash) {
 		return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} was changed after its approval; its content no longer matches the approved revision` };
 	}

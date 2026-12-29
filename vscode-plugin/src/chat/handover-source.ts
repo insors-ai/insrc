@@ -50,6 +50,7 @@ function render(row: TranscriptEntry): string | undefined {
  * end so a long chat is never loaded whole. A newest row over the limit keeps its end.
  */
 export function handoverSource(log: Pick<TranscriptLog, 'totalRows' | 'row'>, maxBytes: number): HandoverSource {
+	const limit = Math.floor(maxBytes); // a size such as 0.1 MB is not a whole number of bytes
 	const parts: string[] = [];
 	let used = 0;
 	for (let i = log.totalRows - 1; i >= 0; i--) {
@@ -57,10 +58,10 @@ export function handoverSource(log: Pick<TranscriptLog, 'totalRows' | 'row'>, ma
 		const text = row === undefined ? undefined : render(row);
 		if (text === undefined) continue;
 		const size = Buffer.byteLength(text, 'utf8') + (parts.length > 0 ? 2 : 0);
-		if (used + size > maxBytes) {
+		if (used + size > limit) {
 			if (parts.length === 0) {
 				const bytes = Buffer.from(text, 'utf8');
-				let from = bytes.length - maxBytes;
+				let from = bytes.length - limit;
 				while (from < bytes.length && (bytes[from]! & 0xc0) === 0x80) from++;
 				parts.push(bytes.subarray(from).toString('utf8'));
 			}

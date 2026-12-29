@@ -40,6 +40,13 @@ test('Handover source: newest rows up to the size limit in time order, tool outp
 	assert.equal(big.partial, true);
 	assert.ok(big.text.endsWith('END') && Buffer.byteLength(big.text) <= 10 && !big.text.includes('�'), big.text);
 
+	// a size such as 0.1 MB is a fraction of a byte: whatever the alignment, never over it or mid-character
+	const limit = 0.1 * 1024 * 1024;
+	for (const pad of ['', 'a', 'ab']) {
+		const cut = handoverSource(logOf([said(`${'€'.repeat(40_000)}${pad}`)]), limit).text;
+		assert.ok(Buffer.byteLength(cut) <= limit && !cut.includes('\ufffd'), `pad "${pad}": ${Buffer.byteLength(cut)} bytes`);
+	}
+
 	for (const nothing of [[], [marker], [user(''), tool('', '')]]) {
 		assert.deepEqual(handoverSource(logOf(nothing), 1_000), { text: '', partial: false });
 	}

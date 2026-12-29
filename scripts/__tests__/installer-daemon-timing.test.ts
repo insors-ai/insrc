@@ -171,12 +171,15 @@ test('The broker retains one matching daemon timing observation per expected end
       assert.ok(client);
       await launch('valid');
       const [first] = (await broker.observe()).daemonTiming;
+      assert.deepEqual(broker.daemonTimingStatus('predecessor'), { observed: first, failed: false });
       assert.equal(first.endpoint, 'predecessor');
       assert.equal(first.installationId, 'fixture');
       const { endpoint: _firstEndpoint, installationId: _firstInstallation, ...predecessor } = first;
       await client.recordDaemonTiming(predecessor, AbortSignal.timeout(3000));
       assert.deepEqual((await broker.observe()).daemonTiming, [first]);
       broker.advance();
+      assert.throws(() => broker.daemonTimingStatus('predecessor'), /no matching live timing endpoint/);
+      assert.deepEqual(broker.daemonTimingStatus('successor'), { observed: undefined, failed: false });
       await launch('valid', 'next');
       const [_, second] = (await broker.observe()).daemonTiming;
       assert.equal(second.endpoint, 'successor');

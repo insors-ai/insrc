@@ -13,7 +13,7 @@ import type { ShutdownRequest } from '../../src/installer/peer-contracts.js';
 import { managerFixture } from '../../src/installer/__tests__/_manager-fixture.js';
 import type { QualificationDeliveryScope } from '../../src/installer/qualification-delivery.js';
 import { openInstallerPrivateDelivery, qualificationDeliveryLifetime } from '../installer-private-delivery.mjs';
-import { assessExactManualObservation, finalizeExactQualificationPhase } from '../run-exact-installer-qualification.mjs';
+import { assessExactManualObservation, finalizeExactQualificationPhase, retainExactDaemonTiming } from '../run-exact-installer-qualification.mjs';
 import { createCandidateInventory, verifyExactCandidatePhase } from '../installer-qualification-candidate.mjs';
 import { snapshotQualificationHost } from '../installer-qualification-preflight.mjs';
 import { executeQualificationTerminal, retainExactExit, verifyRetainedShutdownExit } from '../installer-qualification-terminal.mjs';
@@ -117,6 +117,57 @@ test('evidence assessment requires actual transitions and positive actor closure
   assert.deepEqual(assessExactManualObservation({ inventory, scenario, observed, cleanup }), {
     transition: { predecessor, successor }, consumed: artifacts,
   });
+});
+
+const timingPolicy = { profile: 'slow-vm', runtime: { verificationMs: 500 }, lifecycle: { shutdownMs: 480_000 } };
+const timingWitness = { releaseId: 'before', instanceId: 'before-instance', operationId: 'install' };
+const timingObservation = {
+  ...timingWitness, endpoint: 'predecessor', installationId: 'fixture', sessionId: 'boot', pid: 55, profile: 'slow-vm',
+  verificationMs: timingPolicy.runtime.verificationMs, shutdownMs: timingPolicy.lifecycle.shutdownMs,
+};
+
+test('The timing verdict matches exact inspected release instance and operation identity', async () => {
+  const options = { endpoint: 'predecessor', witness: timingWitness, installationId: 'fixture', policy: timingPolicy,
+    signal: new AbortController().signal };
+  const retain = (observed: unknown, failed = false) => retainExactDaemonTiming({
+    ...options, broker: { daemonTimingStatus: () => ({ observed, failed }) },
+  });
+  assert.deepEqual(await retain(timingObservation), timingObservation);
+  await assert.rejects(retain(timingObservation, true), /delivery failed/);
+  for (const mutation of [
+    { releaseId: 'another-release' }, { instanceId: 'another-instance' }, { operationId: 'upgrade' },
+    { installationId: 'another-home' }, { endpoint: 'successor' }, { profile: 'normal' },
+    { verificationMs: 120_000 }, { shutdownMs: 5_000 },
+  ]) await assert.rejects(retain({ ...timingObservation, ...mutation }), /differs from the exact live daemon/);
+  await assert.rejects(retain({ role: 'daemon', endpoint: 'predecessor', profile: 'slow-vm' }), /differs from the exact live daemon/);
+});
+
+test('The exact runner correlates the live predecessor before switching endpoints', async () => {
+  const current = new AbortController();
+  let observation: typeof timingObservation | undefined;
+  const broker = { daemonTimingStatus: (endpoint: string) => {
+    assert.equal(endpoint, 'predecessor');
+    return { observed: observation, failed: false };
+  } };
+  const options = { broker, endpoint: 'predecessor', witness: timingWitness, installationId: 'fixture', policy: timingPolicy,
+    signal: current.signal };
+  let advanced = false;
+  const waiting = retainExactDaemonTiming(options).then((value: typeof timingObservation) => { advanced = true; return value; });
+  assert.equal(advanced, false);
+  observation = timingObservation;
+  assert.deepEqual(await waiting, timingObservation);
+  assert.equal(advanced, true);
+  observation = undefined;
+  await assert.rejects(retainExactDaemonTiming({ ...options, policy: { ...timingPolicy, runtime: { verificationMs: 5 } } }),
+    /was not observed within the allowed time/);
+  const cancelled = retainExactDaemonTiming(options);
+  current.abort();
+  await assert.rejects(cancelled, /was not observed within the allowed time/);
+  const runner = await readFile(new URL('../run-exact-installer-qualification.mjs', import.meta.url), 'utf8');
+  const before = runner.indexOf("await collectLiveTiming('predecessor')");
+  const after = runner.indexOf("await collectLiveTiming('successor')");
+  assert.ok(before !== -1 && before < runner.indexOf('broker.advance()'));
+  assert.ok(after !== -1 && after < runner.indexOf("operationId: 'final-stop'"));
 });
 
 test('native-receipt-rejects-preflight-only-execution-and-unclosed-actor', async t => {

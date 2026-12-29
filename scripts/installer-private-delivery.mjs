@@ -315,6 +315,13 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
           ...(timingProfile === 'slow-vm' && { daemonTiming: structuredClone([...daemonTiming.values()]) }),
           ...(ideScripts && { authorizedIde: Object.fromEntries(authorizedIde) }) };
       },
+      daemonTimingStatus(endpoint) {
+        assertOwner();
+        if (closing || signal?.aborted || active !== endpoint || !binding.held(handle)) {
+          throw new Error('Private delivery has no matching live timing endpoint');
+        }
+        return { observed: structuredClone(daemonTiming.get(endpoint)), failed: errors.length > 0 };
+      },
       close,
     };
   } catch (error) { await close(); throw error; }

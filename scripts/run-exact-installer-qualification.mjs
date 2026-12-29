@@ -5,6 +5,7 @@ import { mkdir, open, readFile, readdir, realpath, statfs, writeFile } from 'nod
 import { dirname, join } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { setTimeout as delay } from 'node:timers/promises';
 import { isDeepStrictEqual, promisify } from 'node:util';
 import { createDevSourceOffer } from '../out/installer/dev.js';
 import { resolveInstallationLocation } from '../out/installer/location.js';
@@ -207,6 +208,26 @@ function runtimeTransition(inventory, endpoint, mode) {
     kind: 'dev-source', delivery: { mode: 'dev', ...inventory.source }, sourceCommit: release.sourceCommit,
     target: inventory.target, runtime: privateRuntimeIdentity(inventory.target), recipeVersion: 'dev-v2-app-only',
   });
+}
+
+export async function retainExactDaemonTiming({ broker, endpoint, witness, installationId, policy, signal }) {
+  const deadline = AbortSignal.any([signal, AbortSignal.timeout(policy.runtime.verificationMs)]);
+  while (!deadline.aborted) {
+    const { observed, failed } = broker.daemonTimingStatus(endpoint);
+    if (failed) throw new Error('Private daemon timing delivery failed for ' + endpoint);
+    if (observed) {
+      if (observed.endpoint !== endpoint || observed.installationId !== installationId || observed.releaseId !== witness.releaseId
+        || observed.instanceId !== witness.instanceId || observed.operationId !== witness.operationId
+        || observed.profile !== 'slow-vm' || observed.profile !== policy.profile || observed.verificationMs !== policy.runtime.verificationMs
+        || observed.shutdownMs !== policy.lifecycle.shutdownMs) {
+        throw new Error('Private timing observation differs from the exact live daemon for ' + endpoint);
+      }
+      return observed;
+    }
+    try { await delay(50, undefined, { signal: deadline }); }
+    catch (error) { if (!deadline.aborted) throw error; }
+  }
+  throw new Error('Exact live daemon timing was not observed within the allowed time for ' + endpoint, { cause: deadline.reason });
 }
 
 /** Trusted callers must have observed a real terminal, both installed manager
@@ -493,7 +514,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
   };
   const evidence = [], observed = { exits: {}, terminals: {} };
   const transport = qualificationDeliveryLifetime();
-  let error, disposableWorkspace, daemonClosed = true, actorClosed = false;
+  let error, disposableWorkspace, timingProof, daemonClosed = true, actorClosed = false;
   try {
     await writeJSON(join(evidenceRoot, 'exact-phase-start.json'), admission);
     if (!hostSmoke) {
@@ -529,6 +550,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       const broker = await transport.open({ ...delivery, scope, assertOwner: run.assertOwner, signal: clock.signal,
         timingProfile: slowGuest ? policy.profile : 'normal', retainClosure: !hostSmoke,
         timingReleases: { predecessor: transitionBefore.releaseId, successor: transitionAfter.releaseId } });
+      if (slowGuest) timingProof = { broker, scope, matched: {} };
       const tools = join(phaseRoot, 'bin');
       await mkdir(tools, { mode: 0o700 });
       const adapter = fileURLToPath(new URL('./qualification-curl.mjs', import.meta.url));
@@ -543,6 +565,22 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
         target: inventory.target, signal: clock.signal, launcher, interactiveBudgetMs, installOllama: spec.installOllama === true };
       const ide = desktop && await desktop.createExactDesktopDriver({ run: owned, commands, inventory, scenario, native, phaseRoot, hostSmoke,
         location, env, evidenceRoot, interactiveBudgetMs, installOllama: shared.installOllama });
+      async function collectLiveTiming(endpoint) {
+        if (!timingProof) return;
+        try {
+          timingProof.matched[endpoint] = await retainExactDaemonTiming({
+            broker, endpoint, witness: observed[endpoint], installationId, policy, signal: clock.signal,
+          });
+        } catch (cause) {
+          if (!clock.signal.aborted) {
+            try {
+              evidence.push(...await stopExactInstallation({ ...shared, observed: observed[endpoint], operationId: 'timing-proof-stop' }));
+              daemonClosed = true;
+            } catch (cleanup) { throw new AggregateError([cause, cleanup], cause.message + '. Exact timing failure cleanup was unconfirmed'); }
+          }
+          throw cause;
+        }
+      }
       async function execute(endpoint, expected) {
         if (ide) return ide.launch(endpoint, expected, transitionBefore);
         const operationId = endpoint === 'predecessor' ? 'initial-install' : 'selected-upgrade';
@@ -560,6 +598,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       observed.predecessor = await observeExactInstallation({ ...shared, operationId: first.operationId, expected: transitionBefore });
       if (first.instanceId && first.instanceId !== observed.predecessor.instanceId) throw new Error('Packaged IDE observed a different predecessor instance');
       evidence.push(...observed.predecessor.evidence);
+      await collectLiveTiming('predecessor');
       await broker.observe();
       broker.advance();
       if (scenario.mode === 'dev') await advanceDevSource(root, inventory, 'successor');
@@ -575,6 +614,7 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       evidence.push(...observed.successor.evidence);
       observed.exits.predecessor = await retainExactExit(location, second.operationId, observed.predecessor.instanceId, evidenceRoot, { hostSmoke });
       evidence.push(observed.exits.predecessor);
+      await collectLiveTiming('successor');
       const stopStarted = performance.now();
       const [stopLog, successorExit] = await stopExactInstallation({ ...shared, observed: observed.successor, operationId: 'final-stop' });
       const stopMs = Math.round(performance.now() - stopStarted);
@@ -593,15 +633,12 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       if (slowGuest) {
         const requested = transferred.timing;
         for (const endpoint of ['predecessor', 'successor']) {
-          const roles = ['terminal', 'manager', 'lifetime-wrapper'];
+          const roles = ['terminal', 'manager', 'lifetime-wrapper', 'daemon'];
           if (scenario.mode === 'dev') roles.push('dev-preparation');
           if (!roles.every(role => requested.some(item => item.role === role && item.endpoint === endpoint && item.profile === policy.profile))) {
             throw new Error('Exact slow guest qualification lacks an admitted nested timing profile for ' + endpoint);
           }
         }
-        const name = 'exact-private-child-timing.json';
-        await writeJSON(join(evidenceRoot, name), { scope, requested });
-        evidence.push(await describeQualificationEvidence(evidenceRoot, name, { singleLink: true }));
       }
       if (ide && !isDeepStrictEqual(transferred.authorizedIde, delivery.ideScripts)) {
         throw new Error('The desktop adapters did not authorize both exact packaged scripts');
@@ -627,6 +664,14 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
     run.transition('draining');
     try { await transport.close(); } catch (cause) { error ??= cause; }
     try { actorClosed = await commands.drain(); } catch (cause) { error ??= cause; }
+    if (timingProof) {
+      try {
+        const name = 'exact-private-child-timing.json';
+        const { timing: requested, daemonTiming: observations, errors } = await timingProof.broker.observe();
+        await writeJSON(join(evidenceRoot, name), { scope: timingProof.scope, requested, observations, matched: timingProof.matched, errors });
+        evidence.push(await describeQualificationEvidence(evidenceRoot, name, { singleLink: true }));
+      } catch (cause) { error ??= cause; }
+    }
   }
   return finalizeExactQualificationPhase({ run, evidenceRoot, protectedInstallation: spec.protectedInstallation, admission,
     inventory, observed, evidence, error, daemonClosed, actorClosed, transportClosed: transport.confirmedClosed,

@@ -193,7 +193,8 @@ export async function observeExactInstallation({ run, scope, location, mode, exp
   if (placement.binding) evidenceNames.push(await recordExactDevVersion(location, placement, operationId, observed, evidenceRoot));
   const runtime = await describeQualificationEvidence(location.home, relative(location.home, executable), { singleLink: true });
   return {
-    executable, manager, instanceId: observed.daemon.instanceId, releaseId: manifest.releaseId, sourceCommit: manifest.sourceCommit, runtime,
+    executable, manager, operationId: observed.launch.operationId, instanceId: observed.daemon.instanceId,
+    releaseId: manifest.releaseId, sourceCommit: manifest.sourceCommit, runtime,
     ...(placement.binding && { versionDirectory: directory }),
     evidence: await Promise.all([...evidenceNames, copy].map(path => describeQualificationEvidence(evidenceRoot, path, { singleLink: true }))),
   };

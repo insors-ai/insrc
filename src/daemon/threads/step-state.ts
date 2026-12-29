@@ -378,10 +378,11 @@ export class LocalStepStateStore implements SharedStepStateStore {
 			if (entry.status === 'finished') {
 				misses.push({ token, record: { miss: { error: 'step-finished', token }, at: mtime } });
 			} else if (now - touchedAt > ttlMs) {
-				// An active file past the TTL is expired. A sweep wrote it after the TTL had passed; a file written
-				// before that (mtime within the TTL of its touchedAt) aged while the daemon was down and expires now.
+				// An active file past the TTL is expired. Only a sweep writes one with no payload after its TTL had
+				// passed; anything else (a payload, or a file written within the TTL of its touchedAt) aged while the
+				// daemon was down, so it is rewritten as expired and its record starts now.
 				const miss: StepLookupMiss = { error: 'step-expired', token, touchedAt: new Date(touchedAt).toISOString() };
-				const agedWhileDown = mtime - touchedAt <= ttlMs;
+				const agedWhileDown = entry.payload !== null || mtime - touchedAt <= ttlMs;
 				misses.push({ token, record: { miss, at: agedWhileDown ? now : mtime } });
 				if (agedWhileDown) this.writeMissOrRemove(kind, token, { format: DURABLE_FORMAT, entry: { ...entry, payload: null } });
 			} else {

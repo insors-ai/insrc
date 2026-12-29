@@ -391,6 +391,16 @@ test('reload (same token in a new store, leftovers, supersedes, ageing, bad file
 			const after = new LocalStepStateStore(() => dt, undefined, downDir);
 			assert.deepEqual(await after.read('workflow', nullLive), { error: 'step-expired', token: nullLive, touchedAt: '2026-12-01T10:00:00.000Z' });
 			assert.equal(fs.existsSync(join(downDir, 'workflow', `${nullLive}.json`)), true, 'its expired file is kept');
+
+			// A file with a payload whose modification time is long after its touchedAt (e.g. restored from a backup) also expires now.
+			const restored = 'restoredToken';
+			const restoredPath = join(downDir, 'analyze', `${restored}.json`);
+			mkdirSync(join(downDir, 'analyze'), { recursive: true });
+			writeFileSync(restoredPath, JSON.stringify({ format: 1, entry: { kind: 'analyze', token: restored, touchedAt: new Date(dt - 20 * 24 * HOUR).toISOString(), status: 'active', payload: { n: 1 } } }));
+			utimesSync(restoredPath, new Date(dt - 9 * 24 * HOUR), new Date(dt - 9 * 24 * HOUR));
+			const again = new LocalStepStateStore(() => dt, undefined, downDir);
+			assert.equal((await again.read('analyze', restored) as { error?: string }).error, 'step-expired');
+			assert.equal(readFile(downDir, 'analyze', restored).entry.payload, null, 'rewritten as expired');
 		} finally { rmSync(downDir, { recursive: true, force: true }); }
 
 		// A missing directory loads nothing and throws nothing.

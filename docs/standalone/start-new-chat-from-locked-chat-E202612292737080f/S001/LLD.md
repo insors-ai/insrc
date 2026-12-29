@@ -298,3 +298,19 @@ The extension renders the newest rows and sends them with the handover note to t
 - Assumption to confirm: 'current model and effort' means none is set on the new chat, so the CLI's current defaults apply (the plugin remembers no preference).
 - Assumption to confirm: the button is shown on every read-only chat, including one that is read-only only because another window holds it.
 - Limit of the no-action rule: a manual turn still allows whatever the user's own CLI allow lists and read-only defaults allow without asking.
+
+## Resolved questions
+
+- `q7f01a288` — Assumption to confirm: 'current model and effort' means none is set on the new chat, so the CLI's current defaults apply (the plugin remembers no preference).
+  - **resolved**: Use CLI defaults — The user approved the design that states this assumption and was asked to confirm it (2026-12-29). _(2026-12-29T05:52:06.505Z)_
+
+## Citations
+
+- **[[c1]]** `code` `vscode-plugin/src/chat/chat-panel.ts`
+- **[[c2]]** `code` `vscode-plugin/src/chat/cli-adapter.ts`
+- **[[c3]]** `code` `vscode-plugin/src/chat/session-index.ts`
+- **[[c4]]** `code` `src/workflow/draft-deps.ts`
+- **[[c5]]** `code` `src/config/role-taxonomy.ts`
+- **[[c6]]** `code` `vscode-plugin/src/chat/qa-migration-ui.ts`
+- **[[c7]]** `stakeholder` `User requests of 2026-12-29: one button on a locked chat that starts a new chat from a generated context with a configurable size limit and a handover note that asks for no action; merge the panel-controls issue into this Story and mark it superseded`
+- **[[c8]]** `prior-artifact` `ISSUE-180a0446a00061e7`

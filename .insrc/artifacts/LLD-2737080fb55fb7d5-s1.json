@@ -57,7 +57,16 @@
       "references": [],
       "attachments": []
     },
-    "rangeBase": "9a09ef7c47ea8e69ccc7ec10d590347fc071a7dd"
+    "rangeBase": "9a09ef7c47ea8e69ccc7ec10d590347fc071a7dd",
+    "questionResolutions": {
+      "q7f01a288": {
+        "question": "Assumption to confirm: 'current model and effort' means none is set on the new chat, so the CLI's current defaults apply (the plugin remembers no preference).",
+        "status": "resolved",
+        "choice": "Use CLI defaults",
+        "rationale": "The user approved the design that states this assumption and was asked to confirm it (2026-12-29).",
+        "resolvedAt": "2026-12-29T05:52:06.505Z"
+      }
+    }
   },
   "body": {
     "summary": {

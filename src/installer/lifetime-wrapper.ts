@@ -97,6 +97,10 @@ export async function runLifetime(launch: InstalledLaunch, notify: (event: Lifet
   deadline?.unref();
   const timingAbort = new AbortController();
   let timingSubmission: Promise<void> | undefined;
+  const timingPort = options.qualificationTiming;
+  const reportTimingFailure = (code: string): void => {
+    (options.stderr ?? process.stderr).write(code + '\n');
+  };
   let spawnConfirmed = false;
   child.once('spawn', () => { spawnConfirmed = true; });
   const actualExit = new Promise<ChildExit>((resolve, reject) => {
@@ -115,25 +119,29 @@ export async function runLifetime(launch: InstalledLaunch, notify: (event: Lifet
     try {
       if (!input || typeof input !== 'object') throw uncertain();
       const frame = input as Record<string, unknown>;
-      if (frame['kind'] === 'ready' && ready === undefined && admission.purpose === 'activation') {
-        const timingPort = options.qualificationTiming;
-        const fieldCount = Object.keys(frame).length;
-        if ((!timingPort && fieldCount !== 2) || fieldCount < 2 || fieldCount > 3) throw uncertain();
+      if (frame['kind'] === 'ready' && admission.purpose === 'activation') {
+        if (ready) {
+          if (!timingPort) throw uncertain();
+          reportTimingFailure('child-timing-evidence-invalid');
+          return;
+        }
+        if (!timingPort && Object.keys(frame).length !== 2) throw uncertain();
         const evidence = parseReadyEvidence(frame['evidence'], location, admission);
         ready = evidence;
         clearTimeout(deadline);
-        if (!timingPort) {
-          notify({ kind: 'ready', evidence });
-          return;
-        }
+        notify({ kind: 'ready', evidence });
+        if (!timingPort) return;
         const timing = parseQualificationDaemonTiming(frame['qualificationTiming']);
         const remainingMs = Math.ceil(readinessDeadline - performance.now());
-        if (!timing || timing.pid !== child.pid || timing.profile !== policy.profile || timing.verificationMs !== policy.runtime.verificationMs
-          || timing.shutdownMs !== policy.lifecycle.shutdownMs || remainingMs <= 0) throw uncertain();
+        if (Object.keys(frame).length !== 3 || !timing || timing.pid !== child.pid || timing.profile !== policy.profile
+          || timing.verificationMs !== policy.runtime.verificationMs || timing.shutdownMs !== policy.lifecycle.shutdownMs || remainingMs <= 0) {
+          reportTimingFailure('child-timing-evidence-invalid');
+          return;
+        }
         const signal = AbortSignal.any([timingAbort.signal, AbortSignal.timeout(remainingMs)]);
         timingSubmission = timingPort.recordDaemonTiming({ ...timing, releaseId: evidence.identity.releaseId,
           instanceId: evidence.identity.instanceId, sessionId: evidence.sessionId, operationId: admission.operationId }, signal)
-          .then(() => notify({ kind: 'ready', evidence }), () => notify({ kind: 'uncertain', code: 'child-timing-evidence-unavailable' }));
+          .catch(() => reportTimingFailure('child-timing-evidence-unavailable'));
       } else if (Object.keys(frame).length !== 2) throw uncertain();
       else if (frame['kind'] === 'migration-admitted' && admission.purpose === 'migration' && !migrationAdmitted) {
         parseLaunchAdmission(frame['admission'], location, admission);

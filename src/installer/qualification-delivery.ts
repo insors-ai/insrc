@@ -12,7 +12,7 @@ import { assertLocalControlRoot } from './location.js';
 import { parseReleaseManifest } from './schemas.js';
 import { admitQualification, operationTimeBudgets } from './operation-time-budgets.mjs';
 import { qualificationDaemonObservationLimit } from './qualification-daemon-timing.js';
-import type { QualificationDaemonObservation } from './qualification-daemon-timing.js';
+import type { QualificationDaemonLaunch, QualificationDaemonObservation } from './qualification-daemon-timing.js';
 
 export const qualificationDeliveryHint = 'INSRC_EXACT_QUALIFICATION';
 export const qualificationDeliverySocket = 'qualification.sock';
@@ -71,7 +71,7 @@ export interface QualificationDeliveryClient {
   readonly transport: DownloadTransport;
   resolve(releaseId?: string, signal?: AbortSignal): Promise<BundleDescriptor>;
   assertContent(descriptor: BundleDescriptor, signal?: AbortSignal): Promise<void>;
-  admitTiming(role: QualificationControlRole): Promise<boolean>;
+  admitTiming(role: QualificationControlRole, launch?: QualificationDaemonLaunch): Promise<boolean>;
   recordDaemonTiming(observation: QualificationDaemonObservation, signal: AbortSignal): Promise<void>;
 }
 
@@ -161,9 +161,12 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
     async assertContent(descriptor: BundleDescriptor, signal?: AbortSignal) {
       if (canonicalJson(await resolve(descriptor.manifest.releaseId, signal)) !== canonicalJson(descriptor)) throw unavailable();
     },
-    async admitTiming(role: QualificationControlRole) {
+    async admitTiming(role: QualificationControlRole, launch?: QualificationDaemonLaunch) {
+      if ((role === 'daemon') !== (launch !== undefined)) throw unavailable();
       if (role === 'daemon') await assertDaemonTimingOwner();
-      const response = await request('/timing/' + role);
+      const payload = launch === undefined ? undefined : JSON.stringify(launch);
+      if (payload !== undefined && Buffer.byteLength(payload) > qualificationDaemonObservationLimit) throw unavailable();
+      const response = await request('/timing/' + role, undefined, payload);
       try {
         if (response.status === 204) {
           if (role === 'daemon') await assertDaemonTimingOwner();
@@ -198,6 +201,6 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
 }
 
 export async function admitOwnedQualificationTiming(home: string, target: Target, installationId: string | undefined,
-  role: QualificationControlRole): Promise<boolean> {
-  return await qualificationDeliveryFor(home, target, installationId)?.admitTiming(role) ?? false;
+  role: QualificationControlRole, launch?: QualificationDaemonLaunch): Promise<boolean> {
+  return await qualificationDeliveryFor(home, target, installationId)?.admitTiming(role, launch) ?? false;
 }

@@ -9,7 +9,7 @@ import { BUNDLE_LIMITS, canonicalJson, digest } from '../out/installer/release-d
 import { controlBinding } from '../out/installer/native.js';
 import { readBoundedFile } from '../out/installer/safe-zip.js';
 import { qualificationSocketIdentity } from '../out/installer/qualification-delivery.js';
-import { parseQualificationDaemonObservation, qualificationDaemonObservationLimit } from '../out/installer/qualification-daemon-timing.js';
+import { parseQualificationDaemonLaunch, parseQualificationDaemonObservation, qualificationDaemonObservationLimit } from '../out/installer/qualification-daemon-timing.js';
 import { sameQualificationFile } from './installer-qualification-evidence.mjs';
 
 const sha256 = /^[a-f0-9]{64}$/;
@@ -101,7 +101,16 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
   const sockets = new Set(), inFlight = new Set(), consumed = new Map(), authorizedIde = new Map(), errors = [];
   const timing = [];
   const daemonTiming = new Map();
-  async function recordDaemonTiming(request, phase) {
+  const daemonLaunches = new Map();
+  function timingResponse(response) {
+    if (timingProfile === 'normal') { response.writeHead(204); response.end(); return; }
+    response.writeHead(200, { 'content-type': 'text/plain', 'content-length': timingProfile.length });
+    response.end(timingProfile);
+  }
+  function registerTiming(role, phase) {
+    if (!timing.some(entry => entry.endpoint === phase && entry.role === role)) timing.push({ role, endpoint: phase, profile: timingProfile });
+  }
+  async function readDaemonTiming(request, phase) {
     const limit = qualificationDaemonObservationLimit;
     const expectedBytes = Number(request.headers['content-length']);
     if (!Number.isSafeInteger(expectedBytes) || expectedBytes < 1 || expectedBytes > limit) throw new Error('Invalid timing observation size');
@@ -113,11 +122,26 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
       chunks.push(chunk);
     }
     if (bytes !== expectedBytes) throw new Error('Invalid timing observation size');
-    const observed = parseQualificationDaemonObservation(JSON.parse(Buffer.concat(chunks).toString('utf8')));
     assertOwner();
+    if (closing || signal?.aborted || !binding.held(handle) || phase !== active || scope.scenarioId !== 'install-upgrade') {
+      throw new Error('No matching live timing phase');
+    }
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  }
+  function registerDaemonLaunch(input, phase) {
+    const launch = parseQualificationDaemonLaunch(input);
     const expectedRelease = timingReleases?.[phase] ?? descriptors[phase]?.content.manifest.releaseId;
-    if (!observed || closing || signal?.aborted || !binding.held(handle) || phase !== active || scope.scenarioId !== 'install-upgrade'
-      || observed.releaseId !== expectedRelease || observed.profile !== timingProfile
+    const previous = daemonLaunches.get(phase);
+    if (!launch || launch.releaseId !== expectedRelease || (previous && canonicalJson(previous) !== canonicalJson(launch))) {
+      throw new Error('Daemon timing admission does not match the selected launch');
+    }
+    daemonLaunches.set(phase, launch);
+    registerTiming('daemon', phase);
+  }
+  function recordDaemonTiming(input, phase) {
+    const observed = parseQualificationDaemonObservation(input);
+    const launch = daemonLaunches.get(phase);
+    if (!observed || !launch || observed.profile !== timingProfile || Object.keys(launch).some(key => observed[key] !== launch[key])
       || !['lifetime-wrapper', 'daemon'].every(role => timing.some(row => row.endpoint === phase && row.role === role))) {
       throw new Error('Timing observation does not match the live phase');
     }
@@ -137,31 +161,37 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
   }
   const server = createServer(async (request, response) => {
     const refuse = status => { response.writeHead(status); response.end(); };
+    const daemonAdmission = request.method === 'POST' && request.url === '/timing/daemon';
     const daemonObservation = request.method === 'POST' && request.url === '/daemon-timing';
-    if (closing || signal?.aborted || (!daemonObservation && request.method !== 'GET') || request.headers['x-insrc-qualification-scope'] !== scopeHeader
+    if (closing || signal?.aborted || (!daemonAdmission && !daemonObservation && request.method !== 'GET')
+      || request.headers['x-insrc-qualification-scope'] !== scopeHeader
       || !matchesSecret(request.headers['x-insrc-qualification-secret'], secret)) { refuse(403); return; }
     try {
       assertOwner();
       if (!binding.held(handle)) throw new Error('Private delivery lost its native owner lock');
       if (inFlight.size >= 8) { refuse(503); return; }
-      if (daemonObservation) {
-        const observation = recordDaemonTiming(request, active);
-        inFlight.add(observation);
-        try { await observation; refuse(204); }
+      if (daemonAdmission || daemonObservation) {
+        const phase = active;
+        const timingRequest = readDaemonTiming(request, phase).then(input => {
+          if (daemonAdmission) registerDaemonLaunch(input, phase);
+          else recordDaemonTiming(input, phase);
+        });
+        inFlight.add(timingRequest);
+        try {
+          await timingRequest;
+          if (daemonAdmission) timingResponse(response);
+          else refuse(204);
+        }
         catch { errors.push('qualification-evidence-invalid'); refuse(409); }
-        finally { inFlight.delete(observation); }
+        finally { inFlight.delete(timingRequest); }
         return;
       }
       const paths = request.url?.split('/') ?? [];
       const timingRole = paths[2];
       if (paths[1] === 'timing' && paths.length === 3 && timingRoles.has(timingRole)) {
-        if (timingRole === 'daemon' && scope.scenarioId !== 'install-upgrade') { refuse(403); return; }
-        if (!timing.some(entry => entry.endpoint === active && entry.role === timingRole)) {
-          timing.push({ role: timingRole, endpoint: active, profile: timingProfile });
-        }
-        if (timingProfile === 'normal') { refuse(204); return; }
-        response.writeHead(200, { 'content-type': 'text/plain', 'content-length': timingProfile.length });
-        response.end(timingProfile);
+        if (timingRole === 'daemon') { refuse(403); return; }
+        registerTiming(timingRole, active);
+        timingResponse(response);
         return;
       }
       if (paths[1] === 'ide' && paths.length === 4) {
@@ -257,7 +287,7 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
       async observe() {
         await Promise.allSettled([...inFlight]);
         return { consumed: Object.fromEntries(consumed), errors: [...errors], timing: structuredClone(timing),
-          daemonTiming: structuredClone([...daemonTiming.values()]),
+          ...(timingProfile === 'slow-vm' && { daemonTiming: structuredClone([...daemonTiming.values()]) }),
           ...(ideScripts && { authorizedIde: Object.fromEntries(authorizedIde) }) };
       },
       close,

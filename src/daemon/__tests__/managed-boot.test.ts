@@ -80,6 +80,8 @@ test('installed daemon preflights its exact home and runtime, then obtains a liv
 				children.push(child);
 				capture.trackChild(child);
 				const closed = once(child, 'close');
+				const messages: unknown[] = [];
+				child.on('message', message => messages.push(message));
 				let stdout = '', stderr = '';
 				child.stdout!.on('data', data => { stdout += data.toString(); });
 				child.stderr!.on('data', data => { stderr += data.toString(); });
@@ -89,7 +91,7 @@ test('installed daemon preflights its exact home and runtime, then obtains a liv
 					reference: owner.reference,
 				});
 				const [code, signal] = await closed;
-				return { code, signal, stdout, stderr };
+				return { code, signal, stdout, stderr, pid: child.pid, messages };
 			} finally { await owner?.close(); }
 		}
 		for (const [options, error] of [
@@ -129,6 +131,7 @@ test('installed daemon preflights its exact home and runtime, then obtains a liv
 			for (const timingProfile of ['normal', 'slow-vm']) {
 				let current = true, checkingBoot = false;
 				const broker = await openInstallerPrivateDelivery({ root: capture.root, scope, timingProfile, assets: new Map(), descriptors: {},
+					timingReleases: { predecessor: f.old.releaseId },
 					assertOwner() {
 						assert.ok(current);
 						if (checkingBoot) {
@@ -149,12 +152,12 @@ test('installed daemon preflights its exact home and runtime, then obtains a liv
 					if (timingProfile === 'slow-vm') {
 						await timingTest.test('The selected installed daemon reports its effective timing at readiness', () => {
 							assert.equal(observed.ready.identity.instanceId, activation.childInstanceId);
-							assert.ok(Number.isSafeInteger(observed.qualificationTiming.pid) && observed.qualificationTiming.pid > 0);
-							assert.equal(observed.qualificationTiming.profile, 'slow-vm');
-							assert.equal(observed.qualificationTiming.verificationMs, 480_000);
-							assert.equal(observed.qualificationTiming.shutdownMs, 480_000);
+							assert.ok(Number.isSafeInteger(verified.pid));
+							assert.deepEqual(verified.messages, [{ kind: 'ready', evidence: observed.ready, qualificationTiming: {
+								pid: verified.pid, profile: 'slow-vm', verificationMs: 480_000, shutdownMs: 480_000,
+							} }]);
 						});
-					} else assert.equal(observed.qualificationTiming, undefined);
+					} else assert.deepEqual(verified.messages, [{ kind: 'ready', evidence: observed.ready }]);
 					assert.deepEqual((await broker.observe()).timing, [{ role: 'daemon', endpoint: 'predecessor', profile: timingProfile }]);
 					current = false;
 					const denied = await launch({ admit: true, hint: broker.hint });

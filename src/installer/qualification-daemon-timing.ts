@@ -13,6 +13,8 @@ export interface QualificationDaemonObservation extends QualificationDaemonTimin
   operationId: string;
 }
 
+export type QualificationDaemonLaunch = Pick<QualificationDaemonObservation, 'releaseId' | 'instanceId' | 'sessionId' | 'operationId' | 'pid'>;
+
 export const qualificationDaemonObservationLimit = 1024;
 
 function record(input: unknown): Record<string, unknown> | undefined {
@@ -42,4 +44,12 @@ export function parseQualificationDaemonObservation(input: unknown): Qualificati
   const parsed = parseQualificationDaemonTiming(timing);
   if (!parsed || !identifier(releaseId) || !identifier(instanceId) || !identifier(sessionId) || !identifier(operationId)) return undefined;
   return { releaseId, instanceId, sessionId, operationId, ...parsed };
+}
+
+export function parseQualificationDaemonLaunch(input: unknown): QualificationDaemonLaunch | undefined {
+  const value = record(input);
+  if (!value || Object.keys(value).length !== 5) return undefined;
+  const { releaseId, instanceId, sessionId, operationId, pid } = value;
+  if (!identifier(releaseId) || !identifier(instanceId) || !identifier(sessionId) || !identifier(operationId) || !positiveInt(pid)) return undefined;
+  return { releaseId, instanceId, sessionId, operationId, pid };
 }

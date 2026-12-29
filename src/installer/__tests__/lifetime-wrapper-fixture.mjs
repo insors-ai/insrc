@@ -35,17 +35,24 @@ if (process.argv[2] === 'wrapper') {
   }, 20);
   loss.unref();
   const qualified = await delivery?.admitTiming('lifetime-wrapper');
+  const qualificationTiming = qualified && { async recordDaemonTiming(observation, signal) {
+    await delivery.recordDaemonTiming(timingCase === 'failed-delivery' ? { ...observation, operationId: 'another-operation' } : observation, signal);
+    if (process.connected) await send({ kind: 'fixture-timing-saved' });
+  } };
   await runLifetime({ location, admission, reference, target,
     daemonEntry: fileURLToPath(import.meta.url), runtime: { node: process.execPath } }, event => {
     if (process.connected) process.send(event, () => {});
   }, existsSync(join(home, 'fixture-no-ready')) ? {
     readinessMs: 100,
     stdout: new Writable({ write(_chunk, _encoding, done) { done(new Error('fixture sink unavailable')); } }),
-  } : qualified ? { qualificationTiming: delivery } : undefined);
+  } : qualificationTiming ? { qualificationTiming } : undefined);
 } else {
   const { admission, reference } = frame;
   await authorizeLiveAdmission(location, admission, reference, 'lease');
-  const qualified = await delivery?.admitTiming('daemon');
+  const qualified = await delivery?.admitTiming('daemon', {
+    releaseId: admission.candidateReleaseId, instanceId: admission.childInstanceId, sessionId: admission.sessionId,
+    operationId: admission.operationId, pid: process.pid,
+  });
   const lease = DaemonDataLease.acquire(location);
   await authorizeStoreAdmission(location, admission, reference, lease);
   if (admission.purpose === 'migration') {

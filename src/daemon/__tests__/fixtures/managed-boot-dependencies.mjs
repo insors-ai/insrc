@@ -37,11 +37,11 @@ registerHooks({
       globalThis[Symbol.for('insrc.fixture.boot-trace')]('declare-live-store-owner');
       if (PATHS.insrc !== boot.location.home) throw new Error('Application paths were captured from a different home');
       const { operationTimeBudgets } = await import('../installer/operation-time-budgets.mjs');
-      const { managedReadyFrame } = await import('./managed-boot.js');
+      const { sendManagedReadiness } = await import('./managed-boot.js');
       const ready = managedReadyEvidence(boot);
-      const frame = managedReadyFrame(boot, ready);
+      sendManagedReadiness(boot, ready, error => { throw error; });
       process.stdout.write(JSON.stringify({ ready, profile: operationTimeBudgets().profile,
-        admitted: boot.qualificationTimingAdmitted === true, qualificationTiming: frame.qualificationTiming }));
+        admitted: boot.qualificationTimingAdmitted === true }));
       return;`) };
   },
 });

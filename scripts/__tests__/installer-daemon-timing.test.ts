@@ -53,15 +53,21 @@ async function withTimingFixture<T>(run: (fixture: {
           [qualificationDeliveryHint]: delivery.hint } });
       const events: LifetimeEvent[] = [];
       let stderr = '';
+      let timingSaved = false;
       child.stdout?.resume();
       child.stderr?.on('data', chunk => { stderr = (stderr + String(chunk)).slice(-4096); });
-      child.on('message', (message: LifetimeEvent) => events.push(message));
+      child.on('message', (message: LifetimeEvent | { kind: 'fixture-timing-saved' }) => {
+        if (message.kind === 'fixture-timing-saved') timingSaved = true;
+        else events.push(message);
+      });
       const closed = once(child, 'close');
       try {
         child.send({ admission, reference: owner.reference });
         const found = (kind: LifetimeEvent['kind']) => events.some(event => event.kind === kind);
-        assert.ok(await waitFor(() => variant === 'replay' ? found('ready') && found('uncertain')
-          : variant === 'valid' ? found('ready') : found('uncertain'), 8000),
+        const reported = () => variant === 'valid' ? timingSaved
+          : variant === 'replay' ? timingSaved && stderr.includes('child-timing-evidence-invalid')
+          : stderr.includes(variant === 'failed-delivery' ? 'child-timing-evidence-unavailable' : 'child-timing-evidence-invalid');
+        assert.ok(await waitFor(() => found('ready') && reported(), 8000),
         `${variant} ${JSON.stringify(events)}\n${stderr}`);
         await writeFile(barrier, 'exit', { flag: 'wx', mode: 0o600 });
         assert.deepEqual(await closed, [0, null]);
@@ -81,21 +87,23 @@ async function withTimingFixture<T>(run: (fixture: {
 }
 
 test('Private readiness rejects absent malformed mismatched and replayed daemon timing evidence', { skip: unsupported }, async () => {
-  await withTimingFixture(async ({ broker, launch }) => {
-    for (const variant of ['missing', 'malformed', 'pid', 'budget']) {
+  for (const variant of ['missing', 'malformed', 'pid', 'budget', 'failed-delivery']) {
+    await withTimingFixture(async ({ broker, launch }) => {
       const events = await launch(variant);
-      assert.ok(events.some(event => event.kind === 'uncertain' && event.code === 'child-frame-invalid'));
-      assert.equal(events.filter(event => event.kind === 'ready').length, 0);
+      assert.equal(events[0]?.kind, 'ready');
+      assert.ok(!events.some(event => event.kind === 'uncertain' && /^child-(?:timing|frame)/.test(event.code)));
+      assert.equal(events.filter(event => event.kind === 'ready').length, 1);
       assert.deepEqual((await broker.observe()).daemonTiming, []);
-    }
+      if (variant === 'failed-delivery') assert.deepEqual((await broker.observe()).errors, ['qualification-evidence-invalid']);
+    });
+  }
+  await withTimingFixture(async ({ broker, launch }) => {
     const replayed = await launch('replay');
-    assert.ok(replayed.some(event => event.kind === 'uncertain' && event.code === 'child-frame-invalid'));
+    assert.equal(replayed[0]?.kind, 'ready');
+    assert.ok(!replayed.some(event => event.kind === 'uncertain' && /^child-(?:timing|frame)/.test(event.code)));
     assert.equal(replayed.filter(event => event.kind === 'ready').length, 1);
     const confirmed = (await broker.observe()).daemonTiming;
     assert.equal(confirmed.length, 1);
-    const failed = await launch('failed-delivery', 'next');
-    assert.ok(failed.some(event => event.kind === 'uncertain' && event.code === 'child-timing-evidence-unavailable'));
-    assert.deepEqual((await broker.observe()).daemonTiming, confirmed);
   });
 });
 

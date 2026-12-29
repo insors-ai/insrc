@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 36 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 43 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -135,3 +135,31 @@ Run at 2026-12-29T11:51:51.547Z on commit `c7a695ef4`. Tests check: **passed**. 
 | `src/daemon/__tests__/workflow-definition-note.test.ts` | 0 | 3 | 0.9 s |  |
 | `src/mcp/__tests__/definition-note-tool.test.ts` | 0 | 4 | 0.7 s |  |
 | `src/mcp/__tests__/forward-step.test.ts` | 0 | 6 | 2.6 s |  |
+
+## t5
+
+Run at 2026-12-29T12:15:14.287Z on commit `fa8ed27a6`. Tests check: **passed**. 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: src/workflow/amendments/__tests__/definition-notes.test.ts: getEffectiveDefinition latest-wins with replacedBy, orphaned notes, no-notes identity**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | getEffectiveDefinition: the latest approved note on an item is current, earlier ones are replacedBy it, a note on a removed item is orphaned, and no notes reads as before | `src/workflow/amendments/__tests__/definition-notes.test.ts` |
+
+**integration: src/workflow/__tests__/definition-notes-readers.test.ts: requireApprovedEpic, readPlanUpstream, the design.story and design.epic contexts and the tracker context show the original text with the note**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | requireApprovedEpic and readPlanUpstream return the stored Define with its approved notes; plan sees the Story notes | `src/workflow/__tests__/definition-notes-readers.test.ts` |
+| pass | the design.story and design.epic contexts show each note beside the original item text, and notes on removed items apart | `src/workflow/__tests__/definition-notes-readers.test.ts` |
+| pass | the tracker context shows the note beside the criterion and the constraint, and lists removed-item notes apart | `src/workflow/__tests__/definition-notes-readers.test.ts` |
+| pass | a Define with no notes reads exactly as before in every reader | `src/workflow/__tests__/definition-notes-readers.test.ts` |
+| pass | the build implement prompt shows the Story notes beside the original text, and nothing when there are none | `src/workflow/__tests__/definition-notes-readers.test.ts` |
+| pass | two notes on a removed item: the earlier is shown as replaced by the later in plan, build, the design contexts and the tracker | `src/workflow/__tests__/definition-notes-readers.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/workflow/__tests__/definition-notes-readers.test.ts` | 0 | 6 | 0.7 s |  |
+| `src/workflow/amendments/__tests__/definition-notes.test.ts` | 0 | 11 | 0.6 s |  |

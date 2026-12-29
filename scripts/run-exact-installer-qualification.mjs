@@ -524,8 +524,11 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       const delivery = await deliveryInputs(inventory, scenario, phaseRoot);
       const scope = { target: inventory.target, home, scratch, installationId, runId: admission.runId, ...admission.owner,
         candidateSha256: inventory.candidateSha256, scenarioId: scenario.id, mode: scenario.mode, surface: scenario.surface };
+      const transitionBefore = runtimeTransition(inventory, 'predecessor', scenario.mode);
+      const transitionAfter = runtimeTransition(inventory, 'successor', scenario.mode);
       const broker = await transport.open({ ...delivery, scope, assertOwner: run.assertOwner, signal: clock.signal,
-        timingProfile: slowGuest ? policy.profile : 'normal', retainClosure: !hostSmoke });
+        timingProfile: slowGuest ? policy.profile : 'normal', retainClosure: !hostSmoke,
+        timingReleases: { predecessor: transitionBefore.releaseId, successor: transitionAfter.releaseId } });
       const tools = join(phaseRoot, 'bin');
       await mkdir(tools, { mode: 0o700 });
       const adapter = fileURLToPath(new URL('./qualification-curl.mjs', import.meta.url));
@@ -540,8 +543,6 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
         target: inventory.target, signal: clock.signal, launcher, interactiveBudgetMs, installOllama: spec.installOllama === true };
       const ide = desktop && await desktop.createExactDesktopDriver({ run: owned, commands, inventory, scenario, native, phaseRoot, hostSmoke,
         location, env, evidenceRoot, interactiveBudgetMs, installOllama: shared.installOllama });
-      const transitionBefore = runtimeTransition(inventory, 'predecessor', scenario.mode);
-      const transitionAfter = runtimeTransition(inventory, 'successor', scenario.mode);
       async function execute(endpoint, expected) {
         if (ide) return ide.launch(endpoint, expected, transitionBefore);
         const operationId = endpoint === 'predecessor' ? 'initial-install' : 'selected-upgrade';

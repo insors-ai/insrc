@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import type { ChildProcess } from 'node:child_process';
 import { authorizeLiveAdmission, openLiveAdmission } from '../../installer/live-admission.js';
 import { probeDataLease } from '../../installer/daemon-data-lease.js';
+import { readDaemonIdentity } from '../../installer/daemon-identity-record.js';
 import type { LaunchAdmission } from '../../installer/peer-contracts.js';
 import { privateRuntimeEnvironment, runtimeStorePaths } from '../../installer/runtime-policy.js';
 import { managerFixture } from '../../installer/__tests__/_manager-fixture.js';
@@ -152,6 +153,7 @@ test('installed daemon preflights its exact home and runtime, then obtains a liv
 					if (timingProfile === 'slow-vm') {
 						await timingTest.test('The selected installed daemon reports its effective timing at readiness', () => {
 							assert.equal(observed.ready.identity.instanceId, activation.childInstanceId);
+							assert.deepEqual(readDaemonIdentity(f.location)?.ready, observed.ready);
 							assert.ok(Number.isSafeInteger(verified.pid));
 							assert.deepEqual(verified.messages, [{ kind: 'ready', evidence: observed.ready, qualificationTiming: {
 								pid: verified.pid, profile: 'slow-vm', verificationMs: 480_000, shutdownMs: 480_000,

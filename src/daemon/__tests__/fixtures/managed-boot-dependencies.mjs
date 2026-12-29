@@ -1,5 +1,6 @@
 // Load the compiled application and stores in a fresh installed process.
-// Stop immediately after the real store-owner declaration, before services run.
+// Isolate background services and execute the original readiness block with
+// the admitted daemon's real local socket, data lease and parent IPC channel.
 import { appendFileSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 
@@ -32,14 +33,32 @@ registerHooks({
     if (!url.endsWith('/out/daemon/application.js')) return result;
     const marker = 'declareLiveStoreOwner();';
     const source = String(result.source);
-    if (!source.includes(marker)) throw new Error('Compiled application owner declaration is missing');
+    const readiness = [...source.matchAll(/if \(startupFailure\)\s*throw startupFailure;/g)].at(-1)?.index ?? -1;
+    const readyEnd = source.indexOf('readyForControl = true;', readiness);
+    if (!source.includes(marker) || readiness < 0 || readyEnd < readiness) throw new Error('Compiled application readiness block is missing');
+    const publishReadiness = source.slice(readiness, readyEnd + 'readyForControl = true;'.length);
     return { ...result, source: source.replace(marker, `${marker}
       globalThis[Symbol.for('insrc.fixture.boot-trace')]('declare-live-store-owner');
       if (PATHS.insrc !== boot.location.home) throw new Error('Application paths were captured from a different home');
       const { operationTimeBudgets } = await import('../installer/operation-time-budgets.mjs');
-      const { sendManagedReadiness } = await import('./managed-boot.js');
       const ready = managedReadyEvidence(boot);
-      sendManagedReadiness(boot, ready, error => { throw error; });
+      if (boot.location.daemonEndpoint.kind === 'unix') {
+        const { createServer } = await import('node:net');
+        const { chmodSync } = await import('node:fs');
+        const fixtureListener = createServer();
+        await new Promise((resolve, reject) => {
+          fixtureListener.once('error', reject);
+          fixtureListener.listen(boot.location.daemonEndpoint.address, resolve);
+        });
+        try {
+          chmodSync(boot.location.daemonEndpoint.address, 0o600);
+          let readyForControl = false;
+          ${publishReadiness}
+          if (!readyForControl) throw new Error('Application did not reach readiness');
+        } finally {
+          await new Promise((resolve, reject) => fixtureListener.close(error => error ? reject(error) : resolve()));
+        }
+      }
       process.stdout.write(JSON.stringify({ ready, profile: operationTimeBudgets().profile,
         admitted: boot.qualificationTimingAdmitted === true }));
       return;`) };

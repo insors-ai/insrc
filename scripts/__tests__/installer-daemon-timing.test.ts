@@ -21,7 +21,7 @@ async function withTimingFixture<T>(run: (fixture: {
   home: string;
   target: Awaited<ReturnType<typeof managerFixture>>['target'];
   launch: (variant: string, release?: 'old' | 'next') => Promise<LifetimeEvent[]>;
-}) => Promise<T>): Promise<T> {
+}) => Promise<T>, mode: 'bundle' | 'dev' = 'bundle', timingProfile: 'normal' | 'slow-vm' = 'slow-vm'): Promise<T> {
   const root = await createPrivateQualificationScratch('daemon-time-');
   const home = join(root, 'home'), scratch = join(root, 'scratch');
   let broker: Awaited<ReturnType<typeof openInstallerPrivateDelivery>> | undefined;
@@ -30,12 +30,13 @@ async function withTimingFixture<T>(run: (fixture: {
     await mkdir(home, { mode: 0o700 });
     await mkdir(scratch, { mode: 0o700 });
     const f = await managerFixture(home, true);
+    const releases = mode === 'dev' ? { predecessor: 'dev-before', successor: 'dev-after' } : { predecessor: 'old', successor: 'next' };
     const scope = { target: f.target, home, scratch, installationId: 'fixture', scenarioId: 'install-upgrade',
-      mode: 'bundle', surface: 'manual', runId: 'run', coordinatorRunId: 'coordinator',
+      mode, surface: 'manual', runId: 'run', coordinatorRunId: 'coordinator',
       actorNonce: 'a'.repeat(64), candidateSha256: 'b'.repeat(64) };
     const delivery = broker = await openInstallerPrivateDelivery({
-      root, scope, assets: new Map(), descriptors: {}, timingReleases: { predecessor: 'old', successor: 'next' },
-      timingProfile: 'slow-vm', assertOwner() {}, retainClosure: true,
+      root, scope, assets: new Map(), descriptors: {}, timingReleases: releases,
+      timingProfile, assertOwner() {}, retainClosure: true,
     });
     const barrier = join(home, 'fixture-allow-exit');
     let sequence = 0;
@@ -44,12 +45,12 @@ async function withTimingFixture<T>(run: (fixture: {
       const candidate = release === 'old' ? f.old : f.next;
       const operationId = 'activate-' + ++sequence, sessionId = 'session-' + sequence;
       const admission: LaunchAdmission = { schemaVersion: 1, purpose: 'activation', installationId: 'fixture',
-        operationId, candidateReleaseId: candidate.releaseId, candidateInventorySha256: candidate.inventorySha256,
+        operationId, candidateReleaseId: releases[release === 'old' ? 'predecessor' : 'successor'], candidateInventorySha256: candidate.inventorySha256,
         sessionId, childInstanceId: 'instance-' + sequence, completionNonce: 'a'.repeat(64), ownerNonce: 'b'.repeat(64),
         controllerRevision: 1, receiptPath: join(home, 'install', 'receipts', operationId, sessionId + '.json') };
       const owner = await openLiveAdmission(f.location, admission, () => {});
       const child = spawnFixture(process.execPath, [wrapperEntry, 'wrapper'], { stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
-        env: { ...process.env, INSRC_HOME: home, INSRC_TIMING_FRAME_FIXTURE: variant, INSRC_QUALIFICATION_PROFILE: 'slow-vm',
+        env: { ...process.env, INSRC_HOME: home, INSRC_TIMING_FRAME_FIXTURE: variant, INSRC_QUALIFICATION_PROFILE: timingProfile,
           [qualificationDeliveryHint]: delivery.hint } });
       const events: LifetimeEvent[] = [];
       let stderr = '';
@@ -64,7 +65,7 @@ async function withTimingFixture<T>(run: (fixture: {
       try {
         child.send({ admission, reference: owner.reference });
         const found = (kind: LifetimeEvent['kind']) => events.some(event => event.kind === kind);
-        const reported = () => variant === 'valid' ? timingSaved
+        const reported = () => variant === 'valid' ? timingProfile === 'normal' || timingSaved
           : variant === 'replay' ? timingSaved && stderr.includes('child-timing-evidence-invalid')
           : stderr.includes(variant === 'failed-delivery' ? 'child-timing-evidence-unavailable' : 'child-timing-evidence-invalid');
         assert.ok(await waitFor(() => found('ready') && reported(), 8000),
@@ -105,6 +106,19 @@ test('Private readiness rejects absent malformed mismatched and replayed daemon 
     const confirmed = (await broker.observe()).daemonTiming;
     assert.equal(confirmed.length, 1);
   });
+});
+
+test('Source-built exact activation admits the selected release under both private profiles', { skip: unsupported }, async () => {
+  for (const profile of ['normal', 'slow-vm'] as const) {
+    await withTimingFixture(async ({ broker, launch }) => {
+      const events = await launch('valid');
+      assert.ok(events.some(event => event.kind === 'ready' && event.evidence.identity.releaseId === 'dev-before'));
+      const result = await broker.observe();
+      assert.deepEqual(result.errors, []);
+      if (profile === 'normal') assert.equal(result.daemonTiming, undefined);
+      else assert.equal(result.daemonTiming[0].releaseId, 'dev-before');
+    }, 'dev', profile);
+  }
 });
 
 test('The broker retains one matching daemon timing observation per expected endpoint', { skip: unsupported }, async () => {

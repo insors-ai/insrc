@@ -7,7 +7,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -21,7 +21,7 @@ import { renderImplementPrompt } from '../../daemon/steps/build-step/render.js';
 import type { ResolvedTask } from '../../daemon/steps/build-step/render.js';
 import { approveAmendment, proposeAmendment } from '../amendments/store.js';
 import type { DefinitionSupersede } from '../amendments/types.js';
-import { defineArtifactId, hldArtifactId, lldArtifactId } from '../storage.js';
+import { artifactJsonPath, defineArtifactId, hldArtifactId, lldArtifactId } from '../storage.js';
 import { computeHldEffectiveHash } from '../artifacts/lld.js';
 import { approvedMeta, writeHead } from './lifecycle-fixtures.js';
 import type { StepRunnerContext } from '../types.js';
@@ -192,5 +192,10 @@ test('the build implement prompt shows the Story notes beside the original text,
 		assert.ok(after.includes(`- constraint k1: original "Global rule". Now reads: Reworded global rule (${glob})`));
 		assert.ok(after.includes(`Notes on items no longer in the Define (listed apart, never attached to another item):\n- Story s1 criterion ac9: Retired (${gone})`));
 		assert.equal(after.replace(/\n\nApproved definition notes[\s\S]*?(?=\n\n## The smallest complete change)/, ''), before, 'the notes are the only addition');
+		// a Define that is no longer approved shows no notes, as plan's gate would refuse it
+		const head = JSON.parse(readFileSync(artifactJsonPath(repo, defineArtifactId(HASH)), 'utf8')) as { meta: { lifecycle: { status: string } } };
+		head.meta.lifecycle.status = 'draft';
+		writeFileSync(artifactJsonPath(repo, defineArtifactId(HASH)), JSON.stringify(head));
+		assert.equal(renderImplementPrompt(repo, TASK, ''), before, 'an unapproved Define gives build no notes');
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });

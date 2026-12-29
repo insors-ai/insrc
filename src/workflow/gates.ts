@@ -488,12 +488,14 @@ export interface PlanUpstream {
 	readonly definitionNotes?: readonly DefinitionNoteView[];
 }
 
-/** The approved definition notes bearing on one Story (Story e1bfe4a4 s6), for build's implement prompt. Empty when
- *  the work item has no Define (a standalone or ISSUE-anchored build) or no notes; never throws. */
+/** The approved definition notes bearing on one Story (Story e1bfe4a4 s6), for build's implement prompt. Read through
+ *  `requireApprovedEpic`, the gate plan uses, so a Define that is not approved (or was revised back to draft) shows no
+ *  notes. Empty when the work item has no approved Define (a standalone or ISSUE-anchored build) or no notes; never
+ *  throws, so the prompt renders as before. */
 export function storyDefinitionNotes(repoPath: string, epicHash: string, storyId: string): readonly DefinitionNoteView[] {
-	let define: DefineArtifact;
-	try { define = readDefineArtifact(repoPath, epicHash); } catch { return []; }
-	return storyNotes(getEffectiveDefinition(repoPath, epicHash, define), storyId);
+	let epic: EffectiveDefinition;
+	try { epic = requireApprovedEpic(repoPath, epicHash); } catch { return []; }
+	return storyNotes(epic, storyId);
 }
 
 /** Compose the plan's upstream inputs: `requireApprovedLld` (gates the

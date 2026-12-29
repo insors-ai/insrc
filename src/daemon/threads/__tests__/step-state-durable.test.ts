@@ -94,6 +94,14 @@ test('write path (files, supersedes, miss rewrites, eviction, touchedAt throttle
 		await s.read('analyze', live);
 		assert.equal(readFile(dir, 'analyze', live).entry.touchedAt, new Date(t).toISOString(), 'a read a minute later rewrites touchedAt');
 		assert.deepEqual(readFile(dir, 'analyze', live).entry.payload, { live: true });
+		// Updating a token the mint's TTL sweep expires keeps that token's expired miss file.
+		const aging = await s.mint('workflow', { turn: 1 });
+		const agingAt = t;
+		t += HOUR + 1;
+		const fresh = await s.update('workflow', aging, { turn: 2 });
+		assert.deepEqual(readFile(dir, 'workflow', aging).entry, { kind: 'workflow', token: aging, touchedAt: new Date(agingAt).toISOString(), status: 'active', payload: null }, 'the expired miss file stays');
+		assert.equal(readFile(dir, 'workflow', fresh).entry.status, 'active');
+
 		// A touch rewrite keeps the file's supersedes.
 		const turn1 = await s.mint('analyze', { turn: 1 });
 		const turn2 = await s.update('analyze', turn1, { turn: 2 });
@@ -176,7 +184,7 @@ test('unsafe payload and failed write stay in memory', async () => {
 		// The next turn that is written replaces the earlier turn's stand-in file: one file for the run again.
 		const third = await kept2.update('workflow', after, { turn: 3 });
 		assert.deepEqual(files(dir, 'workflow'), [`${third}.json`], 'turn 1\'s stand-in file is gone once turn 3 has its own');
-		assert.equal(readFile(dir, 'workflow', third).supersedes, after);
+		assert.equal(readFile(dir, 'workflow', third).supersedes, before, 'it names the file it replaces');
 		// A run that leaves without a file of its own takes the stand-in file with it.
 		const a1 = await kept2.mint('workflow', { run: 'b', turn: 1 });
 		chmodSync(join(dir, 'workflow'), 0o500);

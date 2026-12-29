@@ -255,13 +255,16 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		assertNoSessionPersistence();
 
 		const previous = token !== undefined ? this.map(kind).get(token) : undefined;
-		const next = this.mintSync(kind, payload, token);
+		// The file that stands for this run before this turn: the previous turn's own, or the one it inherited.
+		// The replacement's file names it as superseded, so a restart drops it even if deleting it below fails.
+		const priorFile = previous?.durable === true ? token : previous?.standInFile;
+		const next = this.mintSync(kind, payload, priorFile ?? token);
 		if (token !== undefined && token !== next) {
+			// The mint's TTL sweep may have expired the previous turn: its file is then that miss, which stays.
+			const swept = this.missMap(kind).get(token)?.miss.error === 'step-expired';
 			this.map(kind).delete(token);
-			// The file that stands for this run before this turn: the previous turn's own, or the one it inherited.
-			const priorFile = previous?.durable === true ? token : previous?.standInFile;
 			const nextEntry = this.map(kind).get(next);
-			if (priorFile !== undefined && nextEntry !== undefined) {
+			if (!swept && priorFile !== undefined && nextEntry !== undefined) {
 				// The prior file goes only once the replacement has its own; until then the earlier turn stays resumable after a restart.
 				if (nextEntry.durable === true) this.removeFile(kind, priorFile);
 				else nextEntry.standInFile = priorFile;

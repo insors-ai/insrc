@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 4 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -35,3 +35,31 @@ Run at 2026-12-29T08:41:42.866Z on commit `9f6f1abe3`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `src/daemon/threads/__tests__/step-state-misses.test.ts` | 0 | 2 | 0.5 s |  |
 | `src/daemon/threads/__tests__/step-state.test.ts` | 0 | 2 | 0.5 s |  |
+
+## t2
+
+Run at 2026-12-29T08:45:06.258Z on commit `9ccfde8e6`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: src/daemon/threads/__tests__/step-state-durable.test.ts: write path (files, supersedes, miss rewrites, eviction, touchedAt throttle)**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | write path (files, supersedes, miss rewrites, eviction, touchedAt throttle) | `src/daemon/threads/__tests__/step-state-durable.test.ts` |
+
+**unit: src/daemon/threads/__tests__/step-state-durable.test.ts: unsafe payload and failed write stay in memory**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | unsafe payload and failed write stay in memory | `src/daemon/threads/__tests__/step-state-durable.test.ts` |
+
+**unit: src/daemon/threads/__tests__/step-state-durable.test.ts: no durableDir writes nothing**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | no durableDir writes nothing | `src/daemon/threads/__tests__/step-state-durable.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/daemon/threads/__tests__/step-state-durable.test.ts` | 0 | 3 | 0.5 s |  |

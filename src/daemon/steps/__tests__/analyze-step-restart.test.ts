@@ -28,7 +28,7 @@ import { handleAnalyzeStep } from '../analyze-step/handler.js';
 import { saveState as saveAnalyzeState } from '../analyze-step/state-store.js';
 import { STATE_VERSION } from '../analyze-step/state.js';
 import type { StepStatePayload } from '../analyze-step/state.js';
-import type { ReviewTargets } from '../../../workflow/artifact-core/types.js';
+import { handleSecurityReviewStep, _setSecurityReviewStepDepsForTests } from '../../../workflow/security-review/handle-security-review-step.js';
 
 // The graph store at the default path belongs to the daemon alone: give this file a temporary one.
 const GRAPH_DIR = mkdtempSync(join(tmpdir(), 'insrc-test-store-'));
@@ -85,6 +85,10 @@ test('an analysis part-way through (after plan) continues after the step-state s
 });
 
 test('a session-memory analysis writes no file', async () => {
+	// Admitting a temporary-connection session needs the daemon's session owner (ConnectionSessionRpc); in-process the
+	// admission cannot complete. What this test pins is the two walls a session run's state meets: the analyze state
+	// store sends a session-memory save to its connection-private table (never the shared store), and the shared
+	// store refuses to persist anything while a session-memory run is executing.
 	const stateDir = mkdtempSync(join(tmpdir(), 'insrc-step-restart-'));
 	const repo = mkdtempSync(join(tmpdir(), 'insrc-an-restart-'));
 	try {
@@ -93,11 +97,12 @@ test('a session-memory analysis writes no file', async () => {
 			Object.freeze({ sessionHandle: 'h', lookupRoot: repo, daemonEpoch: 'e' }) as never,
 			{ bindingId: 'b', audience: 'workbench-ui', controlGeneration: 1, lifetime: new RequestLifetime(), assertActive: () => {} },
 		);
-		// A session-memory analysis through the handler: whatever it answers, nothing reaches the durable store.
-		await handleAnalyzeStep({ phase: 'start', repo, focus: 'map the module', target: 'code', scope: 'S' }, execution);
-		// Its state goes to the connection-private table, never the shared store ...
-		await saveAnalyzeState({ version: STATE_VERSION, stage: 'awaiting_plan' } as unknown as StepStatePayload, execution).catch(() => undefined);
-		// ... and the shared store itself refuses to persist anything while a session-memory run is executing.
+		// A session-memory save takes the private path: unadmitted, it is refused there, before any shared-store write.
+		await assert.rejects(
+			saveAnalyzeState({ version: STATE_VERSION, stage: 'awaiting_plan' } as unknown as StepStatePayload, execution),
+			(e: unknown) => e instanceof ConnectionExecutionError && e.code === 'session-expired',
+		);
+		// The shared store refuses to persist inside a session-memory run.
 		await assert.rejects(
 			runWithConnectionExecution(execution, () => getStepStateStore().mint('analyze', { version: STATE_VERSION })),
 			(e: unknown) => e instanceof ConnectionExecutionError && e.code === 'unsupported-temporary',
@@ -113,20 +118,36 @@ test('a session-memory analysis writes no file', async () => {
 test('a security review confirm_wait payload is written to disk', async () => {
 	const stateDir = mkdtempSync(join(tmpdir(), 'insrc-step-restart-'));
 	const capture = captureStepStateLogs();
+	const report = {
+		findings: [], unresolvedDependencies: [], unavailableSources: [], reconciliation: [],
+		receipts: { round1: { id: 'r1', result: 'pass', ranAt: '2026-12-29T00:00:00.000Z' }, round2: { id: 'r2', result: 'pass', ranAt: '2026-12-29T00:00:00.000Z' } },
+		effectiveModel: { provider: 'cli-claude', modelId: 'claude-opus' },
+		baseReportMarkdown: '# base', supplementalMarkdown: '## supplemental', degraded: true,
+	};
+	_setSecurityReviewStepDepsForTests({
+		isRepoRegistered: async () => true, canonicallyContained: async () => undefined,
+		resolveRepoLastIndexedAt: async () => 1_000_000,
+		statTarget: async () => ({ kind: 'ok' as const, mtimeMs: 2_000_000 }),   // newer than the index: confirm_wait
+		resolveSecurityModel: async () => ({ status: 'configured', provider: 'cli-claude', modelId: 'claude-opus' }),
+		collectDependencyAdvisories: async () => ({ contentIdentity: 'id', contentStable: true, readOnly: true, queriedCoordinates: [], matches: [], perManagerMode: [], unresolvedDependencies: [], unavailableSources: [] }),
+		runSecurityReview: async () => report,
+	} as never);
 	try {
 		installStepStateStore(new LocalStepStateStore(undefined, undefined, stateDir));
-		// The payload the handler mints for a confirm_wait (StatePayload in handle-security-review-step.ts): the repo, the
-		// review targets (Pointers, an optional section left undefined as the handler passes it through) and the story.
-		const targets: ReviewTargets = { entries: [{ path: 'src/a.ts', section: undefined, contentHash: 'sha256:abc' }, { path: 'src/b.ts' }] };
-		const payload = { repoPath: '/work/repo', targets, epicHash: 'e1bfe4a4e63b6e95', storyId: 's5' };
-		assert.equal(firstJsonUnsafePath(payload), undefined);
-		const token = await getStepStateStore().mint('security-review', payload);
-		assert.deepEqual(files(stateDir, 'security-review'), [`${token}.json`]);
+		const first = await handleSecurityReviewStep({ phase: 'start', repoPath: '/repo', targets: { entries: [{ path: 'app.ts' }] }, epicHash: 'e1bfe4a4e63b6e95', storyId: 's5' });
+		assert.equal(first.next, 'confirm_wait');
+		const token = (first as { state: string }).state;
+		assert.deepEqual(files(stateDir, 'security-review'), [`${token}.json`], 'the handler-minted confirm_wait payload is on disk');
+		const stored = await getStepStateStore().read('security-review', token) as { payload: unknown };
+		assert.equal(firstJsonUnsafePath(stored.payload), undefined);
+
+		// The daemon restarts; the resumed call is served from the file.
 		installStepStateStore(new LocalStepStateStore(undefined, undefined, stateDir));
-		const entry = await getStepStateStore().take('security-review', token) as { payload: unknown };
-		assert.deepEqual(entry.payload, JSON.parse(JSON.stringify(payload)), 'the confirm_wait payload survives the rebuild (an undefined section reads back as absent, as JSON carries it)');
-		assert.deepEqual(capture.logs, []);
+		const resumed = await handleSecurityReviewStep({ phase: 'start', state: token, proceed: false } as never);
+		assert.equal(resumed.next, 'done');
+		assert.deepEqual(capture.logs, [], 'no security review payload was held in memory only');
 	} finally {
+		_setSecurityReviewStepDepsForTests();
 		capture.restore();
 		installStepStateStore(new LocalStepStateStore());
 		rmSync(stateDir, { recursive: true, force: true });

@@ -16,7 +16,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs, { chmodSync, fstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import fs, { chmodSync, fstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -289,4 +289,96 @@ test('no durableDir writes nothing', async () => {
 		syncBuiltinESMExports();
 	}
 	assert.deepEqual(touched, [], 'a memory-only store makes no filesystem call');
+});
+
+test('reload (same token in a new store, leftovers, supersedes, ageing, bad files, pruning, missing directory)', async () => {
+	const dir = tempDir();
+	try {
+		let t = Date.parse('2026-12-29T10:00:00.000Z');
+		const first = new LocalStepStateStore(() => t, undefined, dir);
+
+		// Same token in a new store: payload and meta intact.
+		const payload = { meta: { workflow: 'design.story', repo: '/r', step: 3 }, outputs: { s1: { text: 'x', list: [1, null, 'y'] } } };
+		const minted = await first.mint('workflow', { meta: { workflow: 'design.story', repo: '/r', step: 2 } });
+		t += 1_000;
+		const live = await first.update('workflow', minted, payload);
+		const finished = await first.mint('security-review', { repo: '/r' });
+		await first.take('security-review', finished);
+
+		// A leftover temp file and an older turn whose file a later one supersedes.
+		writeFileSync(join(dir, 'workflow', '.tmp-leftover-1-1'), '{"partial":');
+		const older = 'olderTurnToken';
+		writeFileSync(join(dir, 'workflow', `${older}.json`), JSON.stringify({ format: 1, entry: { kind: 'workflow', token: older, touchedAt: new Date(t).toISOString(), status: 'active', payload: { old: true } } }));
+		const newer = 'newerTurnToken';
+		writeFileSync(join(dir, 'workflow', `${newer}.json`), JSON.stringify({ format: 1, entry: { kind: 'workflow', token: newer, touchedAt: new Date(t).toISOString(), status: 'active', payload: { new: true } }, supersedes: older }));
+
+		// An active entry that will age past the TTL while the daemon is down.
+		const aging = await first.mint('analyze', { n: 1 });
+		const agingTouched = t;
+
+		// Bad files: corrupt JSON, wrong format, a token that does not match the file name, a kind that does not match the directory.
+		const bad = {
+			corrupt: join(dir, 'analyze', 'corrupt.json'),
+			format: join(dir, 'analyze', 'format2.json'),
+			token: join(dir, 'analyze', 'nameMismatch.json'),
+			kind: join(dir, 'analyze', 'kindMismatch.json'),
+		};
+		writeFileSync(bad.corrupt, '{ not json');
+		writeFileSync(bad.format, JSON.stringify({ format: 2, entry: { kind: 'analyze', token: 'format2', touchedAt: new Date(t).toISOString(), status: 'active', payload: {} } }));
+		writeFileSync(bad.token, JSON.stringify({ format: 1, entry: { kind: 'analyze', token: 'other', touchedAt: new Date(t).toISOString(), status: 'active', payload: {} } }));
+		writeFileSync(bad.kind, JSON.stringify({ format: 1, entry: { kind: 'workflow', token: 'kindMismatch', touchedAt: new Date(t).toISOString(), status: 'active', payload: {} } }));
+
+		t += 2 * HOUR;
+		// The live workflow turn is touched just before the restart so it is inside the TTL.
+		const restartAt = t;
+		const touch = JSON.parse(readFileSync(join(dir, 'workflow', `${live}.json`), 'utf8')) as DurableStepFile;
+		writeFileSync(join(dir, 'workflow', `${live}.json`), JSON.stringify({ ...touch, entry: { ...touch.entry, touchedAt: new Date(restartAt - 60_000).toISOString() } }));
+		writeFileSync(join(dir, 'workflow', `${newer}.json`), JSON.stringify({ format: 1, entry: { kind: 'workflow', token: newer, touchedAt: new Date(restartAt - 60_000).toISOString(), status: 'active', payload: { new: true } }, supersedes: older }));
+
+		let second!: LocalStepStateStore;
+		const logs = await captureLogs(async () => { second = new LocalStepStateStore(() => t, undefined, dir); });
+
+		const read = await second.read('workflow', live) as { payload: unknown };
+		assert.deepEqual(read.payload, payload, 'same token, payload and meta intact');
+		assert.deepEqual((await second.read('workflow', newer) as { payload: unknown }).payload, { new: true });
+
+		assert.equal(readdirSync(join(dir, 'workflow')).some(f => f.startsWith('.tmp-')), false, 'temp leftover removed');
+		assert.equal(files(dir, 'workflow').includes(`${older}.json`), false, 'superseded file dropped');
+		assert.equal(await second.read('workflow', older), undefined, 'a superseded token gets no miss record');
+
+		assert.deepEqual(await second.read('analyze', aging), { error: 'step-expired', token: aging, touchedAt: new Date(agingTouched).toISOString() });
+		assert.equal(readFile(dir, 'analyze', aging).entry.payload, null, 'the aged file is rewritten as expired');
+		assert.deepEqual(await second.read('security-review', finished), { error: 'step-finished', token: finished });
+
+		for (const path of Object.values(bad)) {
+			assert.equal(fs.existsSync(path), true, `${path} left in place`);
+			assert.equal(logs.some(l => l.level === 'warn' && l.obj['path'] === path), true, `warned naming ${path}`);
+		}
+
+		// Pruning: a miss file older than 7 days and the oldest beyond 1,000 per kind are removed at reload.
+		const pruneDir = tempDir();
+		try {
+			const base = t;
+			mkdirSync(join(pruneDir, 'analyze'));
+			const write = (token: string, ageMs: number) => {
+				const path = join(pruneDir, 'analyze', `${token}.json`);
+				writeFileSync(path, JSON.stringify({ format: 1, entry: { kind: 'analyze', token, touchedAt: new Date(base - ageMs).toISOString(), status: 'finished', payload: null } }));
+				utimesSync(path, new Date(base - ageMs), new Date(base - ageMs));
+			};
+			write('ancient', 8 * 24 * HOUR);
+			for (let i = 0; i < 1_001; i++) write(`m${String(i).padStart(4, '0')}`, (1_001 - i) * 1_000);
+			const pruned = new LocalStepStateStore(() => base, undefined, pruneDir);
+			assert.equal(fs.existsSync(join(pruneDir, 'analyze', 'ancient.json')), false, 'past 7 days pruned');
+			assert.equal(await pruned.read('analyze', 'ancient'), undefined);
+			assert.equal(fs.existsSync(join(pruneDir, 'analyze', 'm0000.json')), false, 'the oldest beyond 1,000 pruned');
+			assert.deepEqual(await pruned.read('analyze', 'm0001'), { error: 'step-finished', token: 'm0001' });
+			assert.equal(files(pruneDir, 'analyze').length, 1_000);
+		} finally { rmSync(pruneDir, { recursive: true, force: true }); }
+
+		// A missing directory loads nothing and throws nothing.
+		const missing = join(dir, 'does-not-exist');
+		const empty = new LocalStepStateStore(() => t, undefined, missing);
+		assert.equal(await empty.read('workflow', live), undefined);
+		assert.equal(fs.existsSync(missing), false, 'construction does not create the directory');
+	} finally { rmSync(dir, { recursive: true, force: true }); }
 });

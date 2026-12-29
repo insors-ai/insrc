@@ -31,7 +31,7 @@
 
 import { assertNoSessionPersistence } from '../../shared/connection-persistence.js';
 import { randomBytes } from 'node:crypto';
-import { closeSync, fsyncSync, mkdirSync, openSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { getLogger } from '../../shared/logger.js';
@@ -122,6 +122,23 @@ export function firstJsonUnsafePath(value: unknown, path = '$', seen: Set<object
 	} finally {
 		seen.delete(obj);
 	}
+}
+
+/** Why a parsed entry file cannot be loaded for <kind>/<token>.json, or undefined when it can. */
+function durableFileProblem(file: unknown, kind: StepKind, token: string): string | undefined {
+	if (typeof file !== 'object' || file === null) return 'not an object';
+	const f = file as Partial<Record<keyof DurableStepFile, unknown>>;
+	if (f.format !== DURABLE_FORMAT) return `format ${JSON.stringify(f.format)} is not ${DURABLE_FORMAT}`;
+	if (f.supersedes !== undefined && typeof f.supersedes !== 'string') return 'supersedes is not a string';
+	const e = f.entry;
+	if (typeof e !== 'object' || e === null) return 'entry is not an object';
+	const entry = e as Partial<Record<keyof DurableStepEntry, unknown>>;
+	if (entry.kind !== kind) return `entry kind ${JSON.stringify(entry.kind)} does not match the directory '${kind}'`;
+	if (entry.token !== token) return 'entry token does not match the file name';
+	if (typeof entry.touchedAt !== 'string' || Number.isNaN(Date.parse(entry.touchedAt))) return 'touchedAt is not a date';
+	if (entry.status !== 'active' && entry.status !== 'finished') return `status ${JSON.stringify(entry.status)} is unknown`;
+	if (!('payload' in entry)) return 'payload is missing';
+	return undefined;
 }
 
 export interface StepLifecycle {
@@ -222,7 +239,9 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		private readonly now: () => number = () => Date.now(),
 		_assertOwner?: (owner: string) => void,
 		private readonly durableDir?: string | undefined,
-	) {}
+	) {
+		if (durableDir !== undefined) for (const kind of STEP_KINDS) this.reload(kind);
+	}
 
 	lifecycle(kind: StepKind): StepLifecycle { return LIFECYCLES[kind]; }
 
@@ -311,6 +330,72 @@ export class LocalStepStateStore implements SharedStepStateStore {
 	private writeMissOrRemove(kind: StepKind, token: string, file: DurableStepFile): void {
 		if (this.writeFile(kind, token, file)) return;
 		this.removeFile(kind, token);
+	}
+
+	/**
+	 * Loads <durableDir>/<kind>/ at construction: removes '.tmp-' leftovers, drops files another file supersedes
+	 * (no miss record), loads live entries, rewrites active entries past the TTL as expired, loads finished and
+	 * expired files as miss records (aged from the file's modification time), then prunes. A file that cannot be
+	 * read, parsed or matched to its name and kind is skipped with a warning and left in place. A missing
+	 * directory loads nothing.
+	 */
+	private reload(kind: StepKind): void {
+		const dir = join(this.durableDir!, kind);
+		let names: string[];
+		try { names = readdirSync(dir); }
+		catch (e) {
+			if ((e as NodeJS.ErrnoException).code !== 'ENOENT') log.warn({ kind, path: dir, err: (e as Error).message }, 'step-state: could not read the entry directory; nothing loaded');
+			return;
+		}
+		const loaded: { token: string; file: DurableStepFile; mtime: number }[] = [];
+		for (const name of names) {
+			const path = join(dir, name);
+			if (name.startsWith(DURABLE_TEMP_PREFIX)) {
+				try { rmSync(path, { force: true }); } catch (e) { log.warn({ kind, path, err: (e as Error).message }, 'step-state: could not remove a leftover temp file'); }
+				continue;
+			}
+			if (!name.endsWith('.json')) continue;
+			const token = name.slice(0, -'.json'.length);
+			try {
+				const file = JSON.parse(readFileSync(path, 'utf8')) as unknown;
+				const problem = durableFileProblem(file, kind, token);
+				if (problem !== undefined) { log.warn({ kind, path, problem }, 'step-state: skipped an entry file'); continue; }
+				loaded.push({ token, file: file as DurableStepFile, mtime: statSync(path).mtimeMs });
+			} catch (e) {
+				log.warn({ kind, path, err: (e as Error).message }, 'step-state: skipped an unreadable entry file');
+			}
+		}
+		const superseded = new Set(loaded.map(l => l.file.supersedes).filter((t): t is string => t !== undefined));
+		const { ttlMs, maxEntries } = LIFECYCLES[kind];
+		const now = this.now();
+		const store = this.map(kind);
+		const records = this.missMap(kind);
+		const misses: { token: string; record: MissRecord }[] = [];
+		for (const { token, file, mtime } of loaded.sort((a, b) => Date.parse(a.file.entry.touchedAt) - Date.parse(b.file.entry.touchedAt))) {
+			if (superseded.has(token)) { this.removeFile(kind, token); continue; }
+			const { entry } = file;
+			const touchedAt = Date.parse(entry.touchedAt);
+			if (entry.status === 'finished') {
+				misses.push({ token, record: { miss: { error: 'step-finished', token }, at: mtime } });
+			} else if (entry.payload === null || now - touchedAt > ttlMs) {
+				const miss: StepLookupMiss = { error: 'step-expired', token, touchedAt: new Date(touchedAt).toISOString() };
+				const expiredNow = entry.payload !== null;
+				misses.push({ token, record: { miss, at: expiredNow ? now : mtime } });
+				if (expiredNow) this.writeMissOrRemove(kind, token, { format: DURABLE_FORMAT, entry: { ...entry, payload: null } });
+			} else {
+				store.set(token, { payload: entry.payload, createdAt: touchedAt, touchedAt, durable: true, persistedTouch: touchedAt, ...(file.supersedes !== undefined ? { supersedes: file.supersedes } : {}) });
+			}
+		}
+		// More live files than the cap (e.g. the cap was lowered): the oldest leave as LRU eviction would.
+		while (store.size > maxEntries) {
+			const oldest = store.keys().next();
+			if (oldest.done === true) break;
+			store.delete(oldest.value);
+			this.removeFile(kind, oldest.value);
+		}
+		for (const { token, record } of misses.sort((a, b) => a.record.at - b.record.at)) records.set(token, record);
+		this.pruneMisses(kind);
+		if (store.size > 0 || records.size > 0) log.info({ kind, live: store.size, misses: records.size }, 'step-state: reloaded durable entries');
 	}
 
 	/** A run that leaves without a file of its own takes the earlier turn's stand-in file with it. */

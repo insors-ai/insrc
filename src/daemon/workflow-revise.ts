@@ -35,7 +35,7 @@ import type { SpecArtifact } from '../workflow/artifacts/spec.js';
 import type { DefineArtifact } from '../workflow/artifacts/define.js';
 import type { HldArtifact } from '../workflow/artifacts/hld.js';
 import type { LldArtifact } from '../workflow/artifacts/lld.js';
-import { renderDefinePage, renderHldPage, renderLldPage } from '../workflow/record-pages.js';
+import { renderDefinePage, renderDefinePageWithNotes, renderHldPage, renderLldPage } from '../workflow/record-pages.js';
 import { renderCitationBlock, validateBodyAndCitations } from '../workflow/synthesizer.js';
 import {
 	artifactJsonPath, defineArtifactPaths, extendArtifactPaths, hldArtifactPaths, issueArtifactPaths, lldArtifactPaths, planArtifactPaths,
@@ -90,7 +90,8 @@ export interface WorkflowReviseDeps {
 /** Statuses a record cannot be revised from: ended, completed, or held by a signoff. */
 const NOT_REVISABLE_STATUSES: readonly Status[] = ['completed', 'withdrawn', 'superseded', 'in-signoff', 'signed-off'];
 
-type Page = (artifact: WorkflowArtifact<Record<string, unknown>>) => string;
+/** The page text; `repoPath` (when the page is written) lets a Define page keep its approved definition notes. */
+type Page = (artifact: WorkflowArtifact<Record<string, unknown>>, repoPath?: string) => string;
 
 interface Revisable {
 	/** The top-level body fields the kind's readers and renderer rely on (named in a refusal). */
@@ -120,7 +121,7 @@ const REVISABLE: Readonly<Partial<Record<ArtifactIdKind, Revisable>>> = {
 		required: ['problem', 'stories'],
 		guard: isDefineBody,
 		extra: body => [...checkStoryDependencyGraph((body as unknown as DefineArtifact['body']).stories), ...checkConstraintCoverage(body as unknown as DefineArtifact['body'])],
-		page: a => renderDefinePage(a as unknown as DefineArtifact),
+		page: (a, repo) => repo === undefined ? renderDefinePage(a as unknown as DefineArtifact) : renderDefinePageWithNotes(repo, a as unknown as DefineArtifact),
 		mdPath: (r, m) => { const f = folder(m); return defineArtifactPaths(r, str(m, 'epicHash'), f.anchor, f.kind, f.slug).md; },
 	},
 	HLD: {
@@ -336,7 +337,7 @@ export async function handleWorkflowRevise(params: unknown, deps: WorkflowRevise
 	let page = '(unknown page)';
 	try {
 		page = spec.mdPath(repoPath, after.head.meta);
-		const text = spec.page({ meta: after.head.meta, body: after.artifact.payload.body, citations: after.artifact.payload.citations } as unknown as WorkflowArtifact<Record<string, unknown>>);
+		const text = spec.page({ meta: after.head.meta, body: after.artifact.payload.body, citations: after.artifact.payload.citations } as unknown as WorkflowArtifact<Record<string, unknown>>, repoPath);
 		(deps.writePage ?? writeAtomic)(page, text);
 	} catch (err) {
 		log.warn({ id, page, err: (err as Error).message }, 'workflow.revise: the page re-render failed; the head keeps the new draft revision');

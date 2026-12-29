@@ -35,7 +35,7 @@ import { getEffectiveDefinition, storyNotes } from './amendments/effective-defin
 import type { DefinitionNoteView, EffectiveDefinition } from './amendments/effective-definition.js';
 import { isDesignImpact } from './artifacts/issue.js';
 import type { DriftFlagFailure, DriftFlagOutcome } from './amendments/drift-targets.js';
-import { renderDefinePage } from './record-pages.js';
+import { renderDefinePageWithNotes } from './record-pages.js';
 import type { DefineArtifact, DefineStory } from './artifacts/define.js';
 import type { HldArtifact }    from './artifacts/hld.js';
 import { computeHldEffectiveHash, extractHldContextSlice } from './artifacts/lld.js';
@@ -238,7 +238,7 @@ export function appendStoryToDefine(repoPath: string, epicHash: string, story: D
 	// content: the extend path changes body.stories of a Define a signoff may cover.
 	const revision = writeArtifact(jsonPath, next, 'content');
 	// raw-write: markdown render of the Define just written.
-	writeAtomic(mdPath, renderDefinePage(next));
+	writeAtomic(mdPath, renderDefinePageWithNotes(repoPath, next));
 	return { ...next, meta: { ...next.meta, revision } };
 }
 

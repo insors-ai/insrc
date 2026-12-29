@@ -41,7 +41,7 @@ import type { DefineArtifact } from './artifacts/define.js';
 import type { HldArtifact } from './artifacts/hld.js';
 import type { LldArtifact } from './artifacts/lld.js';
 import { resolveGithubConfig } from './config/github.js';
-import { renderDefinePage, renderHldPage, renderLldPage } from './record-pages.js';
+import { renderDefinePageWithNotes, renderHldPage, renderLldPage } from './record-pages.js';
 import {
 	ARTIFACTS_DIR,
 	artifactJsonPath,
@@ -298,7 +298,7 @@ function locateArtifact(
 			jsonPath,
 			mdPath:     defineArtifactPaths(repoPath, epicHash, workItemAnchorCreatedAt(folderMeta), workItemKindOf(folderMeta), epicSlug).md,
 			trackerRef: unitIssueOf(repoPath, epicHash),
-			renderMd:   a => renderDefinePage(a as unknown as DefineArtifact),
+			renderMd:   a => renderDefinePageWithNotes(repoPath, a as unknown as DefineArtifact),
 		};
 	}
 	if (kind === 'hld') {

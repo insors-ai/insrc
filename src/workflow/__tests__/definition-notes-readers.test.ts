@@ -25,6 +25,17 @@ import type { DefinitionSupersede } from '../amendments/types.js';
 import { artifactJsonPath, defineArtifactId, hldArtifactId, lldArtifactId } from '../storage.js';
 import { computeHldEffectiveHash } from '../artifacts/lld.js';
 import { approvedMeta, writeHead } from './lifecycle-fixtures.js';
+import { renderDefinePage } from '../record-pages.js';
+import { getEffectiveDefinition } from '../amendments/effective-definition.js';
+import { appendStoryToDefine } from '../gates.js';
+import { linkDocsToIssues } from '../tracker/link.js';
+import { questionId, recordResolution } from '../questions.js';
+import { autoPushEpicOnHld } from '../tracker-auto.js';
+import { defineArtifactPaths } from '../storage.js';
+import { handleWorkflowRevise } from '../../daemon/workflow-revise.js';
+import { createRepoLifecycle } from '../artifact-core/repo-lifecycle.js';
+import { headHashOf } from '../artifact-core/journal.js';
+import { HASH as KIT_HASH, CREATED as KIT_CREATED, SLUG as KIT_SLUG, fakeTracker, seed as seedKit, via } from './approve-fallback-kit.js';
 import type { StepRunnerContext } from '../types.js';
 
 registerDesignStoryRunners();
@@ -40,7 +51,7 @@ function epicRepo(): string {
 	writeHead(repo, defineArtifactId(HASH), {
 		meta: { workflow: 'define', ...meta },
 		body: {
-			flavor: 'enhancement', problem: 'Readers show approved wording changes. Second sentence.', nonGoals: [], assumptions: [], openQuestions: [],
+			flavor: 'enhancement', problem: 'Readers show approved wording changes. Second sentence.', nonGoals: [], assumptions: [], openQuestions: ['Which page layout?'],
 			constraints: [{ id: 'k1', text: 'Global rule', type: 'convention', source: 'c1' }],
 			stories: [{ id: 's1', title: 'One', userValue: 'uv', dependsOn: [],
 				localConstraints: [{ id: 'k9', text: 'Local rule', type: 'invariant', source: 'c1' }],
@@ -229,4 +240,70 @@ test('two notes on a removed item: the earlier is shown as replaced by the later
 		const { epicBodyMd } = await trackerBodies(repo);
 		assert.ok(epicBodyMd.includes(`- criterion:s1:ac9: Retired (${gone}). Reason: ac9 was dropped Replaced by ${later}.`), epicBodyMd);
 	} finally { rmSync(repo, { recursive: true, force: true }); }
+});
+
+// --- t6: the DEF page and its re-renders -------------------------------------------------------------------------
+
+const defPage = (repo: string): string => readFileSync(defineArtifactPaths(repo, HASH, AT, 'epic', 'notes').md, 'utf8');
+
+/** The page lines t6 adds for the addNotes fixture. */
+function assertNotedPage(page: string, ids: { first: string; second: string; glob: string; gone: string; local: string }, where: string): void {
+	assert.ok(page.includes(`- **ac2:** Given g2, when w2, then t2.\n  - _Definition note:_ Retired (${ids.second}). Reason: ac2 no longer applies Replaces the earlier note ${ids.first} (Now reads: First rewording of ac2. Reason: ac2 was ambiguous).`), `${where}: the criterion keeps its text with the note\n${page}`);
+	assert.ok(page.includes(`| \`k1\` | convention | Global rule<br>_Definition note:_ Now reads: Reworded global rule (${ids.glob}). Reason: k1 was too strict |`), `${where}: the constraint row keeps its text with the note`);
+	assert.ok(page.includes(`- \`k9\` (invariant) Local rule [[c1]]\n  - _Definition note:_ Now reads: Reworded local rule (${ids.local}). Reason: k9 was unclear`), `${where}: the local constraint keeps its text with the note`);
+	assert.ok(page.includes(`## Notes on removed items\n\n- Story s1 criterion ac9: Retired (${ids.gone}). Reason: ac9 was dropped`), `${where}: removed-item notes are listed apart`);
+}
+
+test('renderDefinePage shows each note beside its item with its reason and deciding record, and a Define with no notes renders byte-for-byte as before', async () => {
+	const repo = epicRepo();
+	try {
+		const stored = readDefineArtifact(repo, HASH);
+		const before = renderDefinePage(stored);
+		assert.equal(renderDefinePage(getEffectiveDefinition(repo, HASH, stored)), before, 'no notes: byte-for-byte the same page');
+		const ids = await addNotes(repo);
+		const decided = await approvedNote(repo, 7, { type: 'definition.supersede', target: { kind: 'criterion', storyId: 's1', criterionId: 'ac1' }, effect: { kind: 'replaced', text: 'Given g, when w, then t and u' }, reason: 'u was missing', decidingRecord: `HLD-${HASH}` });
+		const page = renderDefinePage(getEffectiveDefinition(repo, HASH, stored));
+		assertNotedPage(page, ids, 'renderDefinePage');
+		assert.ok(page.includes(`- **ac1:** Given g, when w, then t.\n  - _Definition note:_ Now reads: Given g, when w, then t and u (${decided}; HLD-${HASH}). Reason: u was missing`), 'the deciding record is shown');
+		assert.equal(renderDefinePage(stored), before, 'the stored Define alone still renders as before');
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});
+
+test('every DEF page re-render path keeps the notes: extend, tracker link, question resolution, revise and the tracker auto-push relink', async () => {
+	// extend (appendStoryToDefine), tracker link (linkDocsToIssues), question resolution (recordResolution), revise
+	const repo = epicRepo();
+	try {
+		const ids = await addNotes(repo);
+		appendStoryToDefine(repo, HASH, { id: 's2', title: 'Two', userValue: 'uv2', dependsOn: [], acceptanceCriteria: [{ id: 'ac1', given: 'a', when: 'b', then: 'c', operationalizes: [] }] } as never);
+		assertNotedPage(defPage(repo), ids, 'extend');
+		writeFileSync(defineArtifactPaths(repo, HASH, AT, 'epic', 'notes').md, 'stale');
+		linkDocsToIssues(repo, HASH, 'notes', { epicRef: 'acme/demo#1' });
+		assertNotedPage(defPage(repo), ids, 'tracker link');
+		writeFileSync(defineArtifactPaths(repo, HASH, AT, 'epic', 'notes').md, 'stale');
+		await recordResolution(repo, 'define', HASH, undefined, questionId('Which page layout?'), 'ignored', undefined, 'not needed', { commit: false });
+		assertNotedPage(defPage(repo), ids, 'question resolution');
+		writeFileSync(defineArtifactPaths(repo, HASH, AT, 'epic', 'notes').md, 'stale');
+		const id = defineArtifactId(HASH);
+		const head = JSON.parse(readFileSync(artifactJsonPath(repo, id), 'utf8')) as { body: Record<string, unknown> };
+		const { service } = createRepoLifecycle(repo);
+		const r = await handleWorkflowRevise({ repo, artifactPath: id, expectedHeadHash: headHashOf(readFileSync(artifactJsonPath(repo, id), 'utf8')), body: { ...head.body, problem: 'Readers show approved wording changes. Revised.' }, reason: 'clarify the problem' }, { lifecycleFor: () => service });
+		assert.equal('error' in r, false, JSON.stringify(r));
+		assertNotedPage(defPage(repo), ids, 'revise');
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+
+	// the tracker auto-push relink (autoPushEpicOnHld), on the approve-fallback kit's Epic
+	const fx = seedKit();
+	try {
+		const note = `AMD-${KIT_HASH}-1`;
+		await proposeAmendment(fx.repo, {
+			id: note, epicHash: KIT_HASH, epicSlug: KIT_SLUG, hldBaseRunId: '', definitionBaseHash: 'base-hash',
+			amendment: { type: 'definition.supersede', target: { kind: 'constraint', constraintId: 'k1' }, effect: { kind: 'retired' }, reason: 'the sidebar is gone' },
+			rationale: 'r', citations: [], proposedBy: { workflow: 'definition-note', runId: 'r', stepId: 'propose' }, proposedAt: '2026-12-29T00:00:00Z', status: 'pending',
+		});
+		await approveAmendment(fx.repo, note, 'tester');
+		const t = fakeTracker();
+		await via(t)(async () => await autoPushEpicOnHld(fx.hld));
+		const page = readFileSync(defineArtifactPaths(fx.repo, KIT_HASH, KIT_CREATED, 'epic', KIT_SLUG).md, 'utf8');
+		assert.ok(page.includes(`| \`k1\` | convention | Reuse the sidebar<br>_Definition note:_ Retired (${note}). Reason: the sidebar is gone |`), `tracker auto-push relink\n${page}`);
+	} finally { fx.cleanup(); }
 });

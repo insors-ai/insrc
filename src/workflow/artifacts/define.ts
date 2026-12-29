@@ -99,8 +99,15 @@ export const DEFINE_SCHEMA_VERSION = 1;
 // Renderer
 // ---------------------------------------------------------------------------
 
-export function renderDefineMarkdown(artifact: DefineArtifact): string {
+/** Rendering options for a Define page. `noteOf` gives the definition-note line shown beside an item (Story e1bfe4a4
+ *  s6); without it, or for an item it returns undefined for, the item renders as before. */
+export interface DefineRenderOptions {
+	readonly noteOf?: ((item: object) => string | undefined) | undefined;
+}
+
+export function renderDefineMarkdown(artifact: DefineArtifact, opts: DefineRenderOptions = {}): string {
 	const { body, meta } = artifact;
+	const noteOf = (item: object): string | undefined => opts.noteOf?.(item);
 	const eh = typeof meta.epicHash === 'string' && meta.epicHash.length > 0 ? meta.epicHash : undefined;
 	const marker = eh !== undefined ? artifactIdMarker(defineArtifactId(eh)) : undefined;
 	const h1 = `Epic: ${epicShortName(artifact)}`;
@@ -130,10 +137,16 @@ export function renderDefineMarkdown(artifact: DefineArtifact): string {
 		for (const ac of s.acceptanceCriteria) {
 			const ops = ac.operationalizes.length === 0 ? '' : ` _(operationalizes ${ac.operationalizes.map(o => `\`${o}\``).join(', ')})_`;
 			l.push(`- **${ac.id}:** Given ${ac.given}, when ${ac.when}, then ${ac.then}.${ops}`);
+			const note = noteOf(ac);
+			if (note !== undefined) l.push(`  - _Definition note:_ ${note}`);
 		}
 		if (s.localConstraints !== undefined && s.localConstraints.length > 0) {
 			l.push('', '**Local constraints:**', '');
-			for (const c of s.localConstraints) l.push(`- \`${c.id}\` (${c.type}) ${c.text} [[${c.source}]]`);
+			for (const c of s.localConstraints) {
+				l.push(`- \`${c.id}\` (${c.type}) ${c.text} [[${c.source}]]`);
+				const note = noteOf(c);
+				if (note !== undefined) l.push(`  - _Definition note:_ ${note}`);
+			}
 		}
 		while (l.length > 0 && l[l.length - 1] === '') l.pop();
 		return { title, lines: l };
@@ -145,7 +158,7 @@ export function renderDefineMarkdown(artifact: DefineArtifact): string {
 		fr:            () => { const f = frBodyLines(body.functionalDefinition); return f.length > 0 ? { lines: f } : { omit: true }; },
 		nonGoals:      () => body.nonGoals.length > 0 ? { lines: body.nonGoals.map(ng => `- **${ng.text}** — ${ng.rationale}`) } : { omit: true },
 		assumptions:   () => body.assumptions.length > 0 ? { lines: body.assumptions.map(a => `- \`${a.confidence}\` ${a.text} [[${a.source}]]`) } : { omit: true },
-		constraints:   () => body.constraints.length > 0 ? { lines: constraintTable(body.constraints) } : { omit: true },
+		constraints:   () => body.constraints.length > 0 ? { lines: constraintTable(body.constraints, noteOf) } : { omit: true },
 		stories:       () => ({ items: body.stories.map(storyItem) }),
 		references:    () => ({ lines: citationBodyLines(artifact.citations) }),
 		openQuestions: () => body.openQuestions.length > 0 ? { lines: body.openQuestions.map(q => `- ${q}`) } : { omit: true },
@@ -162,9 +175,14 @@ export function epicShortName(artifact: DefineArtifact): string {
 	return firstSentence(artifact.body.problem);
 }
 
-function constraintTable(cs: readonly DefineConstraint[]): string[] {
+function constraintTable(cs: readonly DefineConstraint[], noteOf: (item: object) => string | undefined = () => undefined): string[] {
 	const l = ['| ID | Type | Text | Source |', '| :--- | :--- | :--- | :--- |'];
-	for (const c of cs) l.push(`| \`${c.id}\` | ${c.type} | ${escapePipes(c.text)} | [[${c.source}]] |`);
+	for (const c of cs) {
+		// a noted constraint keeps its original text, with its definition note beside it in the same cell
+		const note = noteOf(c);
+		const text = note === undefined ? escapePipes(c.text) : `${escapePipes(c.text)}<br>_Definition note:_ ${escapePipes(note)}`;
+		l.push(`| \`${c.id}\` | ${c.type} | ${text} | [[${c.source}]] |`);
+	}
 	return l;
 }
 

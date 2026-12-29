@@ -66,3 +66,13 @@ test('security-review-repo-gate.test.ts: a resumed security review (state + proc
 	assert.deepEqual(resumed.ran, [args]);
 	assert.match(doneText(resumed.frames), /"next\\?":\\?"done/);
 });
+
+test('security-review-repo-gate.test.ts: the step-phase inventory and the audit both list security-review-step.start as a modifying call on repoPath', async () => {
+	const { stepPhases } = await import('../../__tests__/helpers/call-inventory.js');
+	const { STEP_PHASE_AUDIT } = await import('../../repo-call-audit.js');
+	const { FILE_MODIFYING_METHODS } = await import('../../repo-call-gate.js');
+	const phases = await stepPhases();
+	assert.ok(phases.includes('security-review-step.start'), 'the inventory reads the literal phase');
+	assert.deepEqual(Object.keys(STEP_PHASE_AUDIT).sort(), phases, 'the audit lists exactly the step phases');
+	assert.deepEqual(FILE_MODIFYING_METHODS['security-review-step.start'], { repoParam: 'repoPath', pathParams: [] });
+});

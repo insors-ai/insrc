@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { OPEN_ELSEWHERE_NOTICE } from '../chat-panel.js';
-import { allOf, type BodyStub } from './fake-dom.js';
+import { allOf, fire, type BodyStub } from './fake-dom.js';
 import { runShell } from './chat-shell.test.js';
 import { qaWidgetClientSource } from '../qa-widget-client.js';
 import { qaWidgetRendererSource } from '../qa-widget-renderer.js';
@@ -75,4 +75,26 @@ test('the webview shows the notice and disables chat-changing controls while rea
   const style = /\.ro-note\{[^}]*\}/.exec(v.html)![0];
   assert.match(style, /color:var\(--warn\)/);
   assert.doesNotMatch(style, /#[0-9a-f]{3}|rgb/i);
+});
+
+test('Panel: the Start new chat button shows with a read-only chat only, says what it is doing and posts handover-start', () => {
+  const v = runShell({ attach: true, queue: true });
+  const state = (id: string): Record<string, unknown> => v.el(id) as unknown as Record<string, unknown>;
+  const restored = (generation: number, readOnly?: string): void => v.msg({ type: 'session-restored', sessionId: 's1', viewGeneration: generation, ...(readOnly ? { readOnly } : {}), transcript: [] });
+  restored(1, OPEN_ELSEWHERE_NOTICE);
+  assert.equal(state('insrc-handover')['hidden'], false);
+  fire(v.el('insrc-handover-btn'), 'click');
+  assert.equal(state('insrc-handover-btn')['disabled'], true, 'a second press cannot follow');
+  assert.deepEqual(v.sent.at(-1), { type: 'handover-start' });
+  v.msg({ type: 'handover-state', sessionId: 's1', state: 'working' });
+  assert.equal(v.el('insrc-handover-status').textContent, 'Preparing a handover from this chat\u2026');
+  v.msg({ type: 'handover-state', sessionId: 's1', state: 'failed', text: 'Could not start a new chat: the daemon is not running.' });
+  assert.equal(v.el('insrc-handover-status').textContent, 'Could not start a new chat: the daemon is not running.');
+  assert.equal(state('insrc-handover-btn')['disabled'], false);
+  v.msg({ type: 'handover-state', sessionId: 'another', state: 'working' });
+  assert.equal(state('insrc-handover-btn')['disabled'], false, "another chat's state is not drawn");
+  restored(2);
+  assert.equal(state('insrc-handover')['hidden'], true);
+  assert.equal(v.el('insrc-handover-status').textContent, '');
+  assert.match(v.html, /id="insrc-handover" class="ro-note ro-handover" hidden><button id="insrc-handover-btn" type="button">Start new chat<\/button>/);
 });

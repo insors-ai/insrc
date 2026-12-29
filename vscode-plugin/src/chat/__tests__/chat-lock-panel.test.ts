@@ -155,7 +155,9 @@ test('every webview message is either answered by a read-only chat or listed as 
     'qa-transfer-query', 'qa-preserve-text', 'scratch-open-menu', 'scratch-new', 'scratch-browse', 'scratch-open', 'scratch-delete', 'send-to-chat',
     // Migration reads/copies and the independent fresh-chat escape do not edit
     // the locked source; other migration actions enforce their own native gate.
-    'migration-query', 'migration-copy', 'migration-command', 'migration-action', 'migration-retained'];
+    'migration-query', 'migration-copy', 'migration-command', 'migration-action', 'migration-retained',
+    // Story 2737080fb55fb7d5/s1: reads the locked chat and opens another; it writes nothing to it.
+    'handover-start'];
   assert.deepEqual([...WEBVIEW_TO_HOST_TYPES].filter((t) => !answered.includes(t) && !(t in CHANGING)), []);
 });
 

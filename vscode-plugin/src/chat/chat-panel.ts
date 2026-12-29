@@ -53,6 +53,7 @@ import { createSaveGate, rowBytes } from './save-gate.js';
 import { expandRow, rowExpandWebviewSource } from './row-expand.js';
 import { SEGMENT_BYTES, SEGMENT_ROWS } from './transcript-segments.js';
 import { activateRows, asLog, boundLog, logOver, releaseRows, sentAttachment } from './session-index.js';
+import { handoverFailure, handoverMessage, handoverSource, HANDOVER_DEFAULT_MB, HANDOVER_TITLE_PREFIX, type HandoverSource } from './handover-source.js';
 import type { TranscriptLog } from './session-index.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
 import { createMemorySessionLocks, defaultIsAlive, defaultProcessStartTime, type SessionLocks } from './session-lock.js';
@@ -280,6 +281,8 @@ export interface ChatPanelHostDeps {
   readonly turnLockTimeoutMs?: (() => number) | undefined;
   /** Live read of insrc.chat.handoverMaxMB, already within its range. */
   readonly handoverMaxMB?: (() => number) | undefined;
+  /** `conversation.handover` on the daemon, under a five-minute deadline. */
+  readonly handover?: ((params: { repo: string; transcript: string }) => Promise<{ context: string; usedChars: number; model: string }>) | undefined;
   /** This extension host's pid, recorded as the owner of a turn's saved cursor. Default process.pid. */
   readonly hostPid?: number | undefined;
   /** ISSUE-056392991699e275: this host's pid-bound identity (formatOwnerIdentity), recorded beside
@@ -420,7 +423,7 @@ export const UNLOCKABLE_NOTICE = 'This chat could not be locked for this window,
 export const RETAINED_NOTICE = 'This chat was kept from before the chat-storage upgrade. You can read it here but not send messages.';
 /** The webview messages a read-only chat still answers: none of them changes it. Everything else is refused. */
 const READ_ONLY_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
-  'migration-query', 'migration-copy', 'migration-command', 'migration-action', 'migration-retained',
+  'migration-query', 'migration-copy', 'migration-command', 'migration-action', 'migration-retained', 'handover-start',
   'ready', 'open-run-picker', 'new-chat', 'open-chat', 'load-older', 'expand-row', 'open-attachment', 'open-link', 'open-code-ref',
   'qa-transfer-query', 'qa-preserve-text', 'scratch-open-menu', 'scratch-new', 'scratch-browse', 'scratch-open', 'scratch-delete', 'send-to-chat',
 ]);
@@ -1529,6 +1532,72 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     if (msg.type === 'submit-turn' && typeof msg.text === 'string') post({ type: 'insert-into-input', text: msg.text });
   };
 
+  /** The handover the shown locked chat asked for: running, or ended with the failure it shows. */
+  let handover: { readonly sessionId: string; failed?: string } | undefined;
+  const postHandover = (): void => {
+    if (handover === undefined) return;
+    const { sessionId, failed } = handover;
+    post(failed === undefined ? { type: 'handover-state', sessionId, state: 'working' } : { type: 'handover-state', sessionId, state: 'failed', text: failed });
+  };
+  /** 'Start new chat' in a locked chat: a handover of its newest part opens in a new chat. The locked chat is only read. */
+  const startHandover = async (): Promise<void> => {
+    const source = session;
+    if (source === undefined || readOnly === undefined || (handover?.sessionId === source.id && handover.failed === undefined)) return;
+    const run: { readonly sessionId: string; failed?: string } = { sessionId: source.id };
+    handover = run;
+    postHandover();
+    const wanted = (): boolean => !disposed && handover === run && session?.id === source.id && readOnly !== undefined;
+    const fail = (why: string): void => {
+      if (!wanted()) return;
+      run.failed = `Could not start a new chat: ${why}.`;
+      postHandover();
+    };
+    const provider = deps.providers.available.includes(source.provider) ? source.provider : deps.providers.available[0];
+    if (provider === undefined) return fail('no agent CLI (claude or codex) is installed');
+    if (deps.handover === undefined) return fail('this window cannot reach the daemon');
+    const damaged = "this chat's kept copy cannot be read";
+    let old: ChatSession;
+    let read: HandoverSource;
+    try {
+      const stored = deps.store.get(source.id);
+      if (stored === undefined) return fail(damaged);
+      old = stored;
+      read = handoverSource(logOver(old.transcript), (deps.handoverMaxMB?.() ?? HANDOVER_DEFAULT_MB) * 1024 * 1024);
+      // Reading may have found a copy changed: the store then no longer gives the chat.
+      if (deps.store.get(source.id) === undefined) return fail(damaged);
+    } catch (err) {
+      log.warn(`[chat] handover: chat ${source.id} could not be read: ${err instanceof Error ? err.message : String(err)}`);
+      return fail(damaged);
+    }
+    if (read.text === '') return fail('there is nothing in this chat to hand over');
+    let out: { context: string; usedChars: number };
+    try {
+      out = await deps.handover({ repo: deps.cwd(), transcript: read.text });
+    } catch (err) {
+      log.warn(`[chat] handover of chat ${source.id} failed: ${err instanceof Error ? err.message : String(err)}`);
+      return fail(handoverFailure(err));
+    }
+    if (!wanted()) return;
+    const next = deps.store.draft(provider);
+    if (!canAcceptImportedText(next)) return fail('saved-chat storage is unavailable');
+    handover = undefined;
+    next.title = `${HANDOVER_TITLE_PREFIX}${old.title}`;
+    if (old.mode !== undefined) next.mode = old.mode;
+    showDraft(next);
+    sendTyped(next, handoverMessage(out.context, read.partial || out.usedChars < read.text.length), []);
+    postHistory();
+  };
+  /** Puts a new, unsaved chat on screen in place of the one shown. */
+  const showDraft = (draft: ChatSession): void => {
+    if (session !== undefined) releaseRows(session.transcript); // the chat leaving the screen keeps only its current buffer
+    session = draft;
+    markOnScreen(session);
+    permissionMode = modeOf(session);
+    postRestored(session);
+    postPending(session.id);
+    postHistory(); // refresh the dropdown (the draft is not yet listed until it has a message)
+  };
+
   const postRestored = (s: ChatSession): void => {
     if (!disposed && channel !== undefined) {
       takeShown(s.id); // before anything is written for it
@@ -1548,6 +1617,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // restores independently of pagination; lastRowIndex marks the rows the pin covers.
     post({ type: 'session-restored', sessionId: s.id, ...(readOnly !== undefined ? { readOnly } : {}), ...(gate.blocked(s.id) ? { saveBlocked: true } : {}), viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: rowsLog.totalRows, pin: latestAssistantPin(rowsLog) });
     publishMigration();
+    // A handover belongs to the chat it was asked from: showing another drops it, showing that one again shows its state.
+    if (handover !== undefined && handover.sessionId !== s.id) handover = undefined;
+    postHandover();
     if (deps.qaMemoryBinding && mayExecuteImported(s.id)) {
       try {
         const binding=deps.qaMemoryBinding({sessionId:s.id,viewGeneration});
@@ -2811,6 +2883,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `.insrc-expanded pre{white-space:pre-wrap;margin:2px 0;}.insrc-expanded__note{color:var(--warn);}` +
       `.ro-note{padding:6px 12px;border-top:1px solid var(--border-lit);background:var(--bg-inset);color:var(--warn);font-size:11.5px;flex:0 0 auto;}` +
       `.ro-note[hidden]{display:none;}` +
+      `.ro-handover:not([hidden]){display:flex;gap:8px;align-items:center;flex-wrap:wrap;}` +
+      `.ro-handover button{font:inherit;border:none;border-radius:4px;padding:4px 10px;cursor:pointer;background:var(--btn-bg);color:var(--btn-fg);}` +
+      `.ro-handover button:hover{background:var(--btn-hover);}.ro-handover button:disabled{opacity:.5;cursor:default;}` +
       `[inert],button:disabled,select:disabled,textarea:disabled,input:disabled{opacity:.5;cursor:default;}` +
       `.inputbar{display:flex;gap:9px;align-items:flex-end;padding:11px 12px;border-top:1px solid var(--border-lit);background:var(--bg-inset);flex:0 0 auto;}` +
       // S002 (ux-polish): the leading '>' prompt IS the clickable send/stop control — ❯ (terminal-green
@@ -3341,9 +3416,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // ISSUE-f90ce6f9ae6ea9c2: a read-only chat. Scrolling, links, attachments, diffs and new chat stay usable;
       // the host refuses a changing message whatever the page shows.
       `var readOnly=false;` +
+      // 'Start new chat' of a locked chat: the button, and what it is doing or why it did not work.
+      `function setHandover(busy,text){var b=document.getElementById('insrc-handover-btn');if(b)b.disabled=busy;var t=document.getElementById('insrc-handover-status');if(t)t.textContent=text;}` +
+      `var hob=document.getElementById('insrc-handover-btn');if(hob)hob.addEventListener('click',function(){setHandover(true,'');vs.postMessage({v:1,payload:{type:'handover-start'}});});` +
       `var saveBlocked=false;function setSaveBlocked(b){saveBlocked=!!b;var el=document.getElementById('insrc-savewarn');if(el)el.hidden=!saveBlocked;}` +
       `function setReadOnly(reason){readOnly=!!reason;var el=function(id){return document.getElementById(id);};` +
       `var note=el('insrc-readonly');if(note){note.textContent=reason||'';note.hidden=!readOnly;}` +
+      `var ho=el('insrc-handover');if(ho){ho.hidden=!readOnly;setHandover(false,'');}` +
       `['input','mode','runbtn','effortbtn','attach'].forEach(function(n){var c=el('insrc-'+n);if(c)c.disabled=readOnly;});` +
       `['inputbar','outbox','attachments','runpop','effortpop'].forEach(function(n){var c=el('insrc-'+n);if(c)c.inert=readOnly;});` +
       // A model or effort popup opened before the chat became read-only is closed as well as locked.
@@ -3454,6 +3533,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // S001 ac1/lc1: the live user-row echo — reconciled to ONE row via its stable key.
       `else if(m.type==='turn-running'){if(m.sessionId===cur){pendingTurn=m.pendingTurnId||null;if(!activeProgress){setRunning(true);setProgress('working\\u2026',pendingTurn?null:undefined);}}}` +
       `else if(m.type==='turn-progress'){if(m.progress&&m.progress.turnId===m.target.turnId){pendingTurn=null;projectProgress(m.progress);}else if(!m.progress&&((activeProgress&&activeProgress.turnId===m.target.turnId)||pendingTurn===m.target.turnId)){setRunning(false);setIdle();}}` +
+      `else if(m.type==='handover-state'){if(m.sessionId===cur&&readOnly)setHandover(m.state==='working',m.state==='working'?'Preparing a handover from this chat\u2026':(m.text||''));}` +
       `else if(m.type==='user-row'){pager.track(m.rowIndex,function(){reg.appendKeyed(reg.toViewModel({role:'user',text:m.text,attachments:m.attachments,at:m.at}),m.key);});}` +
       (attachOn ? `else if(m.type==='attachments-pending'){renderPending(m);}` : '') +
       (queueOn ? `else if(m.type==='outbox'){renderOutbox(m.view);}` : '') +
@@ -3594,6 +3674,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // ISSUE-f90ce6f9ae6ea9c2: why the shown chat cannot be changed here (hidden while it can).
       (migrationEnabled ? `<div id="insrc-migration"></div>` : '') +
       `<div id="insrc-readonly" class="ro-note" role="status" hidden></div>` +
+      `<div id="insrc-handover" class="ro-note ro-handover" hidden><button id="insrc-handover-btn" type="button">Start new chat</button><span id="insrc-handover-status" role="status"></span></div>` +
       `<div id="insrc-savewarn" class="ro-note" role="alert" hidden>${attr(SAVE_BLOCKED_NOTICE)}</div>` +
       `<div class="inputbar" id="insrc-inputbar">` +
       // S002 (ux-polish): the leading '>' prompt IS the send/stop control (glyph + class set by
@@ -3763,7 +3844,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // S005: name the chat from its FIRST user prompt (clipped) so the history dropdown
       // rows are distinguishable; a whitespace-only prompt is already rejected above, so
       // the clip is non-empty. Later turns keep the established title.
-      if (logOver(s.transcript).index.userRows === 1) {
+      if (logOver(s.transcript).index.userRows === 1 && !s.title.startsWith(HANDOVER_TITLE_PREFIX)) {
         // A first message with no text is named from its first attachment.
         const derived = (typed !== '' ? typed : (files[0]?.name ?? '')).replace(/\s+/g, ' ').trim().slice(0, 60);
         if (derived !== '') s.title = derived;
@@ -4141,6 +4222,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     if (session && IMPORTED_CONTEXT_ACTIONS.has(msg.type) && !mayRestoreImported(session.id)) { postInfo(`import-context-${session.id}`, 'This conversation needs migration recovery before it can be controlled.'); return; }
     switch (msg.type) {
       case 'migration-query': publishMigration(msg.retainedAfter); return;
+      case 'handover-start': void startHandover(); return;
       case 'migration-command': {
         void (async()=>{try{const command=await deps.migrationMaintenance?.command();if(!command||!deps.recoveryText){migrationNote('The offline command becomes available after final helper qualification and human BUILD approval. Saved data is unchanged.');return;}await deps.recoveryText?.copy(command);migrationNote('Approved offline command copied. Close editor and agent sessions, including this chat, before running it.');}catch{migrationNote('The approved offline command could not be verified. Keep all recovery evidence.');}})();return;
       }
@@ -4349,13 +4431,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
           if (session !== undefined) postRunConfig(session);
           return;
         }
-        if (session !== undefined) releaseRows(session.transcript); // the chat leaving the screen keeps only its current buffer
-        session = deps.store.draft(msg.provider, reconcileRunConfig(msg.provider, proposed, runCatalog));
-        markOnScreen(session);
-        permissionMode = modeOf(session);
-        postRestored(session);
-        postPending(session.id);
-        postHistory(); // refresh the dropdown (the draft is not yet listed until it has a message)
+        showDraft(deps.store.draft(msg.provider, reconcileRunConfig(msg.provider, proposed, runCatalog)));
         return;
       }
       case 'set-run-config': {
@@ -4964,6 +5040,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       markViewGone();
       if (session !== undefined) releaseRows(session.transcript);
       dropShown();
+      handover = undefined; // the tab is gone: a result on its way is dropped
       disposed = true;
       channel = undefined;
       if (activeTimer !== undefined) {

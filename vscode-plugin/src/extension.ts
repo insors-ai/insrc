@@ -1203,6 +1203,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       turnLockTimeoutMs: () =>
         Math.max(1000, vscode.workspace.getConfiguration().get<number>('insrc.chat.turnLockTimeoutMs') ?? DEFAULT_TURN_LOCK_TIMEOUT_MS),
       handoverMaxMB: () => clampHandoverMB(vscode.workspace.getConfiguration().get('insrc.chat.handoverMaxMB')),
+      handover: (params) => rpc<{ context: string; usedChars: number; model: string }>('conversation.handover', params, undefined, { timeoutMs: 300_000, closeAware: true }),
     });
     // Browse is the only scratchpad webview panel factory. Documents use the
     // native custom editor registered above; the host retains the six intents.

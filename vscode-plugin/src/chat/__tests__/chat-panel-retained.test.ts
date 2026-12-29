@@ -30,16 +30,17 @@ const CHANGING: Partial<Record<WebviewToHostType, Record<string, unknown>>> = {
   'docs-decision': { artifactId: 'a', decision: 'approve', comments: [] }, 'open-companion': { artifactId: 'a', relPath: 'b' }, 'open-doc': { artifactId: 'a' },
 };
 
-function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean; upgrade?: { verified: boolean } }) {
+function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean; upgrade?: { verified: boolean }; handover?: (params: { repo: string; transcript: string }) => Promise<{ context: string; usedChars: number; model: string }>; installed?: boolean; rows?: number }) {
   const base = fs.mkdtempSync(join(tmpdir(), 'chat-retained-panel-'));
   const chats = join(base, 'chats'), lockDir = join(base, 'chat-locks');
   let runs = 0;
   const adapter: StreamAdapter = { async *run() { runs++; yield { kind: 'done', turnId: 't', ok: true } as const; }, cancel: () => {}, decide: () => ({ delivered: true }), capabilities: { resume: true } };
-  const providers: ProviderRegistry = { available: ['claude'], get: () => adapter };
+  const providers: ProviderRegistry = { available: opts.installed === false ? [] : ['claude'], get: () => adapter };
   const seed = createFileChatSessionStore({ root: chats, lockRoot: join(base, 'store-locks') });
   const chat = seed.create('claude');
-  for (let i = 0; i < 3; i++) seed.append(chat.id, row(i));
+  for (let i = 0; i < (opts.rows ?? 3); i++) seed.append(chat.id, row(i));
   seed.append(chat.id, { role: 'widget', at: '2026-01-01T00:01:00.000Z' } as never);
+  if (opts.handover) { const s = seed.get(chat.id)!; s.title = 'Fix the cache'; s.mode = 'manual'; seed.save(s); }
   if (opts.native) { const s = seed.get(chat.id)!; s.nativeSessionId = 'native-1'; seed.save(s); }
   const inner = createFileChatSessionStore({ root: chats, lockRoot: join(base, 'store-locks') });
   const flagRef = { gone: false };
@@ -55,6 +56,7 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
   const flag = { retained: true, gone: false };
   Object.defineProperty(flag, 'gone', { get: () => flagRef.gone, set: (v: boolean) => { flagRef.gone = v; } });
   const host = createChatPanelHost({ createPanel: () => channel, providers, store, cwd: () => base,
+    ...(opts.handover ? { handover: opts.handover } : {}),
     ...(opts.locks ? { chatLocks: spy } : {}), isRetainedChat: opts.retained ? (id) => id === chat.id && flag.retained : undefined,
     ...(opts.viewerTimerMs ? { viewerTimerMs: opts.viewerTimerMs } : {}),
     // The chat-storage upgrade as the panel sees it: a verified one gives a status projection for any chat, an unverified one none.
@@ -199,5 +201,115 @@ test('Panel: a locked chat still refuses resume, skip and resend', async () => {
   for (const action of all) act(action);
   await tick(20);
   assert.deepEqual(w.actions, all, 'the same messages are taken in a writable chat');
+  w.done();
+});
+
+const states = (posted: readonly Payload[]): Payload[] => posted.filter((m) => m.type === 'handover-state');
+
+test("Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged", async () => {
+  for (const usedAll of [true, false]) {
+    const asked: { repo: string; transcript: string }[] = [];
+    const w = setup({ locks: true, retained: true, handover: async (p) => { asked.push(p); return { context: 'We were fixing the cache.', usedChars: usedAll ? p.transcript.length : 5, model: 'm' }; } });
+    w.send('open-chat', { chatId: w.chat.id });
+    const before = w.files();
+    w.send('handover-start');
+    await tick(50);
+    assert.deepEqual(asked, [{ repo: w.base, transcript: 'User: row 0\n\nUser: row 1\n\nUser: row 2' }]);
+    const shown = w.restored().at(-1)!;
+    assert.notEqual(shown['sessionId'], w.chat.id);
+    assert.equal(shown['readOnly'], undefined);
+    const sent = w.posted.filter((m) => m.type === 'user-row').at(-1)!;
+    const text = sent['text'] as string;
+    assert.match(text, /^This is a handover from an earlier chat\./);
+    assert.match(text, /Do not run any command, change any file or take any other action until I ask\. Reply only by confirming what you understood\./);
+    assert.ok(text.endsWith('<handover>\nWe were fixing the cache.\n</handover>'));
+    assert.equal(text.includes('Only the newest part of the earlier chat was read'), !usedAll);
+    assert.equal(w.runs(), 1, 'sent and run like any message');
+    const after = w.files();
+    for (const [name, content] of Object.entries(before)) assert.equal(after[name], content, `the old chat's ${name} is unchanged`);
+    const saved = createFileChatSessionStore({ root: join(w.base, 'chats'), lockRoot: join(w.base, 'store-locks') }).get(shown['sessionId'] as string)!;
+    assert.equal(saved.title, 'Handover: Fix the cache');
+    assert.equal(saved.provider, 'claude');
+    assert.equal(saved.mode, 'manual');
+    assert.equal(saved.model, undefined);
+    assert.equal(saved.effort, undefined);
+    w.done();
+  }
+});
+
+test('Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result', async () => {
+  const cases: readonly (readonly [string, RegExp])[] = [
+    ['daemon is not running — start it with: insrc daemon start', /the daemon is not running/],
+    ['unknown method: conversation.handover', /too old/],
+    ['repo-not-registered: not registered', /not registered/],
+    ['model-unavailable: quota', /could not write the handover/],
+    ['daemon did not reply within 300000 ms (timeout)', /within five minutes/],
+    ['empty-context: the model answered with no text', /wrote nothing/],
+  ];
+  for (const [error, sentence] of cases) {
+    let calls = 0;
+    const w = setup({ locks: true, retained: true, handover: async () => { calls++; throw new Error(error); } });
+    w.send('open-chat', { chatId: w.chat.id });
+    const before = w.files();
+    w.send('handover-start');
+    await tick(20);
+    const last = states(w.posted).at(-1)!;
+    assert.equal(last['state'], 'failed', error);
+    assert.match(last['text'] as string, sentence);
+    assert.equal(w.restored().at(-1)!['sessionId'], w.chat.id, 'no new chat');
+    assert.deepEqual(w.files(), before);
+    w.send('handover-start');
+    await tick(20);
+    assert.equal(calls, 2, 'it can be pressed again');
+    w.done();
+  }
+
+  // no installed CLI, and a damaged copy: the daemon is not called
+  for (const [opts, damage, sentence] of [[{ installed: false }, false, /no agent CLI/], [{}, true, /cannot be read/]] as const) {
+    let calls = 0;
+    const w = setup({ locks: true, retained: true, ...opts, handover: async () => { calls++; return { context: 'c', usedChars: 1, model: 'm' }; } });
+    w.send('open-chat', { chatId: w.chat.id });
+    if (damage) w.flag.gone = true;
+    w.send('handover-start');
+    await tick(20);
+    assert.match(states(w.posted).at(-1)!['text'] as string, sentence);
+    assert.equal(calls, 0);
+    w.done();
+  }
+
+  // a second press while working, then a switch to another chat and back
+  let calls = 0;
+  let answer: () => void = () => {};
+  const w = setup({ locks: true, retained: true, handover: () => new Promise((resolve) => { calls++; answer = () => resolve({ context: 'c', usedChars: 1, model: 'm' }); }) });
+  w.send('open-chat', { chatId: w.chat.id });
+  w.send('handover-start');
+  w.send('handover-start');
+  assert.equal(calls, 1);
+  w.send('ready');
+  assert.equal(states(w.posted).at(-1)!['state'], 'working', 'a reload shows it is still working');
+  w.send('new-chat', { provider: 'claude' });
+  w.send('open-chat', { chatId: w.chat.id });
+  const restores = w.restored().length;
+  answer();
+  await tick(20);
+  assert.equal(w.restored().length, restores, 'the result is dropped');
+  assert.equal(w.runs(), 0);
+  assert.ok(!w.posted.some((m) => m.type === 'user-row'));
+  w.done();
+});
+
+test('Panel: a locked chat with nothing to hand over says so, and a writable chat ignores the message', async () => {
+  let calls = 0;
+  const w = setup({ locks: true, retained: true, rows: 0, handover: async () => { calls++; return { context: 'c', usedChars: 1, model: 'm' }; } });
+  w.send('open-chat', { chatId: w.chat.id });
+  w.send('handover-start');
+  await tick(20);
+  assert.match(states(w.posted).at(-1)!['text'] as string, /nothing in this chat to hand over/);
+  w.send('new-chat', { provider: 'claude' });
+  const posted = states(w.posted).length;
+  w.send('handover-start');
+  await tick(20);
+  assert.equal(states(w.posted).length, posted);
+  assert.equal(calls, 0);
   w.done();
 });

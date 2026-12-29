@@ -71,3 +71,27 @@ export function handoverSource(log: Pick<TranscriptLog, 'totalRows' | 'row'>, ma
 	}
 	return { text: parts.reverse().join('\n\n'), partial: false };
 }
+
+/** The title of a chat started from another one; such a title is not replaced by a derived one. */
+export const HANDOVER_TITLE_PREFIX = 'Handover: ';
+
+/** The new chat's first message: what it is, that it asks for no action, and the context. */
+export function handoverMessage(context: string, partial: boolean): string {
+	return [
+		'This is a handover from an earlier chat. Read it only to understand where that chat stood. Do not run any command, change any file or take any other action until I ask. Reply only by confirming what you understood.',
+		...(partial ? ['Only the newest part of the earlier chat was read; what came before it is not covered.'] : []),
+		`<handover>\n${context}\n</handover>`,
+	].join('\n\n');
+}
+
+/** Why the daemon could not write the handover, as the locked chat says it. */
+export function handoverFailure(err: unknown): string {
+	const message = err instanceof Error ? err.message : String(err);
+	if (message.startsWith('daemon is not running')) return 'the daemon is not running';
+	if (message.includes('unknown method')) return 'the daemon is too old for this; update the daemon';
+	if (message.includes('repo-not-registered')) return 'this folder is not registered with the daemon';
+	if (message.includes('did not reply within')) return 'no handover arrived within five minutes';
+	if (message.includes('model-unavailable')) return 'the model could not write the handover';
+	if (message.includes('empty-context')) return 'the model wrote nothing';
+	return `the daemon call failed (${message.slice(0, 200)})`;
+}

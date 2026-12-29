@@ -365,6 +365,11 @@ test("chat theme: every selector and element id of the shell and the row rendere
     // ISSUE-f90ce6f9ae6ea9c2: the read-only line above the input, and the look of a locked control.
     '.ro-note',
     '.ro-note[hidden]',
+    // Story 2737080fb55fb7d5/s1: 'Start new chat' under the read-only line.
+    '.ro-handover:not([hidden])',
+    '.ro-handover button',
+    '.ro-handover button:hover',
+    '.ro-handover button:disabled',
     '[inert],button:disabled,select:disabled,textarea:disabled,input:disabled',
     // Story 546198e11c24c1e3/s1: the button triggers + custom chat menus (the native <select>s are
     // gone); each active row's status-dot sub carries data-dot, coloured here.
@@ -521,7 +526,7 @@ test("chat theme: every selector and element id of the shell and the row rendere
   // Existing read-only/save notices and the composer wrapper precede the
   // original prompt. Keep the historical baseline and assert exact additions.
   const expectedIds = before.ids.flatMap(id => id === 'insrc-prompt'
-    ? ['insrc-readonly', 'insrc-savewarn', 'insrc-inputbar', id] : [id]);
+    ? ['insrc-readonly', 'insrc-handover', 'insrc-handover-btn', 'insrc-handover-status', 'insrc-savewarn', 'insrc-inputbar', id] : [id]);
   assert.deepEqual([...new Set([...markup.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]!))], expectedIds);
   // With the queue on, the shell adds exactly the outbox band's ids and selectors
   // (2385b826b93bfd27/s1: the details/summary panel, the icon/preview/files rows, the state icons).

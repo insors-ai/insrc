@@ -19,8 +19,7 @@
  * unapproved / stale LLD aborts the run before any Task is enumerated.
  */
 
-import { noteLine, targetKey } from '../../amendments/effective-definition.js';
-import type { DefinitionNoteView } from '../../amendments/effective-definition.js';
+import { definitionNoteLines } from '../../amendments/effective-definition.js';
 import { registerRunner } from '../../executor.js';
 import { readPlanUpstream } from '../../gates.js';
 import { ANTI_OVERREACH_RULE } from '../scope-prompts.js';
@@ -52,17 +51,6 @@ function storyIdFrom(ctx: StepRunnerContext): string {
 		throw new Error(`plan requires intent.params.storyId`);
 	}
 	return id;
-}
-
-/** The approved definition notes bearing on this Story (Story e1bfe4a4 s6): each item's original text with its
- *  new wording or 'Retired' and the reason. No lines at all when there are none, so the prompt reads as before. */
-function definitionNotesPart(notes: readonly DefinitionNoteView[] | undefined): string[] {
-	if (notes === undefined || notes.length === 0) return [];
-	return [
-		'Approved definition notes (they reword or retire Define items; the note, not the original text, is current):',
-		...notes.map(n => `- ${targetKey(n.target)}${n.orphaned === true ? ' (item no longer in the Define)' : ''}${n.replacedBy !== undefined ? ` (replaced by ${n.replacedBy})` : ''}: original "${n.originalText}". ${noteLine(n)}`),
-		'',
-	];
 }
 
 /** Read the approved+non-stale LLD + HLD slice + story dependency edges.
@@ -128,7 +116,7 @@ const contextAssemble = llmPauseRunner({
 				JSON.stringify(storyDependsOn, null, 2),
 				'```',
 				'',
-				...definitionNotesPart(definitionNotes),
+				...definitionNoteLines(definitionNotes),
 				...(hldSlice !== null
 					? ['HLD context slice (for cross-cutting context):', '```json', JSON.stringify(hldSlice, null, 2), '```', '']
 					: []),
@@ -178,7 +166,7 @@ const tasksEnumerate = llmPauseRunner({
 				JSON.stringify(storyDependsOn, null, 2),
 				'```',
 				'',
-				...definitionNotesPart(definitionNotes),
+				...definitionNoteLines(definitionNotes),
 				'Approved LLD handoff:',
 				'```json',
 				JSON.stringify(lld.body, null, 2),

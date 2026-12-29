@@ -27,7 +27,8 @@ export interface DefinitionNoteView {
 	readonly replacedBy?:     string | undefined;
 }
 
-export type EffectiveDefinition = DefineArtifact & { readonly definitionNotes: readonly DefinitionNoteView[] };
+/** The stored Define with its approved notes; with none it is the stored Define itself, with no added field. */
+export type EffectiveDefinition = DefineArtifact & { readonly definitionNotes?: readonly DefinitionNoteView[] };
 
 /** The note attached beside an item in a reader's view of the Define body. */
 export interface ItemNote {
@@ -88,9 +89,12 @@ export function definitionNoteViews(body: DefineBody, notes: readonly (Amendment
 	});
 }
 
-/** The stored Define, unchanged, with its approved notes. */
+/** The stored Define, unchanged, with its approved notes. With no approved notes the stored Define object itself is
+ *  returned, so a Define with no notes reads exactly as before. */
 export function getEffectiveDefinition(repoPath: string, epicHash: string, define: DefineArtifact): EffectiveDefinition {
-	return { ...define, definitionNotes: definitionNoteViews(define.body, listApprovedDefinitionNotes(repoPath, epicHash)) };
+	const notes = listApprovedDefinitionNotes(repoPath, epicHash);
+	if (notes.length === 0) return define;
+	return { ...define, definitionNotes: definitionNoteViews(define.body, notes) };
 }
 
 /** The item notes keyed by item: the current note of each item that is still in the Define. */
@@ -144,10 +148,43 @@ export function storyNotes(define: { readonly definitionNotes?: readonly Definit
 	return (define.definitionNotes ?? []).filter(n => n.target.storyId === undefined || n.target.storyId === storyId);
 }
 
-/** One line for a note, for markdown readers: the new wording or 'Retired', and the reason. */
-export function noteLine(note: ItemNote | DefinitionNoteView): string {
+/** One line for a note, for markdown readers: the new wording or 'Retired', the reason, and the earlier notes it replaces. */
+export function noteLine(note: ItemNote | DefinitionNoteView, replaces: readonly string[] = 'earlierNotes' in note ? (note.earlierNotes ?? []) : []): string {
 	const effect = 'effect' in note ? note.effect : (note.status === 'retired' ? { kind: 'retired' as const } : { kind: 'replaced' as const, text: note.text ?? '' });
 	const what = effect.kind === 'retired' ? 'Retired' : `Now reads: ${effect.text}`;
 	const by = note.decidingRecord !== undefined ? `; ${note.decidingRecord}` : '';
-	return `${what} (${note.amendmentId}${by}). Reason: ${note.reason}`;
+	const earlier = replaces.length > 0 ? ` Replaces the earlier note${replaces.length > 1 ? 's' : ''} ${replaces.join(', ')}.` : '';
+	return `${what} (${note.amendmentId}${by}). Reason: ${note.reason}${earlier}`;
+}
+
+/** A readable label for the item a target names. */
+export function targetLabel(t: DefinitionTarget): string {
+	return t.kind === 'criterion' ? `Story ${t.storyId} criterion ${t.criterionId}`
+		: t.storyId !== undefined ? `Story ${t.storyId} local constraint ${t.constraintId}` : `constraint ${t.constraintId}`;
+}
+
+/**
+ * Prompt lines for a set of note views (plan and build): the current note of each item with its original text, then
+ * the earlier notes they replaced, then notes on items no longer in the Define, each group apart. No lines when empty.
+ */
+export function definitionNoteLines(notes: readonly DefinitionNoteView[] | undefined): string[] {
+	if (notes === undefined || notes.length === 0) return [];
+	const current  = notes.filter(n => n.orphaned !== true && n.replacedBy === undefined);
+	const replaced = notes.filter(n => n.orphaned !== true && n.replacedBy !== undefined);
+	const removed  = notes.filter(n => n.orphaned === true);
+	const out = ['Approved definition notes (they reword or retire Define items; the note, not the original text, is current):'];
+	for (const n of current) {
+		const earlier = replaced.filter(e => e.replacedBy === n.amendmentId).map(e => e.amendmentId);
+		out.push(`- ${targetLabel(n.target)}: original "${n.originalText}". ${noteLine(n, earlier)}`);
+	}
+	if (replaced.length > 0) {
+		out.push('', 'Earlier notes, replaced by a later note on the same item:');
+		for (const n of replaced) out.push(`- ${targetLabel(n.target)}: ${noteLine(n, [])} Replaced by ${n.replacedBy}.`);
+	}
+	if (removed.length > 0) {
+		out.push('', 'Notes on items no longer in the Define (listed apart, never attached to another item):');
+		for (const n of removed) out.push(`- ${targetLabel(n.target)}: ${noteLine(n, [])}`);
+	}
+	out.push('');
+	return out;
 }

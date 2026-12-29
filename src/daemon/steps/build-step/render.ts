@@ -13,6 +13,8 @@
  * daemon session (validate) executes it.
  */
 
+import { definitionNoteLines } from '../../../workflow/amendments/effective-definition.js';
+import { storyDefinitionNotes } from '../../../workflow/gates.js';
 import { readFileSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -257,9 +259,12 @@ export function mergeInProgressError(phase: 'implement' | 'validate'): BuildStep
 /** `profile` is the one the phase resolved at its entry; it is read from the repo only when a caller supplies none. */
 export function renderImplementPrompt(repoPath: string, ref: ResolvedTask, resolvedDecisions: string, profile: CommandProfile = commandProfileOf(repoPath)): string {
 	const template = loadTemplate(IMPLEMENT_TEMPLATE_REL);
-	const decisions = resolvedDecisions.trim().length > 0
+	const resolved = resolvedDecisions.trim().length > 0
 		? resolvedDecisions
 		: '_No design decisions were resolved for this Task; use your judgment within the stated scope._';
+	// Story e1bfe4a4 s6: the Story's approved definition notes, after the decisions; nothing added when there are none.
+	const notes = definitionNoteLines(storyDefinitionNotes(repoPath, ref.epicHash, ref.storyId));
+	const decisions = notes.length > 0 ? `${resolved}\n\n${notes.join('\n').trimEnd()}` : resolved;
 	return fill(template, {
 		...baseVars(ref, profile), resolvedDecisions: decisions, mergeRule: MERGE_RULE, smallestChangeRule: SMALLEST_CHANGE_RULE,
 		storyTrailerRule: storyTrailerRule(ref.epicHash, ref.storyId),

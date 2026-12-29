@@ -375,7 +375,8 @@ test('getEffectiveDefinition: the latest approved note on an item is current, ea
 		const def = JSON.parse(readFileSync(defineArtifactPaths(repo, HASH, DEF_CREATED, 'epic', 'test-epic').json, 'utf8')) as Parameters<typeof getEffectiveDefinition>[2];
 		// no notes: the stored body object itself, no views
 		const plain = getEffectiveDefinition(repo, HASH, def);
-		assert.deepEqual(plain.definitionNotes, []);
+		assert.equal(plain, def, 'with no notes the stored Define itself, no added field');
+		assert.equal(plain.definitionNotes, undefined);
 		assert.equal(notedBody(plain), def.body, 'a Define with no notes reads exactly as before');
 		assert.deepEqual(orphanedNotes(plain), []);
 

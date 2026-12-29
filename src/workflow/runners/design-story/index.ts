@@ -144,7 +144,8 @@ function llmPauseRunner(spec: {
 const contextAssemble = llmPauseRunner({
 	id: 'context.assemble',
 	buildPrompt: (ctx) => {
-		const { flavor, story, hldSlice, notesOnRemovedItems } = readUpstream(ctx);
+		const { flavor, constraints, story, hldSlice, notesOnRemovedItems } = readUpstream(ctx);
+		const notedConstraints = constraints.filter(c => (c as { note?: unknown }).note !== undefined);
 		const impact = epicImpactPromptParts(ctx.intent.repoPath, epicHashFrom(ctx), story.id);   // ISSUE-1b3caadf04023d33
 		return {
 			prompt: [
@@ -183,6 +184,9 @@ const contextAssemble = llmPauseRunner({
 				'```json',
 				JSON.stringify(story, null, 2),
 				'```',
+				...(notedConstraints.length > 0
+					? ['', 'Epic constraints reworded or retired by an approved definition note (original text with the note):', '```json', JSON.stringify(notedConstraints, null, 2), '```']
+					: []),
 				...(notesOnRemovedItems !== undefined
 					? ['', 'Approved definition notes on items no longer in the Define (listed apart, never attached to another item):', '```json', JSON.stringify(notesOnRemovedItems, null, 2), '```']
 					: []),

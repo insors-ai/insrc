@@ -488,6 +488,14 @@ export interface PlanUpstream {
 	readonly definitionNotes?: readonly DefinitionNoteView[];
 }
 
+/** The approved definition notes bearing on one Story (Story e1bfe4a4 s6), for build's implement prompt. Empty when
+ *  the work item has no Define (a standalone or ISSUE-anchored build) or no notes; never throws. */
+export function storyDefinitionNotes(repoPath: string, epicHash: string, storyId: string): readonly DefinitionNoteView[] {
+	let define: DefineArtifact;
+	try { define = readDefineArtifact(repoPath, epicHash); } catch { return []; }
+	return storyNotes(getEffectiveDefinition(repoPath, epicHash, define), storyId);
+}
+
 /** Compose the plan's upstream inputs: `requireApprovedLld` (gates the
  *  LLD) + `requireApprovedHld` (for the HLD slice) + the Story's define
  *  `dependsOn`. Every input is sourced from the same approved

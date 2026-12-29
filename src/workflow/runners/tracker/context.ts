@@ -76,6 +76,12 @@ export async function assemblePushContext(ctx: StepRunnerContext): Promise<PushC
 				const line = `- **${ac.id}:** Given ${ac.given}, when ${ac.when}, then ${ac.then}.`;
 				return note === undefined ? [line] : [line, `  - _Definition note:_ ${noteLine(note)}`];
 			}),
+			// a Story-local constraint is listed only when an approved note rewords or retires it
+			...((): string[] => {
+				const noted = (s.localConstraints ?? []).filter(c => (c as { note?: ItemNote }).note !== undefined);
+				if (noted.length === 0) return [];
+				return ['', '## Local constraints', ...noted.flatMap(c => [`- **${c.id}** (${c.type}): ${c.text}`, `  - _Definition note:_ ${noteLine((c as { note?: ItemNote }).note!)}`])];
+			})(),
 		].join('\n'),
 	})) : impliedIssueStories(issue!).map(s => ({
 		id: s.id, title: s.title,

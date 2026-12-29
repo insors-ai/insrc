@@ -114,6 +114,8 @@ function approvedEpicSummary(ctx: StepRunnerContext): string {
 			id: s.id, title: s.title, userValue: s.userValue,
 			acceptanceCriteria: s.acceptanceCriteria,
 			dependsOn: s.dependsOn,
+			// a noted Story-local constraint is shown with its note; with no notes the summary is as before
+			...(body !== epic.body && s.localConstraints !== undefined && s.localConstraints.length > 0 ? { localConstraints: s.localConstraints } : {}),
 		})),
 		...(removed.length > 0 ? { notesOnRemovedItems: removed } : {}),
 	}, null, 2);

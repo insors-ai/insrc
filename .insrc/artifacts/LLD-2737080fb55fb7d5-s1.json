@@ -72,6 +72,13 @@
         "choice": "Show on all read-only chats",
         "rationale": "The user approved the design that states this assumption and was asked to confirm it (2026-12-29).",
         "resolvedAt": "2026-12-29T05:52:38.106Z"
+      },
+      "q5e3907df": {
+        "question": "Limit of the no-action rule: a manual turn still allows whatever the user's own CLI allow lists and read-only defaults allow without asking.",
+        "status": "resolved",
+        "choice": "Honor CLI permissions",
+        "rationale": "The user was told of this limit when the design was presented and approved the design (2026-12-29).",
+        "resolvedAt": "2026-12-29T05:52:54.341Z"
       }
     }
   },

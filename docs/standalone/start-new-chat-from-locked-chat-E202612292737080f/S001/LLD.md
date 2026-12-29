@@ -305,6 +305,8 @@ The extension renders the newest rows and sends them with the handover note to t
   - **resolved**: Use CLI defaults — The user approved the design that states this assumption and was asked to confirm it (2026-12-29). _(2026-12-29T05:52:06.505Z)_
 - `q8010ff06` — Assumption to confirm: the button is shown on every read-only chat, including one that is read-only only because another window holds it.
   - **resolved**: Show on all read-only chats — The user approved the design that states this assumption and was asked to confirm it (2026-12-29). _(2026-12-29T05:52:38.106Z)_
+- `q5e3907df` — Limit of the no-action rule: a manual turn still allows whatever the user's own CLI allow lists and read-only defaults allow without asking.
+  - **resolved**: Honor CLI permissions — The user was told of this limit when the design was presented and approved the design (2026-12-29). _(2026-12-29T05:52:54.341Z)_
 
 ## Citations
 

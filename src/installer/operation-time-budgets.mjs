@@ -24,7 +24,11 @@ const policies = Object.freeze({ normal: policy('normal'), 'slow-vm': policy('sl
 const contextKey = Symbol.for('insrc.qualification-time-context.v1');
 const invalid = message => Object.assign(new Error(message), { code: 'qualification-profile-invalid' });
 export function operationTimeBudgets() {
-  return policies[globalThis[contextKey]?.profile ?? 'normal'];
+  return qualificationPolicy(globalThis[contextKey]?.profile ?? 'normal');
+}
+export function qualificationPolicy(profile) {
+  if (!Object.hasOwn(policies, profile)) throw invalid('Unknown qualification timing policy');
+  return policies[profile];
 }
 export function qualificationAdmitted() { return globalThis[contextKey] !== undefined; }
 /** Admission comes from the explicit harness preloader or an authenticated

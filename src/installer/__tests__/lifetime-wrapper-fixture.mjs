@@ -1,11 +1,13 @@
 // Isolated helper: the real lifetime wrapper drives one real child handle.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
+import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { Writable } from 'node:stream';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { DaemonDataLease } from '../../../out/installer/daemon-data-lease.js';
+import { publishDaemonIdentity } from '../../../out/installer/daemon-identity-record.js';
 import { resolveInstallationLocation } from '../../../out/installer/location.js';
 import { authorizeLiveAdmission, authorizeStoreAdmission } from '../../../out/installer/live-admission.js';
 import { runLifetime } from '../../../out/installer/lifetime-wrapper.js';
@@ -36,7 +38,9 @@ if (process.argv[2] === 'wrapper') {
   loss.unref();
   const qualified = await delivery?.admitTiming('lifetime-wrapper');
   const qualificationTiming = qualified && { async recordDaemonTiming(observation, signal) {
-    await delivery.recordDaemonTiming(timingCase === 'failed-delivery' ? { ...observation, operationId: 'another-operation' } : observation, signal);
+    if (timingCase === 'failed-delivery') observation = { ...observation, operationId: 'another-operation' };
+    if (timingCase === 'broker-budget') observation = { ...observation, shutdownMs: observation.shutdownMs + 1 };
+    await delivery.recordDaemonTiming(observation, signal);
     if (process.connected) await send({ kind: 'fixture-timing-saved' });
   } };
   await runLifetime({ location, admission, reference, target,
@@ -65,27 +69,38 @@ if (process.argv[2] === 'wrapper') {
       completionNonce: admission.completionNonce, candidateInventorySha256: admission.candidateInventorySha256 };
     const request = { operationId: 'stop', expectedInstanceId: admission.childInstanceId, mode: 'graceful',
       completionEndpoint: join(home, 'sabcdefghij'), completionNonce: 'e'.repeat(64) };
-    if (existsSync(join(home, 'fixture-no-ready'))) process.stdout.write('fixture log\n');
-    else {
-      const policy = operationTimeBudgets();
-      const timing = { profile: policy.profile, pid: process.pid, verificationMs: policy.runtime.verificationMs,
-        shutdownMs: policy.lifecycle.shutdownMs };
-      if (timingCase === 'pid') timing.pid++;
-      if (timingCase === 'budget') timing.verificationMs++;
-      const ready = { kind: 'ready', evidence, ...(qualified && timingCase !== 'missing'
-        ? { qualificationTiming: timingCase === 'malformed' ? null : timing } : {}) };
-      await send(ready);
-      if (timingCase === 'replay') await send(ready);
+    let server;
+    try {
+      if (existsSync(join(home, 'fixture-no-ready'))) process.stdout.write('fixture log\n');
+      else {
+        if (qualified && timingCase !== 'no-publication') {
+          server = createServer(socket => socket.end());
+          server.listen(location.daemonEndpoint.address);
+          await once(server, 'listening');
+          chmodSync(location.daemonEndpoint.address, 0o600);
+          publishDaemonIdentity(location, admission, evidence, lease);
+        }
+        const policy = operationTimeBudgets();
+        const timing = { profile: policy.profile, pid: process.pid, verificationMs: policy.runtime.verificationMs,
+          shutdownMs: policy.lifecycle.shutdownMs };
+        if (timingCase === 'pid') timing.pid++;
+        if (timingCase === 'budget') timing.verificationMs++;
+        const ready = { kind: 'ready', evidence, ...(qualified && timingCase !== 'missing'
+          ? { qualificationTiming: timingCase === 'malformed' ? null : timing } : {}) };
+        await send(ready);
+        if (timingCase === 'replay') await send(ready);
+      }
+      if (!existsSync(join(home, 'fixture-unarmed'))) {
+        const armed = once(process, 'message');
+        await send({ kind: 'arm-shutdown', request });
+        if ((await armed)[0]?.kind !== 'shutdown-armed') throw new Error('Wrapper did not arm the exact shutdown');
+      }
+      process.disconnect();
+      // The retained wrapper must wait for this exact child's lease to release on exit.
+      await waitExitBarrier();
+      process.exitCode = 17;
+    } finally {
+      if (server?.listening) await new Promise(resolve => server.close(resolve));
     }
-    if (!existsSync(join(home, 'fixture-unarmed'))) {
-      const armed = once(process, 'message');
-      await send({ kind: 'arm-shutdown', request });
-      if ((await armed)[0]?.kind !== 'shutdown-armed') throw new Error('Wrapper did not arm the exact shutdown');
-    }
-    process.disconnect();
-    // The lease remains held after loss of the private channel, while the
-    // retained wrapper must wait for the exit of this exact child.
-    await waitExitBarrier();
-    process.exitCode = 17;
   }
 }

@@ -10,6 +10,10 @@ import { controlBinding } from '../out/installer/native.js';
 import { readBoundedFile } from '../out/installer/safe-zip.js';
 import { qualificationSocketIdentity } from '../out/installer/qualification-delivery.js';
 import { parseQualificationDaemonLaunch, parseQualificationDaemonObservation, qualificationDaemonObservationLimit } from '../out/installer/qualification-daemon-timing.js';
+import { readDaemonIdentity, daemonSocketMatch } from '../out/installer/daemon-identity-record.js';
+import { probeDataLease } from '../out/installer/daemon-data-lease.js';
+import { resolveInstallationLocation } from '../out/installer/location.js';
+import { qualificationPolicy } from '../src/installer/operation-time-budgets.mjs';
 import { sameQualificationFile } from './installer-qualification-evidence.mjs';
 
 const sha256 = /^[a-f0-9]{64}$/;
@@ -145,13 +149,28 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
   function recordDaemonTiming(input, phase) {
     const observed = parseQualificationDaemonObservation(input);
     const launch = daemonLaunches.get(phase);
+    const policy = qualificationPolicy(timingProfile);
     if (!observed || !launch || observed.profile !== timingProfile || Object.keys(launch).some(key => observed[key] !== launch[key])
+      || observed.verificationMs !== policy.runtime.verificationMs || observed.shutdownMs !== policy.lifecycle.shutdownMs
       || !['lifetime-wrapper', 'daemon'].every(role => timing.some(row => row.endpoint === phase && row.role === role))) {
       throw new Error('Timing observation does not match the live phase');
     }
     const row = { ...observed, endpoint: phase, installationId: scope.installationId };
     const previous = daemonTiming.get(phase);
-    if (previous && canonicalJson(previous) !== canonicalJson(row)) throw new Error('Conflicting daemon timing observation');
+    if (previous) {
+      if (canonicalJson(previous) !== canonicalJson(row)) throw new Error('Conflicting daemon timing observation');
+      return;
+    }
+    // Role requests reserve the launch. The published ready identity and its
+    // live native lease corroborate the wrapper's first observation.
+    const location = resolveInstallationLocation(scope.installationId, { home: scope.home, os: scope.target.os });
+    const identity = readDaemonIdentity(location);
+    if (!identity || identity.admission.purpose !== 'activation' || identity.admission.operationId !== observed.operationId
+      || identity.ready.sessionId !== observed.sessionId || identity.ready.identity.releaseId !== observed.releaseId
+      || identity.ready.identity.instanceId !== observed.instanceId || daemonSocketMatch(location, identity) !== 'exact'
+      || probeDataLease(location) !== 'held') {
+      throw new Error('Daemon timing observation lacks live managed readiness');
+    }
     daemonTiming.set(phase, row);
   }
   async function recordTransfer(role, transfer, response) {

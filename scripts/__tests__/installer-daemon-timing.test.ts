@@ -16,6 +16,7 @@ import { createPrivateQualificationScratch } from './fixtures/private-qualificat
 
 const wrapperEntry = fileURLToPath(new URL('../../src/installer/__tests__/lifetime-wrapper-fixture.mjs', import.meta.url));
 const unsupported = !['darwin', 'linux'].includes(process.platform);
+const rejectedByBroker = ['failed-delivery', 'no-publication', 'broker-budget'];
 
 async function withTimingFixture<T>(run: (fixture: {
   broker: Awaited<ReturnType<typeof openInstallerPrivateDelivery>>;
@@ -68,7 +69,7 @@ async function withTimingFixture<T>(run: (fixture: {
         const found = (kind: LifetimeEvent['kind']) => events.some(event => event.kind === kind);
         const reported = () => variant === 'valid' ? timingProfile === 'normal' || timingSaved
           : variant === 'replay' ? timingSaved && stderr.includes('child-timing-evidence-invalid')
-          : stderr.includes(['failed-delivery', 'rollback'].includes(variant) ? 'child-timing-evidence-unavailable' : 'child-timing-evidence-invalid');
+          : stderr.includes([...rejectedByBroker, 'rollback'].includes(variant) ? 'child-timing-evidence-unavailable' : 'child-timing-evidence-invalid');
         assert.ok(await waitFor(() => found('ready') && reported(), 8000),
         `${variant} ${JSON.stringify(events)}\n${stderr}`);
         await writeFile(barrier, 'exit', { flag: 'wx', mode: 0o600 });
@@ -89,14 +90,14 @@ async function withTimingFixture<T>(run: (fixture: {
 }
 
 test('Private readiness rejects absent malformed mismatched and replayed daemon timing evidence', { skip: unsupported }, async () => {
-  for (const variant of ['missing', 'malformed', 'pid', 'budget', 'failed-delivery']) {
+  for (const variant of ['missing', 'malformed', 'pid', 'budget', ...rejectedByBroker]) {
     await withTimingFixture(async ({ broker, launch }) => {
       const events = await launch(variant);
       assert.equal(events[0]?.kind, 'ready');
       assert.ok(!events.some(event => event.kind === 'uncertain' && /^child-(?:timing|frame)/.test(event.code)));
       assert.equal(events.filter(event => event.kind === 'ready').length, 1);
       assert.deepEqual((await broker.observe()).daemonTiming, []);
-      if (variant === 'failed-delivery') assert.deepEqual((await broker.observe()).errors, ['qualification-evidence-invalid']);
+      if (rejectedByBroker.includes(variant)) assert.deepEqual((await broker.observe()).errors, ['qualification-evidence-invalid']);
     });
   }
   await withTimingFixture(async ({ broker, launch }) => {

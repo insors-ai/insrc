@@ -30,14 +30,14 @@ const CHANGING: Partial<Record<WebviewToHostType, Record<string, unknown>>> = {
   'docs-decision': { artifactId: 'a', decision: 'approve', comments: [] }, 'open-companion': { artifactId: 'a', relPath: 'b' }, 'open-doc': { artifactId: 'a' },
 };
 
-function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean; upgrade?: { verified: boolean }; handover?: (params: { repo: string; transcript: string }) => Promise<{ context: string; usedChars: number; model: string }>; installed?: boolean; rows?: number }) {
+function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean; upgrade?: { verified: boolean }; handover?: (params: { repo: string; transcript: string }) => Promise<{ context: string; usedChars: number; model: string }>; installed?: boolean; rows?: number; chat?: { provider?: 'claude' | 'codex'; model?: string; effort?: string }; models?: readonly { id: string; aliases: string[]; efforts: string[] }[] }) {
   const base = fs.mkdtempSync(join(tmpdir(), 'chat-retained-panel-'));
   const chats = join(base, 'chats'), lockDir = join(base, 'chat-locks');
   let runs = 0;
   const adapter: StreamAdapter = { async *run() { runs++; yield { kind: 'done', turnId: 't', ok: true } as const; }, cancel: () => {}, decide: () => ({ delivered: true }), capabilities: { resume: true } };
   const providers: ProviderRegistry = { available: opts.installed === false ? [] : ['claude'], get: () => adapter };
   const seed = createFileChatSessionStore({ root: chats, lockRoot: join(base, 'store-locks') });
-  const chat = seed.create('claude');
+  const chat = seed.create(opts.chat?.provider ?? 'claude', opts.chat);
   for (let i = 0; i < (opts.rows ?? 3); i++) seed.append(chat.id, row(i));
   seed.append(chat.id, { role: 'widget', at: '2026-01-01T00:01:00.000Z' } as never);
   if (opts.handover) { const s = seed.get(chat.id)!; s.title = 'Fix the cache'; s.mode = 'manual'; seed.save(s); }
@@ -57,6 +57,7 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
   Object.defineProperty(flag, 'gone', { get: () => flagRef.gone, set: (v: boolean) => { flagRef.gone = v; } });
   const host = createChatPanelHost({ createPanel: () => channel, providers, store, cwd: () => base,
     ...(opts.handover ? { handover: opts.handover } : {}),
+    ...(opts.models ? { definitions: async () => ({ version: 1, defaultFamily: 'cli-claude', families: [{ id: 'cli-claude', cliKind: 'claude', displayName: 'Claude CLI', models: opts.models, rejectedModels: [] }] }) as never } : {}),
     ...(opts.locks ? { chatLocks: spy } : {}), isRetainedChat: opts.retained ? (id) => id === chat.id && flag.retained : undefined,
     ...(opts.viewerTimerMs ? { viewerTimerMs: opts.viewerTimerMs } : {}),
     // The chat-storage upgrade as the panel sees it: a verified one gives a status projection for any chat, an unverified one none.
@@ -233,6 +234,32 @@ test("Panel: pressing it opens a new chat with the old chat's provider and mode,
     assert.equal(saved.mode, 'manual');
     assert.equal(saved.model, undefined);
     assert.equal(saved.effort, undefined);
+    w.done();
+  }
+});
+
+test("Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists", async () => {
+  const models = [{ id: 'model-a', aliases: ['a'], efforts: ['low', 'high'] }];
+  const cases: [string, { provider?: 'claude' | 'codex'; model?: string; effort?: string }, string | undefined, string | undefined][] = [
+    ['both carried', { model: 'model-a', effort: 'high' }, 'model-a', 'high'],
+    ['stored none', {}, undefined, undefined],
+    ['another CLI, the old one not being installed', { provider: 'codex', model: 'model-a', effort: 'high' }, undefined, undefined],
+    ['model no longer listed', { model: 'model-gone', effort: 'high' }, undefined, undefined],
+    ['effort the model does not offer', { model: 'model-a', effort: 'max' }, 'model-a', undefined],
+  ];
+  for (const [name, chat, model, effort] of cases) {
+    const w = setup({ locks: true, retained: true, chat, models, handover: async (p) => ({ context: 'c', usedChars: p.transcript.length, model: 'm' }) });
+    await tick(20); // the model list is read when the panel opens
+    w.send('open-chat', { chatId: w.chat.id });
+    w.send('handover-start');
+    await tick(50);
+    const id = w.restored().at(-1)!['sessionId'] as string;
+    assert.notEqual(id, w.chat.id, name);
+    const saved = createFileChatSessionStore({ root: join(w.base, 'chats'), lockRoot: join(w.base, 'store-locks') }).get(id)!;
+    assert.equal(saved.provider, 'claude', name);
+    assert.equal(saved.model, model, name);
+    assert.equal(saved.effort, effort, name);
+    assert.equal(w.runs(), 1, name);
     w.done();
   }
 });

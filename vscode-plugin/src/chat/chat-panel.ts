@@ -1578,7 +1578,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       return fail(handoverFailure(err));
     }
     if (!wanted()) return;
-    const next = deps.store.draft(provider);
+    // A model and its effort name one provider's models: another provider takes neither.
+    const next = deps.store.draft(provider, provider === old.provider ? old : undefined);
     if (!canAcceptImportedText(next)) return fail('saved-chat storage is unavailable');
     handover = undefined;
     next.title = `${HANDOVER_TITLE_PREFIX}${old.title}`;

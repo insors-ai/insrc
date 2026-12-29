@@ -20,10 +20,19 @@
  * remembered as a miss record, so read and take can say which it was instead
  * of answering as if the token were unknown. Miss records are kept 7 days and
  * at most 1,000 per kind. A superseded or LRU-evicted token keeps no record.
+ *
+ * Built with a durable directory (the daemon passes PATHS.stepState), the
+ * store also keeps one file per token at <dir>/<kind>/<token>.json, written by
+ * temp file, fsync and rename before the token is returned. A payload that
+ * JSON cannot carry exactly, or a write that fails, stays in memory only with
+ * a logged warning or error: the run works until the daemon restarts. Without
+ * a directory nothing touches the filesystem.
  */
 
 import { assertNoSessionPersistence } from '../../shared/connection-persistence.js';
 import { randomBytes } from 'node:crypto';
+import { closeSync, fsyncSync, mkdirSync, openSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { getLogger } from '../../shared/logger.js';
 import type { HubClient, HubHandlers } from './channel.js';
@@ -54,6 +63,65 @@ export function isStepLookupMiss(value: unknown): value is StepLookupMiss {
 /** How long a miss record is kept, and how many per kind. */
 export const MISS_RETENTION_MS = 7 * 24 * 60 * 60 * 1_000;
 export const MAX_MISS_RECORDS = 1_000;
+
+/** sc6: the persisted form of one step run (the `entry` of its file). */
+export interface DurableStepEntry {
+	readonly kind: StepKind;
+	readonly token: string;
+	readonly touchedAt: string;
+	readonly status: 'active' | 'finished';
+	readonly payload: unknown;
+}
+
+/** The file at <durableDir>/<kind>/<token>.json. */
+export interface DurableStepFile {
+	readonly format: 1;
+	readonly entry: DurableStepEntry;
+	/** The token this turn replaced; reload drops that token's file. */
+	readonly supersedes?: string | undefined;
+}
+
+export const DURABLE_FORMAT = 1;
+/** The temp-file prefix of an entry write; reload removes leftovers. */
+export const DURABLE_TEMP_PREFIX = '.tmp-';
+/** A read rewrites the file's touchedAt at most this often per token. */
+export const TOUCH_PERSIST_INTERVAL_MS = 60 * 1_000;
+
+/**
+ * The path of the first value JSON cannot carry exactly (a Map, Set, Date,
+ * function, bigint, symbol, class instance, undefined inside an array,
+ * non-finite number or cycle), or undefined when the value is JSON-safe.
+ */
+export function firstJsonUnsafePath(value: unknown, path = '$', seen: Set<object> = new Set()): string | undefined {
+	switch (typeof value) {
+		case 'string': case 'boolean': return undefined;
+		case 'number': return Number.isFinite(value) ? undefined : path;
+		case 'undefined': case 'function': case 'bigint': case 'symbol': return path;
+	}
+	if (value === null) return undefined;
+	const obj = value as object;
+	if (seen.has(obj)) return path;
+	seen.add(obj);
+	try {
+		if (Array.isArray(obj)) {
+			for (let i = 0; i < obj.length; i++) {
+				const bad = firstJsonUnsafePath(obj[i], `${path}[${i}]`, seen);
+				if (bad !== undefined) return bad;
+			}
+			return undefined;
+		}
+		const proto = Object.getPrototypeOf(obj) as unknown;
+		if (proto !== Object.prototype && proto !== null) return path;
+		for (const [key, v] of Object.entries(obj)) {
+			if (v === undefined) continue;   // JSON drops the key; reading it back gives undefined either way
+			const bad = firstJsonUnsafePath(v, `${path}.${key}`, seen);
+			if (bad !== undefined) return bad;
+		}
+		return undefined;
+	} finally {
+		seen.delete(obj);
+	}
+}
 
 export interface StepLifecycle {
 	/** Analyze and workflow rotate tokens on update. */
@@ -119,7 +187,15 @@ export class StepStateNotFound extends Error {
 	}
 }
 
-interface Entry { payload: unknown; readonly createdAt: number; touchedAt: number; }
+interface Entry {
+	payload: unknown;
+	readonly createdAt: number;
+	touchedAt: number;
+	/** The entry has a file (a durable store wrote it). */
+	durable?: boolean | undefined;
+	/** The touchedAt last written to the file. */
+	persistedTouch?: number | undefined;
+}
 interface MissRecord { readonly miss: StepLookupMiss; readonly at: number; }
 
 function mintToken(): string {
@@ -131,7 +207,13 @@ export class LocalStepStateStore implements SharedStepStateStore {
 	private readonly stores = new Map<StepKind, Map<string, Entry>>(STEP_KINDS.map(k => [k, new Map()]));
 	private readonly misses = new Map<StepKind, Map<string, MissRecord>>(STEP_KINDS.map(k => [k, new Map()]));
 
-	constructor(private readonly now: () => number = () => Date.now(), _assertOwner?: (owner: string) => void) {}
+	private tempSeq = 0;
+
+	constructor(
+		private readonly now: () => number = () => Date.now(),
+		_assertOwner?: (owner: string) => void,
+		private readonly durableDir?: string | undefined,
+	) {}
 
 	lifecycle(kind: StepKind): StepLifecycle { return LIFECYCLES[kind]; }
 
@@ -142,6 +224,9 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		const entry = this.map(kind).get(token);
 		if (entry === undefined) return this.missFor(kind, token);
 		entry.touchedAt = this.now();
+		if (entry.durable === true && entry.touchedAt - (entry.persistedTouch ?? 0) >= TOUCH_PERSIST_INTERVAL_MS) {
+			if (this.writeFile(kind, token, { format: DURABLE_FORMAT, entry: this.durableEntry(kind, token, entry, 'active', entry.payload) })) entry.persistedTouch = entry.touchedAt;
+		}
 		return { token, kind, payload: structuredClone(entry.payload) as P, touchedAt: entry.touchedAt };
 	}
 
@@ -153,21 +238,28 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		store.delete(token);
 		const { ttlMs } = LIFECYCLES[kind];
 		if (this.now() - entry.touchedAt > ttlMs) return this.recordExpired(kind, token, entry);
-		this.recordFinished(kind, token);
+		this.recordFinished(kind, token, entry);
 		return { token, kind, payload: structuredClone(entry.payload) as P, touchedAt: entry.touchedAt };
 	}
 
 	async update<P>(kind: StepKind, token: string | undefined, payload: P): Promise<string> {
 		assertNoSessionPersistence();
 
-		const next = this.mintSync(kind, payload);
-		if (token !== undefined && token !== next) this.map(kind).delete(token);
+		const next = this.mintSync(kind, payload, token);
+		if (token !== undefined && token !== next) {
+			const previous = this.map(kind).get(token);
+			this.map(kind).delete(token);
+			if (previous?.durable === true) this.removeFile(kind, token);
+		}
 		return next;
 	}
 
 	async release(kind: StepKind, token: string): Promise<void> {
 		assertNoSessionPersistence();
-		if (this.map(kind).delete(token)) this.recordFinished(kind, token);
+		const entry = this.map(kind).get(token);
+		if (entry === undefined) return;
+		this.map(kind).delete(token);
+		this.recordFinished(kind, token, entry);
 	}
 
 	listLocal<P>(kind: StepKind): readonly StepStateEntry<P>[] {
@@ -193,6 +285,37 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		return m;
 	}
 
+	private durableEntry(kind: StepKind, token: string, entry: Entry, status: 'active' | 'finished', payload: unknown): DurableStepEntry {
+		return { kind, token, touchedAt: new Date(entry.touchedAt).toISOString(), status, payload };
+	}
+
+	/** Writes <dir>/<kind>/<token>.json by temp file, fsync and rename; false (logged) when there is no directory or the write failed. */
+	private writeFile(kind: StepKind, token: string, file: DurableStepFile): boolean {
+		if (this.durableDir === undefined) return false;
+		const dir = join(this.durableDir, kind);
+		const temp = join(dir, `${DURABLE_TEMP_PREFIX}${token}-${process.pid}-${++this.tempSeq}`);
+		try {
+			mkdirSync(dir, { recursive: true, mode: 0o700 });
+			const fd = openSync(temp, 'w', 0o600);
+			try { writeFileSync(fd, JSON.stringify(file)); fsyncSync(fd); } finally { closeSync(fd); }
+			renameSync(temp, join(dir, `${token}.json`));
+			const dirFd = openSync(dir, 'r');
+			try { fsyncSync(dirFd); } finally { closeSync(dirFd); }
+			return true;
+		} catch (e) {
+			try { rmSync(temp, { force: true }); } catch { /* the temp file is removed at the next reload */ }
+			const err = e as NodeJS.ErrnoException;
+			log.error({ kind, token, errno: err.code ?? err.message }, 'step-state: entry file write failed; the run is held in memory only and will not survive a daemon restart');
+			return false;
+		}
+	}
+
+	private removeFile(kind: StepKind, token: string): void {
+		if (this.durableDir === undefined) return;
+		try { rmSync(join(this.durableDir, kind, `${token}.json`), { force: true }); }
+		catch (e) { log.warn({ kind, token, err: (e as Error).message }, 'step-state: could not delete an entry file'); }
+	}
+
 	private missFor(kind: StepKind, token: string): StepLookupMiss | undefined {
 		const record = this.missMap(kind).get(token);
 		if (record === undefined) return undefined;
@@ -200,13 +323,16 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		return { ...record.miss };
 	}
 
-	private recordFinished(kind: StepKind, token: string): void {
+	private recordFinished(kind: StepKind, token: string, entry: Entry): void {
 		this.recordMiss(kind, { error: 'step-finished', token });
+		if (entry.durable === true) this.writeFile(kind, token, { format: DURABLE_FORMAT, entry: this.durableEntry(kind, token, entry, 'finished', null) });
 	}
 
 	private recordExpired(kind: StepKind, token: string, entry: Entry): StepLookupMiss {
 		const miss: StepLookupMiss = { error: 'step-expired', token, touchedAt: new Date(entry.touchedAt).toISOString() };
 		this.recordMiss(kind, miss);
+		// An expired entry keeps status 'active' with no payload: its touchedAt is past the TTL, so reload reads it as expired.
+		if (entry.durable === true) this.writeFile(kind, token, { format: DURABLE_FORMAT, entry: this.durableEntry(kind, token, entry, 'active', null) });
 		return { ...miss };
 	}
 
@@ -221,15 +347,16 @@ export class LocalStepStateStore implements SharedStepStateStore {
 	private pruneMisses(kind: StepKind): void {
 		const records = this.missMap(kind);
 		const now = this.now();
-		for (const [token, r] of records) if (now - r.at > MISS_RETENTION_MS) records.delete(token);
+		for (const [token, r] of records) if (now - r.at > MISS_RETENTION_MS) { records.delete(token); this.removeFile(kind, token); }
 		while (records.size > MAX_MISS_RECORDS) {
 			const oldest = records.keys().next();
 			if (oldest.done === true) break;
 			records.delete(oldest.value);
+			this.removeFile(kind, oldest.value);
 		}
 	}
 
-	private mintSync(kind: StepKind, payload: unknown): string {
+	private mintSync(kind: StepKind, payload: unknown, supersedes?: string | undefined): string {
 		const copied = structuredClone(payload);
 		const store = this.map(kind);
 		const { maxEntries, ttlMs } = LIFECYCLES[kind];
@@ -238,11 +365,25 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		this.pruneMisses(kind);
 		if (store.size >= maxEntries) {
 			const oldest = [...store.entries()].sort((a, b) => a[1].touchedAt - b[1].touchedAt);
-			while (store.size >= maxEntries && oldest.length > 0) store.delete(oldest.shift()![0]);
+			while (store.size >= maxEntries && oldest.length > 0) {
+				const [evicted, e] = oldest.shift()!;
+				store.delete(evicted);
+				if (e.durable === true) this.removeFile(kind, evicted);
+			}
 		}
 		if (store.size >= maxEntries) throw new Error('step-state capacity exceeded');
 		const token = mintToken();
-		store.set(token, { payload: copied, createdAt: now, touchedAt: now });
+		const entry: Entry = { payload: copied, createdAt: now, touchedAt: now };
+		store.set(token, entry);
+		if (this.durableDir !== undefined) {
+			const unsafe = firstJsonUnsafePath(copied);
+			if (unsafe !== undefined) {
+				log.warn({ kind, path: unsafe }, 'step-state: payload is not JSON-safe; the run is held in memory only and will not survive a daemon restart');
+			} else if (this.writeFile(kind, token, { format: DURABLE_FORMAT, entry: this.durableEntry(kind, token, entry, 'active', copied), ...(supersedes !== undefined ? { supersedes } : {}) })) {
+				entry.durable = true;
+				entry.persistedTouch = now;
+			}
+		}
 		if (store.size >= maxEntries / 2) log.warn({ kind, size: store.size, cap: maxEntries }, 'step-state store: entries approaching cap');
 		return token;
 	}

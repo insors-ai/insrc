@@ -1,0 +1,173 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Procix Software India. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+/**
+ * Epic e1bfe4a4, Story s5 (contract sc6): the durable step-state store keeps
+ * one file per token under its directory, written before the token is
+ * returned; a payload JSON cannot carry, or a failed write, stays in memory;
+ * a store without a directory never touches the filesystem.
+ *
+ * Every test works in a fresh temporary directory, never ~/.insrc.
+ *
+ * Run: npx tsx --test src/daemon/threads/__tests__/step-state-durable.test.ts
+ */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs, { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { getLogger } from '../../../shared/logger.js';
+import { LocalStepStateStore, TOUCH_PERSIST_INTERVAL_MS } from '../step-state.js';
+import type { DurableStepFile, StepKind } from '../step-state.js';
+
+const HOUR = 60 * 60 * 1_000;
+
+function tempDir(): string { return mkdtempSync(join(tmpdir(), 'insrc-step-state-')); }
+function files(dir: string, kind: StepKind): string[] {
+	try { return readdirSync(join(dir, kind)).sort(); } catch { return []; }
+}
+function readFile(dir: string, kind: StepKind, token: string): DurableStepFile {
+	return JSON.parse(readFileSync(join(dir, kind, `${token}.json`), 'utf8')) as DurableStepFile;
+}
+
+/** Captures the step-state logger's warn and error calls while `fn` runs. */
+async function captureLogs(fn: () => Promise<void>): Promise<{ level: 'warn' | 'error'; obj: Record<string, unknown>; msg: string }[]> {
+	const log = getLogger('step-state');
+	const seen: { level: 'warn' | 'error'; obj: Record<string, unknown>; msg: string }[] = [];
+	const { warn, error } = log;
+	log.warn = ((obj: Record<string, unknown>, msg: string) => { seen.push({ level: 'warn', obj, msg }); }) as typeof log.warn;
+	log.error = ((obj: Record<string, unknown>, msg: string) => { seen.push({ level: 'error', obj, msg }); }) as typeof log.error;
+	try { await fn(); } finally { log.warn = warn; log.error = error; }
+	return seen;
+}
+
+test('write path (files, supersedes, miss rewrites, eviction, touchedAt throttle)', async () => {
+	const dir = tempDir();
+	try {
+		let t = 1_000_000;
+		const s = new LocalStepStateStore(() => t, undefined, dir);
+
+		// mint: the file exists as soon as the token is returned.
+		const first = await s.mint('workflow', { turn: 1, nested: { list: [1, 'two', null] } });
+		assert.deepEqual(files(dir, 'workflow'), [`${first}.json`]);
+		assert.deepEqual(readFile(dir, 'workflow', first), {
+			format: 1,
+			entry: { kind: 'workflow', token: first, touchedAt: new Date(t).toISOString(), status: 'active', payload: { turn: 1, nested: { list: [1, 'two', null] } } },
+		});
+
+		// update: exactly one file per live run; the new file names the token it supersedes.
+		t += 1;
+		const second = await s.update('workflow', first, { turn: 2 });
+		assert.deepEqual(files(dir, 'workflow'), [`${second}.json`]);
+		assert.equal(readFile(dir, 'workflow', second).supersedes, first);
+		assert.deepEqual(readFile(dir, 'workflow', second).entry.payload, { turn: 2 });
+
+		// release: rewritten as finished, no payload.
+		await s.release('workflow', second);
+		assert.deepEqual(readFile(dir, 'workflow', second).entry, { kind: 'workflow', token: second, touchedAt: new Date(t).toISOString(), status: 'finished', payload: null });
+
+		// take: rewritten as finished, no payload.
+		const once = await s.mint('security-review', { repo: '/r' });
+		await s.take('security-review', once);
+		assert.equal(readFile(dir, 'security-review', once).entry.status, 'finished');
+		assert.equal(readFile(dir, 'security-review', once).entry.payload, null);
+
+		// TTL sweep: rewritten as an aged-out active entry with no payload (reload reads it as expired).
+		const touched = t;
+		const stale = await s.mint('analyze', { n: 1 });
+		t += HOUR + 1;
+		await s.mint('analyze', { trigger: true });
+		assert.deepEqual(readFile(dir, 'analyze', stale).entry, { kind: 'analyze', token: stale, touchedAt: new Date(touched).toISOString(), status: 'active', payload: null });
+
+		// touchedAt is rewritten at most once a minute per token.
+		const live = await s.mint('analyze', { live: true });
+		const mintedAt = t;
+		t += TOUCH_PERSIST_INTERVAL_MS / 2;
+		await s.read('analyze', live);
+		assert.equal(readFile(dir, 'analyze', live).entry.touchedAt, new Date(mintedAt).toISOString(), 'a read within the minute does not rewrite the file');
+		t += TOUCH_PERSIST_INTERVAL_MS;
+		await s.read('analyze', live);
+		assert.equal(readFile(dir, 'analyze', live).entry.touchedAt, new Date(t).toISOString(), 'a read a minute later rewrites touchedAt');
+		assert.deepEqual(readFile(dir, 'analyze', live).entry.payload, { live: true });
+
+		// LRU eviction deletes the evicted entry's file.
+		const lruDir = tempDir();
+		try {
+			const lru = new LocalStepStateStore(() => t, undefined, lruDir);
+			const oldest = await lru.mint('workflow', { i: 0 });
+			for (let i = 1; i <= 100; i++) { t += 1; await lru.mint('workflow', { i }); }
+			assert.equal(files(lruDir, 'workflow').includes(`${oldest}.json`), false, 'the evicted entry has no file');
+			assert.equal(files(lruDir, 'workflow').length, 100);
+		} finally { rmSync(lruDir, { recursive: true, force: true }); }
+
+		assert.equal(readdirSync(join(dir, 'workflow')).some(f => f.startsWith('.tmp-')), false, 'no temp file is left behind');
+	} finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('unsafe payload and failed write stay in memory', async () => {
+	const dir = tempDir();
+	try {
+		const s = new LocalStepStateStore(Date.now, undefined, dir);
+		let token = '';
+		const unsafeLogs = await captureLogs(async () => { token = await s.mint('workflow', { outputs: { s1: new Map([['a', 1]]) } }); });
+		assert.deepEqual(files(dir, 'workflow'), [], 'no file for a payload JSON cannot carry');
+		const kept = await s.read('workflow', token) as { payload: { outputs: { s1: Map<string, number> } } };
+		assert.equal(kept.payload.outputs.s1.get('a'), 1, 'the run is still served from memory');
+		assert.equal(unsafeLogs.length, 1);
+		assert.equal(unsafeLogs[0]!.level, 'warn');
+		assert.deepEqual(unsafeLogs[0]!.obj, { kind: 'workflow', path: '$.outputs.s1' });
+
+		for (const bad of [[1, undefined], { d: new Date(0) }, { n: Number.NaN }, { b: 1n }, { set: new Set([1]) }]) {
+			const logs = await captureLogs(async () => { await s.mint('analyze', bad); });
+			assert.equal(logs.length, 1, `warned for ${String(Object.keys(bad))}`);
+		}
+		assert.deepEqual(files(dir, 'analyze'), []);
+
+		// A failed write (the store's directory is a regular file): logged, no file, run kept in memory.
+		const blocked = join(dir, 'blocked');
+		writeFileSync(blocked, 'not a directory');
+		const failing = new LocalStepStateStore(Date.now, undefined, blocked);
+		let failed = '';
+		const failLogs = await captureLogs(async () => { failed = await failing.mint('analyze', { n: 1 }); });
+		assert.equal(failLogs.length, 1);
+		assert.equal(failLogs[0]!.level, 'error');
+		assert.equal(failLogs[0]!.obj['kind'], 'analyze');
+		assert.equal(failLogs[0]!.obj['token'], failed);
+		assert.equal(typeof failLogs[0]!.obj['errno'], 'string');
+		assert.deepEqual((await failing.read('analyze', failed) as { payload: unknown }).payload, { n: 1 });
+	} finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('no durableDir writes nothing', async () => {
+	const touched: string[] = [];
+	const names = ['mkdirSync', 'openSync', 'writeFileSync', 'fsyncSync', 'renameSync', 'rmSync', 'closeSync'] as const;
+	const originals = new Map<string, unknown>(names.map(n => [n, fs[n]]));
+	for (const n of names) {
+		const original = fs[n] as (...a: unknown[]) => unknown;
+		(fs as unknown as Record<string, unknown>)[n] = (...a: unknown[]) => { touched.push(n); return original(...a); };
+	}
+	syncBuiltinESMExports();
+	try {
+		let t = 1_000_000;
+		const s = new LocalStepStateStore(() => t);
+		const a = await s.mint('workflow', { n: 1 });
+		const b = await s.update('workflow', a, { n: 2 });
+		t += TOUCH_PERSIST_INTERVAL_MS + 1;
+		await s.read('workflow', b);
+		await s.release('workflow', b);
+		const c = await s.mint('security-review', { n: 3 });
+		await s.take('security-review', c);
+		await s.mint('analyze', { m: new Map() });
+		t += HOUR + 1;
+		await s.mint('analyze', { trigger: true });
+	} finally {
+		for (const n of names) (fs as unknown as Record<string, unknown>)[n] = originals.get(n);
+		syncBuiltinESMExports();
+	}
+	assert.deepEqual(touched, [], 'a memory-only store makes no filesystem call');
+});

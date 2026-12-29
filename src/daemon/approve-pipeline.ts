@@ -41,6 +41,8 @@ const NOTHING_TO_COMMIT = 'nothing to commit (already up to date)';
 const checkedIn = (c: CommitArtifactsResult): boolean => c.committed || c.reason === NOTHING_TO_COMMIT;
 import { unitHeadId } from '../workflow/tracker/unit-head.js';
 import { isPlanJson, reconcilePlanFollowOn } from './tasks-sync.js';
+import { readAmendment } from '../workflow/amendments/store.js';
+import { isDefinitionNote } from '../workflow/amendments/types.js';
 
 const log = getLogger('approve-pipeline');
 
@@ -81,7 +83,17 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	const artifactKind = ArtifactIds.parse(id)?.kind;
 	const story = typeof storyId === 'string' ? storyId : undefined;
 	const withDefine = (): void => { add(defineArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); addHead(defineArtifactId(epicHash)); };
-	if (artifactKind === 'AMD') { /* the amendment's own head and the records it flagged, below */ }
+	// a note's head carries no Epic folder of its own: the Define's page is found from the Define's own meta, where the
+	// approval re-rendered it
+	const addDefineOfNote = (): void => {
+		addHead(defineArtifactId(epicHash));
+		try {
+			const define = (JSON.parse(readFileSync(join(repoPath, ARTIFACTS_DIR, `${defineArtifactId(epicHash)}.json`), 'utf8')) as { meta: Record<string, unknown> }).meta;
+			files.add(defineArtifactPaths(repoPath, epicHash, workItemAnchorCreatedAt(define), workItemKindOf(define), typeof define['epicSlug'] === 'string' ? define['epicSlug'] : undefined).md);
+		} catch (err) { log.warn({ id, err: (err as Error).message }, 'definition note check-in: the Define page path could not be read'); }
+	};
+	// a definition note (Story e1bfe4a4 s6) also re-rendered the Define page: the Define's json, md and log go with it
+	if (artifactKind === 'AMD') { if (isDefinitionNoteHead(repoPath, id)) addDefineOfNote(); /* its own head and the records it flagged, below */ }
 	else if (approval.workflow === 'design.epic') { add(hldArtifactPaths(repoPath, epicHash, anchor, kind, epicSlug)); withDefine(); }
 	else if (approval.workflow === 'design.story' && story !== undefined) {
 		add(lldArtifactPaths(repoPath, epicHash, story, anchor, kind, epicSlug)); withDefine();
@@ -116,6 +128,11 @@ export async function commitApprovedArtifacts(approval: ApprovalResult): Promise
 	const result = await commitImpl(repoPath, [...files], `chore(workflow): ${approval.workflow} approved — check in artifacts + tracker refs`);
 	log.info({ workflow: approval.workflow, committed: result.committed, pushed: result.pushed, reason: result.reason }, 'approve: artifact check-in');
 	return result;
+}
+
+/** Whether the AMD head `id` is a definition note; false when it cannot be read. */
+function isDefinitionNoteHead(repoPath: string, id: string): boolean {
+	try { return isDefinitionNote(readAmendment(repoPath, id).amendment); } catch { return false; }
 }
 
 const isAmendmentPath = (path: string): boolean => ArtifactIds.parse(basename(path).replace(/\.json$/, ''))?.kind === 'AMD';

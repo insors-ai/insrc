@@ -407,3 +407,26 @@ test('getEffectiveDefinition: the latest approved note on an item is current, ea
 		assert.equal(JSON.stringify(body).includes('ac7'), false, 'an orphaned note is never attached to another item');
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
+
+// --- t7: approving a note ---------------------------------------------------------------------------------------
+
+import { createRepoLifecycle } from '../../artifact-core/repo-lifecycle.js';
+import { amendmentPath } from '../store.js';
+
+test('approveAmendment approves a note without driftTargeted or flagging', async () => {
+	const repo = seedDefineRepo(true);
+	try {
+		const out = await proposeDefinitionAmendment(repo, input({ effect: { kind: 'retired' } }));
+		assert.ok('amendmentId' in out, JSON.stringify(out));
+		const id = (out as { amendmentId: string }).amendmentId;
+		const { service } = createRepoLifecycle(repo);
+		const seen: string[] = [];
+		const spy = new Proxy(service, { get(t, p, r) { const v = Reflect.get(t, p, r) as unknown; return p === 'apply' ? (async (...a: unknown[]) => { seen.push(`${String(a[0])}:${String(a[1])}`); return (v as (...x: unknown[]) => unknown).apply(t, a); }) : v; } });
+		const record = await approveAmendment(repo, id, 'tester', { lifecycle: spy } as never);
+		assert.equal(record.status, 'approved');
+		assert.equal(record.driftTargeted, undefined, 'a note is not drift-targeted');
+		const head = JSON.parse(readFileSync(amendmentPath(repo, id), 'utf8')) as { meta: { lifecycle: { approval: Record<string, unknown> } } };
+		assert.equal(head.meta.lifecycle.approval['driftTargeted'], undefined);
+		assert.deepEqual(seen, [`${id}:approve`], 'only the approval is applied: no record is flagged');
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});

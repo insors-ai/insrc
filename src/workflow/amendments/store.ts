@@ -204,9 +204,11 @@ export async function approveAmendment(
 	}
 	const service = serviceFor(repoPath, opts);
 	const by = personOf(approvedBy);
-	await service.apply(amendmentId, 'approve', by, { driftTargeted: true });
+	// a definition note (Story e1bfe4a4 s6) changes no HLD: approved without drift targeting, and it flags nothing
+	const note = isDefinitionNote(prev.amendment);
+	await service.apply(amendmentId, 'approve', by, note ? {} : { driftTargeted: true });
 	const record = readAmendment(repoPath, amendmentId);
-	await flagApprovedAmendment(repoPath, record, service, by);
+	if (!note) await flagApprovedAmendment(repoPath, record, service, by);
 	return record;
 }
 

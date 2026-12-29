@@ -30,12 +30,14 @@ import { staleAckOf } from './artifact-core/stale-ack.js';
 import { getEffectiveHld } from './amendments/effective.js';
 import { driftFlagOf, driftReasonOf, driftViewOf, hashedAmendmentsFor, type DriftView } from './amendments/staleness.js';
 import { flagApprovedAmendment, listApprovedAmendments, readAmendment } from './amendments/store.js';
+import { isDefinitionNote } from './amendments/types.js';
 import { flagRecords } from './amendments/drift-targets.js';
 import { getEffectiveDefinition, storyNotes } from './amendments/effective-definition.js';
 import type { DefinitionNoteView, EffectiveDefinition } from './amendments/effective-definition.js';
 import { isDesignImpact } from './artifacts/issue.js';
 import type { DriftFlagFailure, DriftFlagOutcome } from './amendments/drift-targets.js';
 import { renderDefinePageWithNotes } from './record-pages.js';
+import { getLogger } from '../shared/logger.js';
 import type { DefineArtifact, DefineStory } from './artifacts/define.js';
 import type { HldArtifact }    from './artifacts/hld.js';
 import { computeHldEffectiveHash, extractHldContextSlice } from './artifacts/lld.js';
@@ -98,6 +100,8 @@ export class ArtifactNotApprovedError extends Error {
 		this.name = 'ArtifactNotApprovedError';
 	}
 }
+
+const log = getLogger('workflow-gates');
 
 /** Thrown when approval is refused because the artifact's post-stage
  *  review verdict is `block` (unresolved HIGH/MED findings) and no
@@ -688,6 +692,9 @@ export interface ApprovalResult {
 	readonly driftFlagged?: readonly string[] | undefined;
 	/** Drift flags that could not be written; the approval stands. */
 	readonly driftFlagFailures?: readonly DriftFlagFailure[] | undefined;
+	/** A definition note's approval (Story e1bfe4a4 s6) re-renders the Define page with its notes; why that write failed.
+	 *  The note's approval stands. */
+	readonly definitionPageFailure?: string | undefined;
 }
 
 /**
@@ -803,6 +810,7 @@ export async function approveArtifactByJsonPath(jsonPath: string, opts: ApproveO
 
 	let approvedAt: string;
 	let driftOf: Pick<ApprovalResult, 'driftFlagged' | 'driftFlagFailures'> = {};
+	const isNote = isDefinitionNoteAt(jsonPath, id);
 	const defer = opts.defer;
 	if (defer !== undefined && seen !== undefined && seen.status !== 'draft') {
 		throw new IllegalTransitionError(`${id} cannot be approved and deferred from ${seen.status}`);
@@ -816,7 +824,8 @@ export async function approveArtifactByJsonPath(jsonPath: string, opts: ApproveO
 	} else {
 		if (seen !== undefined && seen.status !== 'draft') throw new IllegalTransitionError(`${id} cannot be approved from ${seen.status}`);
 		// an override the caller gave is recorded on the approval, whether or not this artifact needed it
-		const isAmendment = ArtifactIds.parse(id)?.kind === 'AMD';
+		// a definition note (Story e1bfe4a4 s6) changes no HLD: it is approved without drift targeting and flags nothing
+		const isAmendment = ArtifactIds.parse(id)?.kind === 'AMD' && !isNote;
 		const done = await lifecycle.apply(id, 'approve', actor, {
 			...(overridden ? { override: { reason: override as string } } : {}),
 			...(defer !== undefined ? { defer: { reason: defer } } : {}),
@@ -851,12 +860,41 @@ export async function approveArtifactByJsonPath(jsonPath: string, opts: ApproveO
 			driftOf = { ...(flagged.length > 0 ? { driftFlagged: flagged } : {}), ...(failures.length > 0 ? { driftFlagFailures: failures } : {}) };
 		}
 	}
+	// an approved definition note is shown on the Define page: re-render it (also on a retried approval); a failed write is
+	// reported and the approval stands
+	const pageOf: Pick<ApprovalResult, 'definitionPageFailure'> = isNote ? rerenderDefinePage(jsonPath, id) : {};
 	if (rangeBase !== undefined && priorBase !== rangeBase) {
 		// raw patch of the one field: the lifecycle has taken the head to approved, and a meta-only write moves no revision
 		const current = JSON.parse(readFileSync(jsonPath, 'utf8')) as { meta: Record<string, unknown> };
 		writeArtifact(jsonPath, { ...current, meta: { ...current.meta, [RANGE_BASE_KEY]: rangeBase } }, 'meta-only');
 	}
-	return { workflow: artifact.meta.workflow ?? 'unknown', path: jsonPath, approvedAt, ...driftOf };
+	return { workflow: artifact.meta.workflow ?? 'unknown', path: jsonPath, approvedAt, ...driftOf, ...pageOf };
+}
+
+/** The repository of an artifact head at `<repo>/.insrc/artifacts/<id>.json`. */
+const repoOfHead = (jsonPath: string): string => dirname(dirname(dirname(jsonPath)));
+
+/** Whether the AMD head at `jsonPath` is a definition note (Story e1bfe4a4 s6); false for any other head or an unreadable one. */
+function isDefinitionNoteAt(jsonPath: string, id: string): boolean {
+	if (ArtifactIds.parse(id)?.kind !== 'AMD') return false;
+	try { return isDefinitionNote(readAmendment(repoOfHead(jsonPath), id).amendment); } catch { return false; }
+}
+
+/** Re-render the Define page of a definition note's Epic with its approved notes; why it failed, or nothing. */
+function rerenderDefinePage(jsonPath: string, id: string): Pick<ApprovalResult, 'definitionPageFailure'> {
+	const repoPath = repoOfHead(jsonPath);
+	try {
+		const epicHash = ArtifactIds.parse(id)!.epicHash;
+		const define = readDefineArtifact(repoPath, epicHash);
+		const md = defineArtifactPaths(repoPath, epicHash, workItemAnchorCreatedAt(define.meta), workItemKindOf(define.meta), define.meta.epicSlug).md;
+		// raw-write: markdown render of the Define, whose notes changed with this approval
+		writeAtomic(md, renderDefinePageWithNotes(repoPath, define));
+		return {};
+	} catch (err) {
+		const reason = err instanceof Error ? err.message : String(err);
+		log.warn({ id, err: reason }, 'definition note approved; the Define page could not be re-rendered');
+		return { definitionPageFailure: `the Define page could not be re-rendered: ${reason}` };
+	}
 }
 
 function readJsonOrUndefined(path: string): unknown {

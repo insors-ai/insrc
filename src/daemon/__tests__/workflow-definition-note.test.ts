@@ -129,3 +129,117 @@ test('workflow.proposeDefinitionNote writes one pending AMD that insrc_present l
 		assert.deepEqual(answer.notPending, []);
 	} finally { await daemon.close(); }
 });
+
+// --- t7: approving a note through the approve pipeline ---------------------------------------------------------
+
+const { approveArtifactByJsonPath } = await import('../../workflow/gates.js');
+const { _setCheckInCommitForTests, commitApprovedArtifacts } = await import('../approve-pipeline.js');
+const { createRepoLifecycle } = await import('../../workflow/artifact-core/repo-lifecycle.js');
+const { amendmentPath, proposeAmendment } = await import('../../workflow/amendments/store.js');
+const { scanLldStaleness } = await import('../../workflow/amendments/staleness.js');
+const { readBaseHld } = await import('../../workflow/gates.js');
+const { computeHldEffectiveHash } = await import('../../workflow/artifacts/lld.js');
+const { artifactJsonPath, defineArtifactPaths, hldArtifactId, lldArtifactId } = await import('../../workflow/storage.js');
+const { DEF_CREATED } = await import('../../workflow/amendments/__tests__/define-fixture.js');
+const { existsSync, mkdirSync, readFileSync, writeFileSync } = await import('node:fs');
+const { relative } = await import('node:path');
+
+const alice = { id: 'github:alice', kind: 'person' as const, properties: {} };
+const base = () => ({ repoPath: repo, epicHash: HASH, epicSlug: 'test-epic', createdAt: DEF_CREATED, epicCreatedAt: DEF_CREATED, schemaVersion: 1 });
+const putHead = (id: string, doc: unknown): void => { writeFileSync(artifactJsonPath(repo, id), JSON.stringify(doc, null, 2) + '\n'); };
+
+/** An HLD with sc1 owned by s1 and used by s2, and LLDs for s1 and s2 built on it. */
+function seedDesign(): void {
+	putHead(hldArtifactId(HASH), {
+		meta: { workflow: 'design.epic', runId: 'hld-1', ...base() },
+		body: {
+			frameworkSummary: 'x', architectureShape: 'x',
+			sharedContracts: [{ id: 'sc1', name: 'API', purpose: 'p', interfaceSketch: 'interface API { fn(): void; }', ownedByStory: 's1', consumedByStories: ['s2'], assumptions: [] }],
+			storyBoundaries: [{ storyId: 's1', owns: ['sc1'], depends: [], internal: 'x' }, { storyId: 's2', owns: [], depends: ['sc1'], internal: 'x' }],
+			nonFunctional: {}, rolloutOverview: { phases: [], orderingRationale: 'x', riskyBits: [] }, alternativesConsidered: [], chosenAlternative: 'a1', openQuestions: [],
+		},
+		citations: [],
+	});
+	for (const s of ['s1', 's2']) {
+		putHead(lldArtifactId(HASH, s), { meta: { workflow: 'design.story', runId: `lld-${s}`, ...base(), storyId: s, hldBaseRunId: 'hld-1', hldEffectiveHash: computeHldEffectiveHash('hld-1', []), hldAmendmentsApplied: [] }, body: { s }, citations: [] });
+	}
+}
+
+async function pendingNote(n: number, text: string): Promise<string> {
+	const out = await call()(note({ effect: { kind: 'replaced', text }, reason: `note ${n}` }));
+	assert.equal(typeof out['amendmentId'], 'string', JSON.stringify(out));
+	return String(out['amendmentId']);
+}
+
+function withGithubCfg<T>(fn: () => Promise<T>): Promise<T> {
+	const cfg = join(repo, 'repo-config.json');
+	writeFileSync(cfg, JSON.stringify({ repos: { [repo]: { type: 'github', owner: 'acme', repo: 'demo' } } }));
+	const prior = process.env['INSRC_REPO_CONFIG'];
+	process.env['INSRC_REPO_CONFIG'] = cfg;
+	return fn().finally(() => { if (prior === undefined) delete process.env['INSRC_REPO_CONFIG']; else process.env['INSRC_REPO_CONFIG'] = prior; _setCheckInCommitForTests(); });
+}
+
+test('approving the note through the approve pipeline flags no record, leaves every LLD\'s staleness unchanged, and commits the re-rendered DEF page with the AMD head', async () => {
+	seedDesign();
+	const id = await pendingNote(1, 'The pane shows the reason.');
+	const lldBytes = ['s1', 's2'].map(s => readFileSync(artifactJsonPath(repo, lldArtifactId(HASH, s)), 'utf8'));
+	const staleBefore = scanLldStaleness(repo, HASH, readBaseHld(repo, HASH));
+	const page = defineArtifactPaths(repo, HASH, DEF_CREATED, 'epic', 'test-epic');
+	const { service } = createRepoLifecycle(repo);
+
+	const approval = await approveArtifactByJsonPath(amendmentPath(repo, id), { lifecycle: service, actor: alice });
+	assert.equal(approval.driftFlagged, undefined, 'no record is flagged');
+	assert.equal(approval.driftFlagFailures, undefined);
+	assert.equal(approval.definitionPageFailure, undefined);
+	const head = JSON.parse(readFileSync(amendmentPath(repo, id), 'utf8')) as { meta: { lifecycle: { status: string; approval: Record<string, unknown> } } };
+	assert.equal(head.meta.lifecycle.status, 'approved');
+	assert.equal(head.meta.lifecycle.approval['driftTargeted'], undefined, 'a note is not drift-targeted');
+	assert.deepEqual(['s1', 's2'].map(s => readFileSync(artifactJsonPath(repo, lldArtifactId(HASH, s)), 'utf8')), lldBytes, 'no LLD head changed');
+	assert.deepEqual(scanLldStaleness(repo, HASH, readBaseHld(repo, HASH)), staleBefore, 'every LLD\'s staleness is unchanged');
+	assert.ok(readFileSync(page.md, 'utf8').includes(`_Definition note:_ Now reads: The pane shows the reason. (${id}). Reason: note 1`), 'the DEF page is re-rendered with the note');
+
+	await withGithubCfg(async () => {
+		const calls: string[][] = [];
+		_setCheckInCommitForTests(async (r, files) => { calls.push(files.map(f => relative(r, f)).sort()); return { committed: true, pushed: false }; });
+		await commitApprovedArtifacts(approval);
+		const committed = calls[0] ?? [];
+		for (const f of [page.json, page.md, amendmentPath(repo, id)].map(p => relative(repo, p))) assert.ok(committed.includes(f), `${f} is committed\n${committed.join('\n')}`);
+		const defLog = relative(repo, artifactJsonPath(repo, `DEF-${HASH}`)).replace(/\.json$/, '.log.jsonl');
+		if (existsSync(join(repo, defLog))) assert.ok(committed.includes(defLog), `the Define's change log is committed\n${committed.join('\n')}`);
+		assert.equal(committed.some(f => f.endsWith('DEF.md') && f !== relative(repo, page.md)), false, 'no other Define page path is named');
+		assert.ok(committed.some(f => f.includes(id) && f.endsWith('.log.jsonl')), 'the AMD log is committed');
+		assert.equal(committed.some(f => f.includes('LLD-')), false, 'no LLD is committed');
+	});
+});
+
+test('an HLD amendment commits the same files as before; a failed DEF page write leaves the note approved and is reported', async () => {
+	const { service } = createRepoLifecycle(repo);
+	// an HLD amendment: no Define files in its check-in
+	const hldAmd = `AMD-${HASH}-90`;
+	await proposeAmendment(repo, {
+		id: hldAmd, epicHash: HASH, epicSlug: 'test-epic', hldBaseRunId: 'hld-1',
+		amendment: { type: 'sharedContract.fieldAdd', contractId: 'sc1', field: { name: 'x', type: 'number', optional: true, purpose: 'p' }, breaking: false },
+		rationale: 'r', citations: [], proposedBy: { workflow: 'design.story', runId: 'r', storyId: 's2', stepId: 's4' }, proposedAt: '2026-12-29T00:00:00.000Z', status: 'pending',
+	});
+	const hldApproval = await approveArtifactByJsonPath(amendmentPath(repo, hldAmd), { lifecycle: service, actor: alice });
+	assert.deepEqual([...(hldApproval.driftFlagged ?? [])], [lldArtifactId(HASH, 's1')], 'an HLD amendment still flags its LLDs (not its proposing Story s2)');
+	await withGithubCfg(async () => {
+		const calls: string[][] = [];
+		_setCheckInCommitForTests(async (r, files) => { calls.push(files.map(f => relative(r, f))); return { committed: true, pushed: false }; });
+		await commitApprovedArtifacts(hldApproval);
+		assert.equal((calls[0] ?? []).some(f => f.includes(`DEF-${HASH}`) || f.endsWith('DEF.md')), false, 'no Define file in an HLD amendment\'s check-in');
+	});
+
+	// a page that cannot be written: the note is approved and the failure is reported
+	const id = await pendingNote(2, 'Second wording.');
+	const md = defineArtifactPaths(repo, HASH, DEF_CREATED, 'epic', 'test-epic').md;
+	rmSync(md, { force: true });
+	mkdirSync(join(md, 'blocked'), { recursive: true });
+	try {
+		const approval = await approveArtifactByJsonPath(amendmentPath(repo, id), { lifecycle: service, actor: alice });
+		assert.match(String(approval.definitionPageFailure), /the Define page could not be re-rendered/);
+		const head = JSON.parse(readFileSync(amendmentPath(repo, id), 'utf8')) as { meta: { lifecycle: { status: string } } };
+		assert.equal(head.meta.lifecycle.status, 'approved', 'the approval stands');
+	} finally { rmSync(md, { recursive: true, force: true }); }
+	assert.equal(existsSync(md), false);
+});

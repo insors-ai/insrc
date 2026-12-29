@@ -21,6 +21,7 @@ import type { Actor } from '../workflow/artifact-core/types.js';
 import { CONVERSION_RULES } from '../workflow/convert/apply.js';
 import type { ApplyOptions } from '../workflow/convert/apply.js';
 import { EMPTY_PLAN, planConversion } from '../workflow/convert/plan.js';
+import { readRawHeads } from '../workflow/convert/raw-heads.js';
 import { isRepairMode, runRepair } from '../workflow/convert/repair.js';
 import type { RepairMode } from '../workflow/convert/repair.js';
 import { runConversion } from '../workflow/convert/run.js';
@@ -65,7 +66,8 @@ export async function handleRepoConvert(params: unknown, repoEnv: string | undef
 		// is unchanged and keeps its clean-tree check (Story e1bfe4a4 s4 / t10)
 		if (mode === 'preview') {
 			const needed = RepoSchemaGate.read(repoPath).version < CURRENT_REPO_SCHEMA;
-			if (!needed) return { mode, plan: EMPTY_PLAN, needed };
+			// an entry the planner cannot read (a broken link, a directory named *.json) is still reported through the planner
+			if (!needed && readRawHeads(repoPath).problems.length === 0) return { mode, plan: EMPTY_PLAN, needed };
 			return { mode, plan: await planConversion(repoPath, { rules: CONVERSION_RULES, ...('port' in gate ? { tracker: gate.port } : {}) }), needed };
 		}
 		// Opening the store adds its rules to .gitattributes and .gitignore, outside the paths a failed apply restores: keep their

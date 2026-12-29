@@ -12,7 +12,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -106,6 +106,17 @@ test('repo-convert.test.ts: a preview reports needed, a repository with no recor
 		assert.equal((dirtyFresh as { plan: { changes: unknown[] } }).plan.changes.length, 0);
 		assert.equal((dirtyFresh as { needed?: boolean }).needed, false);
 		rmSync(join(repo, 'docs'), { recursive: true, force: true });
+		// an unreadable entry (a broken .json link) is not hidden by the early answer: the planner reports it
+		mkdirSync(join(repo, '.insrc', 'artifacts'), { recursive: true });
+		symlinkSync(join(repo, 'nowhere.json'), join(repo, '.insrc', 'artifacts', 'DEF-0123456789abcdef.json'));
+		execFileSync('git', ['add', '-A'], { cwd: repo });
+		execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@localhost', 'commit', '-q', '-m', 'link'], { cwd: repo });
+		const linked = await handleRepoConvert({ repo }, undefined);
+		assert.ok(!('error' in linked), JSON.stringify(linked));
+		assert.ok((linked as { plan: { problems: Array<{ file: string }> } }).plan.problems.some(p => p.file.endsWith('DEF-0123456789abcdef.json')), JSON.stringify(linked));
+		execFileSync('git', ['rm', '-q', '-r', '.insrc'], { cwd: repo });
+		execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@localhost', 'commit', '-q', '-m', 'unlink'], { cwd: repo });
+
 		// a directory that is not a git repository and holds no record is current too: nothing to convert, no refusal
 		const plain = mkdtempSync(join(tmpdir(), 'insrc-repo-convert-plain-'));
 		try {

@@ -92,12 +92,15 @@ export interface CompletionOpts {
   temperature?: number;
   tools?: ToolDefinition[] | undefined;
   /**
-   * A subprocess-backed provider (`CliProvider`) runs `complete` with the CLI's
-   * own tools and MCP servers switched off and, for claude and codex, no saved
-   * session: for input that must only be read.
-   * Providers without tools of their own ignore it.
+   * For input that must only be read and not kept. `CliProvider` runs `complete`
+   * with the CLI's own tools and MCP servers switched off and no saved session
+   * (vibe: tool calls are refused and session logging is off for that process),
+   * and keeps nothing of a failed run's output. `OllamaProvider` has no tools of
+   * its own and leaves the message text out of its debug log.
    */
   noTools?: boolean | undefined;
+  /** `false`: the provider makes exactly ONE attempt, no transient retry; the caller owns retries. */
+  internalRetry?: boolean | undefined;
   /** If provided, text tokens are streamed via this callback during complete(). */
   onToken?: ((token: string) => void) | undefined;
   /**

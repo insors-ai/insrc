@@ -191,6 +191,9 @@ export function claudeReadOnlySessionArgs(schema: StructuredSchema, modelArgs: r
 /** `CompletionOpts.noTools` for claude: no built-in tools, no MCP server from any configuration, and no saved session. */
 export const CLAUDE_NO_TOOLS_ARGS: readonly string[] = ['--tools', '', '--strict-mcp-config', '--no-session-persistence'];
 
+/** `CompletionOpts.noTools` for vibe, which has no flag for it: the environment of the one process it starts. */
+export const VIBE_NO_SESSION_ENV: Readonly<Record<string, string>> = { VIBE_SESSION_LOGGING__ENABLED: 'false' };
+
 /**
  * `CompletionOpts.noTools` for codex. The user's config.toml (MCP servers, sandbox
  * overrides) is not loaded, no session is saved, the sandbox is read-only and the tools that read files,
@@ -576,6 +579,12 @@ export class CliProvider implements LLMProvider {
 			if (this.kind === 'claude') {
 				const args = ['--print', '--output-format', 'json', ...(opts?.noTools === true ? CLAUDE_NO_TOOLS_ARGS : []), ...this.modelArgs(opts)];
 				const { envelope } = await this.runClaude(args, prompt, { ...this.execIn(opts?.cwd, undefined, opts?.signal), keepNoOutput: opts?.noTools });
+				// claude can exit 0 with an error envelope: a noTools caller never takes the error's text for the answer
+				if (opts?.noTools === true && envelope.is_error) {
+					const cause = (envelope.result ?? 'no error message').slice(0, CLI_UNKEPT_CAUSE_CHARS);
+					const message = `claude --print failed: ${cause}`;
+					throw sizeRefusalOr(message, cause, () => new Error(message));
+				}
 				return {
 					text: envelope.result ?? '',
 					stopReason: 'end_turn' as const,
@@ -594,12 +603,14 @@ export class CliProvider implements LLMProvider {
 			// toolCalling:false above, and an omitted policy would otherwise inherit
 			// whatever the installed CLI's own config default is (accept-edits by
 			// default), letting a plain completion silently mutate the checkout.
-			const result = await this.dispatchVibeTurn({ prompt, outputMode: 'text', mode: 'default', approval: 'manual' }, this.execIn(opts?.cwd, undefined, opts?.signal));
+			// noTools saves no session: the variable is set on this one vibe process, no settings file changes
+			const env = opts?.noTools === true ? { env: { ...process.env, ...VIBE_NO_SESSION_ENV } } : {};
+			const result = await this.dispatchVibeTurn({ prompt, outputMode: 'text', mode: 'default', approval: 'manual' }, { ...this.execIn(opts?.cwd, undefined, opts?.signal), ...env });
 			return {
 				text: result.text,
 				stopReason: 'end_turn' as const,
 			};
-		}, 3, opts?.connectionExecution);
+		}, opts?.internalRetry === false ? 1 : 3, opts?.connectionExecution);
 	}
 
 	/** Builds a new-session request (model/thinking from this provider's own

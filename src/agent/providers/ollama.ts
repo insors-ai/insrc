@@ -425,7 +425,8 @@ export class OllamaProvider implements LLMProvider {
       messages: ollamaMessages.map(m => ({
         role: m.role,
         contentLen: m.content.length,
-        content: m.content,
+        // a noTools call's text is only read, never kept: not even at debug level
+        ...(opts.noTools === true ? {} : { content: m.content }),
       })),
       toolCount: tools?.length ?? 0,
       tools: tools?.map(t => t.function.name),
@@ -441,8 +442,10 @@ export class OllamaProvider implements LLMProvider {
     // section analyzer run to one truncated stream. Connection-refused
     // and model-not-found errors are NOT retried (they're config
     // failures; retrying is wasted latency and a noisier failure mode).
+    // internalRetry false: one attempt; the caller owns retries.
+    const attempts = opts.internalRetry === false ? 1 : MAX_TRANSIENT_RETRIES + 1;
     let lastErr: unknown;
-    for (let attempt = 0; attempt < (MAX_TRANSIENT_RETRIES + 1); attempt++) {
+    for (let attempt = 0; attempt < attempts; attempt++) {
 			assertConnectionProviderAdmission(opts.connectionExecution, this);
       try {
         // Always use streaming internally to avoid headers-timeout on slow
@@ -459,7 +462,7 @@ export class OllamaProvider implements LLMProvider {
         // with a custom reason rejects with that reason). Never retried.
         if (opts.signal?.aborted === true) throw abortError();
         lastErr = err;
-        if (attempt < MAX_TRANSIENT_RETRIES && isTransientOllamaError(err)) {
+        if (attempt < attempts - 1 && isTransientOllamaError(err)) {
           const delayMs = TRANSIENT_RETRY_BASE_DELAY_MS * Math.pow(2, attempt);
 					if (!this.connectionMemoryOnly) log.warn({
             model:    this.model,
@@ -580,7 +583,7 @@ export class OllamaProvider implements LLMProvider {
     if (!this.connectionMemoryOnly) log.debug( {
       model: this.model,
       textLen: text.length,
-      text,
+      ...(opts.noTools === true ? {} : { text }),
       toolCallCount: toolCalls.length,
       toolCalls: toolCalls.length > 0 ? toolCalls : undefined,
       promptEvalCount,

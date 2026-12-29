@@ -128,7 +128,7 @@ export async function conversationHandover(params: unknown, deps: HandoverDeps, 
 			{ role: 'user', content: `<transcript>\n${part}\n</transcript>` },
 		];
 		const reply = await target.provider.complete(messages, {
-			cwd: root, noTools: true, maxTokens: HANDOVER_OUTPUT_TOKENS,
+			cwd: root, noTools: true, internalRetry: false, maxTokens: HANDOVER_OUTPUT_TOKENS,
 			...(execution !== undefined ? { connectionExecution: execution } : {}),
 		});
 		answer = reply.text.trim();

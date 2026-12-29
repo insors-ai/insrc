@@ -53,6 +53,7 @@ test('conversation.handover: returns the context from one tool-less completion o
 	assert.equal(calls.length, 1);
 	assert.deepEqual(repos, [repo]);
 	assert.equal(calls[0]!.opts?.noTools, true);
+	assert.equal(calls[0]!.opts?.internalRetry, false, 'one model call: the provider does not retry');
 	assert.equal(calls[0]!.opts?.cwd, repo);
 	assert.equal(calls[0]!.opts?.tools, undefined);
 	assert.equal(sent(calls[0]!), 'User: keep the cache\nAssistant: done');

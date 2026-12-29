@@ -11,7 +11,7 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { CliProvider, CLAUDE_NO_TOOLS_ARGS, CODEX_NO_TOOLS_ARGS } from '../cli-provider.js';
+import { CliProvider, CLAUDE_NO_TOOLS_ARGS, CODEX_NO_TOOLS_ARGS, VIBE_NO_SESSION_ENV } from '../cli-provider.js';
 
 let dir: string;
 let bin: string;
@@ -84,3 +84,52 @@ process.exit(1);
 		}
 	});
 }
+
+/** A fake CLI that appends one line per run to `<name>.runs` and then does `body`. */
+function counted(name: string, body: string): { path: string; runs: () => string[] } {
+	const path = join(dir, `${name}.mjs`);
+	const log = join(dir, `${name}.runs`);
+	writeFileSync(path, `#!/usr/bin/env node
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+for await (const _ of process.stdin) { /* drain the prompt */ }
+appendFileSync(${JSON.stringify(log)}, String(process.env['VIBE_SESSION_LOGGING__ENABLED']) + '\\n');
+${body}
+`);
+	chmodSync(path, 0o755);
+	return { path, runs: () => readFileSync(log, 'utf8').trim().split('\n') };
+}
+
+for (const kind of ['claude', 'codex', 'vibe'] as const) {
+	test(`${kind} complete: internalRetry false runs the CLI once on a transient failure`, async () => {
+		const cli = counted(`${kind}-busy`, `process.stderr.write('API Error: 503 service unavailable'); process.exit(1);`);
+		const provider = new CliProvider({ kind, binPath: cli.path });
+		await assert.rejects(provider.complete([{ role: 'user', content: 'hi' }], { noTools: true, internalRetry: false }));
+		assert.equal(cli.runs().length, 1);
+	});
+}
+
+test('claude complete: an error reported with a normal exit is a failure for a noTools call, not its answer', async () => {
+	const cli = counted('claude-error', `process.stdout.write(JSON.stringify({ type: 'result', subtype: 'success', is_error: true, result: 'Prompt is too long' }));`);
+	const provider = new CliProvider({ kind: 'claude', binPath: cli.path });
+	await assert.rejects(provider.complete([{ role: 'user', content: 'hi' }], { noTools: true }), /Prompt is too long/);
+	// other callers are unchanged
+	assert.equal((await provider.complete([{ role: 'user', content: 'hi' }])).text, 'Prompt is too long');
+});
+
+test('vibe complete: noTools turns session logging off for that process only', async () => {
+	const cli = counted('vibe-env', `const out = process.argv[process.argv.indexOf('--output-dir') + 1];
+mkdirSync(out, { recursive: true }); writeFileSync(join(out, 'export.json'), JSON.stringify({ outcome: 'finished', stop_reason: null, config: {} }));
+process.stdout.write('ok\\n');`);
+	const provider = new CliProvider({ kind: 'vibe', binPath: cli.path, timeoutMs: 10_000 });
+	const saved = process.env['VIBE_SESSION_LOGGING__ENABLED'];
+	delete process.env['VIBE_SESSION_LOGGING__ENABLED'];
+	try {
+		await provider.complete([{ role: 'user', content: 'hi' }], { noTools: true });
+		await provider.complete([{ role: 'user', content: 'hi' }]);
+		assert.deepEqual(cli.runs(), [VIBE_NO_SESSION_ENV['VIBE_SESSION_LOGGING__ENABLED'], 'undefined']);
+		assert.equal(process.env['VIBE_SESSION_LOGGING__ENABLED'], undefined, 'our own environment is not changed');
+	} finally {
+		if (saved !== undefined) process.env['VIBE_SESSION_LOGGING__ENABLED'] = saved;
+	}
+});

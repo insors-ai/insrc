@@ -38,7 +38,7 @@ Run at 2026-12-29T08:41:42.866Z on commit `9f6f1abe3`. Tests check: **passed**. 
 
 ## t2
 
-Run at 2026-12-29T08:45:06.258Z on commit `9ccfde8e6`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-29T08:52:52.794Z on commit `72eaa2f64`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: src/daemon/threads/__tests__/step-state-durable.test.ts: write path (files, supersedes, miss rewrites, eviction, touchedAt throttle)**
 

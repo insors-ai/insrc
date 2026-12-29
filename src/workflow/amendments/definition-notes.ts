@@ -83,6 +83,18 @@ function absentTarget(body: DefineBody, target: DefinitionTarget): string | unde
 		: `criterion '${target.criterionId}' is not among Story ${story.id}'s acceptance criteria`;
 }
 
+/** Proposals per repository run one at a time, so two at once never allocate the same AMD id. */
+const proposalQueues = new Map<string, Promise<unknown>>();
+
+function serialized<T>(repoPath: string, work: () => Promise<T>): Promise<T> {
+	const prior = proposalQueues.get(repoPath) ?? Promise.resolve();
+	const next = prior.then(work, work);
+	const tail = next.catch(() => undefined);
+	proposalQueues.set(repoPath, tail);
+	void tail.then(() => { if (proposalQueues.get(repoPath) === tail) proposalQueues.delete(repoPath); });
+	return next;
+}
+
 /**
  * Propose a definition note: check the input, that the Epic's Define is approved and that the target is in it,
  * then write one pending AMD whose base is the approved Define's content hash. Every refusal writes nothing.
@@ -92,6 +104,10 @@ export async function proposeDefinitionAmendment(
 	input:    DefinitionNoteInput,
 	opts?:    AmendmentDecisionOptions,
 ): Promise<ProposeDefinitionNoteResult> {
+	return serialized(repoPath, () => proposeNow(repoPath, input, opts));
+}
+
+async function proposeNow(repoPath: string, input: DefinitionNoteInput, opts: AmendmentDecisionOptions | undefined): Promise<ProposeDefinitionNoteResult> {
 	const invalid = invalidField(input);
 	if (invalid !== undefined) return { error: 'invalid-definition-note', detail: invalid };
 
@@ -114,7 +130,10 @@ export async function proposeDefinitionAmendment(
 	const baseHash = contentHash(typeof envelope?.description === 'string' ? envelope.description : '', { body: define.body, citations: define.citations ?? [] });
 	const revision = lifecycleOfMeta(define.meta)?.['revision'] as { contentHash?: unknown } | undefined;
 	const approvedHash = typeof revision?.contentHash === 'string' ? revision.contentHash : '';
-	if (approvedHash !== '' && approvedHash !== baseHash) {
+	if (approvedHash === '') {
+		return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} records no approved revision hash to note against` };
+	}
+	if (approvedHash !== baseHash) {
 		return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} was changed after its approval; its content no longer matches the approved revision` };
 	}
 

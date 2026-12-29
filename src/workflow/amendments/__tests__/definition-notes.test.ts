@@ -217,7 +217,13 @@ function seedDefineRepo(approved: boolean): string {
 		citations: [{ id: 'c1', kind: 'analyze-bundle', ref: 'x' }],
 	};
 	writeFileSync(paths.json, JSON.stringify(define, null, 2) + '\n');
-	if (approved) markApprovedSync(paths.json);
+	if (approved) {
+		markApprovedSync(paths.json);
+		// an approved head records the hash of the content it approved, as the lifecycle writes it
+		const head = JSON.parse(readFileSync(paths.json, 'utf8')) as { meta: { lifecycle: { revision: { contentHash: string } } }; body: unknown; citations: unknown };
+		head.meta.lifecycle.revision.contentHash = contentHash('', { body: head.body, citations: head.citations });
+		writeFileSync(paths.json, JSON.stringify(head, null, 2) + '\n');
+	}
 	return repo;
 }
 
@@ -275,6 +281,21 @@ test('proposeDefinitionAmendment names a missing target and writes nothing', asy
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
 
+test('two overlapping proposals get distinct ids and both notes are kept', async () => {
+	const repo = seedDefineRepo(true);
+	try {
+		const [a, b] = await Promise.all([
+			proposeDefinitionAmendment(repo, input()),
+			proposeDefinitionAmendment(repo, input({ target: { kind: 'constraint', constraintId: 'k1' }, effect: { kind: 'retired' } })),
+		]);
+		assert.ok('amendmentId' in a && 'amendmentId' in b, JSON.stringify([a, b]));
+		assert.notEqual(a.amendmentId, b.amendmentId);
+		assert.equal(readAmendment(repo, a.amendmentId).amendment.type, 'definition.supersede');
+		const bt = readAmendment(repo, b.amendmentId).amendment;
+		assert.ok(bt.type === 'definition.supersede' && bt.target.kind === 'constraint');
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});
+
 test('proposeDefinitionAmendment refuses an unapproved Define and an invalid note, writing nothing', async () => {
 	const draft = seedDefineRepo(false);
 	const repo = seedDefineRepo(true);
@@ -313,7 +334,6 @@ test('proposeDefinitionAmendment refuses a Define changed after its approval or 
 	try {
 		const path = defineArtifactPaths(repo, HASH, DEF_CREATED, 'epic', 'test-epic').json;
 		const head = JSON.parse(readFileSync(path, 'utf8')) as { meta: { lifecycle: { revision: { contentHash: string } } }; body: { problem: string }; citations: unknown };
-		head.meta.lifecycle.revision.contentHash = contentHash('', { body: head.body, citations: head.citations });   // the approved content
 		head.body.problem = 'edited after approval';
 		writeFileSync(path, JSON.stringify(head, null, 2));
 		const r = await proposeDefinitionAmendment(repo, input());
@@ -322,12 +342,24 @@ test('proposeDefinitionAmendment refuses a Define changed after its approval or 
 		const nested = JSON.stringify({ meta: head.meta, body: { ...head.body, stories: [null] }, citations: head.citations });
 		const lifecycleNoHash = JSON.parse(nested) as { meta: { lifecycle: { revision: { contentHash: string } } } };
 		lifecycleNoHash.meta.lifecycle.revision.contentHash = '';
-		for (const raw of ['null', '{"meta":null,"body":{}}', '{"meta":{},"body":{"stories":3}}', JSON.stringify(lifecycleNoHash)]) {
+		for (const raw of ['null', '{"meta":null,"body":{}}', '{"meta":{},"body":{"stories":3}}']) {
 			writeFileSync(path, raw);
 			const u = await proposeDefinitionAmendment(repo, input());
 			assert.ok('error' in u && u.error === 'definition-not-approved', raw + ' ' + JSON.stringify(u));
 			assert.match(u.detail, /not a readable Define/);
 		}
+		// approved status with no recorded revision hash: nothing to note against
+		writeFileSync(path, JSON.stringify(lifecycleNoHash));
+		const noHash = await proposeDefinitionAmendment(repo, input());
+		assert.ok('error' in noHash && noHash.error === 'definition-not-approved', JSON.stringify(noHash));
+		assert.match(noHash.detail, /no approved revision hash/);
+		// a hashed Define whose stories hold a malformed entry
+		const nestedHashed = JSON.parse(nested) as { meta: { lifecycle: { revision: { contentHash: string } } }; body: unknown; citations: unknown };
+		nestedHashed.meta.lifecycle.revision.contentHash = contentHash('', { body: nestedHashed.body, citations: nestedHashed.citations });
+		writeFileSync(path, JSON.stringify(nestedHashed));
+		const n2 = await proposeDefinitionAmendment(repo, input());
+		assert.ok('error' in n2 && n2.error === 'definition-not-approved', JSON.stringify(n2));
+		assert.match(n2.detail, /not a readable Define/);
 		assert.deepEqual(amdFiles(repo), []);
 	} finally {
 		rmSync(repo, { recursive: true, force: true });

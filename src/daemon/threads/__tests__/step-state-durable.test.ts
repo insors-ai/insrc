@@ -142,7 +142,7 @@ test('unsafe payload and failed write stay in memory', async () => {
 		assert.equal(unsafeLogs[0]!.level, 'warn');
 		assert.deepEqual(unsafeLogs[0]!.obj, { kind: 'workflow', path: '$.outputs.s1' });
 
-		for (const bad of [[1, undefined], { d: new Date(0) }, { n: Number.NaN }, { z: -0 }, { b: 1n }, { set: new Set([1]) }]) {
+		for (const bad of [[1, undefined], Object.assign([1], { extra: 2 }), { d: new Date(0) }, { n: Number.NaN }, { z: -0 }, { b: 1n }, { set: new Set([1]) }]) {
 			const logs = await captureLogs(async () => { await s.mint('analyze', bad); });
 			assert.equal(logs.length, 1, `warned for ${String(Object.keys(bad))}`);
 		}
@@ -185,6 +185,18 @@ test('unsafe payload and failed write stay in memory', async () => {
 		finally { chmodSync(join(dir, 'workflow'), 0o700); }
 		await kept2.release('workflow', a2);
 		assert.equal(files(dir, 'workflow').includes(`${a1}.json`), false, 'the stand-in file leaves with the run');
+
+		// A finished run whose miss rewrite fails has its file deleted instead, so a restart never brings it back as active.
+		const once = await kept2.mint('security-review', { confirm: true });
+		const realOpen = fs.openSync;
+		fs.openSync = ((path: fs.PathLike, flags?: fs.OpenMode, mode?: fs.Mode | null) => {
+			if (String(path).includes('.tmp-')) throw Object.assign(new Error('ENOSPC: no space left'), { code: 'ENOSPC' });
+			return realOpen(path, flags, mode);
+		}) as typeof fs.openSync;
+		syncBuiltinESMExports();
+		try { await captureLogs(async () => { await kept2.take('security-review', once); }); }
+		finally { fs.openSync = realOpen; syncBuiltinESMExports(); }
+		assert.equal(files(dir, 'security-review').includes(`${once}.json`), false, 'the used token has no active file left');
 
 		// A failed directory sync after the rename is not a failed write: the file stays, no memory-only error, and the
 		// once-a-minute touch rule still holds.

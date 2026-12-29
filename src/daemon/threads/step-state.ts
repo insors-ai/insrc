@@ -104,6 +104,7 @@ export function firstJsonUnsafePath(value: unknown, path = '$', seen: Set<object
 	seen.add(obj);
 	try {
 		if (Array.isArray(obj)) {
+			if (Object.keys(obj).length !== obj.length) return path;   // holes or named properties JSON would drop
 			for (let i = 0; i < obj.length; i++) {
 				const bad = firstJsonUnsafePath(obj[i], `${path}[${i}]`, seen);
 				if (bad !== undefined) return bad;
@@ -300,6 +301,15 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		return m;
 	}
 
+	/**
+	 * Rewrites a leaving run's file as its miss. When that fails the file is deleted instead, so a finished or
+	 * expired run (or a used single-use token) never comes back as active after a restart.
+	 */
+	private writeMissOrRemove(kind: StepKind, token: string, file: DurableStepFile): void {
+		if (this.writeFile(kind, token, file)) return;
+		this.removeFile(kind, token);
+	}
+
 	/** A run that leaves without a file of its own takes the earlier turn's stand-in file with it. */
 	private dropStandIn(kind: StepKind, entry: Entry): void {
 		if (entry.standInFile === undefined) return;
@@ -348,7 +358,7 @@ export class LocalStepStateStore implements SharedStepStateStore {
 	private removeFile(kind: StepKind, token: string): void {
 		if (this.durableDir === undefined) return;
 		try { rmSync(join(this.durableDir, kind, `${token}.json`), { force: true }); }
-		catch (e) { log.warn({ kind, token, err: (e as Error).message }, 'step-state: could not delete an entry file'); }
+		catch (e) { log.error({ kind, token, err: (e as Error).message }, 'step-state: could not delete an entry file; a restart may load it again'); }
 	}
 
 	private missFor(kind: StepKind, token: string): StepLookupMiss | undefined {
@@ -361,7 +371,7 @@ export class LocalStepStateStore implements SharedStepStateStore {
 	private recordFinished(kind: StepKind, token: string, entry: Entry): void {
 		this.recordMiss(kind, { error: 'step-finished', token });
 		this.dropStandIn(kind, entry);
-		if (entry.durable === true) this.writeFile(kind, token, { format: DURABLE_FORMAT, entry: this.durableEntry(kind, token, entry, 'finished', null) });
+		if (entry.durable === true) this.writeMissOrRemove(kind, token, { format: DURABLE_FORMAT, entry: this.durableEntry(kind, token, entry, 'finished', null) });
 	}
 
 	private recordExpired(kind: StepKind, token: string, entry: Entry): StepLookupMiss {
@@ -369,7 +379,7 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		this.recordMiss(kind, miss);
 		this.dropStandIn(kind, entry);
 		// An expired entry keeps status 'active' with no payload: its touchedAt is past the TTL, so reload reads it as expired.
-		if (entry.durable === true) this.writeFile(kind, token, { format: DURABLE_FORMAT, entry: this.durableEntry(kind, token, entry, 'active', null) });
+		if (entry.durable === true) this.writeMissOrRemove(kind, token, { format: DURABLE_FORMAT, entry: this.durableEntry(kind, token, entry, 'active', null) });
 		return { ...miss };
 	}
 

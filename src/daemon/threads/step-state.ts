@@ -95,7 +95,7 @@ export const TOUCH_PERSIST_INTERVAL_MS = 60 * 1_000;
 export function firstJsonUnsafePath(value: unknown, path = '$', seen: Set<object> = new Set()): string | undefined {
 	switch (typeof value) {
 		case 'string': case 'boolean': return undefined;
-		case 'number': return Number.isFinite(value) ? undefined : path;
+		case 'number': return Number.isFinite(value) && !Object.is(value, -0) ? undefined : path;
 		case 'undefined': case 'function': case 'bigint': case 'symbol': return path;
 	}
 	if (value === null) return undefined;
@@ -195,6 +195,14 @@ interface Entry {
 	durable?: boolean | undefined;
 	/** The touchedAt last written to the file. */
 	persistedTouch?: number | undefined;
+	/** The token this entry's file names as superseded. */
+	supersedes?: string | undefined;
+	/**
+	 * An entry without a file of its own (a failed write or an unsafe payload):
+	 * the token whose file still stands for this run (an earlier turn), removed
+	 * once a later turn has a file or the run leaves.
+	 */
+	standInFile?: string | undefined;
 }
 interface MissRecord { readonly miss: StepLookupMiss; readonly at: number; }
 
@@ -225,7 +233,7 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		if (entry === undefined) return this.missFor(kind, token);
 		entry.touchedAt = this.now();
 		if (entry.durable === true && entry.touchedAt - (entry.persistedTouch ?? 0) >= TOUCH_PERSIST_INTERVAL_MS) {
-			if (this.writeFile(kind, token, { format: DURABLE_FORMAT, entry: this.durableEntry(kind, token, entry, 'active', entry.payload) })) entry.persistedTouch = entry.touchedAt;
+			if (this.writeFile(kind, token, this.activeFile(kind, token, entry))) entry.persistedTouch = entry.touchedAt;
 		}
 		return { token, kind, payload: structuredClone(entry.payload) as P, touchedAt: entry.touchedAt };
 	}
@@ -245,12 +253,18 @@ export class LocalStepStateStore implements SharedStepStateStore {
 	async update<P>(kind: StepKind, token: string | undefined, payload: P): Promise<string> {
 		assertNoSessionPersistence();
 
+		const previous = token !== undefined ? this.map(kind).get(token) : undefined;
 		const next = this.mintSync(kind, payload, token);
 		if (token !== undefined && token !== next) {
-			const previous = this.map(kind).get(token);
 			this.map(kind).delete(token);
-			// The previous turn's file goes only once the replacement has its own; otherwise the previous turn stays resumable after a restart.
-			if (previous?.durable === true && this.map(kind).get(next)?.durable === true) this.removeFile(kind, token);
+			// The file that stands for this run before this turn: the previous turn's own, or the one it inherited.
+			const priorFile = previous?.durable === true ? token : previous?.standInFile;
+			const nextEntry = this.map(kind).get(next);
+			if (priorFile !== undefined && nextEntry !== undefined) {
+				// The prior file goes only once the replacement has its own; until then the earlier turn stays resumable after a restart.
+				if (nextEntry.durable === true) this.removeFile(kind, priorFile);
+				else nextEntry.standInFile = priorFile;
+			}
 		}
 		return next;
 	}
@@ -284,6 +298,21 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		const m = this.misses.get(kind);
 		if (m === undefined) throw new Error(`unknown step kind '${String(kind)}'`);
 		return m;
+	}
+
+	/** A run that leaves without a file of its own takes the earlier turn's stand-in file with it. */
+	private dropStandIn(kind: StepKind, entry: Entry): void {
+		if (entry.standInFile === undefined) return;
+		this.removeFile(kind, entry.standInFile);
+		entry.standInFile = undefined;
+	}
+
+	private activeFile(kind: StepKind, token: string, entry: Entry): DurableStepFile {
+		return {
+			format: DURABLE_FORMAT,
+			entry: this.durableEntry(kind, token, entry, 'active', entry.payload),
+			...(entry.supersedes !== undefined ? { supersedes: entry.supersedes } : {}),
+		};
 	}
 
 	private durableEntry(kind: StepKind, token: string, entry: Entry, status: 'active' | 'finished', payload: unknown): DurableStepEntry {
@@ -331,12 +360,14 @@ export class LocalStepStateStore implements SharedStepStateStore {
 
 	private recordFinished(kind: StepKind, token: string, entry: Entry): void {
 		this.recordMiss(kind, { error: 'step-finished', token });
+		this.dropStandIn(kind, entry);
 		if (entry.durable === true) this.writeFile(kind, token, { format: DURABLE_FORMAT, entry: this.durableEntry(kind, token, entry, 'finished', null) });
 	}
 
 	private recordExpired(kind: StepKind, token: string, entry: Entry): StepLookupMiss {
 		const miss: StepLookupMiss = { error: 'step-expired', token, touchedAt: new Date(entry.touchedAt).toISOString() };
 		this.recordMiss(kind, miss);
+		this.dropStandIn(kind, entry);
 		// An expired entry keeps status 'active' with no payload: its touchedAt is past the TTL, so reload reads it as expired.
 		if (entry.durable === true) this.writeFile(kind, token, { format: DURABLE_FORMAT, entry: this.durableEntry(kind, token, entry, 'active', null) });
 		return { ...miss };
@@ -369,25 +400,26 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		const now = this.now();
 		for (const [k, v] of store) if (now - v.touchedAt > ttlMs) { store.delete(k); this.recordExpired(kind, k, v); }
 		this.pruneMisses(kind);
-		// The turn this one supersedes leaves when the replacement is in place, so it frees its own slot and is never evicted first.
-		const freed = supersedes !== undefined && store.has(supersedes) ? 1 : 0;
-		if (store.size - freed >= maxEntries) {
-			const oldest = [...store.entries()].filter(([k]) => k !== supersedes).sort((a, b) => a[1].touchedAt - b[1].touchedAt);
-			while (store.size - freed >= maxEntries && oldest.length > 0) {
+		if (store.size >= maxEntries) {
+			const oldest = [...store.entries()].sort((a, b) => a[1].touchedAt - b[1].touchedAt);
+			while (store.size >= maxEntries && oldest.length > 0) {
 				const [evicted, e] = oldest.shift()!;
 				store.delete(evicted);
+				// The turn being superseded keeps its file until update knows whether the replacement was written.
+				if (evicted === supersedes) continue;
 				if (e.durable === true) this.removeFile(kind, evicted);
+				this.dropStandIn(kind, e);
 			}
 		}
-		if (store.size - freed >= maxEntries) throw new Error('step-state capacity exceeded');
+		if (store.size >= maxEntries) throw new Error('step-state capacity exceeded');
 		const token = mintToken();
-		const entry: Entry = { payload: copied, createdAt: now, touchedAt: now };
+		const entry: Entry = { payload: copied, createdAt: now, touchedAt: now, ...(supersedes !== undefined ? { supersedes } : {}) };
 		store.set(token, entry);
 		if (this.durableDir !== undefined) {
 			const unsafe = firstJsonUnsafePath(copied);
 			if (unsafe !== undefined) {
 				log.warn({ kind, path: unsafe }, 'step-state: payload is not JSON-safe; the run is held in memory only and will not survive a daemon restart');
-			} else if (this.writeFile(kind, token, { format: DURABLE_FORMAT, entry: this.durableEntry(kind, token, entry, 'active', copied), ...(supersedes !== undefined ? { supersedes } : {}) })) {
+			} else if (this.writeFile(kind, token, this.activeFile(kind, token, entry))) {
 				entry.durable = true;
 				entry.persistedTouch = now;
 			}

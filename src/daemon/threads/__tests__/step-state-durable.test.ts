@@ -94,6 +94,13 @@ test('write path (files, supersedes, miss rewrites, eviction, touchedAt throttle
 		await s.read('analyze', live);
 		assert.equal(readFile(dir, 'analyze', live).entry.touchedAt, new Date(t).toISOString(), 'a read a minute later rewrites touchedAt');
 		assert.deepEqual(readFile(dir, 'analyze', live).entry.payload, { live: true });
+		// A touch rewrite keeps the file's supersedes.
+		const turn1 = await s.mint('analyze', { turn: 1 });
+		const turn2 = await s.update('analyze', turn1, { turn: 2 });
+		t += TOUCH_PERSIST_INTERVAL_MS;
+		await s.read('analyze', turn2);
+		assert.equal(readFile(dir, 'analyze', turn2).entry.touchedAt, new Date(t).toISOString());
+		assert.equal(readFile(dir, 'analyze', turn2).supersedes, turn1, 'the rewrite keeps supersedes');
 
 		// LRU eviction deletes the evicted entry's file.
 		const lruDir = tempDir();
@@ -135,7 +142,7 @@ test('unsafe payload and failed write stay in memory', async () => {
 		assert.equal(unsafeLogs[0]!.level, 'warn');
 		assert.deepEqual(unsafeLogs[0]!.obj, { kind: 'workflow', path: '$.outputs.s1' });
 
-		for (const bad of [[1, undefined], { d: new Date(0) }, { n: Number.NaN }, { b: 1n }, { set: new Set([1]) }]) {
+		for (const bad of [[1, undefined], { d: new Date(0) }, { n: Number.NaN }, { z: -0 }, { b: 1n }, { set: new Set([1]) }]) {
 			const logs = await captureLogs(async () => { await s.mint('analyze', bad); });
 			assert.equal(logs.length, 1, `warned for ${String(Object.keys(bad))}`);
 		}
@@ -166,6 +173,18 @@ test('unsafe payload and failed write stay in memory', async () => {
 		assert.deepEqual(readFile(dir, 'workflow', before).entry.payload, { turn: 1 }, 'the previous turn keeps its file');
 		assert.equal(files(dir, 'workflow').includes(`${after}.json`), false);
 		assert.deepEqual((await kept2.read('workflow', after) as { payload: unknown }).payload, { turn: 2 }, 'the new turn runs from memory');
+		// The next turn that is written replaces the earlier turn's stand-in file: one file for the run again.
+		const third = await kept2.update('workflow', after, { turn: 3 });
+		assert.deepEqual(files(dir, 'workflow'), [`${third}.json`], 'turn 1\'s stand-in file is gone once turn 3 has its own');
+		assert.equal(readFile(dir, 'workflow', third).supersedes, after);
+		// A run that leaves without a file of its own takes the stand-in file with it.
+		const a1 = await kept2.mint('workflow', { run: 'b', turn: 1 });
+		chmodSync(join(dir, 'workflow'), 0o500);
+		let a2 = '';
+		try { await captureLogs(async () => { a2 = await kept2.update('workflow', a1, { run: 'b', turn: 2 }); }); }
+		finally { chmodSync(join(dir, 'workflow'), 0o700); }
+		await kept2.release('workflow', a2);
+		assert.equal(files(dir, 'workflow').includes(`${a1}.json`), false, 'the stand-in file leaves with the run');
 
 		// A failed directory sync after the rename is not a failed write: the file stays, no memory-only error, and the
 		// once-a-minute touch rule still holds.

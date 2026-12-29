@@ -91,13 +91,21 @@ test('repo-convert.test.ts: a failed apply leaves the whole repository clean, in
 	} finally { r.done(); }
 });
 
-test('repo-convert.test.ts: a preview reports needed, and a version-1 marker with no record is upgraded by apply', async () => {
+test('repo-convert.test.ts: a preview reports needed, a repository with no record is current even with uncommitted documents, and a version-1 marker with no record is upgraded by apply', async () => {
 	const repo = mkdtempSync(join(tmpdir(), 'insrc-repo-convert-marker-'));
 	try {
 		execFileSync('git', ['init', '-q'], { cwd: repo });
 		// no marker and no record: current, nothing needed
 		const fresh = await handleRepoConvert({ repo }, undefined);
 		assert.equal('error' in fresh ? undefined : (fresh as { needed?: boolean }).needed, false);
+		// still current with an uncommitted document: no refusal for uncommitted changes when there is nothing to convert
+		execFileSync('mkdir', ['-p', join(repo, 'docs', 'epics')]);
+		writeFileSync(join(repo, 'docs', 'epics', 'draft.md'), '# draft\n');
+		const dirtyFresh = await handleRepoConvert({ repo }, undefined);
+		assert.ok(!('error' in dirtyFresh), JSON.stringify(dirtyFresh));
+		assert.equal((dirtyFresh as { plan: { changes: unknown[] } }).plan.changes.length, 0);
+		assert.equal((dirtyFresh as { needed?: boolean }).needed, false);
+		rmSync(join(repo, 'docs'), { recursive: true, force: true });
 
 		// an explicit version-1 marker and no record: no planned change, but the upgrade is still needed
 		execFileSync('mkdir', ['-p', join(repo, '.insrc')]);

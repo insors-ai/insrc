@@ -65,12 +65,17 @@ export interface PlanOptions {
 
 export const PROTECTED_PATHS = ['.insrc/artifacts', 'docs/epics'] as const;
 
+/** Refuses a directory that is not a git repository: a conversion must be revertible with one commit. */
+export async function assertGitRepository(repo: string): Promise<void> {
+	try { await revParseValues(repo, { gitDir: true }, { timeoutMs: 30_000 }); }
+	catch (err) { if (!(err instanceof GitCallFailed)) throw err; throw new ConversionRefused(`${repo} is not a git repository, so the conversion cannot be reverted with one commit`); }
+}
+
 /** Refuses a repository that is mid-merge or has uncommitted changes under the artifacts and the epics' documents. */
 export async function assertCleanTree(repo: string): Promise<void> {
 	const opts = { timeoutMs: 30_000 };
 	const failure = (err: unknown): string => String((err as Error).message).trim();
-	try { await revParseValues(repo, { gitDir: true }, opts); }
-	catch (err) { if (!(err instanceof GitCallFailed)) throw err; throw new ConversionRefused(`${repo} is not a git repository, so the conversion cannot be reverted with one commit`); }
+	await assertGitRepository(repo);
 	try { if (await catFileExists(repo, 'MERGE_HEAD', opts)) throw new ConversionRefused('a merge is in progress: commit or abort it before converting'); }
 	catch (err) { if (!(err instanceof GitCallFailed)) throw err; /* not readable: not a merge in progress, as before */ }
 	let dirty: string[];
@@ -125,12 +130,13 @@ export async function planConversion(repo: string, options: PlanOptions = {}): P
 	try { version = RepoSchemaGate.marker(repo)?.version ?? 1; }
 	catch (err) { throw new ConversionRefused(`the repository marker cannot be read: ${(err as Error).message}`); }
 	if (version >= 2 && options.anySchema !== true) return EMPTY_PLAN;
-	if (options.resume !== true) await assertCleanTree(repo);
-
+	if (options.resume !== true) await assertGitRepository(repo);
 	const read = readRawHeads(repo);
 	// a repository with no workflow record has nothing to convert: no rule runs, so prose that merely mentions an old id is left alone (Story e1bfe4a4 s4)
-	// (the repair tool, which plans with anySchema and its own rules, still runs them)
+	// (the repair tool, which plans with anySchema and its own rules, still runs them). This is checked before the clean-tree check, so
+	// uncommitted documents do not turn "nothing to convert" into a refusal (s4 / t10); reading the heads writes nothing.
 	if (read.heads.length === 0 && read.problems.length === 0 && options.anySchema !== true) return EMPTY_PLAN;
+	if (options.resume !== true) await assertCleanTree(repo);
 	const ctx: PlanContext = { repo, heads: read.heads, tracker: options.tracker };
 	const parts: RulePlan[] = [{ problems: read.problems }, await migrateHeads(ctx)];
 	for (const rule of options.rules ?? []) parts.push(await rule(ctx));

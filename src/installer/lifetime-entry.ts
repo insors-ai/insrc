@@ -3,7 +3,7 @@ import { dirname } from 'node:path';
 import { InstallerError } from './contracts.js';
 import { readInstalledLaunch } from './managed-launch.js';
 import { runLifetime } from './lifetime-wrapper.js';
-import { admitOwnedQualificationTiming } from './qualification-delivery.js';
+import { qualificationDeliveryFor } from './qualification-delivery.js';
 import { holdInstalledDevVersion } from './dev-version-actors.js';
 
 try {
@@ -11,12 +11,13 @@ try {
   await holdInstalledDevVersion(dirname(dirname(dirname(entry))));
   const launch = await readInstalledLaunch(entry, 'wrapper');
   const { location, target } = launch;
-  await admitOwnedQualificationTiming(location.home, target, location.installationId, 'lifetime-wrapper');
+  const delivery = qualificationDeliveryFor(location.home, target, location.installationId);
+  const qualified = await delivery?.admitTiming('lifetime-wrapper');
   process.channel?.unref();
   await runLifetime(launch, event => {
     if (!process.connected || !process.send) return;
     try { process.send(event, () => {}); } catch { /* The manager can exit independently. */ }
-  });
+  }, qualified && delivery ? { qualificationTiming: delivery } : undefined);
 } catch (error) {
   const code = error instanceof InstallerError ? error.code : 'lifetime-uncertain';
   process.stderr.write(code + '\n');

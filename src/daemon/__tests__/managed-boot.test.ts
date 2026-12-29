@@ -124,7 +124,7 @@ test('installed daemon preflights its exact home and runtime, then obtains a liv
 			actorNonce: 'a'.repeat(64), candidateSha256: 'b'.repeat(64) };
 		await t.test('Only a verified installed activation with the current private owner admits the fixed timing profile', {
 			skip: process.platform === 'win32',
-		}, async () => {
+		}, async timingTest => {
 			let lastHint: string | undefined;
 			for (const timingProfile of ['normal', 'slow-vm']) {
 				let current = true, checkingBoot = false;
@@ -143,8 +143,18 @@ test('installed daemon preflights its exact home and runtime, then obtains a liv
 					const verified = await launch({ admit: true, hint: broker.hint });
 					checkingBoot = false;
 					assert.equal(verified.code, 0, verified.stderr);
-					assert.equal(JSON.parse(verified.stdout).profile, timingProfile);
-					assert.equal(JSON.parse(verified.stdout).admitted, timingProfile === 'slow-vm');
+					const observed = JSON.parse(verified.stdout);
+					assert.equal(observed.profile, timingProfile);
+					assert.equal(observed.admitted, timingProfile === 'slow-vm');
+					if (timingProfile === 'slow-vm') {
+						await timingTest.test('The selected installed daemon reports its effective timing at readiness', () => {
+							assert.equal(observed.ready.identity.instanceId, activation.childInstanceId);
+							assert.ok(Number.isSafeInteger(observed.qualificationTiming.pid) && observed.qualificationTiming.pid > 0);
+							assert.equal(observed.qualificationTiming.profile, 'slow-vm');
+							assert.equal(observed.qualificationTiming.verificationMs, 480_000);
+							assert.equal(observed.qualificationTiming.shutdownMs, 480_000);
+						});
+					} else assert.equal(observed.qualificationTiming, undefined);
 					assert.deepEqual((await broker.observe()).timing, [{ role: 'daemon', endpoint: 'predecessor', profile: timingProfile }]);
 					current = false;
 					const denied = await launch({ admit: true, hint: broker.hint });

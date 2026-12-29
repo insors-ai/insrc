@@ -9,6 +9,7 @@ import { BUNDLE_LIMITS, canonicalJson, digest } from '../out/installer/release-d
 import { controlBinding } from '../out/installer/native.js';
 import { readBoundedFile } from '../out/installer/safe-zip.js';
 import { qualificationSocketIdentity } from '../out/installer/qualification-delivery.js';
+import { parseQualificationDaemonObservation, qualificationDaemonObservationLimit } from '../out/installer/qualification-daemon-timing.js';
 import { sameQualificationFile } from './installer-qualification-evidence.mjs';
 
 const sha256 = /^[a-f0-9]{64}$/;
@@ -79,7 +80,7 @@ async function serveAsset(root, role, reference, response) {
 
 /** Local only. Each artifact URL maps to one sealed role for this live owner. */
 export async function openInstallerPrivateDelivery({ root, scope, assertOwner, assets, descriptors, ideScripts, timingProfile = 'normal',
-  signal, retainClosure = false }) {
+  timingReleases, signal, retainClosure = false }) {
   assertOwner();
   if (timingProfile !== 'normal' && (timingProfile !== 'slow-vm' || scope.target.os !== process.platform
     || !['darwin', 'linux'].includes(scope.target.os))) {
@@ -99,6 +100,32 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
   let active = 'predecessor', closing = false, closePromise;
   const sockets = new Set(), inFlight = new Set(), consumed = new Map(), authorizedIde = new Map(), errors = [];
   const timing = [];
+  const daemonTiming = new Map();
+  async function recordDaemonTiming(request, phase) {
+    const limit = qualificationDaemonObservationLimit;
+    const expectedBytes = Number(request.headers['content-length']);
+    if (!Number.isSafeInteger(expectedBytes) || expectedBytes < 1 || expectedBytes > limit) throw new Error('Invalid timing observation size');
+    const chunks = [];
+    let bytes = 0;
+    for await (const chunk of request) {
+      bytes += chunk.length;
+      if (bytes > expectedBytes) throw new Error('Invalid timing observation size');
+      chunks.push(chunk);
+    }
+    if (bytes !== expectedBytes) throw new Error('Invalid timing observation size');
+    const observed = parseQualificationDaemonObservation(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+    assertOwner();
+    const expectedRelease = timingReleases?.[phase] ?? descriptors[phase]?.content.manifest.releaseId;
+    if (!observed || closing || signal?.aborted || !binding.held(handle) || phase !== active || scope.scenarioId !== 'install-upgrade'
+      || observed.releaseId !== expectedRelease || observed.profile !== timingProfile
+      || !['lifetime-wrapper', 'daemon'].every(role => timing.some(row => row.endpoint === phase && row.role === role))) {
+      throw new Error('Timing observation does not match the live phase');
+    }
+    const row = { ...observed, endpoint: phase, installationId: scope.installationId };
+    const previous = daemonTiming.get(phase);
+    if (previous && canonicalJson(previous) !== canonicalJson(row)) throw new Error('Conflicting daemon timing observation');
+    daemonTiming.set(phase, row);
+  }
   async function recordTransfer(role, transfer, response) {
     inFlight.add(transfer);
     try {
@@ -110,12 +137,21 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
   }
   const server = createServer(async (request, response) => {
     const refuse = status => { response.writeHead(status); response.end(); };
-    if (closing || signal?.aborted || request.method !== 'GET' || request.headers['x-insrc-qualification-scope'] !== scopeHeader
+    const daemonObservation = request.method === 'POST' && request.url === '/daemon-timing';
+    if (closing || signal?.aborted || (!daemonObservation && request.method !== 'GET') || request.headers['x-insrc-qualification-scope'] !== scopeHeader
       || !matchesSecret(request.headers['x-insrc-qualification-secret'], secret)) { refuse(403); return; }
     try {
       assertOwner();
       if (!binding.held(handle)) throw new Error('Private delivery lost its native owner lock');
       if (inFlight.size >= 8) { refuse(503); return; }
+      if (daemonObservation) {
+        const observation = recordDaemonTiming(request, active);
+        inFlight.add(observation);
+        try { await observation; refuse(204); }
+        catch { errors.push('qualification-evidence-invalid'); refuse(409); }
+        finally { inFlight.delete(observation); }
+        return;
+      }
       const paths = request.url?.split('/') ?? [];
       const timingRole = paths[2];
       if (paths[1] === 'timing' && paths.length === 3 && timingRoles.has(timingRole)) {
@@ -221,6 +257,7 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
       async observe() {
         await Promise.allSettled([...inFlight]);
         return { consumed: Object.fromEntries(consumed), errors: [...errors], timing: structuredClone(timing),
+          daemonTiming: structuredClone([...daemonTiming.values()]),
           ...(ideScripts && { authorizedIde: Object.fromEntries(authorizedIde) }) };
       },
       close,

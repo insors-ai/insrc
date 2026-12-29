@@ -9,10 +9,15 @@ import { DaemonDataLease } from '../../../out/installer/daemon-data-lease.js';
 import { resolveInstallationLocation } from '../../../out/installer/location.js';
 import { authorizeLiveAdmission, authorizeStoreAdmission } from '../../../out/installer/live-admission.js';
 import { runLifetime } from '../../../out/installer/lifetime-wrapper.js';
+import { qualificationDeliveryFor } from '../../../out/installer/qualification-delivery.js';
+import { operationTimeBudgets } from '../../../out/installer/operation-time-budgets.mjs';
 
 const frame = (await once(process, 'message'))[0];
 const home = process.env.INSRC_HOME;
 const location = resolveInstallationLocation('fixture', { home });
+const target = { os: process.platform, arch: process.arch, baseline: 'fixture' };
+const timingCase = process.env.INSRC_TIMING_FRAME_FIXTURE;
+const delivery = timingCase ? qualificationDeliveryFor(home, target, location.installationId) : undefined;
 const send = frame => new Promise((resolve, reject) => process.send(frame, error => error ? reject(error) : resolve()));
 async function waitExitBarrier() {
   const path = join(home, 'fixture-allow-exit');
@@ -29,16 +34,18 @@ if (process.argv[2] === 'wrapper') {
     if (existsSync(join(home, 'fixture-exit-wrapper'))) process.exit(23);
   }, 20);
   loss.unref();
-  await runLifetime({ location, admission, reference, target: { os: process.platform, arch: process.arch, baseline: 'fixture' },
+  const qualified = await delivery?.admitTiming('lifetime-wrapper');
+  await runLifetime({ location, admission, reference, target,
     daemonEntry: fileURLToPath(import.meta.url), runtime: { node: process.execPath } }, event => {
     if (process.connected) process.send(event, () => {});
   }, existsSync(join(home, 'fixture-no-ready')) ? {
     readinessMs: 100,
     stdout: new Writable({ write(_chunk, _encoding, done) { done(new Error('fixture sink unavailable')); } }),
-  } : undefined);
+  } : qualified ? { qualificationTiming: delivery } : undefined);
 } else {
   const { admission, reference } = frame;
   await authorizeLiveAdmission(location, admission, reference, 'lease');
+  const qualified = await delivery?.admitTiming('daemon');
   const lease = DaemonDataLease.acquire(location);
   await authorizeStoreAdmission(location, admission, reference, lease);
   if (admission.purpose === 'migration') {
@@ -52,7 +59,17 @@ if (process.argv[2] === 'wrapper') {
     const request = { operationId: 'stop', expectedInstanceId: admission.childInstanceId, mode: 'graceful',
       completionEndpoint: join(home, 'sabcdefghij'), completionNonce: 'e'.repeat(64) };
     if (existsSync(join(home, 'fixture-no-ready'))) process.stdout.write('fixture log\n');
-    else await send({ kind: 'ready', evidence });
+    else {
+      const policy = operationTimeBudgets();
+      const timing = { profile: policy.profile, pid: process.pid, verificationMs: policy.runtime.verificationMs,
+        shutdownMs: policy.lifecycle.shutdownMs };
+      if (timingCase === 'pid') timing.pid++;
+      if (timingCase === 'budget') timing.verificationMs++;
+      const ready = { kind: 'ready', evidence, ...(qualified && timingCase !== 'missing'
+        ? { qualificationTiming: timingCase === 'malformed' ? null : timing } : {}) };
+      await send(ready);
+      if (timingCase === 'replay') await send(ready);
+    }
     if (!existsSync(join(home, 'fixture-unarmed'))) {
       const armed = once(process, 'message');
       await send({ kind: 'arm-shutdown', request });

@@ -1,6 +1,6 @@
 /** A local rendezvous for a single owned qualification phase. Normal delivery
  * keeps using its own registry and HTTPS transport. */
-import { get } from 'node:http';
+import { request as openRequest } from 'node:http';
 import { lstatSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { InstallerError } from './contracts.js';
@@ -11,6 +11,8 @@ import type { BundleDescriptor } from './release-descriptor.js';
 import { assertLocalControlRoot } from './location.js';
 import { parseReleaseManifest } from './schemas.js';
 import { admitQualification, operationTimeBudgets } from './operation-time-budgets.mjs';
+import { qualificationDaemonObservationLimit } from './qualification-daemon-timing.js';
+import type { QualificationDaemonObservation } from './qualification-daemon-timing.js';
 
 export const qualificationDeliveryHint = 'INSRC_EXACT_QUALIFICATION';
 export const qualificationDeliverySocket = 'qualification.sock';
@@ -70,6 +72,7 @@ export interface QualificationDeliveryClient {
   resolve(releaseId?: string, signal?: AbortSignal): Promise<BundleDescriptor>;
   assertContent(descriptor: BundleDescriptor, signal?: AbortSignal): Promise<void>;
   admitTiming(role: QualificationControlRole): Promise<boolean>;
+  recordDaemonTiming(observation: QualificationDaemonObservation, signal: AbortSignal): Promise<void>;
 }
 
 /** The hint names an actor, but every use requires authorization from its live socket. */
@@ -83,7 +86,7 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
   const { scope, secret } = reference;
   const socketPath = join(dirname(home), qualificationDeliverySocket);
   const lockPath = join(dirname(home), qualificationDeliveryLock);
-  const request = (operation: string, signal?: AbortSignal): Promise<DownloadResponse> => {
+  const request = (operation: string, signal?: AbortSignal, payload?: string): Promise<DownloadResponse> => {
     try {
       readReference(hint, home, target, installationId);
       const socket = lstatSync(socketPath);
@@ -98,13 +101,16 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
       let finish!: () => void;
       const closed = new Promise<void>(accept => { finish = accept; });
       try {
-        const sent = get({ socketPath, path: operation, agent: false, signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
-          headers: { 'x-insrc-qualification-secret': secret, 'x-insrc-qualification-scope': Buffer.from(canonicalJson(scope)).toString('base64url') } }, body => {
+        const sent = openRequest({ socketPath, path: operation, agent: false, signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+          method: payload === undefined ? 'GET' : 'POST',
+          headers: { 'x-insrc-qualification-secret': secret, 'x-insrc-qualification-scope': Buffer.from(canonicalJson(scope)).toString('base64url'),
+            ...(payload === undefined ? {} : { 'content-type': 'application/json', 'content-length': Buffer.byteLength(payload) }) } }, body => {
           body.on('error', () => {});
           resolve({ body, closed, status: body.statusCode ?? 0 });
         });
         sent.once('close', finish);
         sent.on('error', error => reject(unavailable(error)));
+        sent.end(payload);
       } catch (error) { finish(); reject(unavailable(error)); }
     });
   };
@@ -133,6 +139,21 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
       return descriptor;
     } finally { response.body.destroy(); await response.closed; }
   };
+  async function assertDaemonTimingOwner(): Promise<void> {
+    try {
+      const { controlBinding } = await import('./native.js');
+      if (reference.daemonSocketIdentity !== qualificationSocketIdentity(socketPath)) throw unavailable();
+      const lock = lstatSync(lockPath);
+      if (!lock.isFile() || lock.nlink !== 1 || lock.uid !== process.getuid?.() || (lock.mode & 0o077) !== 0) throw unavailable();
+      const binding = controlBinding();
+      try { binding.close(binding.acquire(lockPath)); }
+      catch (error) {
+        if ((error as { code?: string }).code === 'busy') return;
+        throw error;
+      }
+      throw unavailable();
+    } catch (cause) { throw unavailable(cause); }
+  }
   return Object.freeze({
     scope: Object.freeze(scope),
     transport: (url: URL, signal: AbortSignal) => request('/asset/' + Buffer.from(url.href).toString('base64url'), signal),
@@ -141,28 +162,14 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
       if (canonicalJson(await resolve(descriptor.manifest.releaseId, signal)) !== canonicalJson(descriptor)) throw unavailable();
     },
     async admitTiming(role: QualificationControlRole) {
-      let assertDaemonOwner: (() => void) | undefined;
-      if (role === 'daemon') {
-        const { controlBinding } = await import('./native.js');
-        assertDaemonOwner = () => {
-          try {
-            if (reference.daemonSocketIdentity !== qualificationSocketIdentity(socketPath)) throw unavailable();
-            const lock = lstatSync(lockPath);
-            if (!lock.isFile() || lock.nlink !== 1 || lock.uid !== process.getuid?.() || (lock.mode & 0o077) !== 0) throw unavailable();
-            const binding = controlBinding();
-            try { binding.close(binding.acquire(lockPath)); }
-            catch (error) {
-              if ((error as { code?: string }).code === 'busy') return;
-              throw error;
-            }
-            throw unavailable();
-          } catch (cause) { throw unavailable(cause); }
-        };
-        assertDaemonOwner();
-      }
+      if (role === 'daemon') await assertDaemonTimingOwner();
       const response = await request('/timing/' + role);
       try {
-        if (response.status === 204) { assertDaemonOwner?.(); response.body.resume(); return false; }
+        if (response.status === 204) {
+          if (role === 'daemon') await assertDaemonTimingOwner();
+          response.body.resume();
+          return false;
+        }
         if (response.status !== 200) throw unavailable();
         let profile = '';
         try {
@@ -172,9 +179,19 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
           }
         } catch (cause) { throw unavailable(cause); }
         if (profile !== 'slow-vm' || target.os !== process.platform || (target.os !== 'darwin' && target.os !== 'linux')) throw unavailable();
-        assertDaemonOwner?.();
+        if (role === 'daemon') await assertDaemonTimingOwner();
         admitQualification(profile);
         return true;
+      } finally { response.body.destroy(); await response.closed; }
+    },
+    async recordDaemonTiming(observation: QualificationDaemonObservation, signal: AbortSignal) {
+      const payload = JSON.stringify(observation);
+      if (Buffer.byteLength(payload) > qualificationDaemonObservationLimit) throw unavailable();
+      await assertDaemonTimingOwner();
+      const response = await request('/daemon-timing', signal, payload);
+      try {
+        if (response.status !== 204) throw unavailable();
+        await assertDaemonTimingOwner();
       } finally { response.body.destroy(); await response.closed; }
     },
   });

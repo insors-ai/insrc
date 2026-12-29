@@ -10,6 +10,7 @@ import { authorizeLiveAdmission, authorizeStoreAdmission } from '../installer/li
 import { parseReadyEvidence } from '../installer/lifecycle-evidence.js';
 import type { LaunchAdmission, ReadyEvidence } from '../installer/peer-contracts.js';
 import { admitOwnedQualificationTiming } from '../installer/qualification-delivery.js';
+import { operationTimeBudgets } from '../installer/operation-time-budgets.mjs';
 
 export interface ManagedDaemonBoot {
 	readonly location: InstallationLocation;
@@ -45,6 +46,15 @@ export function managedReadyEvidence(boot: ManagedDaemonBoot): ReadyEvidence {
 		completionNonce: admission.completionNonce,
 		candidateInventorySha256: admission.candidateInventorySha256,
 	}, location, admission);
+}
+
+export function managedReadyFrame(boot: ManagedDaemonBoot, evidence: ReadyEvidence) {
+	const frame = { kind: 'ready' as const, evidence };
+	if (!boot.qualificationTimingAdmitted) return frame;
+	const policy = operationTimeBudgets();
+	return { ...frame, qualificationTiming: {
+		profile: policy.profile, pid: process.pid, verificationMs: policy.runtime.verificationMs, shutdownMs: policy.lifecycle.shutdownMs,
+	} };
 }
 
 function present(path: string): boolean {

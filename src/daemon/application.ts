@@ -5,7 +5,7 @@ import { connectionSessionRuntime } from './connection-session-rpc.js';
 import { UnderstandingService } from '../understanding/service.js';
 import { mkdirSync, existsSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { managedReadyEvidence } from './managed-boot.js';
+import { managedReadyEvidence, managedReadyFrame } from './managed-boot.js';
 import type { ManagedDaemonBoot } from './managed-boot.js';
 import { managedLifecycleControl } from './installation-lifecycle.js';
 import { applicationShutdownControl } from './application-shutdown.js';
@@ -712,7 +712,7 @@ async function main(boot?: ManagedDaemonBoot): Promise<void> {
 	if (boot) {
 		const evidence = managedReadyEvidence(boot);
 		publishDaemonIdentity(boot.location, boot.admission, evidence, boot.lease);
-		if (process.connected) process.send?.({ kind: 'ready', evidence }, error => {
+		if (process.connected) process.send?.(managedReadyFrame(boot, evidence), error => {
 			if (error) log.warn({ error }, 'lifetime wrapper could not receive daemon readiness');
 		});
 	}

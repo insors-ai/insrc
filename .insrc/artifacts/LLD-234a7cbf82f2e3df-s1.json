@@ -1,0 +1,558 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1798522421432-ixco9g",
+    "repoPath": "/Users/subhagho/work/projects/insors/insrc",
+    "createdAt": "2026-12-29T05:40:27.734Z",
+    "epicCreatedAt": "2026-12-29T05:24:10.874Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-codex",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 406036,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "234a7cbf82f2e3df",
+    "epicSlug": "apply-macos-qualification-timing-installed-daemon",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1798522421432-ixco9g",
+    "hldEffectiveHash": "d100c12c95b84df80d3d8851c0ff133ae0e165149794514a3dce73bc0eda97f6",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "Apply macOS qualification timing to the installed daemon",
+    "standalone": true,
+    "sizeClass": "bugfix",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "309c50d6520d90eb52885ebafbe9f130c50acff65ce88082e13a07207488b58a",
+        "at": "2026-12-29T05:40:27.835Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T05:44:02.590Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "687e1f4bbf51a4d8510165c1924fc93d0a45cd15"
+  },
+  "body": {
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "Apply macOS qualification timing to the installed daemon"
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "summary": {
+      "audience": "technical",
+      "prose": "The selected installed daemon admits the qualification profile through the private broker before application startup. The daemon reports its effective timing at readiness through its owned child channel, and the qualification runner matches the retained observation to the live installation."
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "prepareDaemonBoot",
+          "signature": "(entry: string) => Promise<ManagedDaemonBoot | undefined>",
+          "parameters": [
+            {
+              "name": "entry",
+              "type": "string",
+              "purpose": "Path of the executing daemon entry verified by installed-launch admission.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<ManagedDaemonBoot | undefined>",
+            "meaning": "Returns verified managed boot state after any applicable private timing admission, or the existing unmanaged result."
+          },
+          "errors": [
+            {
+              "type": "admission-unavailable",
+              "condition": "A private qualification activation cannot obtain the policy from the matching live owner."
+            }
+          ],
+          "preconditions": [
+            "For a selected activation, installed entry, target, launch frame and live admission have been verified."
+          ],
+          "postconditions": [
+            "On a privately qualified activation, the fixed profile is admitted in this process before acquiring the data lease or importing the application. Unmanaged and migration boot retain their current semantics."
+          ]
+        },
+        {
+          "name": "runLifetime",
+          "signature": "(launch: InstalledLaunch, notify: (event: LifetimeEvent) => void, options?: LifetimeOptions) => Promise<void>",
+          "parameters": [
+            {
+              "name": "launch",
+              "type": "InstalledLaunch",
+              "purpose": "Verified release, runtime and launch admission used to fork the daemon.",
+              "optional": false
+            },
+            {
+              "name": "notify",
+              "type": "(event: LifetimeEvent) => void",
+              "purpose": "Existing lifecycle notification sink.",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "LifetimeOptions",
+              "purpose": "Existing readiness deadline and output stream options.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<void>",
+            "meaning": "Runs the existing lifetime and validates any qualification observation from the owned child."
+          },
+          "errors": [
+            {
+              "type": "child-frame-invalid",
+              "condition": "The private frame has a malformed timing value or does not match the fork and its readiness identity."
+            }
+          ],
+          "preconditions": [
+            "The wrapper owns the child IPC channel and matching live qualification phase, when present."
+          ],
+          "postconditions": [
+            "The wrapper submits one validated observation for a qualified ready activation and waits for its outcome within the private readiness path. Existing ordinary readiness and shutdown frames retain their shapes. Missing or failed evidence marks qualification incomplete."
+          ]
+        },
+        {
+          "name": "openInstallerPrivateDelivery",
+          "signature": "(options: PrivateDeliveryOptions) => Promise<PrivateDeliveryBroker>",
+          "parameters": [
+            {
+              "name": "options",
+              "type": "PrivateDeliveryOptions",
+              "purpose": "Existing owned phase root, scope, artifact selection and fixed timing policy.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<PrivateDeliveryBroker>",
+            "meaning": "Existing private delivery service with a daemon role and an observation collection distinct from role requests."
+          },
+          "errors": [
+            {
+              "type": "qualification-evidence-invalid",
+              "condition": "An observation is missing, conflicting, malformed, expired, or mismatched to the active endpoint."
+            }
+          ],
+          "preconditions": [
+            "A live coordinator lease and native broker lock own the private phase root."
+          ],
+          "postconditions": [
+            "At most one distinct validated activation observation is retained for each expected endpoint and instance. The runner independently joins each required observation to the release, launch operation and live daemon instance it inspected."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Private activation readiness frame",
+        "change": "field-add",
+        "details": "The ready frame on the owned fork adds an optional qualification timing object containing the effective fixed profile, the process-local lifecycle verification and shutdown budgets, and the child PID. The daemon reads its effective policy directly at readiness. The wrapper validates the object and binds the record to the existing readiness identity, admitted launch session and fork PID. Normal launches keep the two-field frame. Migration frames are outside this extension.",
+        "schemaDiff": "Ready frame qualification timing is present only for privately admitted slow-vm activation. No persisted readiness schema revision.",
+        "callSites": [
+          "src/daemon/application.ts",
+          "src/installer/lifetime-wrapper.ts"
+        ]
+      },
+      {
+        "entity": "Private broker daemon timing observation",
+        "change": "new",
+        "details": "A private broker observation carries endpoint, release ID, daemon instance ID, session and operation IDs, child PID, profile and measured budget values. The phase owns zero or one distinct observation for each measured endpoint activation. The wrapper sends the observation over the existing authenticated local scope after validating child readiness, and the runner correlates it with its live managed inspection. Scope secrets and completion nonces stay out of retained evidence. Byte-identical repeats are idempotent and a conflicting repeat cannot replace evidence.",
+        "schemaDiff": "The exact private timing evidence file gains observed daemon records alongside requested roles. Missing records stay distinguishable from valid records with normal policy.",
+        "callSites": [
+          "scripts/installer-private-delivery.mjs",
+          "src/installer/qualification-delivery.ts",
+          "src/installer/lifetime-wrapper.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "A selected activation has a private qualification hint with an absent, stale or mismatched owner.",
+          "detection": "Installed-entry checks bind the home and launch; private delivery verifies the socket, scope, live owner and allowed fixed response.",
+          "response": "Use the existing private admission failure before acquiring the data lease. Preserve any predecessor and operation recovery through the existing manager rules.",
+          "userImpact": "The qualification activation cannot pass and keeps the original failure evidence.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The fork reaches readiness with missing, malformed or inconsistent qualification evidence.",
+          "detection": "The wrapper checks the private ready frame and owned child PID against the launch. The runner requires the distinct observed record and compares instance, release, operation, expected phase and effective policy.",
+          "response": "Withhold qualification and retain the failure and closure evidence. A role request or copied scope value cannot satisfy the check.",
+          "userImpact": "A daemon that appears healthy cannot be used as proof of qualification timing.",
+          "recoverable": true
+        },
+        {
+          "scenario": "Evidence submission fails or conflicts with a previously recorded activation.",
+          "detection": "The broker validates the bounded payload, phase and owner at receipt, rejects mismatches and records submission or closure failures.",
+          "response": "Leave prior evidence intact. Report the attempt incomplete and use the existing owned cleanup and retry policy.",
+          "userImpact": "The failed attempt remains auditable.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Normal managed launch or unmanaged source launch with an ambient slow-vm selector.",
+          "expected": "The effective policy follows normal startup and no qualified observation is emitted."
+        },
+        {
+          "input": "Private qualification selects the normal profile.",
+          "expected": "The existing normal outcome is valid without a slow-vm observation."
+        },
+        {
+          "input": "Normal-profile predecessor in a deliberately mixed-version compatibility check.",
+          "expected": "The test may record compatibility but cannot satisfy an exact slow-vm predecessor evidence requirement. Run the T6 timing proof with declared proof-capable sealed inputs."
+        },
+        {
+          "input": "Byte-identical retry before the active endpoint changes.",
+          "expected": "One retained observation remains for that activation. A distinct installed upgrade has its own endpoint and identity."
+        },
+        {
+          "input": "Migration-only fork.",
+          "expected": "The existing migration channel and lease gate remain authoritative. It contributes no activation readiness evidence."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "A selector in the environment alone never admits a production timing policy.",
+          "source": "c1"
+        },
+        {
+          "text": "The installed daemon verifies its selected entry and live admission before obtaining the data lease.",
+          "source": "c2"
+        },
+        {
+          "text": "The broker is local, scoped to the owned phase and checks the current lock and lease on requests.",
+          "source": "c3"
+        },
+        {
+          "text": "The manager retains its existing installation identity and graceful shutdown evidence contracts.",
+          "source": "c4"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "Node 22 node:test with tsx and the owned test coordinator. Use the existing exact installer qualification harness for the macOS UTM run.",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Verify private timing validation and scope boundaries while leaving normal startup policy intact.",
+          "subjects": [
+            "Only a verified installed activation with the current private owner admits the fixed timing profile",
+            "Normal unmanaged and migration paths cannot infer private timing from the ambient selector"
+          ],
+          "fixturesNeeded": [
+            "Existing private delivery timing fixture and managed daemon boot fixture"
+          ]
+        },
+        {
+          "level": "contract",
+          "purpose": "Verify that timing delivery alone cannot satisfy an exact daemon timing observation.",
+          "subjects": [
+            "Private readiness rejects absent malformed mismatched and replayed daemon timing evidence",
+            "The broker retains one matching daemon timing observation per expected endpoint"
+          ],
+          "fixturesNeeded": [
+            "Owned fork readiness frames and controlled private broker"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Exercise real installed daemon startup with production entry and wrapper code.",
+          "subjects": [
+            "The selected installed daemon reports its effective timing at readiness",
+            "The timing verdict matches exact inspected release instance and operation identity"
+          ],
+          "fixturesNeeded": [
+            "Existing installed qualification harness with private phase owner and selected release entries"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Confirm the exact built daemon on macOS under the slow profile and retain owned cleanup evidence.",
+          "subjects": [
+            "An isolated macOS exact installer transition records process-local slow-vm timing for each required live daemon"
+          ],
+          "fixturesNeeded": [
+            "UTM macOS guest on SSD and frozen proof-capable preflighted artifacts"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "Only a verified installed activation with the current private owner admits the fixed timing profile",
+            "Normal unmanaged and migration paths cannot infer private timing from the ambient selector"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "Private readiness rejects absent malformed mismatched and replayed daemon timing evidence",
+            "The broker retains one matching daemon timing observation per expected endpoint",
+            "The timing verdict matches exact inspected release instance and operation identity"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "The selected installed daemon reports its effective timing at readiness",
+            "An isolated macOS exact installer transition records process-local slow-vm timing for each required live daemon"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The s1 private timing and managed startup analysis shows that the broker's existing timing rows prove profile delivery to control processes. Historical exact qualification records do not contain an effective installed-daemon observation.",
+      "stateAfter": "A new exact run against proof-capable sealed inputs retains a correlated activation observation for each required daemon. Normal installs and previously produced evidence remain readable.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Publish a matching wrapper and daemon in each sealed timing-proof input. Keep the existing release selection and rollback mechanics.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Run a fresh isolated macOS exact transition with the selected fixed artifacts and preserve its evidence alongside the historical evidence.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No on-disk user data migration is required. Current normal lifecycle messages remain compatible. Historical evidence stays at its recorded scope and the timing proof requirement applies to newly qualified artifacts.",
+      "zeroDowntime": false,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Broker admission and child readiness evidence",
+        "oneLineSummary": "Admit inside verified daemon boot and retain the effective policy reported on the daemon's existing private readiness channel.",
+        "approach": "Reuse the installed launch admission and broker. Carry the process's actual policy as a qualification-only part of the private readiness exchange. Bind the retained observation to the owned fork and match it against the exact installation inspection.",
+        "pros": [
+          "Binds the observation to the owned fork that reported readiness.",
+          "Preserves the public lifecycle reply, unchanged release layout and existing profile table."
+        ],
+        "cons": [
+          "Requires a narrow extension to the private readiness exchange and broker evidence."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Broker admission and direct daemon acknowledgement",
+        "oneLineSummary": "Use two scope-authenticated broker calls from the daemon for delivery and effective policy acknowledgement.",
+        "approach": "After verified boot, the daemon requests the role's policy and later acknowledges its process-local policy directly to the broker, which correlates the acknowledgement with the exact installed release and instance.",
+        "pros": [
+          "Keeps the existing private wrapper readiness message unchanged."
+        ],
+        "cons": [
+          "The broker's shared phase authority alone does not establish that the submitting actor was the wrapper's owned fork."
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "The scope authorizes more than one actor, so the broker acknowledgement by itself does not identify the owned fork."
+      },
+      {
+        "id": "a3",
+        "name": "Wrapper-authorized process preload",
+        "oneLineSummary": "Pass the verified wrapper's qualification selection in a private launch preload and confirm the child's policy at readiness.",
+        "approach": "Extend the wrapper's process-launch configuration to load a dedicated qualification admission entry before daemon boot and still retain a child-origin readiness snapshot.",
+        "pros": [
+          "Allows profile use before dependency loading."
+        ],
+        "cons": [
+          "Introduces a new packaging and trust seam before the existing installed-entry admission barrier."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Preload placement adds an early startup authorization and packaging dependency the managed boot path already covers."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "id": "qualifying-installed-daemon-readiness",
+      "narrative": "The wrapper admits and starts the selected daemon. Independent admission inside the daemon precedes application readiness, which is the source of the recorded effective policy.",
+      "participants": [
+        {
+          "id": "runner",
+          "label": "Exact qualification",
+          "description": "Owns the phase and compares evidence against independent installed-manager inspection."
+        },
+        {
+          "id": "broker",
+          "label": "Private timing broker",
+          "description": "Authorizes fixed policy delivery and stores only validated observations for the active phase."
+        },
+        {
+          "id": "wrapper",
+          "label": "Installed lifetime wrapper",
+          "description": "Owns the exact fork and its private readiness channel."
+        },
+        {
+          "id": "daemon",
+          "label": "Selected installed daemon",
+          "description": "Authenticates its own installed launch and reports its effective process-local budget snapshot."
+        }
+      ],
+      "messages": [
+        {
+          "from": "runner",
+          "to": "broker",
+          "label": "Own phase and select fixed profile",
+          "description": "Preflight binds the sealed inputs and phase owner."
+        },
+        {
+          "from": "wrapper",
+          "to": "broker",
+          "label": "Admit wrapper profile",
+          "description": "Existing private timing admission."
+        },
+        {
+          "from": "wrapper",
+          "to": "daemon",
+          "label": "Deliver verified launch frame",
+          "description": "The wrapper forks the verified installed daemon entry with its owned Node and private IPC."
+        },
+        {
+          "from": "daemon",
+          "to": "broker",
+          "label": "Admit daemon profile",
+          "description": "After installed launch checks and before data lease and application startup."
+        },
+        {
+          "from": "broker",
+          "to": "daemon",
+          "kind": "return",
+          "label": "Return authorized timing policy",
+          "description": "The daemon admits the fixed value in its own process."
+        },
+        {
+          "from": "daemon",
+          "to": "wrapper",
+          "label": "Report readiness and effective timing",
+          "description": "The owned child includes its actual profile and budget values on the private ready frame."
+        },
+        {
+          "from": "wrapper",
+          "to": "broker",
+          "label": "Retain validated daemon observation",
+          "description": "The wrapper binds the values to its fork and admitted launch identity."
+        },
+        {
+          "from": "runner",
+          "to": "daemon",
+          "label": "Inspect exact live instance",
+          "description": "The installed manager performs its existing authenticated daemon inspection."
+        },
+        {
+          "from": "runner",
+          "to": "broker",
+          "label": "Collect and match observations",
+          "description": "The runner compares the observation and the live inspection for each required endpoint before crediting the timing check."
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": false,
+      "reason": "This LLD is anchored to the standalone ISSUE. The installer epic evidence supplies the integration acceptance context.",
+      "storiesCovered": [],
+      "findings": "",
+      "sources": []
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/apply-macos-qualification-timing-installed-daemon-E20261229234a7cbf/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/installer/operation-time-budgets.mjs:25-45"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/managed-boot.ts:56-78"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "scripts/installer-private-delivery.mjs:79-127"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/installer/lifetime-wrapper.ts:75-146"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/daemon/application.ts:712-721"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/installer/qualification-delivery.ts:134-154"
+    },
+    {
+      "id": "c7",
+      "kind": "doc",
+      "ref": "docs/epics/reliable-cross-platform-daemon-installation-lifecycle-E20261123c3d71313/S008/evidence/t6-qualification.md:410-426"
+    },
+    {
+      "id": "c8",
+      "kind": "prior-artifact",
+      "ref": "ISSUE-234a7cbf82f2e3df"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "scripts/__tests__/installer-exact-manual-qualification.test.ts"
+    },
+    {
+      "id": "c10",
+      "kind": "code",
+      "ref": "scripts/__tests__/installer-private-timing.test.ts"
+    }
+  ]
+}

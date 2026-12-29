@@ -303,6 +303,8 @@ The extension renders the newest rows and sends them with the handover note to t
 
 - `q7f01a288` — Assumption to confirm: 'current model and effort' means none is set on the new chat, so the CLI's current defaults apply (the plugin remembers no preference).
   - **resolved**: Use CLI defaults — The user approved the design that states this assumption and was asked to confirm it (2026-12-29). _(2026-12-29T05:52:06.505Z)_
+- `q8010ff06` — Assumption to confirm: the button is shown on every read-only chat, including one that is read-only only because another window holds it.
+  - **resolved**: Show on all read-only chats — The user approved the design that states this assumption and was asked to confirm it (2026-12-29). _(2026-12-29T05:52:38.106Z)_
 
 ## Citations
 

@@ -85,3 +85,9 @@ On 2026-12-29, after reloading the window on that build and being asked to check
 17 earlier chats opens read-only with the notice, that the status panel shows in locked chats and
 not in a chat that can be typed in, and that text in an earlier chat can be selected and copied,
 the user reported: "all three checks pass."
+
+## Sending in a locked chat, on a later build
+
+On 2026-12-29, on extension 0.5.24 with `5c67f9c65`, asked which of a list of window checks they had
+seen pass, leaving out any they had not tried, the user ticked among them that sending a message in a
+locked chat is refused.

@@ -82,7 +82,7 @@ Run at 2026-12-29T09:02:00.941Z on commit `1f2b575e4`. Tests check: **passed**. 
 
 ## t4
 
-Run at 2026-12-29T09:09:00.104Z on commit `e09860d5d`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-29T09:11:06.046Z on commit `bf0b7d660`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: src/daemon/steps/__tests__/step-lookup-messages.test.ts: workflow, analyze and security-review miss messages**
 
@@ -107,4 +107,4 @@ Run at 2026-12-29T09:09:00.104Z on commit `e09860d5d`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `src/daemon/steps/__tests__/step-lookup-messages.test.ts` | 0 | 2 | 0.8 s |  |
-| `src/mcp/__tests__/mcp-process-e2e.test.ts` | 0 | 4 | 11.1 s |  |
+| `src/mcp/__tests__/mcp-process-e2e.test.ts` | 0 | 4 | 11.3 s |  |

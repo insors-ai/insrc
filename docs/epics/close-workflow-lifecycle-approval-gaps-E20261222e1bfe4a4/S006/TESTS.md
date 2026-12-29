@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 45 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 48 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -180,3 +180,27 @@ Run at 2026-12-29T12:24:12.285Z on commit `2538b2f7f`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `src/workflow/__tests__/definition-notes-readers.test.ts` | 0 | 8 | 0.9 s |  |
+
+## t7
+
+Run at 2026-12-29T12:31:42.718Z on commit `a27f60c66`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: src/daemon/__tests__/workflow-definition-note.test.ts: approving the note through the approve pipeline flags no record, leaves every LLD's staleness unchanged, and commits the re-rendered DEF page with the AMD head**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | approving the note through the approve pipeline flags no record, leaves every LLD's staleness unchanged, and commits the re-rendered DEF page with the AMD head | `src/daemon/__tests__/workflow-definition-note.test.ts` |
+| pass | an HLD amendment commits the same files as before; a failed DEF page write leaves the note approved and is reported | `src/daemon/__tests__/workflow-definition-note.test.ts` |
+
+**unit: src/workflow/amendments/__tests__/definition-notes.test.ts: approveAmendment approves a note without driftTargeted or flagging**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | approveAmendment approves a note without driftTargeted or flagging | `src/workflow/amendments/__tests__/definition-notes.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/daemon/__tests__/workflow-definition-note.test.ts` | 0 | 5 | 1 s |  |
+| `src/workflow/amendments/__tests__/definition-notes.test.ts` | 0 | 12 | 0.7 s |  |

@@ -1,3 +1,4 @@
+import './fixtures/session-resources-logging.js';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { mkdir, writeFile } from 'node:fs/promises';

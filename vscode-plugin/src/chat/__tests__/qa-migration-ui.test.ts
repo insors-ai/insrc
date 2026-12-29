@@ -60,6 +60,9 @@ test("Upgrade panel: 'status' shows the sentence only and removes controls drawn
   assert.equal(t.node('Resume queued message 2'),undefined);assert.equal(t.node('Copy retained source item k1'),undefined);
   t.send({part:'status',message:'This chat uses verified generation storage.'});
   assert.match(t.visible(),/verified generation storage/);assert.ok(!t.visible().includes(ROW_ACTIONS));
+  // a note that arrives late, from a button pressed in another chat, adds nothing beside the sentence
+  t.ui.note({type:'migration-note',sessionId:'chat',viewGeneration:3,text:'Approved offline command copied.'});
+  assert.ok(!t.visible().includes('Approved offline command copied.'));
   // back in a chat that can be typed in: the controls return, without the old selection
   t.send({part:'controls',projection:t.projection});
   assert.ok(t.visible().includes(ROW_ACTIONS));assert.equal(t.node('Resume queued message 2')!.checked,false);assert.doesNotMatch(t.visible(),SENTENCE);
@@ -71,6 +74,8 @@ test('Upgrade panel: without a part the warning and buttons show as before',()=>
  try{
   t.send({message:'Upgrade not verified.'});
   for(const want of ['Upgrade not verified.',ROW_ACTIONS,'Refresh upgrade status','Copy approved offline maintenance or forward-resume command'])assert.ok(t.visible().includes(want),want);
+  t.ui.note({type:'migration-note',sessionId:'chat',viewGeneration:3,text:'Approved offline command copied.'});
+  assert.ok(t.visible().includes('Approved offline command copied.'),'a chat with the buttons still shows their notes');
   t.send({part:'status',message:'This chat uses verified generation storage.'});t.send({message:'Upgrade not verified.'});
   assert.ok(t.visible().includes('Upgrade not verified.')&&t.visible().includes(ROW_ACTIONS));
   t.send({projection:t.projection});

@@ -66,6 +66,9 @@ test('addRepo returns the conversion field, and convertRepo calls repo.convert a
 	} finally { await failed.close(); }
 });
 
+/** The frame as one line: panel borders and line breaks removed, so wrapped text matches. */
+const flatFrame = (frame: string | undefined): string => (frame ?? '').replace(/[│╭╮╰╯─\s]+/g, ' ');
+
 /** Drive the Repos pane's add flow to the end of the steering prompts. */
 async function addThroughPane(stdin: { write(s: string): void }): Promise<void> {
 	for (const key of ['2', 'a', '/tmp/older-repo', '\r', 'n', 'n', 'n']) { stdin.write(key); await settle(); }
@@ -79,11 +82,11 @@ test('Repos add flow: conversion surfaced, prompt before repo.convert, decline c
 	declined.repo.convert = async p => { declineConverts.push(p); return { ok: true }; };
 	const a = render(createElement(App, { services: declined, pollMs: 0 }));
 	await settle(); await addThroughPane(a.stdin); await settle();
-	assert.match(a.lastFrame() ?? '', /older format \(3 changes\)/, 'the conversion offer is shown');
+	assert.match(flatFrame(a.lastFrame()), /older format \(3 changes\)/, 'the conversion offer is shown');
 	assert.deepEqual(declineConverts, [], 'nothing is converted before an answer');
 	a.stdin.write('n'); await settle();
 	assert.deepEqual(declineConverts, [], 'declining calls nothing');
-	assert.match(a.lastFrame() ?? '', /not converted/);
+	assert.match(flatFrame(a.lastFrame()), /not converted/);
 	a.unmount();
 
 	// offered + yes: repo.convert runs once and the result is shown
@@ -95,7 +98,7 @@ test('Repos add flow: conversion surfaced, prompt before repo.convert, decline c
 	await settle(); await addThroughPane(b.stdin); await settle();
 	b.stdin.write('y'); await settle(); await settle();
 	assert.deepEqual(acceptConverts, ['/tmp/older-repo']);
-	assert.match(b.lastFrame() ?? '', /converted the workflow records/);
+	assert.match(flatFrame(b.lastFrame()), /converted the workflow records/);
 	b.unmount();
 
 	// offered + yes, failed apply: each failure is shown
@@ -105,7 +108,7 @@ test('Repos add flow: conversion surfaced, prompt before repo.convert, decline c
 	const c = render(createElement(App, { services: failing, pollMs: 0 }));
 	await settle(); await addThroughPane(c.stdin); await settle();
 	c.stdin.write('y'); await settle(); await settle();
-	assert.match(c.lastFrame() ?? '', /A\.json: unreadable/);
+	assert.match(flatFrame(c.lastFrame()), /A\.json: unreadable/);
 	c.unmount();
 
 	// failed at add: the failures are shown and no prompt is offered
@@ -115,7 +118,7 @@ test('Repos add flow: conversion surfaced, prompt before repo.convert, decline c
 	preFailed.repo.convert = async p => { preConverts.push(p); return { ok: true }; };
 	const d = render(createElement(App, { services: preFailed, pollMs: 0 }));
 	await settle(); await addThroughPane(d.stdin); await settle();
-	const frame = d.lastFrame() ?? '';
+	const frame = flatFrame(d.lastFrame());
 	assert.match(frame, /B\.json: unknown status/);
 	assert.doesNotMatch(frame, /convert them to the current format now/);
 	assert.deepEqual(preConverts, []);
@@ -133,10 +136,31 @@ test('Repos add flow: an offer that arrives after the pane is left shows a messa
 	await settle(); await addThroughPane(r.stdin);
 	r.stdin.write('1'); await settle();             // leave the Repos pane while repo.add is pending
 	release(); await settle(); await settle();
-	assert.match((r.lastFrame() ?? '').replace(/\s+/g, ' '), /add it again from the Repos pane to convert/, 'the offer is reported as a message');
-	r.stdin.write('2'); await settle();             // tab switching still works: the keyboard was not captured
-	assert.doesNotMatch(r.lastFrame() ?? '', /convert them to the current format now/);
-	assert.match(r.lastFrame() ?? '', /Repos/);
+	assert.match(flatFrame(r.lastFrame()), /add it again from the Repos pane to convert/, 'the offer is reported as a message');
+	r.stdin.write('3'); await settle();             // tab switching still works: the keyboard was not captured
+	assert.match(r.lastFrame() ?? '', /│ Workflows/, 'the Workflows pane body is shown');
+	assert.doesNotMatch(flatFrame(r.lastFrame()), /convert them to the current format now/);
 	assert.deepEqual(converts, []);
+	r.unmount();
+});
+
+test('Repos add flow: two adds whose offers overlap keep the first prompt and report the second as a message', async () => {
+	const svc = fakeServices();
+	const converts: string[] = [];
+	const gates = new Map<string, () => void>();
+	svc.repo.add = async p => { await new Promise<void>(res => gates.set(p, res)); return { path: p, conversion: { schema: 'older', conversion: 'offered', changes: 1 } }; };
+	svc.repo.convert = async p => { converts.push(p); return { ok: true }; };
+	const r = render(createElement(App, { services: svc, pollMs: 0 }));
+	await settle();
+	for (const key of ['2', 'a', '/tmp/first', '\r', 'n', 'n', 'n']) { r.stdin.write(key); await settle(); }
+	for (const key of ['a', '/tmp/second', '\r', 'n', 'n', 'n']) { r.stdin.write(key); await settle(); }
+	gates.get('/tmp/first')!(); await settle(); await settle();
+	assert.match(flatFrame(r.lastFrame()), /convert them to the current format now/, 'the first offer opens the prompt');
+	gates.get('/tmp/second')!(); await settle(); await settle();
+	const flat = flatFrame(r.lastFrame());
+	assert.match(flat, /registered \/tmp\/second .*add it again from the Repos pane to convert/, 'the second offer is reported as a message');
+	assert.match(flat, /convert them to the current format now/, 'the first prompt is still open');
+	r.stdin.write('y'); await settle(); await settle();
+	assert.deepEqual(converts, ['/tmp/first'], 'yes converts the repository the prompt was for');
 	r.unmount();
 });

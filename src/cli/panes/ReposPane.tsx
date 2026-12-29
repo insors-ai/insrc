@@ -59,6 +59,9 @@ export function ReposPane(props: {
 	// The add is awaited after the prompt closes; the pane may be gone (another tab) when its result arrives.
 	const mounted = useRef(true);
 	useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+	// The modal as of the latest render: an offer opens a prompt only when no other prompt is open.
+	const modalNow = useRef<Modal>(modal);
+	modalNow.current = modal;
 
 	const finishAdd = (claude: boolean, agents: boolean, vibe: boolean): void => {
 		setModal('none'); ui.capture(false);
@@ -68,8 +71,10 @@ export function ReposPane(props: {
 			const mcpLine = formatMcpOutcome(mcp);
 			const line = `registered ${registered} — indexing started${picks ? ` · steering → ${picks}` : ''}${mcpLine ? ` · mcp: ${mcpLine}` : ''}`;
 			if (conversion?.conversion === 'offered') {
-				// Only a pane still on screen can show the prompt; otherwise say so and leave the keyboard alone.
-				if (!mounted.current) return `${line} · its workflow records are in an older format: add it again from the Repos pane to convert them`;
+				// Only a pane still on screen with no other prompt open can show it (another add's offer, or
+				// a new add the user started, keeps its prompt); otherwise say so and leave the keyboard alone.
+				if (!mounted.current || modalNow.current !== 'none') return `${line} · its workflow records are in an older format: add it again from the Repos pane to convert them`;
+				modalNow.current = 'convert';
 				setConvertOffer({ path: registered, changes: conversion.changes });
 				setModal('convert'); ui.capture(true);
 			} else if (conversion?.conversion === 'failed') {

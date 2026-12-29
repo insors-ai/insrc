@@ -8,7 +8,7 @@
 **LLD run:** `wf-1798466308400-fbwodi`
 **LLD effective hash:** `a43a397fc83e...`
 
-Building s4 is mostly converter work: accept flat 'applied' amendments, convert empty and already new-shape repositories, and undo a failed conversion from git. Around it, the schema gate admits repositories with no records (the store writes their marker with the first record), repo.add reports the record format without writing anything, and the three clients turn an 'offered' report into a Convert action that runs the existing repo.convert. A live check on throwaway repositories closes the Story.
+Building s4 is mostly converter work: accept flat 'applied' amendments, convert empty and already new-shape repositories, and undo a failed conversion from git. Around it, the schema gate admits repositories with no records (the store writes their marker with the first record), repo.add reports the record format without writing anything, and the three clients turn an 'offered' report into a Convert action that runs the existing repo.convert. A live check on throwaway repositories closes the Story. A tenth task lets an already-registered repository be converted from the IDE, with progress, and makes the refusal and failure messages point at it.
 
 ## Contents
 
@@ -33,15 +33,16 @@ None of s1-s3 touched the converter, repo.add, the schema gate or the clients' r
 
 | # | Task | Size | Status | Depends on | Tests | Derived from |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | **`t1`** Convert flat 'applied' amendments | S | — | — | unit: src/workflow/convert/__tests__/convert-amendments.test.ts: 'applied' with appliedAt, 'applied' with only a note, unknown status still refused; integration: src/workflow/convert/__tests__/convert-amendments.test.ts: apply on a legacy repository with flat 'applied' amendments; amendment readers and staleness read them without driftTargeted | [[c1]] [[c2]] |
-| 2 | **`t2`** Convert empty and already new-shape repositories | M | — | — | integration: src/workflow/convert/__tests__/convert-apply.test.ts: no .insrc writes only the marker; integration: src/workflow/convert/__tests__/convert-apply.test.ts: lifecycle-shaped heads with no marker convert | [[c1]] [[c3]] |
-| 3 | **`t3`** Roll back a conversion that fails part-way | M | — | `t2` | integration: src/workflow/convert/__tests__/convert-apply.test.ts: forced part-way failure restores the committed state, removes the progress file and names each record; integration: src/workflow/convert/__tests__/convert-apply.test.ts: failing restore reports both errors and the manual undo; integration: src/workflow/convert/__tests__/convert-repeat.test.ts: leftover progress file with a dirty tree is refused; integration: src/daemon/__tests__/repo-convert.test.ts: failed apply returns { error, failures } | [[c1]] [[c3]] |
-| 4 | **`t4`** Admit repositories with no workflow records | M | — | — | unit: src/workflow/artifact-core/__tests__/repo-schema.test.ts: no marker and no heads reads as current; a head and no marker reads as 1; unit: src/workflow/artifact-core/__tests__/store-write.test.ts: first head writes the marker; a repository with heads gets none; integration: src/daemon/__tests__/repo-schema-entry-points.test.ts: a repository with no heads is admitted; a head with no marker is refused | [[c1]] [[c2]] |
-| 5 | **`t5`** Report the conversion status from repo.add | M | — | `t2`, `t4` | unit: src/daemon/__tests__/repo-add-conversion.test.ts (new): current, none, older-offered, older-failed with failures, preview throwing reported as failed; unit: src/daemon/__tests__/repo-call-audit.test.ts: repo.add row unchanged; integration: src/daemon/__tests__/repo-schema-entry-points.test.ts: after apply the gate admits the repository and repo.add reports current/not-needed | [[c1]] [[c2]] [[c6]] |
-| 6 | **`t6`** Offer conversion in VS Code | M | — | `t3`, `t5` | unit: vscode-plugin/src/workspace/__tests__/registrar.test.ts: register returns the conversion field; unit: vscode-plugin/src/workspace/__tests__/commands.test.ts: offer shown, Convert calls preview then apply, dismiss calls nothing, failures shown | [[c1]] [[c2]] [[c6]] |
-| 7 | **`t7`** Offer conversion in the TUI | S | — | `t3`, `t5` | unit: src/cli tests for the repos pane add flow: conversion surfaced, prompt before repo.convert, decline calls nothing | [[c1]] [[c2]] [[c6]] |
-| 8 | **`t8`** Show the conversion status in JetBrains | S | — | `t3`, `t5` | unit: jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/onboarding/OnboardingLifecycleTest.kt: offered notice with Convert, failed notice | [[c1]] [[c2]] [[c6]] |
-| 9 | **`t9`** Live check on throwaway repositories | S | — | `t1`, `t2`, `t3`, `t4`, `t5`, `t6`, `t7`, `t8` | smoke: Live daemon: older repository offered then converted and triaged; empty repository triaged; forced failure leaves git clean | [[c4]] [[c5]] |
+| 1 | **`t1`** Convert flat 'applied' amendments | S | approved r1 | — | unit: src/workflow/convert/__tests__/convert-amendments.test.ts: 'applied' with appliedAt, 'applied' with only a note, unknown status still refused; integration: src/workflow/convert/__tests__/convert-amendments.test.ts: apply on a legacy repository with flat 'applied' amendments; amendment readers and staleness read them without driftTargeted | [[c1]] [[c2]] |
+| 2 | **`t2`** Convert empty and already new-shape repositories | M | approved r1 | — | integration: src/workflow/convert/__tests__/convert-apply.test.ts: no .insrc writes only the marker; integration: src/workflow/convert/__tests__/convert-apply.test.ts: lifecycle-shaped heads with no marker convert | [[c1]] [[c3]] |
+| 3 | **`t3`** Roll back a conversion that fails part-way | M | approved r1 | `t2` | integration: src/workflow/convert/__tests__/convert-apply.test.ts: forced part-way failure restores the committed state, removes the progress file and names each record; integration: src/workflow/convert/__tests__/convert-apply.test.ts: failing restore reports both errors and the manual undo; integration: src/workflow/convert/__tests__/convert-repeat.test.ts: leftover progress file with a dirty tree is refused; integration: src/daemon/__tests__/repo-convert.test.ts: failed apply returns { error, failures } | [[c1]] [[c3]] |
+| 4 | **`t4`** Admit repositories with no workflow records | M | approved r1 | — | unit: src/workflow/artifact-core/__tests__/repo-schema.test.ts: no marker and no heads reads as current; a head and no marker reads as 1; unit: src/workflow/artifact-core/__tests__/store-write.test.ts: first head writes the marker; a repository with heads gets none; integration: src/daemon/__tests__/repo-schema-entry-points.test.ts: a repository with no heads is admitted; a head with no marker is refused | [[c1]] [[c2]] |
+| 5 | **`t5`** Report the conversion status from repo.add | M | approved r1 | `t2`, `t4` | unit: src/daemon/__tests__/repo-add-conversion.test.ts (new): current, none, older-offered, older-failed with failures, preview throwing reported as failed; unit: src/daemon/__tests__/repo-call-audit.test.ts: repo.add row unchanged; integration: src/daemon/__tests__/repo-schema-entry-points.test.ts: after apply the gate admits the repository and repo.add reports current/not-needed | [[c1]] [[c2]] [[c6]] |
+| 6 | **`t6`** Offer conversion in VS Code | M | approved r1 | `t3`, `t5` | unit: vscode-plugin/src/workspace/__tests__/registrar.test.ts: register returns the conversion field; unit: vscode-plugin/src/workspace/__tests__/commands.test.ts: offer shown, Convert calls preview then apply, dismiss calls nothing, failures shown | [[c1]] [[c2]] [[c6]] |
+| 7 | **`t7`** Offer conversion in the TUI | S | approved r1 | `t3`, `t5` | unit: src/cli tests for the repos pane add flow: conversion surfaced, prompt before repo.convert, decline calls nothing | [[c1]] [[c2]] [[c6]] |
+| 8 | **`t8`** Show the conversion status in JetBrains | S | approved r1 | `t3`, `t5` | unit: jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/onboarding/OnboardingLifecycleTest.kt: offered notice with Convert, failed notice | [[c1]] [[c2]] [[c6]] |
+| 9 | **`t9`** Live check on throwaway repositories | S | approved r1 | `t1`, `t2`, `t3`, `t4`, `t5`, `t6`, `t7`, `t8` | smoke: Live daemon: older repository offered then converted and triaged; empty repository triaged; forced failure leaves git clean | [[c4]] [[c5]] |
+| 10 | **`t10`** Convert an already-registered repository from the IDE | M | — | `t6`, `t8`, `t9` | unit: vscode-plugin/src/workspace/__tests__/commands.test.ts: convert command previews, asks, applies on yes, nothing on decline, current repository, preview problems; unit: jetbrains-plugin ConvertRecordsActionTest (new, run through the Gradle bridge): preview, ask, apply with progress on yes, nothing on decline; unit: src/workflow/artifact-core/__tests__/repo-schema.test.ts: the refusal names the IDE commands and the TUI Repos add; smoke: Live: an already-registered older-format throwaway repository converted from the VS Code command with the user's yes | [[c1]] [[c6]] |
 
 ### 2.1 TASK-e1bfe4a4e63b6e95-s4-t1 — Convert flat 'applied' amendments
 
@@ -118,7 +119,7 @@ The TUI add flow reads `conversion` from addRepo; for 'offered' it asks whether 
 
 ### 2.8 TASK-e1bfe4a4e63b6e95-s4-t8 — Show the conversion status in JetBrains
 
-After the onboarding accept registers the project, the JetBrains plugin reads `conversion` and shows a notice for 'offered' (with a Convert action that calls repo.convert preview then apply) or 'failed' (with the failures).
+After the onboarding accept or the Register repo dialog registers the project, the JetBrains plugin reads `conversion` and shows a notice for 'offered' (with a Convert action that calls repo.convert preview then apply) or 'failed' (with the failures).
 
 **Acceptance checks:**
 - An 'offered' result shows a notice with Convert; Convert calls repo.convert preview then apply
@@ -134,6 +135,18 @@ Rebuild and restart the daemon, then under ~/work/tmp: register an older-format 
 - After conversion, insrc_triage on it is not refused and the 'applied' amendment reads as approved
 - insrc_triage on the empty repository is not refused
 - The forced failure leaves `git status --porcelain` empty and reports the failures
+
+### 2.10 TASK-e1bfe4a4e63b6e95-s4-t10 — Convert an already-registered repository from the IDE
+
+Add an 'insrc: Convert workflow records' command in VS Code and a 'Convert insrc Workflow Records' action in JetBrains for the open, registered repository. It runs the repo.convert preview: with nothing to convert it says so; with problems it lists them with repository-relative paths and applies nothing; otherwise it asks Convert and, on yes, runs apply under a progress indicator and reports converted or each failure. The Convert offered at registration also shows progress. The daemon's refusal of an unconverted repository names these commands and the TUI's Repos add instead of 'registering it offers the conversion, or run repo.convert', and a preview refused for uncommitted changes says to commit or stash first and then convert instead of 'cannot be converted'.
+
+**Acceptance checks:**
+- VS Code: the command on an older-format registered repository runs the preview, asks Convert, and on yes runs apply with a progress notification; declining applies nothing
+- JetBrains: the action does the same with a background progress indicator
+- On a current repository the command says there is nothing to convert; preview problems are listed with repository-relative paths and no apply runs
+- The registration-time Convert in VS Code and JetBrains shows progress while converting
+- The daemon's refusal of an unconverted repository names the VS Code command, the JetBrains action and the TUI Repos add; a preview refused for uncommitted changes tells the user to commit or stash first
+- Live: on a throwaway older-format repository that is already registered, the VS Code command converts it with the user's yes
 
 ## 3. Test-strategy coverage
 

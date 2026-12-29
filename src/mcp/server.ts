@@ -1674,10 +1674,12 @@ export interface DefinitionNoteArgs {
 export async function handleInsrcDefinitionNote(args: DefinitionNoteArgs, deps: WorkflowEndDeps = {}): Promise<ToolEnvelope> {
 	const err = (msg: string): ToolEnvelope => ({ content: [{ type: 'text', text: `insrc_definition_note: ${msg}` }], isError: true });
 	if (typeof args.epicHash !== 'string' || args.epicHash.trim().length === 0) return err('`epicHash` is required.');
+	if (ArtifactIds.parse(`DEF-${args.epicHash}`) === undefined) return err(`\`epicHash\` '${args.epicHash}' is not an Epic hash.`);
 	const t = args.target;
 	if (typeof t !== 'object' || t === null) return err('`target` is required: {kind:\'constraint\', constraintId, storyId?} or {kind:\'criterion\', storyId, criterionId}.');
 	if (t['kind'] === 'constraint') {
 		if (typeof t['constraintId'] !== 'string' || t['constraintId'].trim() === '') return err('a constraint target needs `constraintId`.');
+		if (t['storyId'] !== undefined && (typeof t['storyId'] !== 'string' || t['storyId'].trim() === '')) return err('a Story-local constraint target needs a non-blank `storyId` (omit it for a global constraint).');
 	} else if (t['kind'] === 'criterion') {
 		if (typeof t['storyId'] !== 'string' || t['storyId'].trim() === '' || typeof t['criterionId'] !== 'string' || t['criterionId'].trim() === '') {
 			return err('a criterion target needs `storyId` and `criterionId`.');
@@ -1687,6 +1689,9 @@ export async function handleInsrcDefinitionNote(args: DefinitionNoteArgs, deps: 
 	if (typeof e !== 'object' || e === null || (e['kind'] !== 'replaced' && e['kind'] !== 'retired')) return err('`effect` is required: {kind:\'replaced\', text} or {kind:\'retired\'}.');
 	if (e['kind'] === 'replaced' && (typeof e['text'] !== 'string' || e['text'].trim() === '')) return err('a replaced effect needs non-blank `text`.');
 	if (typeof args.reason !== 'string' || args.reason.trim().length === 0) return err('`reason` is required: why the item is reworded or retired.');
+	if (args.decidingRecord !== undefined && (typeof args.decidingRecord !== 'string' || ArtifactIds.parse(args.decidingRecord) === undefined)) {
+		return err(`\`decidingRecord\` must be an artifact id (for example DEF-<hash> or ISSUE-<hash>).`);
+	}
 	const repo = await (deps.resolveRepo ?? resolveRepoPath)(args.repo);
 	if (repo === undefined || !isAbsolute(repo)) {
 		return err('no absolute repo (pass `repo` as an absolute path of a registered repository, or run in a registered repo).');

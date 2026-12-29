@@ -65,6 +65,9 @@ test('insrc_definition_note refuses bad arguments before calling the daemon', as
 			[{ ...valid, effect: { kind: 'dropped' } }, /effect/],
 			[{ ...valid, effect: { kind: 'replaced', text: ' ' } }, /text/],
 			[{ ...valid, reason: '' }, /reason/],
+			[{ ...valid, epicHash: 'not-a-hash' }, /not an Epic hash/],
+			[{ ...valid, target: { kind: 'constraint', constraintId: 'k1', storyId: ' ' } }, /storyId/],
+			[{ ...valid, decidingRecord: 'some note' }, /decidingRecord/],
 		];
 		for (const [args, why] of bad) {
 			const out = await handleInsrcDefinitionNote(args, deps);

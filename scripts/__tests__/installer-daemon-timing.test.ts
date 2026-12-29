@@ -67,7 +67,7 @@ async function withTimingFixture<T>(run: (fixture: {
         const found = (kind: LifetimeEvent['kind']) => events.some(event => event.kind === kind);
         const reported = () => variant === 'valid' ? timingProfile === 'normal' || timingSaved
           : variant === 'replay' ? timingSaved && stderr.includes('child-timing-evidence-invalid')
-          : stderr.includes(variant === 'failed-delivery' ? 'child-timing-evidence-unavailable' : 'child-timing-evidence-invalid');
+          : stderr.includes(['failed-delivery', 'rollback'].includes(variant) ? 'child-timing-evidence-unavailable' : 'child-timing-evidence-invalid');
         assert.ok(await waitFor(() => found('ready') && reported(), 8000),
         `${variant} ${JSON.stringify(events)}\n${stderr}`);
         await writeFile(barrier, 'exit', { flag: 'wx', mode: 0o600 });
@@ -117,6 +117,21 @@ test('Source-built exact activation admits the selected release under both priva
       assert.deepEqual(result.errors, []);
       if (profile === 'normal') assert.equal(result.daemonTiming, undefined);
       else assert.equal(result.daemonTiming[0].releaseId, 'dev-before');
+    }, 'dev', profile);
+  }
+});
+
+test('A private source-upgrade rollback restarts the predecessor without supplying successor timing evidence', { skip: unsupported }, async () => {
+  for (const profile of ['normal', 'slow-vm'] as const) {
+    await withTimingFixture(async ({ broker, launch }) => {
+      await launch('valid');
+      const predecessor = (await broker.observe()).daemonTiming;
+      broker.advance();
+      const rollback = await launch(profile === 'normal' ? 'valid' : 'rollback');
+      assert.ok(rollback.some(event => event.kind === 'ready' && event.evidence.identity.releaseId === 'dev-before'));
+      const retained = await broker.observe();
+      assert.deepEqual(retained.daemonTiming, predecessor);
+      assert.ok(retained.timing.some(row => row.endpoint === 'successor' && row.role === 'daemon' && row.profile === profile));
     }, 'dev', profile);
   }
 });

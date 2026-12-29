@@ -128,14 +128,18 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
     }
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
   }
+  const expectedTimingRelease = phase => timingReleases?.[phase] ?? descriptors[phase]?.content.manifest.releaseId;
   function registerDaemonLaunch(input, phase) {
     const launch = parseQualificationDaemonLaunch(input);
-    const expectedRelease = timingReleases?.[phase] ?? descriptors[phase]?.content.manifest.releaseId;
-    const previous = daemonLaunches.get(phase);
-    if (!launch || launch.releaseId !== expectedRelease || (previous && canonicalJson(previous) !== canonicalJson(launch))) {
-      throw new Error('Daemon timing admission does not match the selected launch');
+    if (!launch) throw new Error('Invalid daemon timing launch');
+    if (timingProfile === 'slow-vm') {
+      const selectedRelease = launch.releaseId === expectedTimingRelease(phase);
+      const rollbackRelease = phase === 'successor' && launch.releaseId === expectedTimingRelease('predecessor');
+      if (!selectedRelease && !rollbackRelease) throw new Error('Daemon timing admission does not match the selected release');
+      // Only the first selected activation can supply evidence for this phase.
+      // A rollback or restart can still obtain the budget needed for startup.
+      if (selectedRelease && !daemonLaunches.has(phase)) daemonLaunches.set(phase, launch);
     }
-    daemonLaunches.set(phase, launch);
     registerTiming('daemon', phase);
   }
   function recordDaemonTiming(input, phase) {

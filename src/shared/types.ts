@@ -93,7 +93,8 @@ export interface CompletionOpts {
   tools?: ToolDefinition[] | undefined;
   /**
    * A subprocess-backed provider (`CliProvider`) runs `complete` with the CLI's
-   * own tools and MCP servers switched off, for input that must only be read.
+   * own tools and MCP servers switched off and, for claude and codex, no saved
+   * session: for input that must only be read.
    * Providers without tools of their own ignore it.
    */
   noTools?: boolean | undefined;

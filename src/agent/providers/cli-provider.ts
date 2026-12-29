@@ -188,12 +188,12 @@ export function claudeReadOnlySessionArgs(schema: StructuredSchema, modelArgs: r
  return [...base, ...mcpScope, ...modelArgs];
 }
 
-/** `CompletionOpts.noTools` for claude: no built-in tools, and no MCP server from any configuration. */
-export const CLAUDE_NO_TOOLS_ARGS: readonly string[] = ['--tools', '', '--strict-mcp-config'];
+/** `CompletionOpts.noTools` for claude: no built-in tools, no MCP server from any configuration, and no saved session. */
+export const CLAUDE_NO_TOOLS_ARGS: readonly string[] = ['--tools', '', '--strict-mcp-config', '--no-session-persistence'];
 
 /**
  * `CompletionOpts.noTools` for codex. The user's config.toml (MCP servers, sandbox
- * overrides) is not loaded, the sandbox is read-only and the tools that read files,
+ * overrides) is not loaded, no session is saved, the sandbox is read-only and the tools that read files,
  * run commands or reach the web are off. Checked against codex-cli 0.174.0, which
  * has no switch for every tool: patching is held by the read-only sandbox.
  */

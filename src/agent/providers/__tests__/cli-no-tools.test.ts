@@ -45,6 +45,7 @@ for (const [kind, switches] of [['claude', CLAUDE_NO_TOOLS_ARGS], ['codex', CODE
 		assert.ok(at > 0);
 		assert.deepEqual(off.slice(at, at + switches.length), [...switches]);
 		assert.ok(off.includes('m'), 'the model is still passed');
+		assert.ok(off.includes(kind === 'claude' ? '--no-session-persistence' : '--ephemeral'), 'no session is saved');
 		const on = await run(false);
 		for (const flag of switches.filter(s => s.startsWith('--'))) assert.ok(!on.includes(flag), flag);
 	});

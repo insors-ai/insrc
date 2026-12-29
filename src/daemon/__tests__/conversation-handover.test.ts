@@ -7,7 +7,7 @@
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, realpathSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -103,6 +103,11 @@ test('conversation.handover: writes nothing', async () => {
 	const before = readdirSync(repo);
 	await conversationHandover({ repo, transcript: 'x' }, setup().deps);
 	assert.deepEqual(readdirSync(repo), before);
+	// it has no way to reach a store: it is handed none, and imports neither the daemon's stores nor the file system
+	const source = readFileSync(new URL('../conversation-handover.ts', import.meta.url), 'utf8');
+	const imports = [...source.matchAll(/^import .* from '([^']+)';$/gm)].map(m => m[1]!);
+	assert.ok(imports.length > 0);
+	assert.deepEqual(imports.filter(m => /\/db\/|(^|\/)store|node:fs/.test(m)), []);
 });
 
 test('conversation.handover is listed in the method-class table and the repo-call audit', () => {

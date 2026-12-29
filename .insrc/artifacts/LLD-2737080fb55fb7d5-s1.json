@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1798524124697-nq5905",
+    "runId": "wf-1798540753251-5hfs0b",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-29T06:04:20.798Z",
+    "createdAt": "2026-12-29T10:41:30.145Z",
     "epicCreatedAt": "2026-12-29T05:36:41.484Z",
     "attribution": {
       "outputs": [
@@ -15,14 +15,14 @@
         }
       ]
     },
-    "elapsedMs": 130109,
+    "elapsedMs": 135567,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "2737080fb55fb7d5",
     "epicSlug": "start-new-chat-from-locked-chat",
     "storyId": "s1",
-    "hldBaseRunId": "wf-1798524124697-nq5905",
-    "hldEffectiveHash": "4590a37440d05bc4426d403fa238803455b0ab4265dd5c277df76a66a3596a29",
+    "hldBaseRunId": "wf-1798540753251-5hfs0b",
+    "hldEffectiveHash": "58048405de985a974602e0b5243cafb1bdbbaa19750da67b344c7078f94cecd0",
     "hldAmendmentsApplied": [],
     "storyTitle": "Start a new chat from a locked chat using a generated context",
     "standalone": true,
@@ -31,9 +31,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 3,
-        "contentHash": "1bf353f78058f5794c036c4ff313ca2289c05c36918bc6127a5abcde2d20030b",
-        "at": "2026-12-29T06:04:22.812Z",
+        "number": 4,
+        "contentHash": "133e8263dc67e44bde6a51c0327a4f704a309eb8cb2dd8c2a8c984efee711a9b",
+        "at": "2026-12-29T10:41:30.711Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -42,13 +42,13 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 3,
+        "revision": 4,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-29T06:06:55.220Z"
+        "at": "2026-12-29T11:02:09.410Z"
       }
     },
     "envelope": {
@@ -56,12 +56,12 @@
       "references": [],
       "attachments": []
     },
-    "revision": 3,
-    "rangeBase": "e1415babc883c562f8b64c942ad9f4622df57b07"
+    "revision": 4,
+    "rangeBase": "61183ca2badc0810bb24d52dfe22e0e35ddc0e7a"
   },
   "body": {
     "summary": {
-      "prose": "A locked chat gets a 'Start new chat' button: it condenses the newest part of that chat with the cheap model and opens a new chat, with the old chat's provider and mode, that receives it as a handover with a note asking it to take no action. In the same change the upgrade panel is put right: chats that can be typed in show its controls again, and locked chats show only its status sentence.",
+      "prose": "A locked chat gets a 'Start new chat' button: it condenses the newest part of that chat with the cheap model and opens a new chat, with the old chat's provider, model, effort and mode, that receives it as a handover with a note asking it to take no action. In the same change the upgrade panel is put right: chats that can be typed in show its controls again, and locked chats show only its status sentence.",
       "audience": "technical"
     },
     "hldContextSlice": {
@@ -193,7 +193,7 @@
       {
         "entity": "Handover chat",
         "change": "new",
-        "details": "The new chat is titled 'Handover: ' followed by the old title. It uses the old chat's provider when installed, else the first installed one, and stores the old chat's mode. No model or effort is set, so the CLI's current defaults apply. Its first message is a fixed note followed by the context: this is a handover from an earlier chat, to be read for understanding; run no command, change no file and take no other action until the user asks; reply only by confirming what was understood. The message is sent and run like any other: today every ordinary chat runs in Auto, whatever mode is stored, so the note is what asks for no action. The old chat is not changed.",
+        "details": "The new chat is titled 'Handover: ' followed by the old title. It uses the old chat's provider when installed, else the first installed one, and stores the old chat's mode. When it uses the old chat's provider it also takes the old chat's stored model and effort; with another provider it takes neither, because they name that provider's models. A chat that stores no model or effort passes none on, so the CLI's defaults apply. Before the first message is sent, the run-config check that every shown chat passes through drops a model the CLI no longer lists and an effort the model does not offer. The first message is a fixed note followed by the context: this is a handover from an earlier chat, to be read for understanding; run no command, change no file and take no other action until the user asks; reply only by confirming what was understood. The message is sent and run like any other: today every ordinary chat runs in Auto, whatever mode is stored, so the note is what asks for no action. The old chat is not changed.",
         "callSites": [
           "vscode-plugin/src/chat/chat-panel.ts",
           "vscode-plugin/src/chat/session-store.ts"
@@ -291,6 +291,22 @@
           "expected": "The new chat stores none and runs as any new chat does"
         },
         {
+          "input": "A locked chat that stores no model or effort",
+          "expected": "The new chat stores none and uses the CLI's defaults"
+        },
+        {
+          "input": "A stored model the CLI no longer lists, or an effort that model does not offer",
+          "expected": "The new chat drops it before the message is sent: an unlisted model drops both, an unoffered effort keeps the model"
+        },
+        {
+          "input": "The catalog of models has not been read yet when the chat is shown",
+          "expected": "The stored model and effort are kept as they are, as for any chat; if the CLI refuses them the first message shows that failure"
+        },
+        {
+          "input": "The old chat's CLI is not installed and another is used",
+          "expected": "The new chat takes neither model nor effort"
+        },
+        {
           "input": "A locked verified recovery chat that runs in Manual",
           "expected": "The new chat stores Manual but is not a recovery chat, so it runs like other chats"
         },
@@ -372,6 +388,7 @@
           "subjects": [
             "Panel: a locked chat offers the button and an ordinary chat does not",
             "Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged",
+            "Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists",
             "Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result",
             "Panel: a verified upgrade sends 'controls' to a writable chat and 'status' to a locked one, and no part when unverified",
             "Panel: a locked chat still refuses resume, skip and resend"
@@ -391,7 +408,8 @@
           "criterionId": "ac1",
           "provingTests": [
             "Panel: a locked chat offers the button and an ordinary chat does not",
-            "Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged"
+            "Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged",
+            "Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists"
           ]
         },
         {
@@ -432,80 +450,53 @@
       "testFramework": "node:test run with tsx"
     },
     "migration": {
-      "stateBefore": "A locked chat offers no way to continue its subject. No daemon method or role turns a chat into starting context. The migration-state message sets hidden for every chat that can be typed in, so its controls do not show, while locked chats show them although they are refused.",
-      "stateAfter": "Locked chats offer 'Start new chat'. The daemon has conversation.handover and the cheap-tier role chat.handover. The upgrade panel shows controls in writable chats and only the status sentence in locked ones.",
+      "stateBefore": "As built so far: a locked chat's 'Start new chat' opens a chat with the old chat's provider and mode and no model or effort, so it shows the CLI's defaults even when the old chat stored its own.",
+      "stateAfter": "The new chat also takes the old chat's model and effort when it uses the same provider.",
       "migrationSteps": [
         {
           "order": 1,
-          "action": "Add the role and the daemon method",
+          "action": "Pass the old chat's model and effort when the handover makes its draft, and add the panel test",
           "rollbackable": true
         },
         {
           "order": 2,
-          "action": "Add the source builder, the setting, the button and the new-chat handoff in the extension",
-          "rollbackable": true
-        },
-        {
-          "order": 3,
-          "action": "Replace the hidden field with part in the panel and webview together",
-          "rollbackable": true
-        },
-        {
-          "order": 4,
-          "action": "Install the plugin and update the daemon; until the daemon is updated the button reports that it is too old",
+          "action": "Rebuild and install the plugin; the daemon does not change",
           "rollbackable": true
         }
       ],
-      "backwardCompat": "One new daemon method; no existing method changes. The migration-state message is internal to the extension, whose two ends ship together. Stored chats are not rewritten.",
+      "backwardCompat": "No stored data, daemon method or webview message changes. Handover chats already created keep what they have.",
       "zeroDowntime": true,
       "dataRewriteRequired": false
     },
     "alternativesConsidered": [
       {
         "id": "a1",
-        "name": "Extension renders the text, one new daemon method condenses it",
-        "oneLineSummary": "The extension sends the newest part of the chat as text; the daemon makes one cheap-model call; the panel state says which part of itself to show.",
-        "approach": "The extension reads rows from the newest backwards until the configured size, renders them as plain text and calls a new daemon method. The daemon resolves a new cheap-tier role, trims to the model's input limit, makes one completion and returns the text. The extension opens a new chat with the old chat's provider and mode and sends the text with the handover note as an ordinary message. For the panel, the hidden flag of the migration-state message becomes a field saying whether to show the status sentence or the controls.",
+        "name": "Pass the old chat's stored model and effort to the draft",
+        "oneLineSummary": "The handover gives the new draft the old chat's run config when the provider is the same.",
+        "approach": "Where the handover makes the draft, pass the old chat's stored model and effort as its run config when the new chat's provider equals the old one. The existing reconciliation that runs when a chat is shown drops a model or effort the CLI no longer offers.",
         "pros": [
-          "The daemon never needs to know the transcript format or storage",
-          "One call, no new data store",
-          "The handover message needs no special sending path"
+          "One place, no new data",
+          "Reuses the check every shown chat already passes through"
         ],
         "cons": [
-          "Up to the size limit crosses the local socket in one request",
-          "Only the note asks the new chat to take no action"
+          "A chat that stores no model still shows the default"
         ],
-        "costEstimate": "M"
+        "costEstimate": "XS"
       },
       {
         "id": "a2",
-        "name": "Daemon reads the chat files itself",
-        "oneLineSummary": "The extension sends only the chat id and the daemon reads the transcript from disk.",
-        "approach": "A new daemon method takes the chat id and size, locates the transcript in the chat stores or retained copies, verifies it, renders the newest part and condenses it. The panel change and the new chat are the same as in a1.",
+        "name": "Recover the model from the old chat's run history",
+        "oneLineSummary": "Where a chat stores no model, read which model actually answered and set that one.",
+        "approach": "As the first, and in addition record or look up the model each answer was produced with, and use the latest one for a chat that stores none, so the new chat always names a model.",
         "pros": [
-          "Small request"
+          "The new chat names a model even for chats left on default"
         ],
         "cons": [
-          "Duplicates in the daemon the plugin's storage layouts and the retained-copy checks",
-          "Two readers of the same files must stay in step"
+          "Turns a default into a pinned choice the user never made",
+          "Needs data the stored rows do not keep today"
         ],
-        "costEstimate": "L",
-        "reasonRejected": "Copies the plugin's storage and verification rules into the daemon for no user benefit."
-      },
-      {
-        "id": "a3",
-        "name": "No condensing: send the text straight to the new chat",
-        "oneLineSummary": "The newest part of the chat goes into the new chat's first message with no cheap-model step.",
-        "approach": "The extension renders the newest rows and sends them with the handover note to the new chat's CLI. The panel change is the same as in a1.",
-        "pros": [
-          "No daemon change"
-        ],
-        "cons": [
-          "Does not do what was asked: no context is generated with the cheap model",
-          "Only a small amount fits in a first message, far less than a configurable size in MB"
-        ],
-        "costEstimate": "S",
-        "reasonRejected": "Leaves out the cheap-model step that was asked for."
+        "costEstimate": "M",
+        "reasonRejected": "Would pin a model for chats the user left on default, which is not carrying their settings over, and needs data the rows do not keep."
       }
     ],
     "chosenAlternative": "a1",
@@ -575,7 +566,7 @@
           "to": "cli",
           "label": "new chat: handover note and context",
           "kind": "call",
-          "description": "Sent as an ordinary message in the carried-over mode; skipped if the user left the locked chat meanwhile"
+          "description": "Sent as an ordinary message with the carried-over model, effort and mode; skipped if the user left the locked chat meanwhile"
         }
       ]
     },
@@ -721,7 +712,7 @@
     {
       "id": "c7",
       "kind": "stakeholder",
-      "ref": "User requests of 2026-12-29: one button on a locked chat that starts a new chat from a generated context with a configurable size limit and a handover note that asks for no action; merge the panel-controls issue into this Story and mark it superseded; the new chat carries over the original chat's mode and is not run in manual mode"
+      "ref": "User requests of 2026-12-29: one button on a locked chat that starts a new chat from a generated context with a configurable size limit and a handover note that asks for no action; merge the panel-controls issue into this Story and mark it superseded; the new chat carries over the original chat's mode; after trying it, the model and effort must be the previous chat's actual values and not the defaults"
     },
     {
       "id": "c8",

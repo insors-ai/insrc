@@ -249,7 +249,8 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		if (token !== undefined && token !== next) {
 			const previous = this.map(kind).get(token);
 			this.map(kind).delete(token);
-			if (previous?.durable === true) this.removeFile(kind, token);
+			// The previous turn's file goes only once the replacement has its own; otherwise the previous turn stays resumable after a restart.
+			if (previous?.durable === true && this.map(kind).get(next)?.durable === true) this.removeFile(kind, token);
 		}
 		return next;
 	}
@@ -299,15 +300,20 @@ export class LocalStepStateStore implements SharedStepStateStore {
 			const fd = openSync(temp, 'w', 0o600);
 			try { writeFileSync(fd, JSON.stringify(file)); fsyncSync(fd); } finally { closeSync(fd); }
 			renameSync(temp, join(dir, `${token}.json`));
-			const dirFd = openSync(dir, 'r');
-			try { fsyncSync(dirFd); } finally { closeSync(dirFd); }
-			return true;
 		} catch (e) {
 			try { rmSync(temp, { force: true }); } catch { /* the temp file is removed at the next reload */ }
 			const err = e as NodeJS.ErrnoException;
 			log.error({ kind, token, errno: err.code ?? err.message }, 'step-state: entry file write failed; the run is held in memory only and will not survive a daemon restart');
 			return false;
 		}
+		// The file is in place from here on: a failure to sync the directory only weakens the rename's durability across a power loss.
+		try {
+			const dirFd = openSync(dir, 'r');
+			try { fsyncSync(dirFd); } finally { closeSync(dirFd); }
+		} catch (e) {
+			log.warn({ kind, token, err: (e as Error).message }, 'step-state: could not sync the entry directory after a write');
+		}
+		return true;
 	}
 
 	private removeFile(kind: StepKind, token: string): void {
@@ -363,15 +369,17 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		const now = this.now();
 		for (const [k, v] of store) if (now - v.touchedAt > ttlMs) { store.delete(k); this.recordExpired(kind, k, v); }
 		this.pruneMisses(kind);
-		if (store.size >= maxEntries) {
-			const oldest = [...store.entries()].sort((a, b) => a[1].touchedAt - b[1].touchedAt);
-			while (store.size >= maxEntries && oldest.length > 0) {
+		// The turn this one supersedes leaves when the replacement is in place, so it frees its own slot and is never evicted first.
+		const freed = supersedes !== undefined && store.has(supersedes) ? 1 : 0;
+		if (store.size - freed >= maxEntries) {
+			const oldest = [...store.entries()].filter(([k]) => k !== supersedes).sort((a, b) => a[1].touchedAt - b[1].touchedAt);
+			while (store.size - freed >= maxEntries && oldest.length > 0) {
 				const [evicted, e] = oldest.shift()!;
 				store.delete(evicted);
 				if (e.durable === true) this.removeFile(kind, evicted);
 			}
 		}
-		if (store.size >= maxEntries) throw new Error('step-state capacity exceeded');
+		if (store.size - freed >= maxEntries) throw new Error('step-state capacity exceeded');
 		const token = mintToken();
 		const entry: Entry = { payload: copied, createdAt: now, touchedAt: now };
 		store.set(token, entry);

@@ -16,7 +16,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs, { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import fs, { chmodSync, fstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -103,6 +103,19 @@ test('write path (files, supersedes, miss rewrites, eviction, touchedAt throttle
 			for (let i = 1; i <= 100; i++) { t += 1; await lru.mint('workflow', { i }); }
 			assert.equal(files(lruDir, 'workflow').includes(`${oldest}.json`), false, 'the evicted entry has no file');
 			assert.equal(files(lruDir, 'workflow').length, 100);
+
+			// At capacity, an update whose previous turn is the oldest entry never evicts that turn before its
+			// replacement is written: the replacement's file exists and the previous file goes after it.
+			const full = new LocalStepStateStore(() => t, undefined, lruDir);
+			const previous = await full.mint('analyze', { turn: 1 });
+			for (let i = 1; i < 100; i++) { t += 1; await full.mint('analyze', { i }); }
+			const youngest = (await full.listLocal('analyze'))[0]!.token;
+			t += 1;
+			const replacement = await full.update('analyze', previous, { turn: 2 });
+			assert.equal(readFile(lruDir, 'analyze', replacement).supersedes, previous);
+			assert.equal(files(lruDir, 'analyze').includes(`${previous}.json`), false);
+			assert.equal(files(lruDir, 'analyze').length, 100, 'the previous turn freed its own slot; nothing else was evicted');
+			assert.notEqual(await full.read('analyze', youngest), undefined);
 		} finally { rmSync(lruDir, { recursive: true, force: true }); }
 
 		assert.equal(readdirSync(join(dir, 'workflow')).some(f => f.startsWith('.tmp-')), false, 'no temp file is left behind');
@@ -140,6 +153,42 @@ test('unsafe payload and failed write stay in memory', async () => {
 		assert.equal(failLogs[0]!.obj['token'], failed);
 		assert.equal(typeof failLogs[0]!.obj['errno'], 'string');
 		assert.deepEqual((await failing.read('analyze', failed) as { payload: unknown }).payload, { n: 1 });
+
+		// A replacement turn that cannot be written leaves the previous turn's file in place (still resumable after a restart).
+		const kept2 = new LocalStepStateStore(Date.now, undefined, dir);
+		const before = await kept2.mint('workflow', { turn: 1 });
+		chmodSync(join(dir, 'workflow'), 0o500);
+		let after = '';
+		try {
+			const logs = await captureLogs(async () => { after = await kept2.update('workflow', before, { turn: 2 }); });
+			assert.equal(logs.filter(l => l.level === 'error').length, 1);
+		} finally { chmodSync(join(dir, 'workflow'), 0o700); }
+		assert.deepEqual(readFile(dir, 'workflow', before).entry.payload, { turn: 1 }, 'the previous turn keeps its file');
+		assert.equal(files(dir, 'workflow').includes(`${after}.json`), false);
+		assert.deepEqual((await kept2.read('workflow', after) as { payload: unknown }).payload, { turn: 2 }, 'the new turn runs from memory');
+
+		// A failed directory sync after the rename is not a failed write: the file stays, no memory-only error, and the
+		// once-a-minute touch rule still holds.
+		const original = fs.fsyncSync;
+		fs.fsyncSync = ((fd: number) => { if (fstatSync(fd).isDirectory()) throw new Error('EIO: directory sync failed'); return original(fd); }) as typeof fs.fsyncSync;
+		syncBuiltinESMExports();
+		try {
+			let t = 5_000_000;
+			const synced = new LocalStepStateStore(() => t, undefined, dir);
+			let tok = '';
+			const logs = await captureLogs(async () => {
+				tok = await synced.mint('security-review', { n: 1 });
+				t += TOUCH_PERSIST_INTERVAL_MS;
+				await synced.read('security-review', tok);
+				const rewrittenAt = t;
+				t += 1;
+				await synced.read('security-review', tok);
+				assert.equal(readFile(dir, 'security-review', tok).entry.touchedAt, new Date(rewrittenAt).toISOString(), 'no second rewrite within the minute');
+			});
+			assert.equal(logs.some(l => l.level === 'error'), false, 'not reported as a failed write');
+			assert.equal(logs.filter(l => l.level === 'warn').length, 2, 'each directory sync failure is warned');
+			assert.equal(readFile(dir, 'security-review', tok).entry.status, 'active');
+		} finally { fs.fsyncSync = original; syncBuiltinESMExports(); }
 	} finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

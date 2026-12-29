@@ -921,6 +921,17 @@
             "default": "core",
             "markdownDescription": "Model tier for the 'security.review' role (critical). Leave at the default to use the daemon's routing.",
             "scope": "machine"
+          },
+          "insrc.models.tasks.chat.handover": {
+            "type": "string",
+            "enum": [
+              "cheap",
+              "mid",
+              "core"
+            ],
+            "default": "cheap",
+            "markdownDescription": "Model tier for the 'chat.handover' role (peripheral). Leave at the default to use the daemon's routing.",
+            "scope": "machine"
           }
         }
       },

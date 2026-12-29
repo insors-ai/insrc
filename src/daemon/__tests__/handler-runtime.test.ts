@@ -34,7 +34,7 @@ const RECORDED_RPC = [
 	'chat.inject', 'chat.list', 'chat.redirect', 'chat.reply', 'chat.restore', 'chat.start', 'chat.status',
 	'claude.models', 'codeAnalyzer.diffRuns', 'codeReview.freshness', 'codeReview.grounding', 'config.agents',
 	'config.catalog', 'config.enqueue', 'config.list', 'config.reindex', 'config.reload', 'config.resolveTemplate',
-	'config.search', 'config.show', 'config.write', 'conversation.compact', 'conversation.saveSession',
+	'config.search', 'config.show', 'config.write', 'conversation.compact', 'conversation.handover', 'conversation.saveSession',
 	'conversation.saveTurn', 'conversation.stats', 'daemon.backup', 'daemon.compact', 'daemon.debug-status',
 	'daemon.shutdown', 'daemon.status', 'daemon.update', 'daemon.updateOutcome', 'dataAnalyzer.clearCache',
 	'dataAnalyzer.diffRuns', 'db.connections.v2.activate', 'db.connections.v2.cancelTest', 'db.connections.v2.capabilities', 'db.connections.v2.drivers',

@@ -106,6 +106,10 @@ const ROLES: readonly RoleDescriptor[] = [
 
 	// Dedicated security review (Epic add-dedicated-security-reviews, s1) — CRITICAL → core.
 	{ id: 'security.review', criticality: 'critical', defaultTier: 'core' },
+
+	// The handover context of an earlier chat (Story 2737080fb55fb7d5/s1) — PERIPHERAL → cheap.
+	// New roles go last: the manifest sync appends them in this order.
+	{ id: 'chat.handover', criticality: 'peripheral', defaultTier: 'cheap' },
 ];
 
 const ROLE_TAXONOMY: RoleTaxonomy = { roles: ROLES, rankOf: RANK_OF };

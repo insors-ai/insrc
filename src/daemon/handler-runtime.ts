@@ -87,6 +87,7 @@ import {
 	type TurnRecord,
 } from '../db/conversations.js';
 import { compactConversations, type CompactionOpts } from '../db/compaction.js';
+import { conversationHandover } from './conversation-handover.js';
 // Cleanup: plan-store + Plan / PlanStepStatus dropped with the legacy planner.
 import type { RegisteredRepo, DaemonStatus, Entity, ConfigScope, ConfigSearchOpts, TemplateQuery, AttachedClient, IndexJob } from '../shared/types.js';
 import { basename, dirname, isAbsolute, join, resolve as resolvePath } from 'node:path';
@@ -1337,6 +1338,11 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 				await saveSession(db, { id, repo, summary });
 			}
 			return { ok: true };
+		},
+
+		'conversation.handover': async (params, context) => {
+			if (context?.connectionSession && !context.connectionExecution) throw new ConnectionExecutionError('session-expired');
+			return conversationHandover(params, { registeredRepos }, context?.connectionExecution);
 		},
 
 		'conversation.compact': async (params, context) => {

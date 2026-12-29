@@ -91,6 +91,12 @@ export interface CompletionOpts {
   maxTokens?: number;
   temperature?: number;
   tools?: ToolDefinition[] | undefined;
+  /**
+   * A subprocess-backed provider (`CliProvider`) runs `complete` with the CLI's
+   * own tools and MCP servers switched off, for input that must only be read.
+   * Providers without tools of their own ignore it.
+   */
+  noTools?: boolean | undefined;
   /** If provided, text tokens are streamed via this callback during complete(). */
   onToken?: ((token: string) => void) | undefined;
   /**

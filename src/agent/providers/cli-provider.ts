@@ -188,6 +188,21 @@ export function claudeReadOnlySessionArgs(schema: StructuredSchema, modelArgs: r
  return [...base, ...mcpScope, ...modelArgs];
 }
 
+/** `CompletionOpts.noTools` for claude: no built-in tools, and no MCP server from any configuration. */
+export const CLAUDE_NO_TOOLS_ARGS: readonly string[] = ['--tools', '', '--strict-mcp-config'];
+
+/**
+ * `CompletionOpts.noTools` for codex. The user's config.toml (MCP servers, sandbox
+ * overrides) is not loaded, the sandbox is read-only and the tools that read files,
+ * run commands or reach the web are off. Checked against codex-cli 0.174.0, which
+ * has no switch for every tool: patching is held by the read-only sandbox.
+ */
+export const CODEX_NO_TOOLS_ARGS: readonly string[] = [
+	'--ignore-user-config', '--sandbox', 'read-only', '--ephemeral', '--skip-git-repo-check',
+	'-c', 'approval_policy="never"', '-c', 'web_search="disabled"',
+	...['shell_tool', 'unified_exec', 'plugins', 'apps', 'multi_agent', 'image_generation', 'goals'].flatMap(f => ['--disable', f]),
+];
+
 /**
  * The schema as codex's `--output-schema` file must hold it. codex runs output
  * schemas in strict mode, which refuses any object without
@@ -559,7 +574,7 @@ export class CliProvider implements LLMProvider {
 		return this.withTransientRetry('complete', async () => {
 			const prompt = serialiseMessages(messages);
 			if (this.kind === 'claude') {
-				const args = ['--print', '--output-format', 'json', ...this.modelArgs(opts)];
+				const args = ['--print', '--output-format', 'json', ...(opts?.noTools === true ? CLAUDE_NO_TOOLS_ARGS : []), ...this.modelArgs(opts)];
 				const { envelope } = await this.runClaude(args, prompt, this.execIn(opts?.cwd, undefined, opts?.signal));
 				return {
 					text: envelope.result ?? '',
@@ -567,7 +582,7 @@ export class CliProvider implements LLMProvider {
 				};
 			}
 			if (this.kind === 'codex') {
-				const args = ['exec', '--json', ...this.modelArgs(opts)];
+				const args = ['exec', '--json', ...(opts?.noTools === true ? CODEX_NO_TOOLS_ARGS : []), ...this.modelArgs(opts)];
 				const { agentText } = await this.runCodex(args, prompt, this.execIn(opts?.cwd, undefined, opts?.signal));
 				return {
 					text: agentText ?? '',

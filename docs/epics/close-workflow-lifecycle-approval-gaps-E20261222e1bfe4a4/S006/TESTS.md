@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 18 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 20 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -57,3 +57,20 @@ Run at 2026-12-29T11:13:55.928Z on commit `cc03bedb5`. Tests check: **passed**. 
 | `src/workflow/convert/__tests__/convert-verify.test.ts` | 0 | 2 | 0.7 s |  |
 | `src/workflow/convert/__tests__/migrated-head.test.ts` | 0 | 3 | 0.6 s |  |
 | `src/workflow/convert/__tests__/repair.test.ts` | 0 | 12 | 1.3 s |  |
+
+## t2
+
+Run at 2026-12-29T11:16:26.361Z on commit `ad493afd0`. Tests check: **passed**. 2 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: src/workflow/amendments/__tests__/definition-notes.test.ts: an approved note leaves getEffectiveHash and scanLldStaleness unchanged; approvedInApplyOrder excludes it; applyOne throws; driftTargetStories returns []**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | an approved note leaves the effective HLD, its hash and LLD staleness unchanged and is never applied | `src/workflow/amendments/__tests__/definition-notes.test.ts` |
+| pass | approvedInApplyOrder excludes a note; the applier refuses one; driftTargetStories returns [] | `src/workflow/amendments/__tests__/definition-notes.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/workflow/amendments/__tests__/definition-notes.test.ts` | 0 | 5 | 0.6 s |  |

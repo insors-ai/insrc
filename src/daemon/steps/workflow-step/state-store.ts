@@ -17,7 +17,7 @@
 
 import { getStepStateStore, isStepLookupMiss } from '../../threads/step-state.js';
 import { stepLookupMissMessage } from '../step-lookup-messages.js';
-import { STATE_VERSION } from './state.js';   // read at call time (state.ts imports this module)
+import { STATE_VERSION, WorkflowStateDecodeError } from './state.js';   // read at call time (state.ts imports this module)
 import type { WorkflowStepStatePayload } from './state.js';
 import type { RunEntryMeta, UpstreamRevision } from '../../../workflow/team/run-meta.js';
 
@@ -44,7 +44,10 @@ export async function loadState(token: string): Promise<WorkflowStepStatePayload
 	}
 	const payload = entry.payload.payload;
 	// A run saved by another insrc version (step state survives a daemon restart) is refused, never misread.
-	if (payload.version !== STATE_VERSION) throw new StateVersionMismatch('workflow', token, payload.version, STATE_VERSION);
+	if (payload.version !== STATE_VERSION) throw new WorkflowStateDecodeError(
+		'wrong-version',
+		`workflow state token '${token}' was saved by another insrc version (state version ${String(payload.version)}, expected ${STATE_VERSION}). Start the run again with phase='start'.`,
+	);
 	return payload;
 }
 
@@ -86,14 +89,6 @@ export function _clearWorkflowStateStoreForTests(): Promise<void> {
 
 export function _workflowStateStoreSize(): Promise<number> {
 	return getStepStateStore().sizeForTests('workflow');
-}
-
-/** The stored payload was saved by another state version. */
-export class StateVersionMismatch extends Error {
-	constructor(kind: string, token: string, found: unknown, expected: number) {
-		super(`${kind} state token '${token}' was saved by another insrc version (state version ${String(found)}, expected ${expected}). Start the run again with phase='start'.`);
-		this.name = 'StateVersionMismatch';
-	}
 }
 
 export class StateTokenNotFound extends Error {

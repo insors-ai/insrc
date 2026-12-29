@@ -17,7 +17,7 @@ import type {
 	WorkflowIntent,
 } from '../../../workflow/types.js';
 
-import { loadState, replaceState, saveState, StateTokenNotFound, StateVersionMismatch, type RunEntryMeta } from './state-store.js';
+import { loadState, replaceState, saveState, StateTokenNotFound, type RunEntryMeta } from './state-store.js';
 
 export const STATE_VERSION = 1 as const;
 
@@ -125,7 +125,6 @@ export async function decodeState(token: string): Promise<WorkflowStepStatePaylo
 			// can report it plainly rather than as garbage (S005/ac2).
 			throw new WorkflowStateDecodeError('not-found', err.message);
 		}
-		if (err instanceof StateVersionMismatch) throw new WorkflowStateDecodeError('wrong-version', err.message);
 		throw err;
 	}
 	return payload;

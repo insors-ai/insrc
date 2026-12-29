@@ -17,9 +17,9 @@ import assert from 'node:assert/strict';
 
 import { getStepStateStore } from '../../threads/step-state.js';
 import { stepLookupMissMessage } from '../step-lookup-messages.js';
-import { loadState as loadWorkflow, saveState as saveWorkflow, StateTokenNotFound as WorkflowNotFound, StateVersionMismatch as WorkflowVersionMismatch } from '../workflow-step/state-store.js';
+import { loadState as loadWorkflow, saveState as saveWorkflow, StateTokenNotFound as WorkflowNotFound } from '../workflow-step/state-store.js';
 import { decodeState as decodeWorkflow, WorkflowStateDecodeError, STATE_VERSION as WORKFLOW_VERSION } from '../workflow-step/state.js';
-import { loadState as loadAnalyze, saveState as saveAnalyze, StateTokenNotFound as AnalyzeNotFound, StateVersionMismatch as AnalyzeVersionMismatch } from '../analyze-step/state-store.js';
+import { loadState as loadAnalyze, saveState as saveAnalyze, StateTokenNotFound as AnalyzeNotFound } from '../analyze-step/state-store.js';
 import { decodeState as decodeAnalyze, StepStateDecodeError, STATE_VERSION as ANALYZE_VERSION } from '../analyze-step/state.js';
 import type { StepStatePayload } from '../analyze-step/state.js';
 import type { WorkflowStepStatePayload } from '../workflow-step/state.js';
@@ -108,13 +108,15 @@ test("version check on load and analyze 'not-found'", async () => {
 	assert.ok(anWrong instanceof StepStateDecodeError);
 	assert.equal(anWrong.code, 'wrong-version');
 	assert.match(anWrong.message, /saved by another insrc version/);
-	assert.ok(await rejection(loadAnalyze(oldAnalyze)) instanceof AnalyzeVersionMismatch, 'the loader itself refuses it');
+	const anLoad = await rejection(loadAnalyze(oldAnalyze));
+	assert.ok(anLoad instanceof StepStateDecodeError && anLoad.code === 'wrong-version', 'the loader itself raises wrong-version');
 
 	const oldWorkflow = await saveWorkflow({ version: WORKFLOW_VERSION + 1 } as unknown as WorkflowStepStatePayload);
 	const wfWrong = await rejection(decodeWorkflow(oldWorkflow));
 	assert.ok(wfWrong instanceof WorkflowStateDecodeError);
 	assert.equal(wfWrong.code, 'wrong-version');
-	assert.ok(await rejection(loadWorkflow(oldWorkflow)) instanceof WorkflowVersionMismatch, 'the loader itself refuses it');
+	const wfLoad = await rejection(loadWorkflow(oldWorkflow));
+	assert.ok(wfLoad instanceof WorkflowStateDecodeError && wfLoad.code === 'wrong-version', 'the loader itself raises wrong-version');
 
 	// The current version still loads.
 	const current = await saveWorkflow({ version: WORKFLOW_VERSION, stage: 'awaiting_plan' } as unknown as WorkflowStepStatePayload);

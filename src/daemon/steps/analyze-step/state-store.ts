@@ -51,7 +51,7 @@ import { ConnectionExecutionError } from '../../../shared/step-context.js';
 import type { ConnectionExecutionContext, SessionConnectionExecution } from '../../../shared/step-context.js';
 import { getStepStateStore, isStepLookupMiss } from '../../threads/step-state.js';
 import { stepLookupMissMessage } from '../step-lookup-messages.js';
-import { STATE_VERSION } from './state.js';   // read at call time (state.ts imports this module)
+import { STATE_VERSION, StepStateDecodeError } from './state.js';   // read at call time (state.ts imports this module)
 import type { StepStatePayload } from './state.js';
 
 interface PrivateState {
@@ -158,7 +158,10 @@ export async function loadState(token: string, execution?: ConnectionExecutionCo
 		throw new StateTokenNotFound(stepLookupMissMessage('analyze', token, entry));
 	}
 	// A run saved by another insrc version (step state survives a daemon restart) is refused, never misread.
-	if (entry.payload.version !== STATE_VERSION) throw new StateVersionMismatch('analyze', token, entry.payload.version, STATE_VERSION);
+	if (entry.payload.version !== STATE_VERSION) throw new StepStateDecodeError(
+		'wrong-version',
+		`analyze state token '${token}' was saved by another insrc version (state version ${String(entry.payload.version)}, expected ${STATE_VERSION}). Start the run again with phase='start'.`,
+	);
 	return entry.payload;
 }
 
@@ -205,14 +208,6 @@ export function _stateStoreSize(): Promise<number> {
 // ---------------------------------------------------------------------------
 // Errors
 // ---------------------------------------------------------------------------
-
-/** The stored payload was saved by another state version. */
-export class StateVersionMismatch extends Error {
-	constructor(kind: string, token: string, found: unknown, expected: number) {
-		super(`${kind} state token '${token}' was saved by another insrc version (state version ${String(found)}, expected ${expected}). Start the run again with phase='start'.`);
-		this.name = 'StateVersionMismatch';
-	}
-}
 
 export class StateTokenNotFound extends Error {
 	constructor(msg: string) {

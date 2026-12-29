@@ -40,7 +40,7 @@ import type {
 import type { SynthesizerPromptKey } from '../../../analyze/context/synthesizer.js';
 import type { AnswerProgress } from '../../../analyze/context/answer-progress.js';
 
-import { loadState, replaceState, saveState, StateTokenNotFound, StateVersionMismatch } from './state-store.js';
+import { loadState, replaceState, saveState, StateTokenNotFound } from './state-store.js';
 
 // ---------------------------------------------------------------------------
 // Payload shape
@@ -184,7 +184,6 @@ export async function decodeState(token: string, execution?: ConnectionExecution
 		if (err instanceof StateTokenNotFound) {
 			throw new StepStateDecodeError('not-found', err.message);
 		}
-		if (err instanceof StateVersionMismatch) throw new StepStateDecodeError('wrong-version', err.message);
 		throw err;
 	}
 	return payload;

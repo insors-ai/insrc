@@ -10,6 +10,8 @@ import { dirname, join } from 'node:path';
 
 import { registerWorkspaceCommands, offerWorkspaceRegistration, offerConversion } from '../commands.js';
 import { createInMemoryPromptStore } from '../types.js';
+import { createWorkspaceRegistrar } from '../registrar.js';
+import type { IpcClient } from '../../../../src/shared/ipc-client.js';
 import type { ConvertOutcome, NotifyFn, RegistrationState, RepoAddConversion, WorkspaceRegistrar } from '../types.js';
 import type { CommandRegistry, CommandDescriptor } from '../../surfaces/command-registry.js';
 import type { ConsentGate, ConsentOutcome, ConsentRequest } from '../../surfaces/consent-gate.js';
@@ -132,13 +134,26 @@ const registeredWith = (conversion?: RepoAddConversion): RegistrationState =>
 test('offer shown, Convert calls preview then apply, dismiss calls nothing, failures shown', async () => {
   const offered: RepoAddConversion = { schema: 'older', conversion: 'offered', changes: 3 };
 
-  // offer shown with a Convert action; pressing it converts once (registrar.convert runs preview then apply)
+  // offer shown with a Convert action; pressing it runs repo.convert preview, then apply, over the real registrar
+  const rpcs: Array<{ method: string; params: unknown }> = [];
+  const client = {
+    async rpc(method: string, params?: unknown) {
+      rpcs.push({ method, params });
+      return (params as { mode?: string } | undefined)?.mode === 'preview' ? { mode: 'preview', plan: { problems: [] } } : { mode: 'apply', plan: {} };
+    },
+  } as unknown as IpcClient;
   const pressed = conversionHarness({ ok: true }, 'Convert');
-  await offerConversion({ notify: pressed.notify, status: fakeStatus().surface, registrar: pressed.registrar }, registeredWith(offered));
+  await offerConversion({ notify: pressed.notify, status: fakeStatus().surface, registrar: createWorkspaceRegistrar({ client }) }, registeredWith(offered));
   assert.deepEqual(pressed.shown[0]?.actions, ['Convert']);
   assert.match(pressed.shown[0]!.message, /older format/);
-  assert.deepEqual(pressed.converts, [ROOT]);
+  assert.deepEqual(rpcs, [{ method: 'repo.convert', params: { repo: ROOT, mode: 'preview' } }, { method: 'repo.convert', params: { repo: ROOT, mode: 'apply' } }]);
   assert.match(pressed.shown[1]!.message, /converted/);
+
+  // dismissing over the real registrar issues no repo.convert at all
+  rpcs.length = 0;
+  const dismissedReal = conversionHarness({ ok: true }, undefined);
+  await offerConversion({ notify: dismissedReal.notify, status: fakeStatus().surface, registrar: createWorkspaceRegistrar({ client }) }, registeredWith(offered));
+  assert.deepEqual(rpcs, []);
 
   // dismissing the offer converts nothing
   const dismissed = conversionHarness({ ok: true }, undefined);

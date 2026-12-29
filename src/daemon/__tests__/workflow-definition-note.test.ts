@@ -186,6 +186,9 @@ test('approving the note through the approve pipeline flags no record, leaves ev
 	const staleBefore = scanLldStaleness(repo, HASH, readBaseHld(repo, HASH));
 	const page = defineArtifactPaths(repo, HASH, DEF_CREATED, 'epic', 'test-epic');
 	const { service } = createRepoLifecycle(repo);
+	// an approved Define has a change log, as the lifecycle writes it
+	const defLogAbs = artifactJsonPath(repo, `DEF-${HASH}`).replace(/\.json$/, '.log.jsonl');
+	if (!existsSync(defLogAbs)) writeFileSync(defLogAbs, JSON.stringify({ op: 'approve', at: DEF_CREATED }) + '\n');
 
 	const approval = await approveArtifactByJsonPath(amendmentPath(repo, id), { lifecycle: service, actor: alice });
 	assert.equal(approval.driftFlagged, undefined, 'no record is flagged');
@@ -204,8 +207,9 @@ test('approving the note through the approve pipeline flags no record, leaves ev
 		await commitApprovedArtifacts(approval);
 		const committed = calls[0] ?? [];
 		for (const f of [page.json, page.md, amendmentPath(repo, id)].map(p => relative(repo, p))) assert.ok(committed.includes(f), `${f} is committed\n${committed.join('\n')}`);
+		assert.equal(calls.length, 1, 'one check-in commit');
 		const defLog = relative(repo, artifactJsonPath(repo, `DEF-${HASH}`)).replace(/\.json$/, '.log.jsonl');
-		if (existsSync(join(repo, defLog))) assert.ok(committed.includes(defLog), `the Define's change log is committed\n${committed.join('\n')}`);
+		assert.ok(committed.includes(defLog), `the Define's change log is committed\n${committed.join('\n')}`);
 		assert.equal(committed.some(f => f.endsWith('DEF.md') && f !== relative(repo, page.md)), false, 'no other Define page path is named');
 		assert.ok(committed.some(f => f.includes(id) && f.endsWith('.log.jsonl')), 'the AMD log is committed');
 		assert.equal(committed.some(f => f.includes('LLD-')), false, 'no LLD is committed');
@@ -227,7 +231,14 @@ test('an HLD amendment commits the same files as before; a failed DEF page write
 		const calls: string[][] = [];
 		_setCheckInCommitForTests(async (r, files) => { calls.push(files.map(f => relative(r, f))); return { committed: true, pushed: false }; });
 		await commitApprovedArtifacts(hldApproval);
-		assert.equal((calls[0] ?? []).some(f => f.includes(`DEF-${HASH}`) || f.endsWith('DEF.md')), false, 'no Define file in an HLD amendment\'s check-in');
+		assert.equal(calls.length, 1, 'the check-in ran');
+		const committed = calls[0]!;
+		// the same file set as before s6: the AMD head and log, and the heads of the LLD it flagged
+		assert.deepEqual([...committed].sort(), [
+			relative(repo, amendmentPath(repo, hldAmd)), relative(repo, amendmentPath(repo, hldAmd)).replace(/\.json$/, '.log.jsonl'),
+			relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, 's1'))), relative(repo, artifactJsonPath(repo, lldArtifactId(HASH, 's1'))).replace(/\.json$/, '.log.jsonl'),
+		].sort(), committed.join('\n'));
+		assert.equal(committed.some(f => f.includes(`DEF-${HASH}`) || f.endsWith('DEF.md')), false, 'no Define file in an HLD amendment\'s check-in');
 	});
 
 	// a page that cannot be written: the note is approved and the failure is reported

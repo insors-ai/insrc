@@ -606,6 +606,12 @@ export class CliProvider implements LLMProvider {
 			// noTools saves no session: the variable is set on this one vibe process, no settings file changes
 			const env = opts?.noTools === true ? { env: { ...process.env, ...VIBE_NO_SESSION_ENV } } : {};
 			const result = await this.dispatchVibeTurn({ prompt, outputMode: 'text', mode: 'default', approval: 'manual' }, { ...this.execIn(opts?.cwd, undefined, opts?.signal), ...env });
+			// vibe can exit 0 on a run that failed or stopped early: a noTools caller takes only a finished run's text
+			const ran = result.exitEvidence;
+			if (opts?.noTools === true && (ran?.outcome !== 'finished' || ran.stopReason !== undefined)) {
+				const cause = `outcome ${ran?.outcome ?? 'not reported'}, stop reason ${ran?.stopReason ?? 'none'}`;
+				throw new Error(`vibe run did not finish: ${cause.slice(0, CLI_UNKEPT_CAUSE_CHARS)}`);
+			}
 			return {
 				text: result.text,
 				stopReason: 'end_turn' as const,

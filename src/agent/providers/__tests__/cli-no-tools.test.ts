@@ -133,3 +133,19 @@ process.stdout.write('ok\\n');`);
 		if (saved !== undefined) process.env['VIBE_SESSION_LOGGING__ENABLED'] = saved;
 	}
 });
+
+test('vibe complete: a run that did not finish is a failure for a noTools call, not its answer', async () => {
+	for (const [name, report] of [
+		['failed', { outcome: 'infrastructure_failure', stop_reason: null }],
+		['stopped', { outcome: 'finished', stop_reason: 'max_turns' }],
+		['unreported', {}],
+	] as const) {
+		const cli = counted(`vibe-${name}`, `const out = process.argv[process.argv.indexOf('--output-dir') + 1];
+mkdirSync(out, { recursive: true }); writeFileSync(join(out, 'export.json'), ${JSON.stringify(JSON.stringify({ ...report, config: {} }))});
+process.stdout.write('half an ans\\n');`);
+		const provider = new CliProvider({ kind: 'vibe', binPath: cli.path, timeoutMs: 10_000 });
+		await assert.rejects(provider.complete([{ role: 'user', content: 'hi' }], { noTools: true, internalRetry: false }), /vibe run did not finish/, name);
+		// other callers are unchanged
+		assert.equal((await provider.complete([{ role: 'user', content: 'hi' }])).text, 'half an ans', name);
+	}
+});

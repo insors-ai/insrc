@@ -79,6 +79,8 @@ export interface DurableStepFile {
 	readonly entry: DurableStepEntry;
 	/** The token this turn replaced; reload drops that token's file. */
 	readonly supersedes?: string | undefined;
+	/** Earlier turns of the run whose files could not be deleted; reload drops them too. */
+	readonly leftovers?: readonly string[] | undefined;
 }
 
 export const DURABLE_FORMAT = 1;
@@ -130,6 +132,7 @@ function durableFileProblem(file: unknown, kind: StepKind, token: string): strin
 	const f = file as Partial<Record<keyof DurableStepFile, unknown>>;
 	if (f.format !== DURABLE_FORMAT) return `format ${JSON.stringify(f.format)} is not ${DURABLE_FORMAT}`;
 	if (f.supersedes !== undefined && typeof f.supersedes !== 'string') return 'supersedes is not a string';
+	if (f.leftovers !== undefined && !(Array.isArray(f.leftovers) && f.leftovers.every(t => typeof t === 'string'))) return 'leftovers is not a list of tokens';
 	const e = f.entry;
 	if (typeof e !== 'object' || e === null) return 'entry is not an object';
 	const entry = e as Partial<Record<keyof DurableStepEntry, unknown>>;
@@ -215,6 +218,8 @@ interface Entry {
 	persistedTouch?: number | undefined;
 	/** The token this entry's file names as superseded. */
 	supersedes?: string | undefined;
+	/** Earlier turns of this run whose files could not be deleted: retried on each turn, named in this entry's file. */
+	leftovers?: string[] | undefined;
 	/**
 	 * An entry without a file of its own (a failed write or an unsafe payload):
 	 * the token whose file still stands for this run (an earlier turn), removed
@@ -285,9 +290,11 @@ export class LocalStepStateStore implements SharedStepStateStore {
 			const nextEntry = this.map(kind).get(next);
 			if (!swept && priorFile !== undefined && nextEntry !== undefined) {
 				// The prior file goes only once the replacement has its own; until then the earlier turn stays resumable after a restart.
-				if (nextEntry.durable === true) this.removeFile(kind, priorFile);
-				else nextEntry.standInFile = priorFile;
+				if (nextEntry.durable === true) {
+					if (!this.removeFile(kind, priorFile)) (nextEntry.leftovers ??= []).push(priorFile);
+				} else nextEntry.standInFile = priorFile;
 			}
+			if (nextEntry !== undefined) this.carryLeftovers(kind, next, nextEntry, previous?.leftovers);
 		}
 		return next;
 	}
@@ -365,7 +372,7 @@ export class LocalStepStateStore implements SharedStepStateStore {
 				log.warn({ kind, path, err: (e as Error).message }, 'step-state: skipped an unreadable entry file');
 			}
 		}
-		const superseded = new Set(loaded.map(l => l.file.supersedes).filter((t): t is string => t !== undefined));
+		const superseded = new Set(loaded.flatMap(l => [...(l.file.supersedes !== undefined ? [l.file.supersedes] : []), ...(l.file.leftovers ?? [])]));
 		const { ttlMs } = LIFECYCLES[kind];
 		const now = this.now();
 		const store = this.map(kind);
@@ -385,14 +392,26 @@ export class LocalStepStateStore implements SharedStepStateStore {
 				const agedWhileDown = entry.payload !== null || mtime - touchedAt <= ttlMs;
 				misses.push({ token, record: { miss, at: agedWhileDown ? now : mtime } });
 				// It keeps the token it supersedes, so a replaced turn whose delete failed stays dropped.
-				if (agedWhileDown) this.writeMissOrRemove(kind, token, { format: DURABLE_FORMAT, entry: { ...entry, payload: null }, ...(file.supersedes !== undefined ? { supersedes: file.supersedes } : {}) });
+				if (agedWhileDown) this.writeMissOrRemove(kind, token, { format: DURABLE_FORMAT, entry: { ...entry, payload: null }, ...(file.supersedes !== undefined ? { supersedes: file.supersedes } : {}), ...(file.leftovers !== undefined ? { leftovers: file.leftovers } : {}) });
 			} else {
-				store.set(token, { payload: entry.payload, createdAt: touchedAt, touchedAt, durable: true, persistedTouch: touchedAt, ...(file.supersedes !== undefined ? { supersedes: file.supersedes } : {}) });
+				store.set(token, { payload: entry.payload, createdAt: touchedAt, touchedAt, durable: true, persistedTouch: touchedAt, ...(file.supersedes !== undefined ? { supersedes: file.supersedes } : {}), ...(file.leftovers !== undefined ? { leftovers: [...file.leftovers] } : {}) });
 			}
 		}
 		for (const { token, record } of misses.sort((a, b) => a.record.at - b.record.at)) records.set(token, record);
 		this.pruneMisses(kind);
 		if (store.size > 0 || records.size > 0) log.info({ kind, live: store.size, misses: records.size }, 'step-state: reloaded durable entries');
+	}
+
+	/**
+	 * Retries deleting the files of earlier turns that could not be deleted, and keeps the ones that still fail on
+	 * the new turn: its file names them, so a restart drops them rather than loading an old turn back as live.
+	 */
+	private carryLeftovers(kind: StepKind, token: string, entry: Entry, inherited: readonly string[] | undefined): void {
+		const still = (inherited ?? []).filter(t => !this.removeFile(kind, t));
+		const leftovers = [...(entry.leftovers ?? []), ...still];
+		if (leftovers.length === 0) return;
+		entry.leftovers = leftovers;
+		if (entry.durable === true) this.writeFile(kind, token, this.activeFile(kind, token, entry));
 	}
 
 	/** A run that leaves without a file of its own takes the earlier turn's stand-in file with it. */
@@ -407,6 +426,7 @@ export class LocalStepStateStore implements SharedStepStateStore {
 			format: DURABLE_FORMAT,
 			entry: this.durableEntry(kind, token, entry, 'active', entry.payload),
 			...(entry.supersedes !== undefined ? { supersedes: entry.supersedes } : {}),
+			...(entry.leftovers !== undefined && entry.leftovers.length > 0 ? { leftovers: [...entry.leftovers] } : {}),
 		};
 	}
 
@@ -419,6 +439,7 @@ export class LocalStepStateStore implements SharedStepStateStore {
 			format: DURABLE_FORMAT,
 			entry: this.durableEntry(kind, token, entry, status, null),
 			...(entry.supersedes !== undefined ? { supersedes: entry.supersedes } : {}),
+			...(entry.leftovers !== undefined && entry.leftovers.length > 0 ? { leftovers: [...entry.leftovers] } : {}),
 		};
 	}
 
@@ -452,10 +473,11 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		return true;
 	}
 
-	private removeFile(kind: StepKind, token: string): void {
-		if (this.durableDir === undefined) return;
-		try { rmSync(join(this.durableDir, kind, `${token}.json`), { force: true }); }
-		catch (e) { log.error({ kind, token, err: (e as Error).message }, 'step-state: could not delete an entry file; a restart may load it again'); }
+	/** Deletes <dir>/<kind>/<token>.json; false (logged) when the delete failed. */
+	private removeFile(kind: StepKind, token: string): boolean {
+		if (this.durableDir === undefined) return true;
+		try { rmSync(join(this.durableDir, kind, `${token}.json`), { force: true }); return true; }
+		catch (e) { log.error({ kind, token, err: (e as Error).message }, 'step-state: could not delete an entry file; the run\'s next file names it so a restart drops it'); return false; }
 	}
 
 	private missFor(kind: StepKind, token: string): StepLookupMiss | undefined {

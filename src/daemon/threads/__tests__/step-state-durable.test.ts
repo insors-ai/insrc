@@ -454,3 +454,52 @@ test('a replaced turn whose delete failed stays dropped after its run finishes o
 		assert.deepEqual(await restarted.read('workflow', finished.second), { error: 'step-finished', token: finished.second });
 	} finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('an earlier turn whose delete keeps failing is carried on each later turn and dropped at reload', async () => {
+	const dir = tempDir();
+	const realRm = fs.rmSync;
+	let blocked: string | undefined;
+	fs.rmSync = ((path: fs.PathLike, options?: fs.RmOptions) => {
+		if (blocked !== undefined && String(path).endsWith(`${blocked}.json`)) throw Object.assign(new Error('EACCES'), { code: 'EACCES' });
+		return realRm(path, options);
+	}) as typeof fs.rmSync;
+	syncBuiltinESMExports();
+	try {
+		let t = 1_000_000;
+		const s = new LocalStepStateStore(() => t, undefined, dir);
+		const logs = await captureLogs(async () => {
+			const a = await s.mint('workflow', { turn: 1 });
+			blocked = a;
+			t += 1;
+			const b = await s.update('workflow', a, { turn: 2 });
+			assert.deepEqual(readFile(dir, 'workflow', b).leftovers, [a], 'B names A, whose delete failed');
+			t += 1;
+			const c = await s.update('workflow', b, { turn: 3 });
+			assert.equal(files(dir, 'workflow').includes(`${b}.json`), false, 'B was deleted');
+			assert.deepEqual(readFile(dir, 'workflow', c).leftovers, [a], 'C still names A: its delete failed again');
+			assert.equal(readFile(dir, 'workflow', c).supersedes, b);
+
+			// After a restart A is not a live run and its file is dropped; C is the run.
+			blocked = undefined;
+			const restarted = new LocalStepStateStore(() => t, undefined, dir);
+			assert.equal(await restarted.read('workflow', a), undefined, 'A is not loaded');
+			assert.equal(files(dir, 'workflow').includes(`${a}.json`), false, 'A\'s file is dropped');
+			assert.deepEqual(files(dir, 'workflow'), [`${c}.json`]);
+
+			// The next turn retries the delete: once it works, nothing is carried.
+			const d1 = await s.mint('analyze', { turn: 1 });
+			blocked = d1;
+			t += 1;
+			const d2 = await s.update('analyze', d1, { turn: 2 });
+			blocked = undefined;
+			t += 1;
+			const d3 = await s.update('analyze', d2, { turn: 3 });
+			assert.deepEqual(files(dir, 'analyze'), [`${d3}.json`], 'the retried delete removed D1');
+			assert.equal(readFile(dir, 'analyze', d3).leftovers, undefined);
+		});
+		assert.ok(logs.some(l => l.level === 'error' && /could not delete/.test(l.msg)), 'the failed delete is logged');
+	} finally {
+		fs.rmSync = realRm; syncBuiltinESMExports();
+		rmSync(dir, { recursive: true, force: true });
+	}
+});

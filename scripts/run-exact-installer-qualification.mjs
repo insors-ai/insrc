@@ -230,6 +230,13 @@ export async function retainExactDaemonTiming({ broker, endpoint, witness, insta
   throw new Error('Exact live daemon timing was not observed within the allowed time for ' + endpoint, { cause: deadline.reason });
 }
 
+export async function advanceExactPredecessor(broker, timing) {
+  const matched = timing && await retainExactDaemonTiming({ ...timing, broker, endpoint: 'predecessor' });
+  await broker.observe();
+  broker.advance();
+  return matched;
+}
+
 /** Trusted callers must have observed a real terminal, both installed manager
  * readiness transitions, their owned exits and broker consumption. */
 export function assessExactManualObservation({ inventory, scenario, observed, cleanup }) {
@@ -566,13 +573,13 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       const ide = desktop && await desktop.createExactDesktopDriver({ run: owned, commands, inventory, scenario, native, phaseRoot, hostSmoke,
         location, env, evidenceRoot, interactiveBudgetMs, installOllama: shared.installOllama });
       async function collectLiveTiming(endpoint) {
-        if (!timingProof) return;
+        const timing = timingProof && { witness: observed[endpoint], installationId, policy, signal: clock.signal };
         try {
-          timingProof.matched[endpoint] = await retainExactDaemonTiming({
-            broker, endpoint, witness: observed[endpoint], installationId, policy, signal: clock.signal,
-          });
+          const matched = endpoint === 'predecessor' ? await advanceExactPredecessor(broker, timing)
+            : timing && await retainExactDaemonTiming({ ...timing, broker, endpoint });
+          if (timingProof && matched) timingProof.matched[endpoint] = matched;
         } catch (cause) {
-          if (!clock.signal.aborted) {
+          if (timingProof && !clock.signal.aborted) {
             try {
               evidence.push(...await stopExactInstallation({ ...shared, observed: observed[endpoint], operationId: 'timing-proof-stop' }));
               daemonClosed = true;
@@ -599,8 +606,6 @@ async function runExactInstallerPhase(spec, observeEnvironment, hostSmoke) {
       if (first.instanceId && first.instanceId !== observed.predecessor.instanceId) throw new Error('Packaged IDE observed a different predecessor instance');
       evidence.push(...observed.predecessor.evidence);
       await collectLiveTiming('predecessor');
-      await broker.observe();
-      broker.advance();
       if (scenario.mode === 'dev') await advanceDevSource(root, inventory, 'successor');
       const upgradeStarted = performance.now();
       const second = await execute('successor', transitionAfter);

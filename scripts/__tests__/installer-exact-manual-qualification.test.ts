@@ -126,7 +126,7 @@ const timingObservation = {
   verificationMs: timingPolicy.runtime.verificationMs, shutdownMs: timingPolicy.lifecycle.shutdownMs,
 };
 
-test('The timing verdict matches exact inspected release instance and operation identity', async () => {
+test('Timing comparisons reject wrong identity, profile, or budgets', async () => {
   const options = { endpoint: 'predecessor', witness: timingWitness, installationId: 'fixture', policy: timingPolicy,
     signal: new AbortController().signal };
   const retain = (observed: unknown, failed = false) => retainExactDaemonTiming({

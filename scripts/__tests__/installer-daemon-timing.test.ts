@@ -1,20 +1,26 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm, rmdir, writeFile } from 'node:fs/promises';
 import { get } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { spawnFixture, stopOwnedChildren, waitFor } from '../../src/daemon/tools/__tests__/_proc.js';
+import { bundleFixtureControl, installedControlFixture } from '../../src/installer/__tests__/_installed-control-fixture.js';
 import { managerFixture } from '../../src/installer/__tests__/_manager-fixture.js';
+import { ownedRuntimeHome } from '../../src/installer/__tests__/_owned-runtime-home.js';
+import { ControllerStore } from '../../src/installer/controller-store.js';
 import type { LifetimeEvent } from '../../src/installer/lifetime-wrapper.js';
 import { openLiveAdmission } from '../../src/installer/live-admission.js';
 import { qualificationPolicy } from '../../src/installer/operation-time-budgets.mjs';
 import type { LaunchAdmission } from '../../src/installer/peer-contracts.js';
 import { qualificationDeliveryFor, qualificationDeliveryHint, qualificationDeliverySocket } from '../../src/installer/qualification-delivery.js';
 import { openInstallerPrivateDelivery } from '../installer-private-delivery.mjs';
-import { retainExactDaemonTiming } from '../run-exact-installer-qualification.mjs';
+import { advanceExactPredecessor, retainExactDaemonTiming } from '../run-exact-installer-qualification.mjs';
+import { observeExactInstallation } from '../installer-qualification-terminal.mjs';
 import { createPrivateQualificationScratch } from './fixtures/private-qualification-scratch.js';
+import { createRun } from '../test-harness/context.mjs';
+import { withRun } from '../test-harness/process.mjs';
 
 const wrapperEntry = fileURLToPath(new URL('../../src/installer/__tests__/lifetime-wrapper-fixture.mjs', import.meta.url));
 const unsupported = !['darwin', 'linux'].includes(process.platform);
@@ -26,8 +32,11 @@ async function withTimingFixture<T>(run: (fixture: {
   home: string;
   target: Awaited<ReturnType<typeof managerFixture>>['target'];
   launch: (variant: string, release?: 'old' | 'next', whileReady?: WhileReady) => Promise<LifetimeEvent[]>;
-}) => Promise<T>, mode: 'bundle' | 'dev' = 'bundle', timingProfile: 'normal' | 'slow-vm' = 'slow-vm'): Promise<T> {
-  const root = await createPrivateQualificationScratch('daemon-time-');
+  inspect: (admission: LaunchAdmission) => ReturnType<typeof observeExactInstallation>;
+}) => Promise<T>, mode: 'bundle' | 'dev' = 'bundle', timingProfile: 'normal' | 'slow-vm' = 'slow-vm', installed = false): Promise<T> {
+  const scratchRoot = await createPrivateQualificationScratch('daemon-time-');
+  const capture = installed ? await ownedRuntimeHome('phase-', { parent: scratchRoot }) : undefined;
+  const root = capture?.root ?? scratchRoot;
   const home = join(root, 'home'), scratch = join(root, 'scratch');
   let broker: Awaited<ReturnType<typeof openInstallerPrivateDelivery>> | undefined;
   let closureFailed = false;
@@ -35,6 +44,15 @@ async function withTimingFixture<T>(run: (fixture: {
     await mkdir(home, { mode: 0o700 });
     await mkdir(scratch, { mode: 0o700 });
     const f = await managerFixture(home, true);
+    const evidenceRoot = join(root, 'inspection');
+    if (installed) {
+      await mkdir(evidenceRoot, { mode: 0o700 });
+      const manager = bundleFixtureControl(new URL('../../out/installer/manager-entry.js', import.meta.url), f.target);
+      for (const candidate of [f.old, f.next]) {
+        await writeFile(join(candidate.directory, 'manager.mjs'), manager);
+        await installedControlFixture(f.location, f.target, candidate, capture);
+      }
+    }
     const releases = mode === 'dev' ? { predecessor: 'dev-before', successor: 'dev-after' } : { predecessor: 'old', successor: 'next' };
     const scope = { target: f.target, home, scratch, installationId: 'fixture', scenarioId: 'install-upgrade',
       mode, surface: 'manual', runId: 'run', coordinatorRunId: 'coordinator',
@@ -45,16 +63,43 @@ async function withTimingFixture<T>(run: (fixture: {
     });
     const barrier = join(home, 'fixture-allow-exit');
     const timingBarrier = join(home, 'fixture-allow-timing');
+    async function inspect(admission: LaunchAdmission) {
+      const candidate = admission.candidateReleaseId === f.old.releaseId ? f.old : f.next;
+      const owner = createRun(root, { budgets: { fileMs: 8000, cleanupMs: 3000 } });
+      const run = { ...owner, get record() { return owner.record; },
+        environment: () => ({ ...owner.environment(), INSRC_BUILD_CONFIRM_CLOSURE: '1' }) };
+      return withRun(run, commands => observeExactInstallation({
+        run, scope: commands, location: f.location, mode, expected: candidate.manifest, target: f.target,
+        env: { ...run.environment(), [qualificationDeliveryHint]: delivery.hint }, evidenceRoot, operationId: admission.operationId,
+        ...(candidate === f.next && { predecessorId: f.old.releaseId }),
+      }));
+    }
     let sequence = 0;
     async function launch(variant: string, release: 'old' | 'next' = 'old', whileReady?: WhileReady): Promise<LifetimeEvent[]> {
       await rm(barrier, { force: true });
       await rm(timingBarrier, { force: true });
       const candidate = release === 'old' ? f.old : f.next;
       const operationId = 'activate-' + ++sequence, sessionId = 'session-' + sequence;
+      let controllerRevision = 1;
+      if (installed) {
+        const controller = ControllerStore.acquire(f.location);
+        try {
+          const previous = controller.inspect();
+          assert.equal(previous.kind, 'present');
+          controllerRevision = previous.snapshot.revision + 1;
+          controller.writeOperationData(operationId, 'intent', { protocolVersion: 1, installationId: 'fixture', operationId,
+            ...(release === 'old' ? { action: 'install' } : { action: 'upgrade', acceptedOfferId: 'next-offer' }) });
+          controller.commit({ ...previous.snapshot, revision: controllerRevision,
+            installation: { ...previous.snapshot.installation, activeReleaseId: candidate.releaseId },
+            lastResult: { operationId, phase: 'ready', candidateId: candidate.releaseId,
+              ...(release === 'next' && { predecessorId: f.old.releaseId }) },
+          }, previous.snapshot.revision);
+        } finally { controller.close(); }
+      }
       const admission: LaunchAdmission = { schemaVersion: 1, purpose: 'activation', installationId: 'fixture',
         operationId, candidateReleaseId: releases[release === 'old' ? 'predecessor' : 'successor'], candidateInventorySha256: candidate.inventorySha256,
         sessionId, childInstanceId: 'instance-' + sequence, completionNonce: 'a'.repeat(64), ownerNonce: 'b'.repeat(64),
-        controllerRevision: 1, receiptPath: join(home, 'install', 'receipts', operationId, sessionId + '.json') };
+        controllerRevision, receiptPath: join(home, 'install', 'receipts', operationId, sessionId + '.json') };
       const owner = await openLiveAdmission(f.location, admission, () => {});
       const child = spawnFixture(process.execPath, [wrapperEntry, 'wrapper'], { stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
         env: { ...process.env, INSRC_HOME: home, INSRC_TIMING_FRAME_FIXTURE: variant, INSRC_QUALIFICATION_PROFILE: timingProfile,
@@ -91,29 +136,56 @@ async function withTimingFixture<T>(run: (fixture: {
         finally { await owner.close(); }
       }
     }
-    return await run({ broker: delivery, home, target: f.target, launch });
+    return await run({ broker: delivery, home, target: f.target, launch, inspect });
   } finally {
     await broker?.close();
-    if (!closureFailed) await rm(root, { recursive: true, force: true });
+    if (!closureFailed) {
+      if (capture) {
+        await capture.cleanup();
+        await rmdir(scratchRoot);
+      } else await rm(scratchRoot, { recursive: true, force: true });
+    }
   }
 }
+
+test('The timing verdict matches exact inspected release instance and operation identity', { skip: unsupported }, async () => {
+  await withTimingFixture(async ({ broker, launch, inspect }) => {
+    const policy = qualificationPolicy('slow-vm');
+    await launch('delayed', 'old', async (admission, releaseTiming) => {
+      const witness = await inspect(admission);
+      const options = { witness, installationId: 'fixture', policy, signal: AbortSignal.timeout(3000) };
+      const [observation] = await Promise.all([advanceExactPredecessor(broker, options), releaseTiming()]);
+      assert.equal(observation?.instanceId, witness.instanceId);
+      assert.equal(observation?.operationId, witness.operationId);
+    });
+    await launch('valid', 'next', async admission => {
+      const witness = await inspect(admission);
+      const options = { broker, endpoint: 'successor', witness, installationId: 'fixture', policy, signal: AbortSignal.timeout(3000) };
+      const observation = await retainExactDaemonTiming(options);
+      assert.equal(observation.instanceId, witness.instanceId);
+      assert.equal(observation.operationId, witness.operationId);
+      assert.equal(observation.releaseId, witness.releaseId);
+      assert.equal(observation.verificationMs, 480_000);
+      assert.equal(observation.shutdownMs, 480_000);
+      await assert.rejects(retainExactDaemonTiming({ ...options, witness: { ...witness, operationId: 'initial-install' } }), /differs/);
+    });
+    assert.deepEqual((await broker.observe()).daemonTiming.map(row => row.releaseId), ['old', 'next']);
+  }, 'bundle', 'slow-vm', true);
+});
 
 test('The exact runner correlates the live predecessor before switching endpoints', { skip: unsupported }, async () => {
   await withTimingFixture(async ({ broker, launch }) => {
     await launch('delayed', 'old', async (admission, releaseTiming) => {
-      const endpoint = 'predecessor';
       const witness = { releaseId: admission.candidateReleaseId, instanceId: admission.childInstanceId, operationId: admission.operationId };
-      const signal = AbortSignal.timeout(3000);
-      const policy = qualificationPolicy('slow-vm');
-      assert.deepEqual(broker.daemonTimingStatus(endpoint), { observed: undefined, failed: false });
-      const matched = retainExactDaemonTiming({ broker, endpoint, witness, installationId: 'fixture', policy, signal });
-      const [observation] = await Promise.all([matched, releaseTiming()]);
-      assert.deepEqual(observation, broker.daemonTimingStatus(endpoint).observed);
-      assert.equal(observation.instanceId, admission.childInstanceId);
-      assert.equal(observation.operationId, admission.operationId);
-      assert.equal(observation.verificationMs, policy.runtime.verificationMs);
-      await broker.observe();
-      broker.advance();
+      const options = { witness, installationId: 'fixture', policy: qualificationPolicy('slow-vm'), signal: AbortSignal.timeout(3000) };
+      const advancing = advanceExactPredecessor(broker, options);
+      void advancing.catch(() => {});
+      assert.deepEqual(broker.daemonTimingStatus('predecessor'), { observed: undefined, failed: false });
+      await assert.rejects(advanceExactPredecessor(broker, { ...options, signal: AbortSignal.timeout(100) }), /was not observed/);
+      assert.deepEqual(broker.daemonTimingStatus('predecessor'), { observed: undefined, failed: false });
+      await releaseTiming();
+      assert.equal((await advancing)?.instanceId, witness.instanceId);
+      assert.throws(() => broker.daemonTimingStatus('predecessor'), /no matching live timing endpoint/);
     });
     await launch('valid', 'next');
     assert.deepEqual((await broker.observe()).daemonTiming.map(row => row.releaseId), ['old', 'next']);

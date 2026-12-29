@@ -75,7 +75,12 @@ if (process.argv[2] === 'wrapper') {
       if (existsSync(join(home, 'fixture-no-ready'))) process.stdout.write('fixture log\n');
       else {
         if (qualified && timingCase !== 'no-publication') {
-          server = createServer(socket => socket.end());
+          server = createServer(socket => socket.once('data', bytes => {
+            const frame = JSON.parse(String(bytes));
+            if (frame.method !== 'daemon.lifecycleStatus' || frame.params?.capability !== admission.completionNonce
+              || frame.params.installationId !== location.installationId) { socket.destroy(); return; }
+            socket.end(JSON.stringify({ id: frame.id, result: identity }) + '\n');
+          }));
           server.listen(location.daemonEndpoint.address);
           await once(server, 'listening');
           chmodSync(location.daemonEndpoint.address, 0o600);

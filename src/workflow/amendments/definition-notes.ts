@@ -13,7 +13,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 
 import { ArtifactIds } from '../artifact-ids.js';
-import { approvalStateOf } from '../artifact-core/approval-view.js';
+import { approvalStateOf, lifecycleOfMeta } from '../artifact-core/approval-view.js';
 import { contentHash } from '../artifact-core/lifecycle.js';
 import type { DefineBody } from '../artifacts/define.js';
 import { artifactJsonPath, defineArtifactId } from '../storage.js';
@@ -94,7 +94,9 @@ export async function proposeDefinitionAmendment(
 	const invalid = invalidField(input);
 	if (invalid !== undefined) return { error: 'invalid-definition-note', detail: invalid };
 
-	const path = artifactJsonPath(repoPath, defineArtifactId(input.epicHash));
+	let path: string;
+	try { path = artifactJsonPath(repoPath, defineArtifactId(input.epicHash)); }
+	catch { return { error: 'invalid-definition-note', detail: `epicHash '${input.epicHash}' is not an Epic hash` }; }
 	if (!existsSync(path)) return { error: 'definition-not-approved', detail: `Epic ${input.epicHash} has no Define` };
 	let define: { meta: Record<string, unknown>; body: DefineBody; citations?: unknown };
 	try { define = JSON.parse(readFileSync(path, 'utf8')) as typeof define; }
@@ -106,6 +108,11 @@ export async function proposeDefinitionAmendment(
 	// the hash of the approved content itself (what its lifecycle revision records for an intact head)
 	const envelope = define.meta['envelope'] as { description?: unknown } | undefined;
 	const baseHash = contentHash(typeof envelope?.description === 'string' ? envelope.description : '', { body: define.body, citations: define.citations ?? [] });
+	const revision = lifecycleOfMeta(define.meta)?.['revision'] as { contentHash?: unknown } | undefined;
+	const approvedHash = typeof revision?.contentHash === 'string' ? revision.contentHash : '';
+	if (approvedHash !== '' && approvedHash !== baseHash) {
+		return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} was changed after its approval; its content no longer matches the approved revision` };
+	}
 
 	const absent = absentTarget(define.body, input.target);
 	if (absent !== undefined) return { error: 'definition-target-absent', detail: absent };

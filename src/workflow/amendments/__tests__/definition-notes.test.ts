@@ -186,7 +186,8 @@ test('approvedInApplyOrder excludes a note; the applier refuses one; driftTarget
 // t3: proposeDefinitionAmendment
 // ---------------------------------------------------------------------------
 
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { contentHash } from '../../artifact-core/lifecycle.js';
 import { join } from 'node:path';
 import { defineArtifactPaths } from '../../storage.js';
 import type { DefineArtifact } from '../../artifacts/define.js';
@@ -244,7 +245,8 @@ test('proposeDefinitionAmendment writes one pending AMD on the approved Define',
 		assert.equal(rec2.status, 'pending');
 		assert.equal(rec2.amendment.type, 'definition.supersede');
 		assert.equal(rec2.hldBaseRunId, '');
-		assert.match(rec2.definitionBaseHash ?? '', /^[0-9a-f]{64}$/);
+		const def = JSON.parse(readFileSync(defineArtifactPaths(repo, HASH, DEF_CREATED, 'epic', 'test-epic').json, 'utf8')) as { body: unknown; citations: unknown };
+		assert.equal(rec2.definitionBaseHash, contentHash('', { body: def.body, citations: def.citations }), 'the base is the approved Define\'s content hash');
 		assert.deepEqual(rec2.amendment, { type: 'definition.supersede', target: { kind: 'criterion', storyId: 's1', criterionId: 'ac2' }, effect: { kind: 'replaced', text: 'The pane shows the reason.' }, reason: 'The criterion named a removed command.', decidingRecord: `LLD-${HASH}-s1` });
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
@@ -279,9 +281,14 @@ test('proposeDefinitionAmendment refuses an unapproved Define and an invalid not
 	try {
 		const r = await proposeDefinitionAmendment(draft, input());
 		assert.ok('error' in r && r.error === 'definition-not-approved', JSON.stringify(r));
+		assert.match(r.detail, /is pending; a note can only qualify an approved Define/);
 		assert.deepEqual(amdFiles(draft), []);
 		const missing = await proposeDefinitionAmendment(repo, input({ epicHash: 'ffffffffffffffff' }));
 		assert.ok('error' in missing && missing.error === 'definition-not-approved', JSON.stringify(missing));
+		assert.match(missing.detail, /has no Define/);
+		const malformed = await proposeDefinitionAmendment(repo, input({ epicHash: 'not/a hash' }));
+		assert.ok('error' in malformed && malformed.error === 'invalid-definition-note', JSON.stringify(malformed));
+		assert.match(malformed.detail, /is not an Epic hash/);
 
 		const bad: [Partial<DefinitionNoteInput>, RegExp][] = [
 			[{ reason: '  ' }, /reason is blank/],
@@ -297,6 +304,23 @@ test('proposeDefinitionAmendment refuses an unapproved Define and an invalid not
 		assert.deepEqual(amdFiles(repo), []);
 	} finally {
 		rmSync(draft, { recursive: true, force: true });
+		rmSync(repo, { recursive: true, force: true });
+	}
+});
+
+test('proposeDefinitionAmendment refuses a Define changed after its approval, writing nothing', async () => {
+	const repo = seedDefineRepo(true);
+	try {
+		const path = defineArtifactPaths(repo, HASH, DEF_CREATED, 'epic', 'test-epic').json;
+		const head = JSON.parse(readFileSync(path, 'utf8')) as { meta: { lifecycle: { revision: { contentHash: string } } }; body: { problem: string }; citations: unknown };
+		head.meta.lifecycle.revision.contentHash = contentHash('', { body: head.body, citations: head.citations });   // the approved content
+		head.body.problem = 'edited after approval';
+		writeFileSync(path, JSON.stringify(head, null, 2));
+		const r = await proposeDefinitionAmendment(repo, input());
+		assert.ok('error' in r && r.error === 'definition-not-approved', JSON.stringify(r));
+		assert.match(r.detail, /changed after its approval/);
+		assert.deepEqual(amdFiles(repo), []);
+	} finally {
 		rmSync(repo, { recursive: true, force: true });
 	}
 });

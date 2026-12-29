@@ -80,3 +80,8 @@ opened, 249,516 rows, 0 placeholders, append refused with WriteRefusedError, 328
 identical, queue counts unchanged. Through the panel host: 17 chats, files identical, queue counts
 unchanged, 0 warnings. None of the 17 retained heads carries Q&A state, so the fixed route did not
 affect them. The window checks have not yet been repeated on this build.
+
+On 2026-12-29, after reloading the window on that build and being asked to check that each of the
+17 earlier chats opens read-only with the notice, that the status panel shows in locked chats and
+not in a chat that can be typed in, and that text in an earlier chat can be selected and copied,
+the user reported: "all three checks pass."

@@ -47,3 +47,30 @@ conversion (1,432 record files, 56 amendments), committed in a fresh git repo.
 
 ## Cleanup
 All four fixtures unregistered and deleted after the checks.
+
+## Second run — 2026-12-29 11:53–11:58 (closes the gaps the first t9 gate found)
+
+Daemon pushed and restarted at `1b0720479` (pid 459961), which includes the t3 rule-file fix `f40a5b010`. Two fresh fixtures from
+`git archive 66758e6e9~1 .insrc/artifacts docs`, each with a committed `.gitignore` (so registration's existing root-ignore step
+has nothing to create).
+
+### Check 1 — repo.add on the older repository returns 'offered' and writes nothing — PASS
+- `repo.add /home/subho/work/tmp/insrc-t9-applied` (daemon) → `{"schema":"older","conversion":"offered","changes":3548}`;
+  `git status --porcelain --untracked-files=all` printed nothing; `.insrc` held only `artifacts`. Unregistered again.
+
+### Check 2 — converted by the user, triage not refused, 'applied' amendment approved — PASS
+- Fixture `insrc-t9-applied`: `AMD-2f27754d4ad00b8e-5` set to flat `status: "applied"` (approvedAt 2026-10-20T08:43:12.646Z).
+- The user opened it in VS Code, ran `insrc: Register workspace`, clicked Register, then **Convert** on the notification
+  (user's explicit go-ahead in chat). Converted at 11:58:02 (`.insrc/schema.json` version 2, no progress file).
+- The amendment reads `status: approved`, `approval.at` 2026-10-20T08:43:12.646Z, `approval.by.name`
+  "user (explicit yes in chat, 2026-10-20)".
+- `insrc_triage` start on it → `next: emit_classification` (not refused; the triage step applies the format guard).
+
+### Check 4 — forced failure through the daemon leaves git clean and reports the failures — PASS
+- Fixture `insrc-t9-forced` registered (daemon), every file and directory under
+  `docs/epics/one-common-model-every-artifact-E202610192f27754d` made read-only, then `repo.convert` apply through the daemon:
+  `{"error":"the conversion failed in the rename step and was rolled back to the committed state: EACCES: permission denied, open '…/S001/LLD.md.tmp'","failures":[{"path":".insrc/artifacts","reason":"the rename step failed: EACCES: …"}]}`.
+- `git status --porcelain --untracked-files=all` printed nothing (no `.gitattributes`, `.gitignore` unchanged); `.insrc` held only
+  `artifacts`; no marker, no progress file.
+
+Both fixtures unregistered and deleted afterwards.

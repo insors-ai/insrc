@@ -410,3 +410,47 @@ test('reload (same token in a new store, leftovers, supersedes, ageing, bad file
 		assert.equal(fs.existsSync(missing), false, 'construction does not create the directory');
 	} finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('a replaced turn whose delete failed stays dropped after its run finishes or expires', async () => {
+	const dir = tempDir();
+	try {
+		let t = 1_000_000;
+		const s = new LocalStepStateStore(() => t, undefined, dir);
+		/** Mints a run's first turn, replaces it, and puts the first turn's file back as a failed delete would leave it. */
+		const replacedRun = async (kind: StepKind): Promise<{ first: string; second: string }> => {
+			const first = await s.mint(kind, { turn: 1 });
+			const leftover = readFileSync(join(dir, kind, `${first}.json`), 'utf8');
+			t += 1;
+			const second = await s.update(kind, first, { turn: 2 });
+			writeFileSync(join(dir, kind, `${first}.json`), leftover);
+			return { first, second };
+		};
+
+		// Finished: the release rewrite keeps naming the replaced turn.
+		const finished = await replacedRun('workflow');
+		await s.release('workflow', finished.second);
+		assert.equal(readFile(dir, 'workflow', finished.second).supersedes, finished.first);
+
+		// Expired by the TTL sweep: the same.
+		const swept = await replacedRun('analyze');
+		t += HOUR + 1;
+		await s.mint('analyze', { trigger: true });
+		assert.equal(readFile(dir, 'analyze', swept.second).entry.payload, null);
+		assert.equal(readFile(dir, 'analyze', swept.second).supersedes, swept.first);
+
+		// Aged while the daemon was down: the reload rewrite keeps it too.
+		const down = await replacedRun('security-review');
+		t += HOUR + 1;
+		const afterDown = new LocalStepStateStore(() => t, undefined, dir);
+		assert.equal(readFile(dir, 'security-review', down.second).supersedes, down.first);
+		assert.equal(await afterDown.read('security-review', down.first), undefined, 'the replaced turn is not loaded');
+
+		// After a restart none of the replaced turns comes back as a live run, and their files are gone.
+		const restarted = new LocalStepStateStore(() => t, undefined, dir);
+		for (const [kind, run] of [['workflow', finished], ['analyze', swept], ['security-review', down]] as const) {
+			assert.equal(await restarted.read(kind, run.first), undefined, `${kind}: the replaced turn is not a live run`);
+			assert.equal(files(dir, kind).includes(`${run.first}.json`), false, `${kind}: its file is dropped`);
+		}
+		assert.deepEqual(await restarted.read('workflow', finished.second), { error: 'step-finished', token: finished.second });
+	} finally { rmSync(dir, { recursive: true, force: true }); }
+});

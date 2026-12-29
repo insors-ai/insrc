@@ -384,7 +384,8 @@ export class LocalStepStateStore implements SharedStepStateStore {
 				const miss: StepLookupMiss = { error: 'step-expired', token, touchedAt: new Date(touchedAt).toISOString() };
 				const agedWhileDown = entry.payload !== null || mtime - touchedAt <= ttlMs;
 				misses.push({ token, record: { miss, at: agedWhileDown ? now : mtime } });
-				if (agedWhileDown) this.writeMissOrRemove(kind, token, { format: DURABLE_FORMAT, entry: { ...entry, payload: null } });
+				// It keeps the token it supersedes, so a replaced turn whose delete failed stays dropped.
+				if (agedWhileDown) this.writeMissOrRemove(kind, token, { format: DURABLE_FORMAT, entry: { ...entry, payload: null }, ...(file.supersedes !== undefined ? { supersedes: file.supersedes } : {}) });
 			} else {
 				store.set(token, { payload: entry.payload, createdAt: touchedAt, touchedAt, durable: true, persistedTouch: touchedAt, ...(file.supersedes !== undefined ? { supersedes: file.supersedes } : {}) });
 			}
@@ -405,6 +406,18 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		return {
 			format: DURABLE_FORMAT,
 			entry: this.durableEntry(kind, token, entry, 'active', entry.payload),
+			...(entry.supersedes !== undefined ? { supersedes: entry.supersedes } : {}),
+		};
+	}
+
+	/**
+	 * A leaving run's file: no payload, and still naming the token it supersedes, so a replaced turn whose delete
+	 * failed is dropped at reload rather than loaded back as live once this run has finished or expired.
+	 */
+	private missFile(kind: StepKind, token: string, entry: Entry, status: 'active' | 'finished'): DurableStepFile {
+		return {
+			format: DURABLE_FORMAT,
+			entry: this.durableEntry(kind, token, entry, status, null),
 			...(entry.supersedes !== undefined ? { supersedes: entry.supersedes } : {}),
 		};
 	}
@@ -455,7 +468,7 @@ export class LocalStepStateStore implements SharedStepStateStore {
 	private recordFinished(kind: StepKind, token: string, entry: Entry): void {
 		this.recordMiss(kind, { error: 'step-finished', token });
 		this.dropStandIn(kind, entry);
-		if (entry.durable === true) this.writeMissOrRemove(kind, token, { format: DURABLE_FORMAT, entry: this.durableEntry(kind, token, entry, 'finished', null) });
+		if (entry.durable === true) this.writeMissOrRemove(kind, token, this.missFile(kind, token, entry, 'finished'));
 	}
 
 	private recordExpired(kind: StepKind, token: string, entry: Entry): StepLookupMiss {
@@ -463,7 +476,7 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		this.recordMiss(kind, miss);
 		this.dropStandIn(kind, entry);
 		// An expired entry keeps status 'active' with no payload: its touchedAt is past the TTL, so reload reads it as expired.
-		if (entry.durable === true) this.writeMissOrRemove(kind, token, { format: DURABLE_FORMAT, entry: this.durableEntry(kind, token, entry, 'active', null) });
+		if (entry.durable === true) this.writeMissOrRemove(kind, token, this.missFile(kind, token, entry, 'active'));
 		return { ...miss };
 	}
 

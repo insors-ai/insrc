@@ -166,7 +166,9 @@ function effectText(note: EarlierNote | DefinitionNoteView): string {
  */
 export function noteLine(note: ItemNote | DefinitionNoteView, replaces: readonly (string | EarlierNote)[] = 'earlierNotes' in note ? (note.earlierNotes ?? []) : []): string {
 	const by = note.decidingRecord !== undefined ? `; ${note.decidingRecord}` : '';
-	const shown = replaces.map(e => typeof e === 'string' ? e : `${e.amendmentId} (${effectText(e)}. Reason: ${e.reason})`);
+	// an earlier note keeps its own deciding record, as its current note does
+	const shown = replaces.map(e => typeof e === 'string' ? e
+		: `${e.amendmentId}${e.decidingRecord !== undefined ? `; ${e.decidingRecord}` : ''} (${effectText(e)}. Reason: ${e.reason})`);
 	const earlier = shown.length > 0 ? ` Replaces the earlier note${shown.length > 1 ? 's' : ''} ${shown.join(', ')}.` : '';
 	return `${effectText(note)} (${note.amendmentId}${by}). Reason: ${note.reason}${earlier}`;
 }

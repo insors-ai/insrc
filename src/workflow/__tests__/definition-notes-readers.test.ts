@@ -266,6 +266,10 @@ test('renderDefinePage shows each note beside its item with its reason and decid
 		assertNotedPage(page, ids, 'renderDefinePage');
 		assert.ok(page.includes(`- **ac1:** Given g, when w, then t.\n  - _Definition note:_ Now reads: Given g, when w, then t and u (${decided}; HLD-${HASH}). Reason: u was missing`), 'the deciding record is shown');
 		assert.equal(renderDefinePage(stored), before, 'the stored Define alone still renders as before');
+		// a later note on ac1 replaces the one with a deciding record, which keeps it on the page
+		const latest = await approvedNote(repo, 8, { type: 'definition.supersede', target: { kind: 'criterion', storyId: 's1', criterionId: 'ac1' }, effect: { kind: 'retired' }, reason: 'ac1 folded into ac2' });
+		const replacedPage = renderDefinePage(getEffectiveDefinition(repo, HASH, stored));
+		assert.ok(replacedPage.includes(`- **ac1:** Given g, when w, then t.\n  - _Definition note:_ Retired (${latest}). Reason: ac1 folded into ac2 Replaces the earlier note ${decided}; HLD-${HASH} (Now reads: Given g, when w, then t and u. Reason: u was missing).`), `a replaced note keeps its deciding record\n${replacedPage}`);
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
 

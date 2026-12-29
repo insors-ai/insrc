@@ -43,7 +43,7 @@ function rec(amendment: Amendment, base: { hldBaseRunId: string; definitionBaseH
 	};
 }
 
-test('record validator accepts a note and every HLD kind with its own base', () => {
+test('record validator accepts a note and an HLD kind, each with its own base', () => {
 	assert.equal(isAmendmentRecord(rec(NOTE, { hldBaseRunId: '', definitionBaseHash: 'd'.repeat(64) })), true);
 	const retired: Amendment = { type: 'definition.supersede', target: { kind: 'constraint', constraintId: 'k2' }, effect: { kind: 'retired' }, reason: 'gone', decidingRecord: 'LLD-x-s1' };
 	assert.equal(isAmendmentRecord(rec(retired, { hldBaseRunId: '', definitionBaseHash: 'abc' })), true);

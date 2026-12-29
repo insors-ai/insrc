@@ -301,8 +301,7 @@ test('Panel: a failure makes no chat and offers the button again; a second press
     const w = setup({ locks: true, retained: true, handover: async () => ({ context: 'c', usedChars: 1, model: 'm' }),
       submit: (text) => { if (!take) return { ok: false, note: 'The chat queue is busy in another window; send the message again in a moment.' }; sent.push(text); return { ok: true }; } });
     w.send('open-chat', { chatId: w.chat.id });
-    // as the history shows them: a chat with no rows is left out
-    const listed = () => { const saved = createFileChatSessionStore({ root: join(w.base, 'chats'), lockRoot: join(w.base, 'store-locks') }); return saved.list().filter((c) => c.title.startsWith('Handover:') && saved.hasMessages(c.id)); };
+    const listed = () => createFileChatSessionStore({ root: join(w.base, 'chats'), lockRoot: join(w.base, 'store-locks') }).list().filter((c) => c.title.startsWith('Handover:'));
     w.send('handover-start');
     await tick(50);
     assert.equal(w.restored().at(-1)!['sessionId'], w.chat.id, 'the locked chat stays on screen');
@@ -315,6 +314,7 @@ test('Panel: a failure makes no chat and offers the button again; a second press
     assert.notEqual(w.restored().at(-1)!['sessionId'], w.chat.id);
     assert.equal(sent.length, 1);
     assert.match(sent[0]!, /^This is a handover from an earlier chat\./);
+    assert.equal(listed().length, 1, 'the chat is saved once the queue has its message');
     w.done();
   }
   // no installed CLI, and a damaged copy: the daemon is not called

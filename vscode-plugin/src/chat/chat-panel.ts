@@ -1584,9 +1584,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     next.title = `${HANDOVER_TITLE_PREFIX}${old.title}`;
     if (old.mode !== undefined) next.mode = old.mode;
     const message = handoverMessage(out.context, read.partial || out.usedChars < read.text.length);
-    // The queue takes the message before the new chat is shown: a refusal leaves the locked chat on
-    // screen with its button, and the draft, with no rows, is never listed.
-    const refused = worker === undefined ? undefined : submitTyped(worker, next, message, []);
+    // The queue takes the message before the new chat is saved or shown: a refusal leaves no chat,
+    // and the locked one stays on screen with its button.
+    const refused = worker === undefined ? undefined : submitTyped(worker, next, message, [], 'if-taken');
     if (refused !== undefined) return fail(refused.replace(/\.$/, ''));
     handover = undefined;
     showDraft(next);
@@ -4979,13 +4979,20 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
    * Epic E20261014613abdb3 Story S001: a message the user sent goes into the repository's queue; it
    * never touches the running turn. A refused message (the queue is full or busy) is said in the chat.
    */
-  /** Hands a typed message to the queue: nothing when it took it, else the sentence why not. */
-  const submitTyped = (w: ChatQueueWorker, s: ChatSession, text: string, files: readonly AttachmentRef[]): string | undefined => {
+  /**
+   * Hands a typed message to the queue: nothing when it took it, else the sentence why not. A draft chat is saved so its
+   * queued message finds it: before the offer, or with `save` 'if-taken' only after it, so a refusal saves no chat.
+   * The queue dispatches later, on a timer, so either is soon enough.
+   */
+  const submitTyped = (w: ChatQueueWorker, s: ChatSession, text: string, files: readonly AttachmentRef[], save: 'first' | 'if-taken' = 'first'): string | undefined => {
     const had = queuedHolds.has(s.id);
     if (!holdQueued(s.id)) return OPEN_ELSEWHERE_NOTICE;
-    trySave(s); // a draft chat is kept, so its queued message still finds it
+    if (save === 'first') trySave(s);
     const res = w.submit({ sessionId: s.id, text, origin: 'typed', attachments: files });
-    if (res.ok) return undefined;
+    if (res.ok) {
+      if (save === 'if-taken') trySave(s);
+      return undefined;
+    }
     if (!had) dropQueued(s.id);
     return res.note;
   };

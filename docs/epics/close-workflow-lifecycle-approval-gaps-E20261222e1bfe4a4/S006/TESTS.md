@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 20 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 25 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -74,3 +74,23 @@ Run at 2026-12-29T11:16:26.361Z on commit `ad493afd0`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `src/workflow/amendments/__tests__/definition-notes.test.ts` | 0 | 5 | 0.6 s |  |
+
+## t3
+
+Run at 2026-12-29T11:29:24.482Z on commit `2b34b37ff`. Tests check: **passed**. 5 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: src/workflow/amendments/__tests__/definition-notes.test.ts: proposeDefinitionAmendment writes one pending AMD; each refusal names its target or field and writes nothing**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | proposeDefinitionAmendment writes one pending AMD on the approved Define | `src/workflow/amendments/__tests__/definition-notes.test.ts` |
+| pass | proposeDefinitionAmendment names a missing target and writes nothing | `src/workflow/amendments/__tests__/definition-notes.test.ts` |
+| pass | two overlapping proposals get distinct ids and both notes are kept | `src/workflow/amendments/__tests__/definition-notes.test.ts` |
+| pass | proposeDefinitionAmendment refuses an unapproved Define and an invalid note, writing nothing | `src/workflow/amendments/__tests__/definition-notes.test.ts` |
+| pass | proposeDefinitionAmendment refuses a Define changed after its approval or unreadable, writing nothing | `src/workflow/amendments/__tests__/definition-notes.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/workflow/amendments/__tests__/definition-notes.test.ts` | 0 | 10 | 0.6 s |  |

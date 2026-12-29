@@ -55,13 +55,15 @@ export function ReposPane(props: {
 	const [running, setRunning] = useState(false);
 	const [report, setReport] = useState<TrackerSetupReport | null>(null);
 	// Story e1bfe4a4 s4: a repository added with older-format records is offered a conversion; nothing converts before the user's yes.
-	const [convertOffer, setConvertOffer] = useState<{ path: string; changes: number | undefined } | null>(null);
+	// Offers wait in a queue and are asked one at a time, whenever no other prompt is open.
+	const [offers, setOffers] = useState<ReadonlyArray<{ path: string; changes: number | undefined }>>([]);
+	const convertOffer = offers[0] ?? null;
 	// The add is awaited after the prompt closes; the pane may be gone (another tab) when its result arrives.
 	const mounted = useRef(true);
 	useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
-	// The modal as of the latest render: an offer opens a prompt only when no other prompt is open.
-	const modalNow = useRef<Modal>(modal);
-	modalNow.current = modal;
+	useEffect(() => {
+		if (modal === 'none' && offers.length > 0) { setModal('convert'); ui.capture(true); }
+	}, [modal, offers.length]);
 
 	const finishAdd = (claude: boolean, agents: boolean, vibe: boolean): void => {
 		setModal('none'); ui.capture(false);
@@ -71,12 +73,11 @@ export function ReposPane(props: {
 			const mcpLine = formatMcpOutcome(mcp);
 			const line = `registered ${registered} — indexing started${picks ? ` · steering → ${picks}` : ''}${mcpLine ? ` · mcp: ${mcpLine}` : ''}`;
 			if (conversion?.conversion === 'offered') {
-				// Only a pane still on screen with no other prompt open can show it (another add's offer, or
-				// a new add the user started, keeps its prompt); otherwise say so and leave the keyboard alone.
-				if (!mounted.current || modalNow.current !== 'none') return `${line} · its workflow records are in an older format: add it again from the Repos pane to convert them`;
-				modalNow.current = 'convert';
-				setConvertOffer({ path: registered, changes: conversion.changes });
-				setModal('convert'); ui.capture(true);
+				// A pane that is no longer on screen cannot ask; say so and leave the keyboard alone.
+				if (!mounted.current) return `${line} · its workflow records are in an older format: add it again from the Repos pane to convert them`;
+				// Queued: asked now if no other prompt is open, otherwise when the open one closes.
+				setOffers(q => [...q, { path: registered, changes: conversion.changes }]);
+				return `${line} · its workflow records are in an older format`;
 			} else if (conversion?.conversion === 'failed') {
 				return `${line} · its workflow records are in an older format and cannot be converted: ${formatConversionFailures(conversion.failures ?? [])}`;
 			}
@@ -189,7 +190,8 @@ export function ReposPane(props: {
 
 	if (modal === 'convert' && convertOffer !== null) {
 		const changes = convertOffer.changes !== undefined ? ` (${convertOffer.changes} change${convertOffer.changes === 1 ? '' : 's'})` : '';
-		const close = (): void => { setModal('none'); setConvertOffer(null); ui.capture(false); };
+		// The next queued offer, if any, is asked once this prompt closes (the effect above reopens it).
+		const close = (): void => { setOffers(q => q.slice(1)); setModal('none'); ui.capture(false); };
 		return (
 			<Panel title="Repos · add · convert" active>
 				<ConfirmPrompt

@@ -144,7 +144,7 @@ test('Repos add flow: an offer that arrives after the pane is left shows a messa
 	r.unmount();
 });
 
-test('Repos add flow: two adds whose offers overlap keep the first prompt and report the second as a message', async () => {
+test('Repos add flow: two adds whose offers overlap are asked one after the other', async () => {
 	const svc = fakeServices();
 	const converts: string[] = [];
 	const gates = new Map<string, () => void>();
@@ -155,12 +155,15 @@ test('Repos add flow: two adds whose offers overlap keep the first prompt and re
 	for (const key of ['2', 'a', '/tmp/first', '\r', 'n', 'n', 'n']) { r.stdin.write(key); await settle(); }
 	for (const key of ['a', '/tmp/second', '\r', 'n', 'n', 'n']) { r.stdin.write(key); await settle(); }
 	gates.get('/tmp/first')!(); await settle(); await settle();
-	assert.match(flatFrame(r.lastFrame()), /convert them to the current format now/, 'the first offer opens the prompt');
 	gates.get('/tmp/second')!(); await settle(); await settle();
-	const flat = flatFrame(r.lastFrame());
-	assert.match(flat, /registered \/tmp\/second .*add it again from the Repos pane to convert/, 'the second offer is reported as a message');
-	assert.match(flat, /convert them to the current format now/, 'the first prompt is still open');
+	assert.match(flatFrame(r.lastFrame()), /convert them to the current format now/, 'the first offer is asked');
+	assert.deepEqual(converts, [], 'nothing converts before an answer');
 	r.stdin.write('y'); await settle(); await settle();
 	assert.deepEqual(converts, ['/tmp/first'], 'yes converts the repository the prompt was for');
+	assert.match(flatFrame(r.lastFrame()), /convert them to the current format now/, 'the second offer is asked next');
+	r.stdin.write('n'); await settle(); await settle();
+	assert.deepEqual(converts, ['/tmp/first'], 'declining the second converts nothing more');
+	assert.match(flatFrame(r.lastFrame()), /not converted: \/tmp\/second/);
+	assert.doesNotMatch(flatFrame(r.lastFrame()), /convert them to the current format now/, 'no prompt is left open');
 	r.unmount();
 });

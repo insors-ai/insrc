@@ -8,7 +8,7 @@
 **LLD run:** `wf-1798540753251-5hfs0b`
 **LLD effective hash:** `58048405de98...`
 
-The daemon learns to condense a chat with the cheap model, the plugin offers the button on a locked chat and hands over to a new one, and the upgrade panel is put right. All four tasks are built; this revision leaves one small piece in t3: the new chat also takes the old chat's model and effort.
+The daemon learns to condense a chat with the cheap model, the plugin offers the button on a locked chat and hands over to a new one, and the upgrade panel is put right. All four tasks are built; this revision only corrects the wording of t4's first check, which did not match the approved design for a verified chat with no projection.
 
 ## Contents
 
@@ -22,7 +22,7 @@ The daemon learns to condense a chat with the cheap model, the plugin offers the
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | **`t1`** Add the chat.handover role and the conversation.handover daemon method | M | approved r1 | — | unit: conversation.handover: one completion through the handover role, oldest input dropped at the model limit, output capped, missing parameters and empty answers refused, nothing stored; unit: conversation.handover is listed in the method-class table and the repo-call audit | [[c1]] |
 | 2 | **`t2`** Build the handover source from a locked chat, with the size setting | S | approved r1 | — | unit: Handover source: newest rows up to the size limit in time order, tool output shortened, markers left out, an oversize newest row keeps its end, an empty chat yields nothing; unit: Handover source: only the rows needed are read from a long chat; unit: Setting: values outside the range are clamped | [[c1]] |
-| 3 | **`t3`** Offer Start new chat in a locked chat and hand over to a new one | M | approved r1 | `t1`, `t2` | integration: Panel: a locked chat offers the button and an ordinary chat does not; integration: Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged; integration: Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists; integration: Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result; smoke: Window: the button on an earlier chat opens a new chat that replies with a short confirmation and takes no action | [[c1]] |
+| 3 | **`t3`** Offer Start new chat in a locked chat and hand over to a new one | M | draft r2 | `t1`, `t2` | integration: Panel: a locked chat offers the button and an ordinary chat does not; integration: Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged; integration: Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists; integration: Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result; smoke: Window: the button on an earlier chat opens a new chat that replies with a short confirmation and takes no action | [[c1]] |
 | 4 | **`t4`** Show the upgrade panel's controls in writable chats and only its sentence in locked ones | S | approved r1 | — | unit: Upgrade panel: 'controls' shows the action row, groups and retained list without the sentence, with or without a projection; unit: Upgrade panel: 'status' shows the sentence only and removes controls drawn earlier; unit: Upgrade panel: without a part the warning and buttons show as before; integration: Panel: a verified upgrade sends 'controls' to a writable chat and 'status' to a locked one, and no part when unverified; integration: Panel: a locked chat still refuses resume, skip and resend; smoke: Window: a chat that can be typed in shows the controls without the sentence, and a locked chat shows the sentence without controls | [[c1]] |
 
 ### 1.1 TASK-2737080fb55fb7d5-s1-t1 — Add the chat.handover role and the conversation.handover daemon method
@@ -64,7 +64,7 @@ Add the handover-start and handover-state messages, the button and its working a
 Replace the migration-state message's hidden field with an optional part ('controls' or 'status') in the protocol, the panel's publishMigration and the webview drawing.
 
 **Acceptance checks:**
-- A verified writable chat shows the action row, groups and retained list without the sentence, with or without a projection
+- A verified writable chat shows no status sentence: with a projection it shows the action row, groups and retained list, and without one the action row only, as there is nothing to list
 - A verified locked chat shows the sentence only and controls drawn earlier are removed
 - An unverified upgrade shows its warning and buttons as before in every chat
 - A locked chat still refuses resume, skip and resend

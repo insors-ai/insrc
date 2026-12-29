@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1798542144494-v866ts",
+    "runId": "wf-1798544065888-y9ok9q",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-29T11:03:36.083Z",
+    "createdAt": "2026-12-29T11:36:02.644Z",
     "epicCreatedAt": "2026-12-29T05:36:41.484Z",
     "standalone": true,
     "attribution": {
@@ -12,11 +12,11 @@
           "role": "(client)",
           "tier": "core",
           "runner": "cli-claude",
-          "model": "claude-sonnet-5-6"
+          "model": "unknown"
         }
       ]
     },
-    "elapsedMs": 70075,
+    "elapsedMs": 94485,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "2737080fb55fb7d5",
@@ -28,9 +28,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 2,
-        "contentHash": "fa13970ab0a5d3115a41c760f7c4acc1f9f6b5a79dbd759b49579be7ed490bd9",
-        "at": "2026-12-29T11:03:36.550Z",
+        "number": 3,
+        "contentHash": "b5e889251bd5c0e9c3962765925b26da8963b839f690e9f7aa8e73d281a0ef58",
+        "at": "2026-12-29T11:36:03.353Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -39,13 +39,13 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 2,
+        "revision": 3,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-29T11:10:39.512Z"
+        "at": "2026-12-29T11:41:07.175Z"
       }
     },
     "envelope": {
@@ -53,12 +53,12 @@
       "references": [],
       "attachments": []
     },
-    "revision": 2,
-    "rangeBase": "0ed4d7a7fb6de3e74ca57293313ba49876d2a459"
+    "revision": 3,
+    "rangeBase": "335e62bb3b1f7ccba1cb4cbf79ef41ce5f15acfb"
   },
   "body": {
     "summary": {
-      "prose": "The daemon learns to condense a chat with the cheap model, the plugin offers the button on a locked chat and hands over to a new one, and the upgrade panel is put right. All four tasks are built; this revision leaves one small piece in t3: the new chat also takes the old chat's model and effort.",
+      "prose": "The daemon learns to condense a chat with the cheap model, the plugin offers the button on a locked chat and hands over to a new one, and the upgrade panel is put right. All four tasks are built; this revision only corrects the wording of t4's first check, which did not match the approved design for a verified chat with no projection.",
       "audience": "technical"
     },
     "tasks": [
@@ -174,7 +174,7 @@
         "order": 4,
         "dependsOn": [],
         "acceptanceChecks": [
-          "A verified writable chat shows the action row, groups and retained list without the sentence, with or without a projection",
+          "A verified writable chat shows no status sentence: with a projection it shows the action row, groups and retained list, and without one the action row only, as there is nothing to list",
           "A verified locked chat shows the sentence only and controls drawn earlier are removed",
           "An unverified upgrade shows its warning and buttons as before in every chat",
           "A locked chat still refuses resume, skip and resend"

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
+import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { createChatLocks } from '../chat-lock.js';
 import { createChatPanelHost, RETAINED_NOTICE, type ChatPanelChannel } from '../chat-panel.js';
@@ -50,6 +51,7 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
   const holds: string[] = [];
   const spy = { ...locks, hold: (...a: Parameters<typeof locks.hold>) => { holds.push(String(a[0])); return locks.hold(...a); } };
   const warnings: string[] = [];
+  const actions: string[] = [];
   const flag = { retained: true, gone: false };
   Object.defineProperty(flag, 'gone', { get: () => flagRef.gone, set: (v: boolean) => { flagRef.gone = v; } });
   const host = createChatPanelHost({ createPanel: () => channel, providers, store, cwd: () => base,
@@ -58,14 +60,16 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
     // The chat-storage upgrade as the panel sees it: a verified one gives a status projection for any chat, an unverified one none.
     ...(opts.upgrade ? {
       migrationMaintenance: { notice: 'Upgrade not verified.', command: async () => undefined },
-      queue: () => ({ windowKey: 'w', onChange: () => {}, dispose: () => {}, migrationProjection: () => opts.upgrade!.verified ? { retained: 1, rows: [] } : undefined }) as never,
+      qaRepoKey: 'repo-key',
+      queue: () => ({ windowKey: 'w', onChange: () => {}, dispose: () => {}, migrationProjection: () => opts.upgrade!.verified ? { retained: 1, rows: [] } : undefined,
+        migrationAction: async (a: { action: string }) => { actions.push(a.action); return { kind: 'stale', message: 'stale' }; } }) as never,
     } : {}),
     logger: { info: () => {}, warn: (m: string) => warnings.push(m), error: (m: string) => warnings.push(m) } });
   host.open();
   const send = (type: string, extra: Record<string, unknown> = {}) => message?.({ v: 1, payload: { type, ...extra } });
   const restored = () => posted.filter((m) => m.type === 'session-restored');
   const files = () => Object.fromEntries(fs.readdirSync(chats).map((n) => [n, fs.readFileSync(join(chats, n), 'utf8')]));
-  return { flag, base, chat, send, posted, restored, warnings, holds, host, files, runs: () => runs, done: () => { host.dispose(); fs.rmSync(base, { recursive: true, force: true }); } };
+  return { flag, base, chat, send, posted, restored, warnings, actions, holds, host, files, runs: () => runs, done: () => { host.dispose(); fs.rmSync(base, { recursive: true, force: true }); } };
 }
 
 for (const locks of [true, false]) {
@@ -156,22 +160,44 @@ test('a retained chat stays read-only when its copy is damaged and the window re
   w.done();
 });
 
-test('the verified upgrade status is sent for a locked chat only; the unverified warning is sent for every chat', () => {
+test("Panel: a verified upgrade sends 'controls' to a writable chat and 'status' to a locked one, and no part when unverified", () => {
   for (const verified of [true, false]) {
     const w = setup({ locks: true, retained: true, upgrade: { verified } });
     const status = () => w.posted.filter((m) => m.type === 'migration-state').at(-1)!;
+    const expect = (part: string) => assert.equal(status()['part'], verified ? part : undefined, `${part}, verified=${verified}`);
     w.send('open-chat', { chatId: w.chat.id });
     assert.equal(w.restored().at(-1)!['readOnly'], RETAINED_NOTICE);
-    assert.equal(status()['hidden'], undefined, `locked, verified=${verified}`);
+    expect('status');
     assert.equal(status()['projection'] !== undefined, verified);
     w.send('new-chat', { provider: 'claude' });
     assert.equal(w.restored().at(-1)!['readOnly'], undefined);
-    assert.equal(status()['hidden'], verified ? true : undefined, `writable, verified=${verified}`);
+    expect('controls');
     assert.equal(status()['message'], verified ? undefined : 'Upgrade not verified.');
     w.send('migration-query');
-    assert.equal(status()['hidden'], verified ? true : undefined, `a status query in a writable chat, verified=${verified}`);
+    expect('controls');
     w.send('open-chat', { chatId: w.chat.id });
-    assert.equal(status()['hidden'], undefined, `back in the locked chat, verified=${verified}`);
+    expect('status');
     w.done();
   }
+});
+
+test('Panel: a locked chat still refuses resume, skip and resend', async () => {
+  const w = setup({ locks: true, retained: true, upgrade: { verified: true } });
+  const act = (action: string) => {
+    const status = w.posted.filter((m) => m.type === 'migration-state').at(-1)!;
+    const target = { repoKey: 'repo-key', sessionId: status['sessionId'], generationId: randomUUID(), migrationId: randomUUID(), viewGeneration: status['viewGeneration'] };
+    w.send('migration-action', { target, revision: 0, actionId: randomUUID(), action, selected: [{ seq: 1, hash: 'a'.repeat(64) }], ...(action === 'confirm-resend' ? { confirmation: randomUUID() } : {}) });
+  };
+  const all = ['resume', 'skip', 'review-resend', 'confirm-resend'];
+  w.send('open-chat', { chatId: w.chat.id });
+  const before = w.files();
+  for (const action of all) act(action);
+  await tick(20);
+  assert.deepEqual(w.actions, [], 'nothing reaches the recovery work from a locked chat');
+  assert.deepEqual(w.files(), before);
+  w.send('new-chat', { provider: 'claude' });
+  for (const action of all) act(action);
+  await tick(20);
+  assert.deepEqual(w.actions, all, 'the same messages are taken in a writable chat');
+  w.done();
 });

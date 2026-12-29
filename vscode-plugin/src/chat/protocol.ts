@@ -109,7 +109,7 @@ export interface PendingDecisionTarget extends SessionActionTarget {
 }
 
 export type HostToWebview =
-  | {readonly type:'migration-state';readonly sessionId:string;readonly viewGeneration:number;readonly projection?:QaMigrationProjection|undefined;readonly message?:string|undefined;readonly hidden?:boolean|undefined}
+  | {readonly type:'migration-state';readonly sessionId:string;readonly viewGeneration:number;readonly projection?:QaMigrationProjection|undefined;readonly message?:string|undefined;readonly part?:'controls'|'status'|undefined}
   | {readonly type:'migration-result';readonly target:QaMigrationTarget;readonly actionId:string;readonly result:QaMigrationResult}
   | {readonly type:'migration-note';readonly sessionId:string;readonly viewGeneration:number;readonly text:string}
 

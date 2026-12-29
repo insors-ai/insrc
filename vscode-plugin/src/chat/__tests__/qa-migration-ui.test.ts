@@ -24,17 +24,56 @@ test('migration controls keep explicit selections and scoped confirmations witho
   assert.match(QA_MIGRATION_STYLE,/currentColor|--vscode-icon-foreground/);assert.match(QA_MIGRATION_STYLE,/\[hidden\].*display:none!important/);
  }finally{ui.dispose();}
 });
-test('a hidden migration status hides the panel, and the next shown one brings it back without the old selection', () => {
- const document=new QaTestDocument(),target={repoKey:'repo',sessionId:'chat',generationId:randomUUID(),migrationId:randomUUID(),viewGeneration:3};
+function partSetup(){
+ const document=new QaTestDocument(),posted:any[]=[],target={repoKey:'repo',sessionId:'chat',generationId:randomUUID(),migrationId:randomUUID(),viewGeneration:3};
  const factory=new Function('crypto','setTimeout','clearTimeout','return ('+qaMigrationUiSource()+')')({randomUUID},()=>1,()=>{});
- const ui=factory(document,document.root,()=>{},()=>target);
- const state={type:'migration-state',sessionId:'chat',viewGeneration:3,projection:{target,revision:0,retained:1,canRecover:true,retainedItems:[],retainedOffset:0,rows:[{seq:2,hash:'a'.repeat(64),kind:'never-started',state:'held',preview:'Queued intent'}]}};
- const panel=()=>walk(document.root).find(n=>n.attrs['aria-label']==='Saved-chat upgrade')!;
- const box=()=>walk(document.root).find(n=>n.attrs['aria-label']==='Resume queued message 2');
+ const ui=factory(document,document.root,(m:unknown)=>posted.push(m),()=>target);
+ const projection={target,revision:0,retained:1,canRecover:true,retainedItems:[{key:'k1',label:'Old queue',bytes:4}],retainedOffset:0,rows:[{seq:2,hash:'a'.repeat(64),kind:'never-started',state:'held',preview:'Queued intent'},{seq:7,hash:'b'.repeat(64),kind:'uncertain',state:'held',preview:'Prior attempt'}]};
+ const send=(extra:Record<string,unknown>)=>ui.update({type:'migration-state',sessionId:'chat',viewGeneration:3,...extra});
+ /** The labels and texts a reader sees: everything under a hidden node is left out. */
+ const visible=():string=>{const out:string[]=[];const visit=(n:any):void=>{if(n.hidden)return;if(n.attrs?.['aria-label'])out.push(n.attrs['aria-label']);if(n.textContent)out.push(n.textContent);for(const c of n.children??[])visit(c);};visit(document.root);return out.join('\n');};
+ const node=(label:string)=>walk(document.root).find(n=>n.attrs['aria-label']===label);
+ return {send,projection,visible,node,posted,ui};
+}
+const ROW_ACTIONS='Resume selected queued messages in a new chat',SENTENCE=/Saved chats verified|verified generation storage/;
+
+test("Upgrade panel: 'controls' shows the action row, groups and retained list without the sentence, with or without a projection",()=>{
+ const t=partSetup();
  try{
-  ui.update(state);assert.equal(panel().hidden,false);box()!.click();assert.equal(box()!.checked,true);
-  ui.update({type:'migration-state',sessionId:'chat',viewGeneration:3,hidden:true});assert.equal(panel().hidden,true);
-  ui.update(state);assert.equal(panel().hidden,false);assert.equal(box()!.checked,false);
- }finally{ui.dispose();}
+  t.send({part:'controls',projection:t.projection});
+  for(const want of [ROW_ACTIONS,'Refresh upgrade status','Resume queued message 2','Queued messages to resume','Earlier delivery needs review','Retained source items (read-only)','Copy retained source item k1'])assert.ok(t.visible().includes(want),want);
+  assert.doesNotMatch(t.visible(),SENTENCE);
+  t.send({part:'controls',message:'This chat uses verified generation storage.'});
+  assert.ok(t.visible().includes(ROW_ACTIONS));assert.doesNotMatch(t.visible(),SENTENCE);
+  for(const gone of ['Resume queued message 2','Queued messages to resume','Earlier delivery needs review','Retained source items (read-only)','Copy retained source item k1'])assert.ok(!t.visible().includes(gone),gone);
+  assert.equal(t.node(ROW_ACTIONS)!.disabled,true);
+ }finally{t.ui.dispose();}
 });
 
+test("Upgrade panel: 'status' shows the sentence only and removes controls drawn earlier",()=>{
+ const t=partSetup();
+ try{
+  t.send({part:'controls',projection:t.projection});t.node('Resume queued message 2')!.click();
+  t.send({part:'status',projection:t.projection});
+  assert.match(t.visible(),/Saved chats verified\. 1 queued messages paused; 1 earlier deliveries need review\. 1 retained recovery items\./);
+  for(const gone of [ROW_ACTIONS,'Refresh upgrade status','Queued messages to resume','Retained source items (read-only)','Confirm a new send despite uncertain prior delivery'])assert.ok(!t.visible().includes(gone),gone);
+  assert.equal(t.node('Resume queued message 2'),undefined);assert.equal(t.node('Copy retained source item k1'),undefined);
+  t.send({part:'status',message:'This chat uses verified generation storage.'});
+  assert.match(t.visible(),/verified generation storage/);assert.ok(!t.visible().includes(ROW_ACTIONS));
+  // back in a chat that can be typed in: the controls return, without the old selection
+  t.send({part:'controls',projection:t.projection});
+  assert.ok(t.visible().includes(ROW_ACTIONS));assert.equal(t.node('Resume queued message 2')!.checked,false);assert.doesNotMatch(t.visible(),SENTENCE);
+ }finally{t.ui.dispose();}
+});
+
+test('Upgrade panel: without a part the warning and buttons show as before',()=>{
+ const t=partSetup();
+ try{
+  t.send({message:'Upgrade not verified.'});
+  for(const want of ['Upgrade not verified.',ROW_ACTIONS,'Refresh upgrade status','Copy approved offline maintenance or forward-resume command'])assert.ok(t.visible().includes(want),want);
+  t.send({part:'status',message:'This chat uses verified generation storage.'});t.send({message:'Upgrade not verified.'});
+  assert.ok(t.visible().includes('Upgrade not verified.')&&t.visible().includes(ROW_ACTIONS));
+  t.send({projection:t.projection});
+  assert.match(t.visible(),SENTENCE);assert.ok(t.visible().includes(ROW_ACTIONS)&&t.visible().includes('Resume queued message 2'));
+ }finally{t.ui.dispose();}
+});

@@ -4117,9 +4117,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     if(!migrationEnabled||!session||!channel)return;
     const projection=worker?.migrationProjection?.(session.id,viewGeneration,retainedAfter);
     const admitted=deps.importAdmission&&inspectQaGenerationImportAdmission(deps.importAdmission,session.id);
-    // A verified upgrade's status belongs to a locked chat only. A failed verification is a problem to act on, so its warning shows in every chat.
-    if(readOnly===undefined&&(projection||admitted?.allowed)){post({type:'migration-state',sessionId:session.id,viewGeneration,hidden:true});return;}
-    post({type:'migration-state',sessionId:session.id,viewGeneration,...(projection?{projection}:{message:admitted?.allowed?'This chat uses verified generation storage. Imported work remains in its source chat.':deps.migrationMaintenance?.notice??'Upgrade verification is unavailable. Keep drafts and use the approved offline helper to resume the same migration.'})});
+    // A verified upgrade shows its controls in a chat that can be typed in, and only its sentence in a locked one. A failed verification is a problem to act on, so its warning and buttons show in every chat.
+    const verified=!!(projection||admitted?.allowed);
+    post({type:'migration-state',sessionId:session.id,viewGeneration,...(verified?{part:readOnly===undefined?'controls' as const:'status' as const}:{}),...(projection?{projection}:{message:verified?'This chat uses verified generation storage. Imported work remains in its source chat.':deps.migrationMaintenance?.notice??'Upgrade verification is unavailable. Keep drafts and use the approved offline helper to resume the same migration.'})});
   }
   function migrationNote(text:string):void {if(session)post({type:'migration-note',sessionId:session.id,viewGeneration,text});}
   function handleMessage(message: unknown): void {

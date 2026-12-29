@@ -34,6 +34,7 @@ import { resolveRepoLastIndexedAt } from '../../analyze/context/driver.js';
 import { loadAnalyzeConfig, resolveSecurityModel } from '../../config/analyze.js';
 import { getModelRegistry } from '../../daemon/model-registry.js';
 import { getStepStateStore, isStepLookupMiss } from '../../daemon/threads/step-state.js';
+import { stepLookupMissMessage } from '../../daemon/steps/step-lookup-messages.js';
 import type { ReviewTargets } from '../artifact-core/types.js';
 import { assertTargetsCanonicallyContained, checkRepoRegistered } from './content-identity.js';
 import { collectDependencyAdvisories } from './collect-dependency-advisories.js';
@@ -221,11 +222,7 @@ function mintState(payload: StatePayload): Promise<string> {
 async function loadState(token: string): Promise<StatePayload> {
 	const entry = await getStepStateStore().take<StatePayload>('security-review', token);
 	if (entry === undefined || isStepLookupMiss(entry)) {
-		throw new Error(
-			`handleSecurityReviewStep: state token '${token}' not found: it was already resumed (a confirm_wait token is consumed on its first use), ` +
-			`the insrc daemon was restarted (tokens are held in its memory and a restart loses them), or it went unused for an hour. ` +
-			`Start again with a fresh request.`,
-		);
+		throw new Error(`handleSecurityReviewStep: ${stepLookupMissMessage('security-review', token, entry)}`);
 	}
 	return entry.payload;
 }

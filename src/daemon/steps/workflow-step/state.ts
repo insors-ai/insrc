@@ -115,8 +115,9 @@ export async function decodeState(token: string): Promise<WorkflowStepStatePaylo
 			}).`,
 		);
 	}
+	let payload: WorkflowStepStatePayload;
 	try {
-		return await loadState(token);
+		payload = await loadState(token);
 	} catch (err) {
 		if (err instanceof StateTokenNotFound) {
 			// An unknown / TTL-expired / already-completed continuation reference —
@@ -126,6 +127,14 @@ export async function decodeState(token: string): Promise<WorkflowStepStatePaylo
 		}
 		throw err;
 	}
+	// A run saved by another insrc version (step state survives a daemon restart) is refused, never misread.
+	if (payload.version !== STATE_VERSION) {
+		throw new WorkflowStateDecodeError(
+			'wrong-version',
+			`workflow state token '${token}' was saved by another insrc version (state version ${String(payload.version)}, expected ${STATE_VERSION}). Start the run again with phase='start'.`,
+		);
+	}
+	return payload;
 }
 
 export function assertStage(

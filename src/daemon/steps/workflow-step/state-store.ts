@@ -16,6 +16,7 @@
  */
 
 import { getStepStateStore, isStepLookupMiss } from '../../threads/step-state.js';
+import { stepLookupMissMessage } from '../step-lookup-messages.js';
 import type { WorkflowStepStatePayload } from './state.js';
 import type { RunEntryMeta, UpstreamRevision } from '../../../workflow/team/run-meta.js';
 
@@ -38,10 +39,7 @@ export function saveState(payload: WorkflowStepStatePayload, meta?: RunEntryMeta
 export async function loadState(token: string): Promise<WorkflowStepStatePayload> {
 	const entry = await getStepStateStore().read<RunEnvelope>('workflow', token);
 	if (entry === undefined || isStepLookupMiss(entry)) {
-		throw new StateTokenNotFound(
-			`workflow state token '${token}' not found: the insrc daemon was restarted (runs are held in its memory and a restart loses them), ` +
-			`the token went unused for an hour, or the run was already completed. Start the run again with phase='start'.`,
-		);
+		throw new StateTokenNotFound(stepLookupMissMessage('workflow', token, entry));
 	}
 	return entry.payload.payload;
 }

@@ -94,7 +94,8 @@ test("s5/t2: decodeState on an unknown/released token throws code 'not-found' wi
 	await releaseState(token);                     // now it is gone (mirrors TTL-expiry / completion)
 	const err = await decodeErr(() => decodeState(token));
 	assert.equal(err.code, 'not-found');     // distinct from 'malformed'
-	assert.match(err.message, /not found|expired|already been completed|restart/i);   // the plain StateTokenNotFound text, preserved
+	assert.match(err.message, /belongs to a run that has finished/);   // Epic e1bfe4a4 s5: the plain finished message, no restart blamed
+	assert.doesNotMatch(err.message, /restart/i);
 });
 
 test("s5/t2: decodeState on a structurally-garbage token throws code 'malformed' (distinct from 'not-found')", async () => {
@@ -151,7 +152,7 @@ test('replaceState is mint-before-release: the new token always exists even as t
 	await _clearWorkflowStateStoreForTests();
 	const first = await saveState(fixture());
 	const second = await replaceState(first, fixture());
-	await assert.rejects(() => loadState(first), /not found/i);   // prev released
+	await assert.rejects(() => loadState(first), /is not known to this daemon/);   // prev released (a superseded turn keeps no record)
 	await assert.doesNotReject(() => loadState(second));           // next live
 });
 
@@ -182,7 +183,7 @@ test('reencodeState: version guard throws wrong-version, else delegates to repla
 	const prev = await encodeState(fixture());
 	const next = await reencodeState(prev, fixture());
 	assert.notEqual(next, prev);
-	await assert.rejects(() => loadState(prev), /not found/i);     // prev released
+	await assert.rejects(() => loadState(prev), /is not known to this daemon/);     // prev released (superseded)
 	assert.equal((await loadState(next)).runId, 'run-x');
 	// wrong-version guard (mirrors encodeState)
 	const err = await decodeErr(() => reencodeState(next, { ...fixture(), version: 999 as unknown as 1 }));

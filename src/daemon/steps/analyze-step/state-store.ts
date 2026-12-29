@@ -50,6 +50,7 @@ import { assertSessionReuse, sessionReuseWindow } from '../../../analyze/session
 import { ConnectionExecutionError } from '../../../shared/step-context.js';
 import type { ConnectionExecutionContext, SessionConnectionExecution } from '../../../shared/step-context.js';
 import { getStepStateStore, isStepLookupMiss } from '../../threads/step-state.js';
+import { stepLookupMissMessage } from '../step-lookup-messages.js';
 import type { StepStatePayload } from './state.js';
 
 interface PrivateState {
@@ -145,8 +146,7 @@ export function saveState(payload: StepStatePayload, execution?: ConnectionExecu
 
 /**
  * Look up a state by token. Throws `StateTokenNotFound` when the
- * token is unknown (client is holding a token from a prior daemon
- * process, or the entry was evicted).
+ * token is finished, expired or not known to this daemon.
  */
 export async function loadState(token: string, execution?: ConnectionExecutionContext): Promise<StepStatePayload> {
 	assertAnalysisConnectionExecution(execution);
@@ -154,10 +154,7 @@ export async function loadState(token: string, execution?: ConnectionExecutionCo
 	if (privateStates.has(token)) throw new ConnectionExecutionError('session-expired');
 	const entry = await getStepStateStore().read<StepStatePayload>('analyze', token);
 	if (entry === undefined || isStepLookupMiss(entry)) {
-		throw new StateTokenNotFound(
-			`state token '${token}' not found: the insrc daemon was restarted (runs are held in its memory and a restart loses them), ` +
-			`the token went unused for an hour, or the run was already completed. Start the run again with phase='start'.`,
-		);
+		throw new StateTokenNotFound(stepLookupMissMessage('analyze', token, entry));
 	}
 	return entry.payload;
 }

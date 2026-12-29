@@ -101,7 +101,7 @@ test('decodeState rejects a bogus token with StepStateDecodeError', async () => 
 	await assert.rejects(
 		() => decodeState('this-token-was-never-issued'),
 		(err: unknown) =>
-			err instanceof StepStateDecodeError && err.code === 'malformed',
+			err instanceof StepStateDecodeError && err.code === 'not-found',   // Epic e1bfe4a4 s5: a miss is 'not-found', not 'malformed'
 	);
 });
 

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { get } from 'node:http';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { spawnFixture, stopOwnedChildren, waitFor } from '../../src/daemon/tools/__tests__/_proc.js';
@@ -9,7 +10,7 @@ import { managerFixture } from '../../src/installer/__tests__/_manager-fixture.j
 import type { LifetimeEvent } from '../../src/installer/lifetime-wrapper.js';
 import { openLiveAdmission } from '../../src/installer/live-admission.js';
 import type { LaunchAdmission } from '../../src/installer/peer-contracts.js';
-import { qualificationDeliveryFor, qualificationDeliveryHint } from '../../src/installer/qualification-delivery.js';
+import { qualificationDeliveryFor, qualificationDeliveryHint, qualificationDeliverySocket } from '../../src/installer/qualification-delivery.js';
 import { openInstallerPrivateDelivery } from '../installer-private-delivery.mjs';
 import { createPrivateQualificationScratch } from './fixtures/private-qualification-scratch.js';
 
@@ -132,6 +133,30 @@ test('A private source-upgrade rollback restarts the predecessor without supplyi
       const retained = await broker.observe();
       assert.deepEqual(retained.daemonTiming, predecessor);
       assert.ok(retained.timing.some(row => row.endpoint === 'successor' && row.role === 'daemon' && row.profile === profile));
+    }, 'dev', profile);
+  }
+});
+
+test('Earlier private daemon timing clients can start without registering a proof launch', { skip: unsupported }, async () => {
+  for (const profile of ['normal', 'slow-vm'] as const) {
+    await withTimingFixture(async ({ broker, home }) => {
+      const { secret, scopeHeader } = JSON.parse(broker.hint);
+      const response = await new Promise<{ status?: number | undefined; body: string }>((resolve, reject) => {
+        const request = get({ socketPath: join(dirname(home), qualificationDeliverySocket), path: '/timing/daemon', agent: false,
+          signal: AbortSignal.timeout(3000), headers: { 'x-insrc-qualification-scope': scopeHeader, 'x-insrc-qualification-secret': secret },
+        }, async reply => {
+          try {
+            let body = '';
+            for await (const chunk of reply) body += String(chunk);
+            resolve({ status: reply.statusCode, body });
+          } catch (error) { reject(error); }
+        });
+        request.on('error', reject);
+      });
+      assert.deepEqual(response, profile === 'normal' ? { status: 204, body: '' } : { status: 200, body: 'slow-vm' });
+      const retained = await broker.observe();
+      assert.deepEqual(retained.timing, [{ endpoint: 'predecessor', role: 'daemon', profile }]);
+      assert.deepEqual(retained.daemonTiming ?? [], []);
     }, 'dev', profile);
   }
 });

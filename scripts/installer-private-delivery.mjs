@@ -193,7 +193,9 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
       const paths = request.url?.split('/') ?? [];
       const timingRole = paths[2];
       if (paths[1] === 'timing' && paths.length === 3 && timingRoles.has(timingRole)) {
-        if (timingRole === 'daemon') { refuse(403); return; }
+        // Earlier installed daemons can request timing without a launch tuple.
+        // Only the registered POST path can establish a launch for evidence.
+        if (timingRole === 'daemon' && scope.scenarioId !== 'install-upgrade') { refuse(403); return; }
         registerTiming(timingRole, active);
         timingResponse(response);
         return;

@@ -1,0 +1,902 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1798531079452-4gesyo",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T08:07:38.978Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 578663,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "epicHash": "e1bfe4a4e63b6e95",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "storyId": "s5",
+    "hldBaseRunId": "wf-1797921684890-qs7qhd",
+    "hldEffectiveHash": "a43a397fc83e836657eda04efcfd7c54ad33592b895195a3ce05fce068274c8e",
+    "hldAmendmentsApplied": [
+      "AMD-e1bfe4a4e63b6e95-1",
+      "AMD-e1bfe4a4e63b6e95-2",
+      "AMD-e1bfe4a4e63b6e95-3"
+    ],
+    "storyTitle": "Keep in-progress workflow and analysis runs across a daemon restart",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "ce1e447ff9731f9f657033d6cd6346b0d5566326a13d7f5d2d924635bf7b4006",
+        "at": "2026-12-29T08:07:39.571Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T08:12:09.331Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "summary": {
+      "audience": "product",
+      "prose": "A workflow stage or an analysis that is part-way through now survives a daemon restart: the next turn sent with the same continuation token carries on where it stopped. The daemon writes each in-progress run to a small file under ~/.insrc/step-state before it hands back the token, and reads those files back when it starts. A token whose run has finished, or that went unused past the existing one-hour limit, now gets a plain answer saying so, instead of a message blaming a restart."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Extend the existing lifecycle surfaces per story (alternative a1). Story s1 adds a human-gated record-ending tool and daemon call modelled on insrc_workflow_correct, and owns the confirmation-binding rule that later human-gated actions in s2 and s3 reuse. Story s2 extends the existing review-decision call with an optional override reason, widens the approval check-in to every file the approval changed, and adds a supported revision path. Story s3 drives the existing mark-stale and ack-stale operations from the points where amendments, build deviations and bugfix approvals complete. Story s4 makes repository registration detect the older format and run or offer the existing converter, extended for flat legacy amendments. Story s5 places a daemon-owned durable store behind the existing shared step-state interface, keeping tokens and the LRU and idle TTL rules.",
+      "ownedContracts": [
+        {
+          "id": "sc6",
+          "name": "Durable step-state entry",
+          "purpose": "The persisted form of one in-progress step run, keyed by its existing opaque token, so a restarted daemon can continue it or report it finished or expired.",
+          "interfaceSketch": "interface DurableStepEntry {\n  kind: 'analyze' | 'workflow' | 'security-review';\n  token: string;\n  touchedAt: string;\n  status: 'active' | 'finished';\n  payload: unknown;\n}\ntype StepLookupMiss =\n  | { error: 'step-finished'; token: string }\n  | { error: 'step-expired'; token: string; touchedAt: string };",
+          "ownedByStory": "s5",
+          "consumedByStories": [],
+          "assumptions": [
+            "c10"
+          ]
+        }
+      ],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s5",
+        "owns": [
+          "sc6"
+        ],
+        "depends": [],
+        "internal": "The on-disk layout and write path of the durable store under the daemon's own directory, reload on start, and pruning by the existing 100-entry LRU and 1-hour idle TTL."
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2"
+          ],
+          "depends": [],
+          "internal": "The MCP tool's argument validation and description text, the new handler module, its audit and thread-routing rows, and the rewrite of the insrc_workflow_step tool description so it names only insrc_workflow_approve and supported tools. Closing the four named ISSUE records with the new tool, each on the user's confirmation, is the story's last step."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc3"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "The review-pane rendering of the blocked state and the override control in the VS Code and JetBrains clients, the widened file set the approve follow-on commits, and how the supported revision path reuses the correction tool's draft-return behaviour."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "How a later approved change determines which earlier records it contradicts, where the flag is shown, and the acknowledgement flow, which applies the existing ack-stale operation only on the user's confirmation."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [],
+          "internal": "Older-format detection during repo.add, the converter extension for flat legacy amendments, and leaving original records intact when conversion fails part-way."
+        },
+        {
+          "storyId": "s6",
+          "owns": [],
+          "depends": [],
+          "internal": "Private implementation of s6: Note a changed or retired definition constraint or criterion"
+        },
+        {
+          "storyId": "s7",
+          "owns": [],
+          "depends": [],
+          "internal": "Private implementation of s7: Judge a Task on its own work, not the Story's later approval"
+        }
+      ],
+      "rolloutPhase": "Phase C — older-format repositories and durable step state",
+      "nonFunctional": {
+        "performance": "Ending a record, overriding a review block and flagging drift are single lifecycle writes per record. Durable step state adds one small daemon-local write per step turn, bounded by the existing 100-entry cap per kind.",
+        "security": "Every agent-initiated lifecycle change binds to a record the user was shown in the same turn (sc1). No new approval path: approval remains only insrc_workflow_approve and the existing review-decision call. Only the daemon reads and writes the durable step store.",
+        "observability": "Each refusal returns a structured error naming the reason. Ending, overriding and drift flagging each leave a lifecycle history entry with actor and reason.",
+        "durability": "Ended records are never deleted. A failed conversion leaves original records untouched. In-progress step runs survive a daemon restart until their existing TTL."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "LocalStepStateStore",
+          "signature": "class LocalStepStateStore implements SharedStepStateStore { constructor(now?: () => number, _assertOwner?: (owner: string) => void, durableDir?: string | undefined) }",
+          "parameters": [
+            {
+              "name": "now",
+              "type": "() => number",
+              "purpose": "Clock, as today (tests inject a fake).",
+              "optional": true
+            },
+            {
+              "name": "_assertOwner",
+              "type": "(owner: string) => void",
+              "purpose": "Unchanged.",
+              "optional": true
+            },
+            {
+              "name": "durableDir",
+              "type": "string | undefined",
+              "purpose": "Directory holding one subdirectory per kind with one file per entry. Undefined keeps today's memory-only store (the default for every test and for ThreadServices' default); the daemon passes PATHS.stepState.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "LocalStepStateStore",
+            "meaning": "When durableDir is set, the constructor has synchronously loaded every readable entry file into the in-memory maps (active entries) and the miss records (finished and expired), applying the TTL to entries that aged out while the daemon was down."
+          },
+          "errors": [
+            {
+              "type": "none thrown",
+              "condition": "An unreadable, unparsable or wrong-format file is skipped and logged with its path; a missing directory is created on first write."
+            }
+          ],
+          "preconditions": [
+            "Only the daemon's main thread constructs a durable store (one daemon per ~/.insrc is enforced by the run-files guard)."
+          ],
+          "postconditions": [
+            "A token returned by mint/update before the restart resolves by read/take after it, unless it finished, expired or was evicted."
+          ]
+        },
+        {
+          "name": "SharedStepStateStore.mint",
+          "signature": "mint<P>(kind: StepKind, payload: P): Promise<string>",
+          "parameters": [
+            {
+              "name": "kind",
+              "type": "StepKind",
+              "purpose": "Unchanged.",
+              "optional": false
+            },
+            {
+              "name": "payload",
+              "type": "P",
+              "purpose": "Unchanged.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<string>",
+            "meaning": "The new token, returned only after its entry file has been written by temp file, fsync and rename (durable store), so a token a client holds always has a file behind it."
+          },
+          "errors": [
+            {
+              "type": "ConnectionExecutionError('unsupported-temporary')",
+              "condition": "Unchanged: a session-memory execution never reaches the shared store."
+            },
+            {
+              "type": "Error('step-state capacity exceeded')",
+              "condition": "Unchanged."
+            }
+          ],
+          "preconditions": [
+            "Unchanged LRU (100 per kind) and TTL sweep run first; a swept entry becomes an expired miss record, an LRU-evicted one is removed with its file."
+          ],
+          "postconditions": [
+            "When the payload is not JSON-safe (a Map, Set, Date, function, bigint, undefined in an array, non-finite number or cycle), it is held in memory only and a warning names the kind and the first offending path; when the file write fails, the entry stays in memory and the error is logged. In both cases the run works until the daemon restarts."
+          ]
+        },
+        {
+          "name": "SharedStepStateStore.update",
+          "signature": "update<P>(kind: StepKind, token: string | undefined, payload: P): Promise<string>",
+          "parameters": [
+            {
+              "name": "kind",
+              "type": "StepKind",
+              "purpose": "Unchanged.",
+              "optional": false
+            },
+            {
+              "name": "token",
+              "type": "string | undefined",
+              "purpose": "The superseded token, as today.",
+              "optional": true
+            },
+            {
+              "name": "payload",
+              "type": "P",
+              "purpose": "Unchanged.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<string>",
+            "meaning": "The next token. Its file (which names the token it supersedes) is renamed into place before the old token's file is deleted, so a crash between the two leaves the old turn resumable and reload drops whichever entry a newer one supersedes."
+          },
+          "errors": [
+            {
+              "type": "as mint",
+              "condition": "As mint."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "Exactly one live entry per run after reload."
+          ]
+        },
+        {
+          "name": "SharedStepStateStore.read",
+          "signature": "read<P>(kind: StepKind, token: string): Promise<StepStateEntry<P> | StepLookupMiss | undefined>",
+          "parameters": [
+            {
+              "name": "kind",
+              "type": "StepKind",
+              "purpose": "Unchanged.",
+              "optional": false
+            },
+            {
+              "name": "token",
+              "type": "string",
+              "purpose": "Unchanged.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<StepStateEntry<P> | StepLookupMiss | undefined>",
+            "meaning": "The entry (touchedAt refreshed in memory; the file's touchedAt rewritten at most once a minute per token); a StepLookupMiss { error: 'step-finished' } or { error: 'step-expired', touchedAt } when the token's run finished or aged out; undefined when the token was never issued by this daemon's store, was superseded by a later turn, was evicted, or its miss record was pruned."
+          },
+          "errors": [
+            {
+              "type": "ConnectionExecutionError('unsupported-temporary')",
+              "condition": "Unchanged."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "Reading never changes a miss record."
+          ]
+        },
+        {
+          "name": "SharedStepStateStore.take",
+          "signature": "take<P>(kind: StepKind, token: string): Promise<StepStateEntry<P> | StepLookupMiss | undefined>",
+          "parameters": [
+            {
+              "name": "kind",
+              "type": "StepKind",
+              "purpose": "Unchanged.",
+              "optional": false
+            },
+            {
+              "name": "token",
+              "type": "string",
+              "purpose": "Unchanged.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<StepStateEntry<P> | StepLookupMiss | undefined>",
+            "meaning": "As today the first call returns the entry and consumes it (single use), and the entry's file is rewritten as finished; any later call returns { error: 'step-finished' }. An entry past the TTL returns { error: 'step-expired' }."
+          },
+          "errors": [
+            {
+              "type": "ConnectionExecutionError('unsupported-temporary')",
+              "condition": "Unchanged."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "The lookup-and-consume stays one synchronous step in memory, so a race still yields the entry once."
+          ]
+        },
+        {
+          "name": "SharedStepStateStore.release",
+          "signature": "release(kind: StepKind, token: string): Promise<void>",
+          "parameters": [
+            {
+              "name": "kind",
+              "type": "StepKind",
+              "purpose": "Unchanged.",
+              "optional": false
+            },
+            {
+              "name": "token",
+              "type": "string",
+              "purpose": "Unchanged.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<void>",
+            "meaning": "The entry leaves the live map and becomes a finished miss record; its file is rewritten as a DurableStepEntry with status 'finished' and no payload."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "A later read of the token returns { error: 'step-finished' }."
+          ]
+        },
+        {
+          "name": "loadState",
+          "signature": "loadState(token: string): Promise<WorkflowStepStatePayload> (workflow); loadState(token: string, execution?: ConnectionExecutionContext): Promise<StepStatePayload> (analyze); loadState(token: string): Promise<StatePayload> (security-review)",
+          "parameters": [
+            {
+              "name": "token",
+              "type": "string",
+              "purpose": "Unchanged.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "the kind's payload",
+            "meaning": "Unchanged on a hit, after a check that the stored payload's version equals the kind's STATE_VERSION (workflow, analyze)."
+          },
+          "errors": [
+            {
+              "type": "StateTokenNotFound (workflow, analyze) / Error (security-review)",
+              "condition": "On a miss, the message says plainly which case it is and never mentions a restart: 'finished' (the run already completed, or a confirm_wait token was already used), 'expired' (unused for an hour since <touchedAt>), or 'not known to this daemon' (never issued here, superseded by a later turn, or removed because more than 100 newer runs were held). Each ends with how to start again."
+            },
+            {
+              "type": "WorkflowStateDecodeError('wrong-version') / StepStateDecodeError('wrong-version')",
+              "condition": "The stored payload was saved by a different insrc version; the message says the run cannot continue and to start again with phase='start'."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "A payload of another version is never used."
+          ]
+        },
+        {
+          "name": "decodeState",
+          "signature": "decodeState(token: string, execution?: ConnectionExecutionContext): Promise<StepStatePayload> (analyze)",
+          "parameters": [
+            {
+              "name": "token",
+              "type": "string",
+              "purpose": "Unchanged.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<StepStatePayload>",
+            "meaning": "Unchanged on a hit."
+          },
+          "errors": [
+            {
+              "type": "StepStateDecodeError('not-found')",
+              "condition": "A miss now uses a new 'not-found' code (as workflow's decodeState already does) instead of 'malformed', with the loader's plain message."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": []
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "DurableStepEntry (sc6) and its file envelope",
+        "change": "new",
+        "details": "One file per token at <PATHS.stepState>/<kind>/<token>.json: { format: 1, entry: DurableStepEntry, supersedes?: string }. entry = { kind, token, touchedAt: ISO string, status: 'active' | 'finished', payload }. status 'finished' has payload null. An 'active' entry whose touchedAt is older than the kind's TTL when it is swept or loaded is rewritten with payload null and read back as { error: 'step-expired', touchedAt }. Miss records (finished, expired) are kept 7 days and at most 1,000 per kind, then deleted on start-up and on each sweep. An LRU-evicted entry's file is deleted. Written by temp file in the same directory, fsync, rename; tokens are URL-safe base64 so they are safe file names.",
+        "schemaDiff": "+ PATHS.stepState/<kind>/<token>.json  { format: 1, entry: { kind, token, touchedAt, status, payload }, supersedes? }",
+        "callSites": [
+          "src/daemon/threads/step-state.ts"
+        ]
+      },
+      {
+        "entity": "PATHS.stepState",
+        "change": "field-add",
+        "details": "join(INSRC_DIR, 'step-state') in the paths layout. Only the daemon's main thread uses it.",
+        "callSites": [
+          "src/shared/paths.ts",
+          "src/daemon/main.ts:292"
+        ]
+      },
+      {
+        "entity": "StepLookupMiss (sc6) on read/take",
+        "change": "field-modify",
+        "details": "read and take widen their result from StepStateEntry<P> | undefined to StepStateEntry<P> | StepLookupMiss | undefined. The in-memory store keeps the miss records too, so a finished or expired token is reported plainly with or without a restart. The hub passes the value through unchanged (structured clone).",
+        "callSites": [
+          "src/daemon/threads/step-state.ts",
+          "src/daemon/steps/analyze-step/state-store.ts:151-163",
+          "src/daemon/steps/workflow-step/state-store.ts:38-47",
+          "src/workflow/security-review/handle-security-review-step.ts:221-231"
+        ]
+      },
+      {
+        "entity": "Step payload version on load",
+        "change": "invariant-change",
+        "details": "Workflow and analyze payloads are version-checked when loaded, not only when encoded, because a payload can now outlive the process that wrote it.",
+        "callSites": [
+          "src/daemon/steps/workflow-step/state.ts:109",
+          "src/daemon/steps/analyze-step/state.ts:160-185"
+        ]
+      }
+    ],
+    "interactionWithShared": [
+      {
+        "contractId": "sc6",
+        "role": "implements",
+        "howDetails": "DurableStepEntry is the 'entry' of each file under PATHS.stepState; StepLookupMiss is what read and take return for a finished or expired token. The token stays the existing opaque value, and the 100-entry LRU and 1-hour idle TTL are unchanged."
+      }
+    ],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The daemon is killed (SIGKILL, crash, power loss) while an entry file is being written.",
+          "detection": "The write goes to a temp file in the same kind directory and is renamed over the token's file only after fsync; on reload, leftover temp files (name prefix '.tmp-') are recognised by name.",
+          "response": "Leftover temp files are deleted at start-up; the token's previous file, if any, is intact and loaded. A mint whose rename never happened never returned its token, so no client holds it.",
+          "userImpact": "The client retries the turn with the token it already holds, which still resolves; nothing is lost.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The daemon dies between update's rename of the new entry and the delete of the superseded one.",
+          "detection": "At reload both files are present and the new file's envelope names the old token in 'supersedes'.",
+          "response": "Reload keeps the newer entry, deletes the superseded file and does not record a miss for it.",
+          "userImpact": "The newest token continues; the superseded one reads as 'not known', as it does today after a turn.",
+          "recoverable": true
+        },
+        {
+          "scenario": "An entry file cannot be written (disk full, permission denied, read-only home).",
+          "detection": "The temp write, fsync or rename rejects.",
+          "response": "The entry stays in the in-memory map, the token is returned, and an error is logged with the kind, token and errno; the next write for the run tries the file again.",
+          "userImpact": "The run continues normally in this daemon; only resuming it after a restart is lost, which the log names.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A payload is not JSON-safe (a Map, Set, Date, function, bigint, undefined inside an array, non-finite number or a cycle somewhere in preparedBlob, executor or stepOutputs).",
+          "detection": "A walker checks the payload before the write and reports the first offending path.",
+          "response": "The entry is kept in memory only, no file is written, and a warning names the kind and the path, so a silent lossy JSON round trip can never happen.",
+          "userImpact": "Same as a failed write: the run continues until a restart, and the log says why it would not survive one.",
+          "recoverable": true
+        },
+        {
+          "scenario": "An entry file on disk is unreadable, not valid JSON, has an unknown format number, or its kind or token disagrees with its path.",
+          "detection": "Reload parses each file and checks format === 1, entry.kind equals the directory, entry.token equals the file name and status is 'active' or 'finished'.",
+          "response": "The file is skipped and left in place, and a warning names its path; it is never loaded as an entry.",
+          "userImpact": "That one token reads as 'not known'; every other run resumes.",
+          "recoverable": false
+        },
+        {
+          "scenario": "A stored workflow or analyze payload was written by a different insrc version.",
+          "detection": "The kind's loader compares payload.version with its STATE_VERSION after a hit.",
+          "response": "WorkflowStateDecodeError / StepStateDecodeError 'wrong-version' saying the run was saved by another insrc version and cannot continue, and to start the stage again with phase='start'.",
+          "userImpact": "The user restarts that stage instead of receiving a misread run.",
+          "recoverable": false
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A token for a run that reached done (released) is sent again, before or after a restart.",
+          "expected": "The loader says the run already finished and to start a new one with phase='start'; no mention of a restart."
+        },
+        {
+          "input": "A token left unused for more than an hour, then swept (or found aged out at reload), is sent again.",
+          "expected": "The loader says the run expired after an hour unused, last used at <touchedAt>."
+        },
+        {
+          "input": "A token whose run was released, sent again after the miss record's 7-day retention.",
+          "expected": "'not known to this daemon' with the three honest causes; no mention of a restart."
+        },
+        {
+          "input": "A security-review confirm_wait token used a second time, before or after a restart.",
+          "expected": "take returns step-finished and the message says the token was already used."
+        },
+        {
+          "input": "An entry that is active at shutdown and whose touchedAt passes the TTL while the daemon is down.",
+          "expected": "Reload rewrites it as expired (payload dropped); the token reads as expired."
+        },
+        {
+          "input": "The 101st live entry of a kind evicts the least recently touched one.",
+          "expected": "Its file is deleted and it reads as 'not known', whose message names eviction as a possible cause; no miss record is kept (eviction is not the TTL)."
+        },
+        {
+          "input": "A session-memory (temporary connection) analysis.",
+          "expected": "Unchanged: it stays in the analyze private map, never reaches the shared store, and is not resumable after a restart."
+        },
+        {
+          "input": "Tests and any ThreadServices built without a durable directory.",
+          "expected": "The store is memory-only exactly as today and never touches ~/.insrc."
+        },
+        {
+          "input": "~/.insrc/step-state does not exist at start-up.",
+          "expected": "Reload finds nothing; the directory and kind subdirectories are created on the first write."
+        },
+        {
+          "input": "A read refreshes touchedAt and the daemon is killed within the same minute.",
+          "expected": "The file's touchedAt may be up to one minute older than the last read; with the one-hour TTL this can shorten the run's remaining life by at most a minute."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Tokens keep their current opaque format and the existing per-kind rules: rotate-token on update, a 100-entry LRU and a one-hour idle TTL swept on every mint, a read that refreshes touchedAt, and take as a single-use read-and-delete whose lookup-and-consume is one synchronous step.",
+          "source": "c10"
+        },
+        {
+          "text": "A session-memory execution never reaches the shared store: assertNoSessionPersistence still guards every op, so a temporary connection's data never lands in a durable sink.",
+          "source": "c10"
+        },
+        {
+          "text": "Workers reach step state only through the hub; only the daemon's main thread reads or writes ~/.insrc/step-state (the daemon owns all storage).",
+          "source": "c12"
+        },
+        {
+          "text": "listLocal keeps returning only live, unexpired entries, most recently touched first, without sweeping (the team gate and park-offer depend on it).",
+          "source": "c10"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test via tsx (npx tsx --test), as src/daemon/threads/__tests__/step-state.test.ts uses",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "The durable LocalStepStateStore on a temporary directory: write path, reload, crash leftovers, misses, pruning, JSON safety, and that the memory-only default is unchanged.",
+          "subjects": [
+            "src/daemon/threads/step-state.ts"
+          ],
+          "fixturesNeeded": [
+            "A fresh temporary directory per test (never ~/.insrc)",
+            "An injected clock to age entries past the TTL and miss records past 7 days"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "Each kind's loader: plain finished / expired / not-known messages with no restart claim, the version check on load, analyze decodeState's new 'not-found' code, security-review's already-used message.",
+          "subjects": [
+            "src/daemon/steps/workflow-step/state-store.ts",
+            "src/daemon/steps/workflow-step/state.ts",
+            "src/daemon/steps/analyze-step/state-store.ts",
+            "src/daemon/steps/analyze-step/state.ts",
+            "src/workflow/security-review/handle-security-review-step.ts"
+          ],
+          "fixturesNeeded": [
+            "A durable store installed with installStepStateStore over a temporary directory"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "A restart in-process: drive real workflow and analyze turns, drop the store, build a new durable store over the same directory, and continue with the same token; also that the real payloads of all three kinds pass the JSON-safety check.",
+          "subjects": [
+            "src/daemon/steps/workflow-step/state-store.ts",
+            "src/daemon/steps/analyze-step/state-store.ts",
+            "src/daemon/threads/step-state.ts"
+          ],
+          "fixturesNeeded": [
+            "The existing workflow and analyze step test fixtures (stub workflow, analyze-step state fixtures)"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Live: on the installed daemon, start a workflow stage and an analysis, restart the daemon with daemon-ctl.sh, then continue both with their tokens; replay a finished token.",
+          "subjects": [
+            "installed daemon"
+          ],
+          "fixturesNeeded": [
+            "A throwaway repository under ~/work/tmp registered for the check"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "step-state-durable.test.ts: a workflow-kind entry minted and updated by one store is read with the same token by a new store over the same directory (payload and RunEntryMeta intact)",
+            "workflow-step-restart.test.ts: a stub workflow run part-way through continues with the same token after the store is rebuilt over the same directory",
+            "smoke: a workflow stage continues after daemon-ctl.sh restart"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "step-state-durable.test.ts: an analyze-kind entry survives a rebuilt store; a session-memory analysis never writes a file",
+            "analyze-step-restart.test.ts: an analysis part-way through (after plan) continues with the same token after the store is rebuilt",
+            "smoke: an analysis continues after daemon-ctl.sh restart"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "step-state-durable.test.ts: release then read returns step-finished, a swept entry returns step-expired with touchedAt, before and after a rebuild; an entry aged past the TTL while 'down' loads as expired",
+            "step-lookup-messages.test.ts: each kind's loader message for finished, expired and not-known names that case and does not contain 'restart'",
+            "step-lookup-messages.test.ts: security-review take used twice reports already used",
+            "smoke: replaying a finished workflow token reports it finished"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "Per the s1 bundle on src/daemon/threads/step-state.ts: LocalStepStateStore holds every analyze, workflow and security-review entry in an in-memory Map on the main thread (ThreadServices' default, src/daemon/threads/main-services.ts:168), so a daemon restart loses every in-progress run. read/take return StepStateEntry | undefined, a released token is indistinguishable from an unknown one, and each kind's loader (src/daemon/steps/workflow-step/state-store.ts:38-47, src/daemon/steps/analyze-step/state-store.ts:151-163, src/workflow/security-review/handle-security-review-step.ts:221-231) reports a miss as 'the insrc daemon was restarted'. Payload versions are checked only on encode.",
+      "stateAfter": "The daemon builds its LocalStepStateStore over ~/.insrc/step-state; each shared-store entry is a file written before its token is returned and reloaded at start. read/take return StepStateEntry | StepLookupMiss | undefined; loaders report finished, expired or not-known plainly and check the payload version on load. Tests and any store built without a directory behave exactly as before.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add PATHS.stepState and the optional durableDir to LocalStepStateStore, with the file write path, reload and miss records; the default (no directory) stays memory-only.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Widen read/take to return StepLookupMiss, keep miss records in memory, and update the three loaders' messages and the analyze decodeState code; add the version check on load.",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Have src/daemon/main.ts build ThreadServices with a durable LocalStepStateStore over PATHS.stepState. No existing data needs rewriting: the directory starts empty, and tokens issued by the daemon being replaced were in memory and are lost by that one restart, as today.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Rollback: an older daemon ignores ~/.insrc/step-state; the directory can be deleted by hand at any time without affecting anything but in-progress runs.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No IPC call, MCP tool shape or token format changes. read/take are internal to the daemon (main thread and its own workers through the hub) and every caller is updated in the same change. The first restart onto this version still loses runs held by the previous daemon's memory; every restart after that keeps them.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "One JSON file per entry behind LocalStepStateStore",
+        "oneLineSummary": "LocalStepStateStore gains an optional durable directory; every mint/update/release/take writes or removes one file per token by write-then-rename before the call returns, and the constructor reloads the directory.",
+        "approach": "Add an optional `durableDir` to LocalStepStateStore (default undefined = today's memory-only store, which every test keeps). The daemon (src/daemon/main.ts / ThreadServices) passes PATHS.stepState = ~/.insrc/step-state. Layout: <dir>/<kind>/<token>.json holding a DurableStepEntry (sc6: kind, token, touchedAt ISO, status 'active', payload). mint/update write the new token's file by temp-file + fsync + rename before resolving, then (update) delete the old token's file; release/take replace the entry with a small tombstone file (status 'finished', no payload); a TTL sweep or LRU eviction replaces it with an expired tombstone. A read updates touchedAt in memory and rewrites the file lazily (at most once a minute per token) so reads stay cheap. The constructor reads the directory synchronously, loading active entries into the in-memory maps and tombstones into a bounded per-kind tombstone map (1,000 newest, 7 days). The hub handlers and HubStepStateStore are unchanged; the kinds' loaders gain the plain finished/expired messages and a payload-version check. Payloads are checked JSON-safe before writing; a payload that is not stays memory-only with a warning.",
+        "pros": [
+          "Smallest change that meets ac1-ac3: the shared interface, hub protocol, token format and LRU/TTL rules are unchanged",
+          "Write-then-rename per entry: a crash or SIGKILL mid-write leaves the previous file intact (k4)",
+          "Independent of LMDB health: step state still works when the graph store's locks are lost",
+          "Tests stay in memory by default, so no test can touch ~/.insrc"
+        ],
+        "cons": [
+          "One fsync per turn (small, bounded by the 100-entry cap per kind, as the HLD performance note expects)",
+          "Many small files in one directory (at most ~300 active plus bounded tombstones)",
+          "A read's touchedAt is persisted lazily, so after a crash an entry may look up to a minute older than it was"
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "An LMDB sub-database in the existing graph.lmdb environment",
+        "oneLineSummary": "Store DurableStepEntry records in a new LMDB sub-database, keyed by kind+token, written in a transaction per operation.",
+        "approach": "Open a `step-state` named database in the daemon's existing LMDB environment (PATHS.lmdb). mint/update/release/take each run one write transaction (put new, delete old, put tombstone). Reload iterates the sub-database at start. The LocalStepStateStore keeps its in-memory maps as a cache over LMDB. Same loader message and version-check changes as a1.",
+        "pros": [
+          "Transactional: update's put-new and delete-old commit together",
+          "Reuses an embedded store the daemon already runs"
+        ],
+        "cons": [
+          "Couples step state to graph-store health: when LMDB locks are lost or the store is in maintenance, workflow and analysis turns would fail",
+          "The LMDB environment is opened and guarded by the graph layer (store guard, maintenance lock); the main thread's step-state store would need a second access path into it",
+          "LMDB map size is shared with the graph; large workflow payloads compete with it",
+          "Harder to inspect or clear by hand than files"
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Atomic updates, but couples workflow and analysis turns to graph-store health and needs a second access path into the guarded LMDB environment (ac1/ac2 partial)."
+      },
+      {
+        "id": "a3",
+        "name": "Append-only journal per kind with compaction",
+        "oneLineSummary": "Append every mint/update/release/expiry as a JSON line to <dir>/<kind>.jsonl and replay it on start, compacting when it grows.",
+        "approach": "Each op appends one line (op, token, touchedAt, payload when minting) with fsync; start-up replays the journal into the in-memory maps and tombstones; a compaction rewrites the journal from the live state (temp + rename) when it passes a size threshold. Same loader changes as a1.",
+        "pros": [
+          "One open file per kind; appends are cheap",
+          "A full history of a run's turns is available for debugging"
+        ],
+        "cons": [
+          "Every turn appends the whole payload, so the journal grows by the payload size per turn until compaction; workflow payloads with accumulated stepOutputs are large",
+          "A torn last line must be detected and dropped on replay; compaction adds a second crash window to get right",
+          "More code than a1 for the same acceptance criteria"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Meets the criteria but writes the whole payload per turn into an ever-growing journal and adds compaction and torn-line recovery (k4 partial)."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "narrative": "How a workflow or analysis turn is saved before its token is returned, and how the same token continues after the daemon restarts.",
+      "participants": [
+        {
+          "id": "client",
+          "label": "MCP client",
+          "description": "The agent driving insrc_workflow_step or insrc_analyze_step, holding the continuation token."
+        },
+        {
+          "id": "loader",
+          "label": "Kind loader",
+          "description": "saveState/replaceState/loadState in the workflow, analyze or security-review state store."
+        },
+        {
+          "id": "store",
+          "label": "LocalStepStateStore",
+          "description": "The main-thread shared step-state store, built with PATHS.stepState by the daemon."
+        },
+        {
+          "id": "disk",
+          "label": "~/.insrc/step-state",
+          "description": "One file per token, written by temp file, fsync and rename."
+        }
+      ],
+      "messages": [
+        {
+          "from": "client",
+          "to": "loader",
+          "label": "turn N (state = old token)",
+          "kind": "call",
+          "description": "The client sends the next turn with the token it holds."
+        },
+        {
+          "from": "loader",
+          "to": "store",
+          "label": "update(kind, oldToken, payload)",
+          "kind": "call",
+          "description": "The loader saves the run after the turn."
+        },
+        {
+          "from": "store",
+          "to": "disk",
+          "label": "write <newToken>.json (supersedes oldToken), fsync, rename",
+          "kind": "call",
+          "description": "The new entry is durable before anything else happens."
+        },
+        {
+          "from": "store",
+          "to": "disk",
+          "label": "delete <oldToken>.json",
+          "kind": "call",
+          "description": "Only after the rename; a crash between the two is resolved at reload by the supersedes field."
+        },
+        {
+          "from": "store",
+          "to": "client",
+          "label": "newToken",
+          "kind": "return",
+          "description": "The token is returned only once its file exists."
+        },
+        {
+          "from": "store",
+          "to": "disk",
+          "label": "daemon restarts: read every entry file",
+          "kind": "call",
+          "note": "reload",
+          "description": "The new daemon loads active entries and finished/expired miss records, and ages out entries past the TTL."
+        },
+        {
+          "from": "client",
+          "to": "loader",
+          "label": "turn N+1 (state = newToken)",
+          "kind": "call",
+          "description": "The same token is sent after the restart."
+        },
+        {
+          "from": "loader",
+          "to": "store",
+          "label": "read(kind, newToken)",
+          "kind": "call",
+          "description": "Returns the entry, or a StepLookupMiss for a finished or expired run."
+        },
+        {
+          "from": "loader",
+          "to": "client",
+          "label": "next turn, or a plain finished / expired / not-known message",
+          "kind": "return",
+          "description": "The run continues; a miss never mentions a restart."
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "findings": "None of s1-s4 changed the step-state store, its three loaders, the workflow/analyze state codecs or the shutdown path. s1 (end/defer/resume) and s2 (override reason, check-in, revise) added daemon calls and MCP tools that are single-shot, not multi-turn, so they hold no step state. s3 added BUILD designDeviations to the build-step validate phase; the build step is not a step-state kind. s4 changed repo.add, repo.convert and the repo-schema gate; a repo-schema refusal happens before a workflow step mints state. s2 and s3 edited src/daemon/handler-runtime.ts, src/daemon/repo-call-audit.ts and docs/daemon.md, which s5 must keep working but does not need to change unless it adds a daemon call (it does not). The s4 lesson applies: a test fixture under ~/.insrc must never be touched, so the durable directory must be injectable and default off in tests.",
+      "sources": [
+        ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s1.json",
+        ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s2.json",
+        ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s3.json",
+        ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s4.json"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S005/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "step-output",
+      "ref": "s1 LldContext (analyze bundles + epicImpact)"
+    },
+    {
+      "id": "c2",
+      "kind": "analyze-bundle",
+      "ref": "insrc_analyze_step how-does-it-work bundle on the shared step-state store (file scope)"
+    },
+    {
+      "id": "c3",
+      "kind": "step-output",
+      "ref": "s2 alternatives, s3 judgment (winner a1)"
+    },
+    {
+      "id": "c4",
+      "kind": "step-output",
+      "ref": "s4 contract detail"
+    },
+    {
+      "id": "c5",
+      "kind": "step-output",
+      "ref": "s5 error paths"
+    },
+    {
+      "id": "c6",
+      "kind": "step-output",
+      "ref": "s6 test strategy, s7 migration, s8 checklist"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "HLD-e1bfe4a4e63b6e95 sc6 Durable step-state entry"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/daemon/threads/step-state.ts"
+    },
+    {
+      "id": "c10",
+      "kind": "prior-artifact",
+      "ref": "DEF-e1bfe4a4e63b6e95 existing capability c10 (multi-turn step state)"
+    },
+    {
+      "id": "c12",
+      "kind": "prior-artifact",
+      "ref": "DEF-e1bfe4a4e63b6e95 existing capability c12 (daemon-owned storage)"
+    }
+  ]
+}

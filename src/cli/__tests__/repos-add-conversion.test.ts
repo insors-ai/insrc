@@ -190,3 +190,66 @@ test('Repos add flow: an add that finishes after the user left Repos and came ba
 	assert.deepEqual(converts, [], 'declining converts nothing');
 	r.unmount();
 });
+
+/** A controllable approval watcher: `open()` raises a daemon approval request, answers are recorded. */
+function fakeApprovals(): { watcher: NonNullable<ReturnType<typeof fakeServices>['approvals']>; open: () => void; answers: string[] } {
+	let pending: Array<{ requestId: string; toolId: string; approvalClass: 'common'; repoPath: string; arguments: Record<string, unknown>; reason: string; expiresAt: string }> = [];
+	const listeners = new Set<() => void>();
+	const answers: string[] = [];
+	const notify = (): void => { for (const l of listeners) l(); };
+	const watcher = {
+		pending: () => pending,
+		subscribe: (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; },
+		start: () => {}, stop: () => {},
+		notice: () => undefined,
+		answer: async (requestId: string, decision: 'approve' | 'decline') => { answers.push(`${requestId}:${decision}`); pending = pending.filter(p => p.requestId !== requestId); notify(); return { ok: true } as never; },
+	};
+	return {
+		watcher: watcher as never,
+		open: () => { pending = [...pending, { requestId: 'r1', toolId: 'shell_exec', approvalClass: 'common', repoPath: '/tmp/x', arguments: {}, reason: 'test', expiresAt: new Date(Date.now() + 600_000).toISOString() }]; notify(); },
+		answers,
+	};
+}
+
+test('Repos add flow: the daemon approval prompt keeps y/n while it is open; the conversion offer waits for it', async () => {
+	// an approval already open when the offer arrives: y answers the approval, not the offer
+	const first = fakeServices();
+	const a1 = fakeApprovals();
+	const converts1: string[] = [];
+	let release!: () => void;
+	const pending = new Promise<void>(res => { release = res; });
+	(first as { approvals?: unknown }).approvals = a1.watcher;
+	first.repo.add = async p => { await pending; return { path: p, conversion: { schema: 'older', conversion: 'offered', changes: 1 } }; };
+	first.repo.convert = async p => { converts1.push(p); return { ok: true }; };
+	const r1 = render(createElement(App, { services: first, pollMs: 0 }));
+	await settle(); await addThroughPane(r1.stdin);
+	a1.open(); await settle();
+	release(); await settle(); await settle();
+	assert.doesNotMatch(flatFrame(r1.lastFrame()), /convert them to the current format now/, 'the offer waits while the approval is open');
+	r1.stdin.write('y'); await settle(); await settle();
+	assert.deepEqual(a1.answers, ['r1:approve'], 'y answered the approval');
+	assert.deepEqual(converts1, [], 'y did not convert');
+	assert.match(flatFrame(r1.lastFrame()), /convert them to the current format now/, 'the offer is asked once the approval closes');
+	r1.stdin.write('n'); await settle();
+	assert.deepEqual(converts1, []);
+	r1.unmount();
+
+	// an approval that opens while the conversion prompt is showing: n answers the approval only
+	const second = fakeServices();
+	const a2 = fakeApprovals();
+	const converts2: string[] = [];
+	(second as { approvals?: unknown }).approvals = a2.watcher;
+	second.repo.add = async p => ({ path: p, conversion: { schema: 'older', conversion: 'offered', changes: 1 } });
+	second.repo.convert = async p => { converts2.push(p); return { ok: true }; };
+	const r2 = render(createElement(App, { services: second, pollMs: 0 }));
+	await settle(); await addThroughPane(r2.stdin); await settle();
+	assert.match(flatFrame(r2.lastFrame()), /convert them to the current format now/);
+	a2.open(); await settle();
+	r2.stdin.write('n'); await settle(); await settle();
+	assert.deepEqual(a2.answers, ['r1:decline'], 'n answered the approval');
+	assert.doesNotMatch(flatFrame(r2.lastFrame()), /not converted/, 'n did not answer the offer');
+	assert.match(flatFrame(r2.lastFrame()), /convert them to the current format now/, 'the offer is still open');
+	r2.stdin.write('y'); await settle(); await settle();
+	assert.deepEqual(converts2, ['/tmp/older-repo']);
+	r2.unmount();
+});

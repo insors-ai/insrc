@@ -51,6 +51,12 @@ export function useCaptured(): boolean {
 	return useContext(CaptureContext);
 }
 
+/** True while the app-wide daemon approval prompt is open; it owns y/n then, so a pane's own prompt waits. */
+export const ApprovalPendingContext = createContext<boolean>(false);
+export function useApprovalPending(): boolean {
+	return useContext(ApprovalPendingContext);
+}
+
 export function useServices(): Services {
 	const s = useContext(ServicesContext);
 	if (s === null) throw new Error('ServicesContext not provided');

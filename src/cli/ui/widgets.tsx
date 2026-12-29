@@ -55,12 +55,12 @@ export function TextPrompt(props: {
 }
 
 /** A modal yes/no confirm. */
-export function ConfirmPrompt(props: { label: string; onYes: () => void; onNo: () => void }): ReactElement {
+export function ConfirmPrompt(props: { label: string; onYes: () => void; onNo: () => void; active?: boolean | undefined }): ReactElement {
 	useInput((input, key) => {
 		const c = input.toLowerCase();
 		if (c === 'y') props.onYes();
 		else if (c === 'n' || key.escape) props.onNo();
-	});
+	}, { isActive: props.active ?? true });
 	return <Text color="yellow">{props.label} <Text dimColor>[y/N]</Text></Text>;
 }
 

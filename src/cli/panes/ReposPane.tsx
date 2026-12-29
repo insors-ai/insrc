@@ -16,7 +16,7 @@ import type { ReactElement } from 'react';
 
 import type { RegisteredRepo } from '../../shared/types.js';
 import type { DaemonState } from '../hooks/useDaemonStatus.js';
-import { useServices, useUi, useCaptured } from '../ui/context.js';
+import { useServices, useUi, useCaptured, useApprovalPending } from '../ui/context.js';
 import { formatConversionFailures, formatMcpOutcome } from '../services/repo.js';
 import { Panel, KeyHints, TextPrompt, ConfirmPrompt } from '../ui/widgets.js';
 import { formatWhen } from '../ui/format.js';
@@ -81,9 +81,11 @@ export function ReposPane(props: {
 	// The add is awaited after the prompt closes; the pane may be gone (another tab) when its result arrives.
 	const mounted = useRef(true);
 	useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+	// The app-wide approval prompt owns y/n while it is open: an offer waits for it, and an open offer stops listening.
+	const approvalPending = useApprovalPending();
 	useEffect(() => {
-		if (modal === 'none' && offers.length > 0) { setModal('convert'); ui.capture(true); }
-	}, [modal, offers.length]);
+		if (modal === 'none' && offers.length > 0 && !approvalPending) { setModal('convert'); ui.capture(true); }
+	}, [modal, offers.length, approvalPending]);
 
 	const finishAdd = (claude: boolean, agents: boolean, vibe: boolean): void => {
 		setModal('none'); ui.capture(false);
@@ -215,6 +217,7 @@ export function ReposPane(props: {
 		return (
 			<Panel title="Repos · add · convert" active>
 				<ConfirmPrompt
+					active={!approvalPending}
 					label={`this repository's workflow records are in an older format${changes} — convert them to the current format now?`}
 					onNo={() => { close(); ui.toast(`not converted: ${convertOffer.path} keeps its older-format records`); }}
 					onYes={() => {

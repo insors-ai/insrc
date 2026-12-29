@@ -15,6 +15,7 @@ import { registerDesignStoryRunners } from '../runners/design-story/index.js';
 import { registerDesignEpicRunners } from '../runners/design-epic/index.js';
 import { registerPlanRunners } from '../runners/plan/index.js';
 import { assemblePushContext } from '../runners/tracker/context.js';
+import { pushPrompt } from '../runners/tracker/index.js';
 import { getRunner } from '../executor.js';
 import { readDefineArtifact, readPlanUpstream, requireApprovedEpic } from '../gates.js';
 import { renderImplementPrompt } from '../../daemon/steps/build-step/render.js';
@@ -93,6 +94,15 @@ async function promptOf(workflow: 'design.story' | 'design.epic' | 'plan', repo:
 	return `${p.prompt}\n${p.userTurn}`;
 }
 
+async function pushExecutePrompt(repo: string): Promise<string> {
+	const cfg = join(repo, 'repo-config.json');
+	writeFileSync(cfg, JSON.stringify({ repos: { [repo]: { type: 'github', owner: 'acme', repo: 'demo' } } }));
+	const prior = process.env['INSRC_REPO_CONFIG'];
+	process.env['INSRC_REPO_CONFIG'] = cfg;
+	try { return pushPrompt(await assemblePushContext(ctxOf(repo, 'tracker.push'))); }
+	finally { if (prior === undefined) delete process.env['INSRC_REPO_CONFIG']; else process.env['INSRC_REPO_CONFIG'] = prior; }
+}
+
 async function trackerBodies(repo: string): Promise<{ epicBodyMd: string; storyBodyMd: string }> {
 	const cfg = join(repo, 'repo-config.json');
 	writeFileSync(cfg, JSON.stringify({ repos: { [repo]: { type: 'github', owner: 'acme', repo: 'demo' } } }));
@@ -118,10 +128,10 @@ test('requireApprovedEpic and readPlanUpstream return the stored Define with its
 		const up = readPlanUpstream(repo, HASH, 's1');
 		assert.deepEqual(up.definitionNotes?.map(n => n.amendmentId), [first, second, glob, gone, local]);
 		const plan = await promptOf('plan', repo);
-		assert.ok(plan.includes(`- Story s1 criterion ac2: original "Given g2, when w2, then t2.". Retired (${second}). Reason: ac2 no longer applies Replaces the earlier note ${first}.`), plan);
+		assert.ok(plan.includes(`- Story s1 criterion ac2: original "Given g2, when w2, then t2.". Retired (${second}). Reason: ac2 no longer applies Replaces the earlier note ${first} (Now reads: First rewording of ac2. Reason: ac2 was ambiguous).`), plan);
 		assert.ok(plan.includes(`- constraint k1: original "Global rule". Now reads: Reworded global rule (${glob}). Reason: k1 was too strict`));
 		assert.ok(plan.includes(`- Story s1 local constraint k9: original "Local rule". Now reads: Reworded local rule (${local})`));
-		assert.ok(plan.includes(`Earlier notes, replaced by a later note on the same item:\n- Story s1 criterion ac2: Now reads: First rewording of ac2 (${first}). Reason: ac2 was ambiguous Replaced by ${second}.`));
+		assert.equal(plan.includes('Earlier notes, replaced'), false, 'earlier notes sit beside their item, not in a separate list');
 		assert.ok(plan.includes(`Notes on items no longer in the Define (listed apart, never attached to another item):\n- Story s1 criterion ac9: Retired (${gone}). Reason: ac9 was dropped`));
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
@@ -154,6 +164,10 @@ test('the tracker context shows the note beside the criterion and the constraint
 		assert.ok(storyBodyMd.includes(`## Local constraints\n- **k9** (invariant): Local rule\n  - _Definition note:_ Now reads: Reworded local rule (${local}). Reason: k9 was unclear`), storyBodyMd);
 		assert.ok(epicBodyMd.includes(`- **k1** (convention): Global rule\n  - _Definition note:_ Now reads: Reworded global rule (${glob}). Reason: k1 was too strict`), epicBodyMd);
 		assert.ok(epicBodyMd.includes(`## Notes on removed items\n\n- criterion:s1:ac9: Retired (${gone}). Reason: ac9 was dropped`), epicBodyMd);
+		// the push execute prompt carries the noted bodies verbatim
+		const prompt = await pushExecutePrompt(repo);
+		assert.ok(prompt.includes('DEFINITION NOTES:'), prompt);
+		assert.ok(prompt.includes(epicBodyMd) && prompt.includes(storyBodyMd), 'both noted bodies are in the push prompt');
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
 
@@ -172,6 +186,7 @@ test('a Define with no notes reads exactly as before in every reader', async () 
 		assert.equal(storyBodyMd, ['## User value', 'uv', '', '## Acceptance criteria', '- **ac1:** Given g, when w, then t.', '- **ac2:** Given g2, when w2, then t2.'].join('\n'));
 		assert.ok(epicBodyMd.includes('## Constraints\n\n- **k1** (convention): Global rule\n\n## Stories'), epicBodyMd);
 		assert.equal(epicBodyMd.includes('Notes on removed items'), false);
+		assert.equal((await pushExecutePrompt(repo)).includes('DEFINITION NOTES'), false, 'no notes: the push prompt is as before');
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
 
@@ -188,7 +203,7 @@ test('the build implement prompt shows the Story notes beside the original text,
 		assert.equal(/definition note/i.test(before), false, 'no notes, no lines');
 		const { first, second, glob, gone } = await addNotes(repo);
 		const after = renderImplementPrompt(repo, TASK, '');
-		assert.ok(after.includes(`- Story s1 criterion ac2: original "Given g2, when w2, then t2.". Retired (${second}). Reason: ac2 no longer applies Replaces the earlier note ${first}.`), after);
+		assert.ok(after.includes(`- Story s1 criterion ac2: original "Given g2, when w2, then t2.". Retired (${second}). Reason: ac2 no longer applies Replaces the earlier note ${first} (Now reads: First rewording of ac2. Reason: ac2 was ambiguous).`), after);
 		assert.ok(after.includes(`- constraint k1: original "Global rule". Now reads: Reworded global rule (${glob})`));
 		assert.ok(after.includes(`Notes on items no longer in the Define (listed apart, never attached to another item):\n- Story s1 criterion ac9: Retired (${gone})`));
 		assert.equal(after.replace(/\n\nApproved definition notes[\s\S]*?(?=\n\n## The smallest complete change)/, ''), before, 'the notes are the only addition');

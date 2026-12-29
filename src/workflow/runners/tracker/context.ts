@@ -163,6 +163,8 @@ export async function assemblePushContext(ctx: StepRunnerContext): Promise<PushC
 		epicTitle: epic !== undefined ? firstSentence(epic.body.problem) : `${ArtifactIds.make({ kind: 'ISSUE', epicHash })} — ${issue!.body.title}`,
 		epicBodyMd,
 		stories,
+		// Story e1bfe4a4 s6: an Epic with approved definition notes has its noted bodies pushed verbatim
+		...(epic !== undefined && (epic.definitionNotes ?? []).length > 0 ? { definitionNoted: true as const } : {}),
 		...(plans.length > 0 ? { plans } : {}),
 		force,
 		...(Object.keys(existing).length > 0 ? { existingRefs: existing } : {}),

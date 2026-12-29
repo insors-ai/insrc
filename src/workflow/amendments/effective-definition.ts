@@ -189,16 +189,12 @@ export function targetLabel(t: DefinitionTarget): string {
 export function definitionNoteLines(notes: readonly DefinitionNoteView[] | undefined): string[] {
 	if (notes === undefined || notes.length === 0) return [];
 	const current  = notes.filter(n => n.orphaned !== true && n.replacedBy === undefined);
-	const replaced = notes.filter(n => n.orphaned !== true && n.replacedBy !== undefined);
 	const removed  = notes.filter(n => n.orphaned === true);
 	const out = ['Approved definition notes (they reword or retire Define items; the note, not the original text, is current):'];
 	for (const n of current) {
-		const earlier = replaced.filter(e => e.replacedBy === n.amendmentId).map(e => e.amendmentId);
+		// each earlier note on the item is shown beside it, with its own wording and reason
+		const earlier = notes.filter(e => e.orphaned !== true && e.replacedBy === n.amendmentId).map(itemNoteOf);
 		out.push(`- ${targetLabel(n.target)}: original "${n.originalText}". ${noteLine(n, earlier)}`);
-	}
-	if (replaced.length > 0) {
-		out.push('', 'Earlier notes, replaced by a later note on the same item:');
-		for (const n of replaced) out.push(`- ${targetLabel(n.target)}: ${noteLine(n, [])}${replacedByText(n)}`);
 	}
 	if (removed.length > 0) {
 		out.push('', 'Notes on items no longer in the Define (listed apart, never attached to another item):');

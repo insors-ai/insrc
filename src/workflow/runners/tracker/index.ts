@@ -736,11 +736,27 @@ export function pushPrompt(c: Awaited<ReturnType<typeof assemblePushContext>>): 
 		'',
 		...notUsed,
 		'',
+		...definitionNotedBlock(c),
 		'RETURN:',
 		'  Emit the refs JSON matching the schema. `epicRef` = `<owner>/<repo>#<N>`; `storyRefs` = { storyId: ref }.' +
 		(tasksOn ? ' `taskRefs` = { storyId: { taskId: ref } } for every Task you created or adopted.' : ''),
 		'  Do not print anything else.',
 	].join('\n');
+}
+
+/** Story e1bfe4a4 s6: an Epic whose Define has approved definition notes gets its pre-rendered bodies, which show each
+ *  note beside the item's original text, to use verbatim. No lines for an Epic with no notes, so its prompt is as before. */
+function definitionNotedBlock(c: Awaited<ReturnType<typeof assemblePushContext>>): string[] {
+	if (c.definitionNoted !== true) return [];
+	return [
+		'DEFINITION NOTES: approved notes reword or retire items of this Epic\'s Define. The bodies below show each note',
+		'beside the original text. Use them verbatim for the Epic body (add the Story #numbers to its `## Stories` list)',
+		'and for each Story body.',
+		'Epic body:',
+		'```markdown', c.epicBodyMd, '```',
+		...c.stories.flatMap(s => [`Story \`${s.id}\` body:`, '```markdown', s.bodyMd, '```']),
+		'',
+	];
 }
 
 /** The Task-tier instructions for the push execute step — only emitted

@@ -141,6 +141,9 @@ export interface PushContext {
 	/** Per-Story Task breakdowns to push as sub-issues. Present only when
 	 *  `gh.pushTasks` is true and the Story has an approved plan. The
 	 *  `planDocRel` links the Task issue bodies back to the plan doc. */
+	/** Story e1bfe4a4 s6: present (true) only when the Epic's Define has approved definition notes; the push prompt
+	 *  then carries the noted bodies to use verbatim. */
+	readonly definitionNoted?: true;
 	readonly plans?: readonly {
 		readonly storyId:    string;
 		readonly planDocRel: string;

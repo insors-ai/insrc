@@ -8,7 +8,10 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { createChatLocks } from '../chat-lock.js';
+import { createChatQueueStore, type SqliteDatabase } from '../chat-queue-store.js';
+import { createChatQueueWorker, type QueuedTurnRunner } from '../chat-queue-worker.js';
 import { createChatPanelHost, RETAINED_NOTICE, type ChatPanelChannel } from '../chat-panel.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
 import { retainedSession, RETAINED_ROW_PLACEHOLDER } from '../qa-retained-history.js';
@@ -30,7 +33,7 @@ const CHANGING: Partial<Record<WebviewToHostType, Record<string, unknown>>> = {
   'docs-decision': { artifactId: 'a', decision: 'approve', comments: [] }, 'open-companion': { artifactId: 'a', relPath: 'b' }, 'open-doc': { artifactId: 'a' },
 };
 
-function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean; upgrade?: { verified: boolean }; handover?: (params: { repo: string; transcript: string }) => Promise<{ context: string; usedChars: number; model: string }>; installed?: boolean; rows?: number; chat?: { provider?: 'claude' | 'codex'; model?: string; effort?: string }; models?: readonly { id: string; aliases: string[]; efforts: string[] }[]; submit?: (text: string) => { ok: true } | { ok: false; note: string }; refuseSave?: () => boolean }) {
+function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean; upgrade?: { verified: boolean }; handover?: (params: { repo: string; transcript: string }) => Promise<{ context: string; usedChars: number; model: string }>; installed?: boolean; rows?: number; chat?: { provider?: 'claude' | 'codex'; model?: string; effort?: string }; models?: readonly { id: string; aliases: string[]; efforts: string[] }[]; submit?: (text: string) => { ok: true } | { ok: false; note: string }; refuseSave?: () => boolean; cancelFails?: boolean; queue?: (runner: QueuedTurnRunner) => ReturnType<typeof createChatQueueWorker> }) {
   const base = fs.mkdtempSync(join(tmpdir(), 'chat-retained-panel-'));
   const chats = join(base, 'chats'), lockDir = join(base, 'chat-locks');
   let runs = 0;
@@ -72,7 +75,8 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
     // A queue that only answers whether it took a message; nothing is dispatched.
     ...(opts.submit ? { queue: () => ({ windowKey: 'w', onChange: () => ({ dispose: () => {} }), dispose: () => {}, liveSessionIds: () => new Set<string>(),
       submit: (m: { text: string }) => { const r = opts.submit!(m.text); return r.ok ? { ok: true, message: { seq: 7 } } : r; },
-      act: (seq: number, action: string) => { if (action === 'cancel') cancelled.push(seq); return { ok: true }; } }) as never } : {}),
+      act: (seq: number, action: string) => { if (action === 'cancel') cancelled.push(seq); return opts.cancelFails ? { ok: false, note: 'busy' } : { ok: true }; } }) as never } : {}),
+    ...(opts.queue ? { queue: opts.queue } : {}),
     logger: { info: () => {}, warn: (m: string) => warnings.push(m), error: (m: string) => warnings.push(m) } });
   host.open();
   const send = (type: string, extra: Record<string, unknown> = {}) => message?.({ v: 1, payload: { type, ...extra } });
@@ -333,17 +337,18 @@ test('Panel: a failure makes no chat and offers the button again; a second press
     assert.equal(listed().length, 1, 'the chat is saved once the queue has its message');
     w.done();
   }
-  // the new chat cannot be saved, with a queue and without one: the message is withdrawn and the locked chat stays
-  for (const queued of [true, false]) {
+  // the new chat cannot be saved, with a queue and without one, and whether or not the queued message can be
+  // withdrawn: the locked chat stays
+  for (const [queued, cancelFails] of [[true, false], [true, true], [false, false]] as const) {
     let broken = false;
     const w = setup({ locks: true, retained: true, handover: async () => ({ context: 'c', usedChars: 1, model: 'm' }),
-      refuseSave: () => broken, ...(queued ? { submit: () => ({ ok: true }) as const } : {}) });
+      refuseSave: () => broken, cancelFails, ...(queued ? { submit: () => ({ ok: true }) as const } : {}) });
     w.send('open-chat', { chatId: w.chat.id });
     const before = w.files();
     broken = true;
     w.send('handover-start');
     await tick(50);
-    assert.equal(w.restored().at(-1)!['sessionId'], w.chat.id, `the locked chat stays on screen, queued=${queued}`);
+    assert.equal(w.restored().at(-1)!['sessionId'], w.chat.id, `the locked chat stays on screen, queued=${queued} cancelFails=${cancelFails}`);
     assert.equal(states(w.posted).at(-1)!['text'], 'Could not start a new chat: the new chat could not be saved.');
     assert.deepEqual(w.cancelled, queued ? [7] : []);
     assert.equal(w.runs(), 0);
@@ -386,6 +391,32 @@ test('Panel: a failure makes no chat and offers the button again; a second press
   assert.equal(w.runs(), 0);
   assert.ok(!w.posted.some((m) => m.type === 'user-row'));
   w.done();
+});
+
+test('Panel: a handover message that could not be withdrawn finds no chat in the real queue and fails without running', async () => {
+  const dir = fs.mkdtempSync(join(tmpdir(), 'chat-retained-queue-'));
+  const queueStore = createChatQueueStore({ path: join(dir, 'repo.sqlite'), openDatabase: (p) => new DatabaseSync(p) as unknown as SqliteDatabase, now: () => Date.now(), pluginVersion: 't' });
+  let broken = false;
+  let withdrawals = 0;
+  const w = setup({ locks: true, retained: true, handover: async () => ({ context: 'c', usedChars: 1, model: 'm' }), refuseSave: () => broken,
+    queue: (runner) => {
+      const real = createChatQueueWorker({ store: queueStore, claim: { windowKey: 'w-test', pid: process.pid }, runner, isAlive: () => false, now: () => Date.now() });
+      return { ...real, act: () => { withdrawals++; return { ok: false, note: 'busy' }; } };
+    } });
+  w.send('ready'); // the queue runs nothing until the window is ready
+  w.send('open-chat', { chatId: w.chat.id });
+  const before = w.files();
+  broken = true;
+  w.send('handover-start');
+  await tick(200);
+  assert.equal(withdrawals, 1);
+  assert.equal(states(w.posted).at(-1)!['text'], 'Could not start a new chat: the new chat could not be saved.');
+  assert.deepEqual(queueStore.list().map((r) => [r.state, r.error]), [['failed', 'the chat no longer exists']]);
+  assert.equal(w.runs(), 0);
+  assert.equal(w.restored().at(-1)!['sessionId'], w.chat.id);
+  assert.deepEqual(w.files(), before);
+  w.done();
+  fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test('Panel: a locked chat with nothing to hand over says so, and a writable chat ignores the message', async () => {

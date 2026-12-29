@@ -4998,8 +4998,8 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   /**
    * Hands a typed message to the queue: nothing when it took it, else the sentence why not. A draft chat is saved so its
    * queued message finds it: before the offer, or with `save` 'if-taken' only after it, so a refusal saves no chat.
-   * The queue dispatches later, on a timer, so either is soon enough. With 'if-taken' a save that fails withdraws the
-   * message again; one that has already started stays taken.
+   * The queue dispatches later, on a timer, so either is soon enough. With 'if-taken' a save that fails is a refusal
+   * too, and the message is withdrawn.
    */
   const submitTyped = (w: ChatQueueWorker, s: ChatSession, text: string, files: readonly AttachmentRef[], save: 'first' | 'if-taken' = 'first'): string | undefined => {
     const had = queuedHolds.has(s.id);
@@ -5007,7 +5007,11 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     if (save === 'first') trySave(s);
     const res = w.submit({ sessionId: s.id, text, origin: 'typed', attachments: files });
     let refused = res.ok ? undefined : res.note;
-    if (res.ok && save === 'if-taken' && !savedNow(s) && w.act(res.message.seq, 'cancel').ok) refused = NOT_SAVED_NOTE;
+    if (res.ok && save === 'if-taken' && !savedNow(s)) {
+      // If it cannot be withdrawn it stays in the queue, finds no chat there and fails without running.
+      w.act(res.message.seq, 'cancel');
+      refused = NOT_SAVED_NOTE;
+    }
     if (refused !== undefined && !had) dropQueued(s.id);
     return refused;
   };

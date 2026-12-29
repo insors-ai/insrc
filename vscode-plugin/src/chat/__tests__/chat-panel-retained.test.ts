@@ -30,7 +30,7 @@ const CHANGING: Partial<Record<WebviewToHostType, Record<string, unknown>>> = {
   'docs-decision': { artifactId: 'a', decision: 'approve', comments: [] }, 'open-companion': { artifactId: 'a', relPath: 'b' }, 'open-doc': { artifactId: 'a' },
 };
 
-function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean; upgrade?: { verified: boolean }; handover?: (params: { repo: string; transcript: string }) => Promise<{ context: string; usedChars: number; model: string }>; installed?: boolean; rows?: number; chat?: { provider?: 'claude' | 'codex'; model?: string; effort?: string }; models?: readonly { id: string; aliases: string[]; efforts: string[] }[] }) {
+function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean; upgrade?: { verified: boolean }; handover?: (params: { repo: string; transcript: string }) => Promise<{ context: string; usedChars: number; model: string }>; installed?: boolean; rows?: number; chat?: { provider?: 'claude' | 'codex'; model?: string; effort?: string }; models?: readonly { id: string; aliases: string[]; efforts: string[] }[]; submit?: (text: string) => { ok: true } | { ok: false; note: string } }) {
   const base = fs.mkdtempSync(join(tmpdir(), 'chat-retained-panel-'));
   const chats = join(base, 'chats'), lockDir = join(base, 'chat-locks');
   let runs = 0;
@@ -67,6 +67,9 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
       queue: () => ({ windowKey: 'w', onChange: () => {}, dispose: () => {}, migrationProjection: () => opts.upgrade!.verified ? { retained: 1, rows: [] } : undefined,
         migrationAction: async (a: { action: string }) => { actions.push(a.action); return { kind: 'stale', message: 'stale' }; } }) as never,
     } : {}),
+    // A queue that only answers whether it took a message; nothing is dispatched.
+    ...(opts.submit ? { queue: () => ({ windowKey: 'w', onChange: () => ({ dispose: () => {} }), dispose: () => {}, liveSessionIds: () => new Set<string>(),
+      submit: (m: { text: string }) => opts.submit!(m.text) }) as never } : {}),
     logger: { info: () => {}, warn: (m: string) => warnings.push(m), error: (m: string) => warnings.push(m) } });
   host.open();
   const send = (type: string, extra: Record<string, unknown> = {}) => message?.({ v: 1, payload: { type, ...extra } });
@@ -291,6 +294,29 @@ test('Panel: a failure makes no chat and offers the button again; a second press
     w.done();
   }
 
+  // the chat queue refuses the message: the locked chat stays, says why, and no chat is listed
+  {
+    let take = false;
+    const sent: string[] = [];
+    const w = setup({ locks: true, retained: true, handover: async () => ({ context: 'c', usedChars: 1, model: 'm' }),
+      submit: (text) => { if (!take) return { ok: false, note: 'The chat queue is busy in another window; send the message again in a moment.' }; sent.push(text); return { ok: true }; } });
+    w.send('open-chat', { chatId: w.chat.id });
+    // as the history shows them: a chat with no rows is left out
+    const listed = () => { const saved = createFileChatSessionStore({ root: join(w.base, 'chats'), lockRoot: join(w.base, 'store-locks') }); return saved.list().filter((c) => c.title.startsWith('Handover:') && saved.hasMessages(c.id)); };
+    w.send('handover-start');
+    await tick(50);
+    assert.equal(w.restored().at(-1)!['sessionId'], w.chat.id, 'the locked chat stays on screen');
+    assert.equal(states(w.posted).at(-1)!['state'], 'failed');
+    assert.equal(states(w.posted).at(-1)!['text'], 'Could not start a new chat: The chat queue is busy in another window; send the message again in a moment.');
+    assert.deepEqual(listed(), []);
+    take = true;
+    w.send('handover-start');
+    await tick(50);
+    assert.notEqual(w.restored().at(-1)!['sessionId'], w.chat.id);
+    assert.equal(sent.length, 1);
+    assert.match(sent[0]!, /^This is a handover from an earlier chat\./);
+    w.done();
+  }
   // no installed CLI, and a damaged copy: the daemon is not called
   for (const [opts, damage, sentence] of [[{ installed: false }, false, /no agent CLI/], [{}, true, /cannot be read/]] as const) {
     let calls = 0;

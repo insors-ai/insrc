@@ -1581,11 +1581,16 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // A model and its effort name one provider's models: another provider takes neither.
     const next = deps.store.draft(provider, provider === old.provider ? old : undefined);
     if (!canAcceptImportedText(next)) return fail('saved-chat storage is unavailable');
-    handover = undefined;
     next.title = `${HANDOVER_TITLE_PREFIX}${old.title}`;
     if (old.mode !== undefined) next.mode = old.mode;
+    const message = handoverMessage(out.context, read.partial || out.usedChars < read.text.length);
+    // The queue takes the message before the new chat is shown: a refusal leaves the locked chat on
+    // screen with its button, and the draft, with no rows, is never listed.
+    const refused = worker === undefined ? undefined : submitTyped(worker, next, message, []);
+    if (refused !== undefined) return fail(refused.replace(/\.$/, ''));
+    handover = undefined;
     showDraft(next);
-    sendTyped(next, handoverMessage(out.context, read.partial || out.usedChars < read.text.length), []);
+    if (worker === undefined) sendTyped(next, message, []);
     postHistory();
   };
   /** Puts a new, unsaved chat on screen in place of the one shown. */
@@ -4974,15 +4979,19 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
    * Epic E20261014613abdb3 Story S001: a message the user sent goes into the repository's queue; it
    * never touches the running turn. A refused message (the queue is full or busy) is said in the chat.
    */
-  const enqueueTyped = (w: ChatQueueWorker, s: ChatSession, text: string, files: readonly AttachmentRef[]): void => {
+  /** Hands a typed message to the queue: nothing when it took it, else the sentence why not. */
+  const submitTyped = (w: ChatQueueWorker, s: ChatSession, text: string, files: readonly AttachmentRef[]): string | undefined => {
     const had = queuedHolds.has(s.id);
-    if (!holdQueued(s.id)) return postInfo(`queue-refused-${Date.now()}`, OPEN_ELSEWHERE_NOTICE);
+    if (!holdQueued(s.id)) return OPEN_ELSEWHERE_NOTICE;
     trySave(s); // a draft chat is kept, so its queued message still finds it
     const res = w.submit({ sessionId: s.id, text, origin: 'typed', attachments: files });
-    if (!res.ok) {
-      if (!had) dropQueued(s.id);
-      postInfo(`queue-refused-${Date.now()}`, res.note);
-    }
+    if (res.ok) return undefined;
+    if (!had) dropQueued(s.id);
+    return res.note;
+  };
+  const enqueueTyped = (w: ChatQueueWorker, s: ChatSession, text: string, files: readonly AttachmentRef[]): void => {
+    const refused = submitTyped(w, s, text, files);
+    if (refused !== undefined) postInfo(`queue-refused-${Date.now()}`, refused);
   };
 
   /**

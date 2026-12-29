@@ -66,7 +66,7 @@ Run at 2026-12-29T08:54:55.834Z on commit `0d265e050`. Tests check: **passed**. 
 
 ## t3
 
-Run at 2026-12-29T09:00:29.724Z on commit `c466fa283`. Tests check: **passed**. 1 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-29T09:02:00.941Z on commit `1f2b575e4`. Tests check: **passed**. 1 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: src/daemon/threads/__tests__/step-state-durable.test.ts: reload (same token in a new store, leftovers, supersedes, ageing, bad files, pruning, missing directory)**
 

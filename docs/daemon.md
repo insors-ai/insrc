@@ -1995,6 +1995,7 @@ The calls the rule covers (`src/daemon/repo-call-gate.ts` builds this table from
 | `repo.gitHooks.install` | `repo` | — |  |
 | `repo.gitHooks.uninstall` | `repo` | — |  |
 | `repo.settings.set` | `repo` | — |  |
+| `security-review-step.start` | `repoPath` | — |  |
 | `team.claim` | `repoPath` | — |  |
 | `team.park` | `repo` | — |  |
 | `team.refresh` | `repoPath` | — |  |
@@ -2016,6 +2017,7 @@ The calls the rule covers (`src/daemon/repo-call-gate.ts` builds this table from
 | `workflow.ackDrift` | `repo` | `artifactPath` |  |
 | `workflow.approve` | `repo` | `artifactPath` |  |
 | `workflow.end` | `repo` | `artifactPath` |  |
+| `workflow.correct` | `repo` | `artifactPath` |  |
 | `workflow.approvePipeline` | `repo` | `artifactPath` |  |
 | `workflow.resolveComment` | `repo` | — |  |
 | `workflow.resumeDeferred` | `repo` | `artifactPath` |  |

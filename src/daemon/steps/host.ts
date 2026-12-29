@@ -103,7 +103,7 @@ function contextOf(raw: unknown): StepCallContext | string {
 }
 
 /** The step tools whose phases are in the repo gate's table, and the name their table rows carry. */
-const GATED_STEP_TOOLS: Readonly<Record<string, string>> = { insrc_workflow_step: 'workflow-step', insrc_build_step: 'build-step' };
+const GATED_STEP_TOOLS: Readonly<Record<string, string>> = { insrc_workflow_step: 'workflow-step', insrc_build_step: 'build-step', insrc_security_review_step: 'security-review-step' };
 
 /** What the step host needs beyond the tool table. */
 export interface StepCallHandlerOptions {
@@ -133,6 +133,8 @@ async function gateStepArgs(tool: string, args: unknown, registered: () => Promi
 	let runTokenRepo: string | undefined;
 	const token = (args as { state?: unknown }).state;
 	if (typeof token === 'string' && token.length > 0) {
+		// a resumed security review carries only its own continuation state; the step re-checks its repository itself
+		if (prefix === 'security-review-step') return { args };
 		// a token that cannot be read is left to the step itself, which reports it and writes nothing
 		try { runTokenRepo = (await decodeState(token)).intent.repoPath; } catch { return { args }; }
 	}

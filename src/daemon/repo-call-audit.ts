@@ -359,6 +359,7 @@ export const STEP_PHASE_AUDIT: Readonly<Record<string, AuditEntry>> = {
 	'workflow-step.resume': { kind: 'modifying', repoParam: 'repo', pathParams: [], evidence: 'phases/resume.ts restores drafts from the handoff branch into the work tree' },
 	'build-step.implement': { kind: 'modifying', repoParam: 'repo', pathParams: [], evidence: 'phases/implement.ts:85,115 noteBuildStart writes .insrc/build-start/<epic>-<story>.json' },
 	'build-step.validate': { kind: 'modifying', repoParam: 'repo', pathParams: [], evidence: 'phases/validate.ts writes the BUILD and TESTS records of the Story' },
+	'security-review-step.start': { kind: 'modifying', repoParam: 'repoPath', pathParams: [], evidence: 'run-security-review.ts:253,262 persistVerificationReceipt writes the verification receipts under repoPath; a resumed call carries only its state and is re-checked by the step (ISSUE-3e5a3ba316fc9a7a)' },
 	'triage-step.start': { kind: 'read-only', evidence: 'phases/start.ts builds the classification prompt; no write found by search' },
 	'triage-step.classify': { kind: 'read-only', evidence: 'phases/classify.ts returns the route and nextCall; no write found by search' },
 	'analyze-step.start': { kind: 'read-only', evidence: 'phases/start.ts; the only write in the handler is the optional debug trace to TRACE_PATH (handler.ts:67), outside a repository' },

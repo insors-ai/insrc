@@ -62,3 +62,31 @@ test('repo-convert.test.ts: a failed apply returns { error, failures } with path
 		assert.equal(r.git('status', '--porcelain', '--untracked-files=all', '--', '.insrc/artifacts', 'docs/epics').trim(), '');
 	} finally { r.done(); }
 });
+
+test('repo-convert.test.ts: a failed apply leaves the whole repository clean, including the rule files the store adds', async () => {
+	const r = legacyRepo();
+	try {
+		const attributes = join(r.repo, '.gitattributes');
+		assert.equal(existsSync(attributes), false, 'the fixture has no .gitattributes');
+		writeFileSync(join(r.repo, '.gitignore'), 'node_modules/\n');
+		r.git('add', '.gitignore'); r.git('commit', '-q', '-m', 'ignore');
+		const breakDef = (step: string): void => {
+			if (step !== 'story-history') return;
+			const path = artifactJsonPath(r.repo, `DEF-${H}`);
+			const json = JSON.parse(readFileSync(path, 'utf8')) as { meta: Record<string, unknown> };
+			delete json.meta['lifecycle'];
+			writeFileSync(path, JSON.stringify(json));
+		};
+		const out = await handleRepoConvert({ repo: r.repo, mode: 'apply' }, undefined, { deliveryReadsLifecycle: () => true, seams: { afterStep: breakDef } });
+		assert.ok('error' in out, JSON.stringify(out));
+		assert.equal(r.git('status', '--porcelain', '--untracked-files=all').trim(), '', 'nothing changed or left anywhere in the repository');
+		assert.equal(existsSync(attributes), false, 'the .gitattributes the store created is gone');
+		assert.equal(readFileSync(join(r.repo, '.gitignore'), 'utf8'), 'node_modules/\n', '.gitignore is as it was');
+
+		// a successful apply keeps the rules the converted repository needs
+		const ok = await handleRepoConvert({ repo: r.repo, mode: 'apply' }, undefined, { deliveryReadsLifecycle: () => true });
+		assert.ok(!('error' in ok), JSON.stringify(ok));
+		assert.match(readFileSync(attributes, 'utf8'), /merge=union/);
+		assert.match(readFileSync(join(r.repo, '.gitignore'), 'utf8'), /\.insrc\/journal\//);
+	} finally { r.done(); }
+});

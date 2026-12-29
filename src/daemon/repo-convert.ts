@@ -9,8 +9,10 @@
  * on an unconverted repository.
  */
 
-import { existsSync, statSync } from 'node:fs';
-import { isAbsolute, relative } from 'node:path';
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { isAbsolute, join, relative } from 'node:path';
+
+import { getLogger } from '../shared/logger.js';
 
 import { History } from '../workflow/artifact-core/history.js';
 import { createFileSidecarStore } from '../workflow/artifact-core/sidecar-store.js';
@@ -27,6 +29,8 @@ import type { ConversionDeps, ConversionReport, RepairReport } from '../workflow
 import { TaskSets } from '../workflow/tasks/task-set.js';
 import { openTracker } from '../workflow/tracker-auto.js';
 import { lifecycleFor } from './lifecycle-registry.js';
+
+const log = getLogger('daemon:repo-convert');
 
 export interface RepoConvertParams {
 	readonly repo?: string;
@@ -47,12 +51,16 @@ export async function handleRepoConvert(params: unknown, repoEnv: string | undef
 	const mode = p.mode ?? 'preview';
 	if (mode !== 'preview' && mode !== 'apply' && !isRepairMode(mode)) return { error: `unknown mode ${String(mode)}: use 'preview', 'apply', 'repair-preview' or 'repair'` };
 	if (!existsSync(repoPath) || !statSync(repoPath).isDirectory()) return { error: `${repoPath} is not a repository directory` };
+	let restoreRules: (() => void) | undefined;
 	try {
 		if (isRepairMode(mode)) return await runRepair(repoPath, mode);
 		// the tracker, when the repository has one, is read by both modes: the plan lists the pre-s8 attach comments on its issues
 		const gate = await openTracker(repoPath);
 		// a preview opens no store and no sidecar: opening them creates files, and a preview writes nothing
 		if (mode === 'preview') return { mode, plan: await planConversion(repoPath, { rules: CONVERSION_RULES, ...('port' in gate ? { tracker: gate.port } : {}) }) };
+		// Opening the store adds its rules to .gitattributes and .gitignore, outside the paths a failed apply restores: keep their
+		// bytes so an apply that does not succeed leaves them as they were.
+		restoreRules = keepRepoRuleFiles(repoPath);
 		const entry = lifecycleFor(repoPath);
 		const history = new History(createFileSidecarStore(repoPath));
 		const deps: ConversionDeps = {
@@ -60,12 +68,35 @@ export async function handleRepoConvert(params: unknown, repoEnv: string | undef
 			taskSets: new TaskSets({ repoPath, store: entry.store, service: entry.service, history }),
 			...('port' in gate ? { tracker: gate.port } : {}),
 		};
-		return await runConversion(repoPath, mode, deps, applyOptions);
+		const report = await runConversion(repoPath, mode, deps, applyOptions);
+		restoreRules = undefined;
+		return report;
 	} catch (err) {
+		restoreRules?.();
 		// a failed apply was rolled back; each record it could not convert is listed with its path in the repository (sc5's shape)
 		if (err instanceof ConversionIncomplete) return { error: err.message, failures: err.heads.map(h => ({ path: failurePath(repoPath, h.artifactId), reason: h.reason })) };
 		return { error: (err as Error).message };
 	}
+}
+
+/** The repository rule files the store's first opening may change. */
+const RULE_FILES = ['.gitattributes', '.gitignore'] as const;
+
+/** Read the rule files now; the returned function puts each back as it was (removing one that did not exist). Never throws. */
+function keepRepoRuleFiles(repo: string): () => void {
+	const before = RULE_FILES.map(name => {
+		const file = join(repo, name);
+		return { file, bytes: existsSync(file) ? readFileSync(file) : undefined };
+	});
+	return () => {
+		for (const { file, bytes } of before) {
+			try {
+				if (bytes === undefined) rmSync(file, { force: true }); else writeFileSync(file, bytes);
+			} catch (err) {
+				log.warn({ file, err: (err as Error).message }, 'convert: could not put a rule file back after a failed apply');
+			}
+		}
+	};
 }
 
 /** A failure's path relative to the repository: a record id names its head file; a file path is made relative; anything else is kept. */

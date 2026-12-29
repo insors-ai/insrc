@@ -36,3 +36,26 @@ object NotificationOnboardingOffer : OnboardingOffer {
         notification.notify(null)
     }
 }
+
+/**
+ * The conversion notice (s4 / t8): after registration reports older-format workflow records, show
+ * [message] with a single "Convert" action; [onConvert] runs only when the developer clicks it.
+ * Nothing converts without that click.
+ */
+fun interface ConversionOffer {
+    fun offerConvert(projectRootPath: String, message: String, onConvert: () -> Unit)
+}
+
+/** The production [ConversionOffer]: an 'insrc' notification with one "Convert" action. */
+object NotificationConversionOffer : ConversionOffer {
+    override fun offerConvert(projectRootPath: String, message: String, onConvert: () -> Unit) {
+        val notification = NotificationGroupManager.getInstance()
+            .getNotificationGroup("insrc")
+            .createNotification(message, NotificationType.INFORMATION)
+        notification.addAction(NotificationAction.createSimple("Convert") {
+            notification.expire()
+            onConvert()
+        })
+        notification.notify(null)
+    }
+}

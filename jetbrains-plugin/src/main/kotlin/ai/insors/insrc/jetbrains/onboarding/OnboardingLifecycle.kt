@@ -1,5 +1,8 @@
 package ai.insors.insrc.jetbrains.onboarding
 
+import ai.insors.insrc.jetbrains.daemon.ConversionFailure
+import ai.insors.insrc.jetbrains.daemon.ConvertOutcome
+import ai.insors.insrc.jetbrains.daemon.RepoConversion
 import ai.insors.insrc.jetbrains.PluginLifecycle
 import ai.insors.insrc.jetbrains.ProjectContext
 import ai.insors.insrc.jetbrains.daemon.DaemonGateway
@@ -36,6 +39,7 @@ class OnboardingLifecycle(
     private val offer: OnboardingOffer,
     private val notify: (message: String) -> Unit,
     private val execute: (Runnable) -> Unit = { r -> DEFAULT_EXECUTOR.execute(r) },
+    private val conversionOffer: ConversionOffer = NotificationConversionOffer,
 ) : PluginLifecycle {
 
     private val log = logger<OnboardingLifecycle>()
@@ -91,10 +95,44 @@ class OnboardingLifecycle(
         }
         if (result.registered) {
             notify("insrc enabled for this project.")
+            reportConversion(projectRootPath, result.conversion)
         } else {
             notify(result.reason ?: "insrc could not enable this project.")
         }
     }
+
+    /**
+     * s4 / t8: an 'offered' conversion gets a notice whose Convert runs repo.convert (preview, then apply)
+     * off the EDT; a 'failed' one lists its failures. Any other report shows nothing.
+     */
+    private fun reportConversion(projectRootPath: String, conversion: RepoConversion?) {
+        when (conversion?.conversion) {
+            "offered" -> {
+                val changes = conversion.changes?.let { " ($it change${if (it == 1) "" else "s"})" } ?: ""
+                conversionOffer.offerConvert(
+                    projectRootPath,
+                    "insrc: this project's workflow records are in an older format$changes. Convert them to the current format?",
+                ) {
+                    execute {
+                        try {
+                            when (val outcome = gateway.convertRepo(projectRootPath)) {
+                                is ConvertOutcome.Converted -> notify("insrc converted this project's workflow records.")
+                                is ConvertOutcome.Failed -> notify(failureMessage("insrc could not convert this project's workflow records: ${outcome.error}", outcome.failures))
+                            }
+                        } catch (t: Throwable) {
+                            log.warn("insrc: converting $projectRootPath failed", t)
+                            runCatching { notify("insrc could not convert this project's workflow records.") }
+                        }
+                    }
+                }
+            }
+            "failed" -> notify(failureMessage("insrc could not check this project's workflow records for conversion.", conversion.failures))
+            else -> Unit
+        }
+    }
+
+    private fun failureMessage(head: String, failures: List<ConversionFailure>): String =
+        if (failures.isEmpty()) head else head + "\n" + failures.joinToString("\n") { "${it.path}: ${it.reason}" }
 
     override fun onPluginUninstalled() {
         // True uninstall only (sc1 routing). Reverse both insrc writes per detected host. The mcp

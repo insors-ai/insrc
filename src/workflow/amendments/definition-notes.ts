@@ -13,7 +13,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 
 import { ArtifactIds } from '../artifact-ids.js';
-import { approvalStateOf, lifecycleOfMeta } from '../artifact-core/approval-view.js';
+import { approvalStateOf } from '../artifact-core/approval-view.js';
+import { decodeArtifactHead } from '../artifact-core/decode.js';
+import type { DecodedHead } from '../artifact-core/decode.js';
 import { contentHash } from '../artifact-core/lifecycle.js';
 import { isDefineBody } from '../artifacts/define.js';
 import type { DefineBody } from '../artifacts/define.js';
@@ -115,21 +117,23 @@ async function proposeNow(repoPath: string, input: DefinitionNoteInput, opts: Am
 	try { path = artifactJsonPath(repoPath, defineArtifactId(input.epicHash)); }
 	catch { return { error: 'invalid-definition-note', detail: `epicHash '${input.epicHash}' is not an Epic hash` }; }
 	if (!existsSync(path)) return { error: 'definition-not-approved', detail: `Epic ${input.epicHash} has no Define` };
-	let define: { meta: Record<string, unknown>; body: DefineBody; citations?: unknown };
-	try { define = JSON.parse(readFileSync(path, 'utf8')) as typeof define; }
+	// the canonical head decoder: a head the rest of insrc would refuse to read is refused here too
+	let decoded: DecodedHead;
+	try { decoded = decodeArtifactHead(defineArtifactId(input.epicHash), readFileSync(path, 'utf8')); }
 	catch (err) { return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} cannot be read: ${err instanceof Error ? err.message : String(err)}` }; }
-	if (typeof define !== 'object' || define === null || typeof define.meta !== 'object' || define.meta === null || !isDefineBody(define.body)) {
+	const define = { meta: decoded.head.meta as Record<string, unknown>, body: decoded.head.body as unknown };
+	if (!isDefineBody(define.body)) {
 		return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} is not a readable Define` };
 	}
+	const body: DefineBody = define.body;
+	const lifecycle = decoded.artifact.lifecycle;
 	const state = approvalStateOf(define.meta);
-	if (state !== 'approved') {
-		return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} is ${state}; a note can only qualify an approved Define` };
+	if (state !== 'approved' || lifecycle.approval === undefined) {
+		return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} is ${state === 'approved' ? 'marked approved with no approval record' : state}; a note can only qualify an approved Define` };
 	}
 	// the hash of the approved content itself (what its lifecycle revision records for an intact head)
-	const envelope = define.meta['envelope'] as { description?: unknown } | undefined;
-	const baseHash = contentHash(typeof envelope?.description === 'string' ? envelope.description : '', { body: define.body, citations: define.citations ?? [] });
-	const revision = lifecycleOfMeta(define.meta)?.['revision'] as { contentHash?: unknown } | undefined;
-	const approvedHash = typeof revision?.contentHash === 'string' ? revision.contentHash : '';
+	const baseHash = contentHash(decoded.artifact.description, decoded.artifact.payload);
+	const approvedHash = lifecycle.revision.contentHash;
 	if (approvedHash === '') {
 		return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} records no approved revision hash to note against` };
 	}
@@ -138,7 +142,7 @@ async function proposeNow(repoPath: string, input: DefinitionNoteInput, opts: Am
 	}
 
 	let absent: string | undefined;
-	try { absent = absentTarget(define.body, input.target); }
+	try { absent = absentTarget(body, input.target); }
 	catch { return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} is not a readable Define` }; }
 	if (absent !== undefined) return { error: 'definition-target-absent', detail: absent };
 

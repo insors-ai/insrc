@@ -1,0 +1,92 @@
+<!-- insrc:artifact PLAN-2737080fb55fb7d5-s1 -->
+
+# Plan: STORY-2737080fb55fb7d5-s1
+
+## Summary
+
+**Epic:** `start-new-chat-from-locked-chat`
+**LLD run:** `wf-1798524124697-nq5905`
+**LLD effective hash:** `4590a37440d0...`
+
+First the daemon learns to condense a chat with the cheap model, then the plugin builds the text from a locked chat, offers the button and hands over to a new chat. Last, the upgrade panel is put right so its controls show in chats that can be typed in.
+
+## Contents
+
+1. [Tasks](#1-tasks)
+2. [Test-strategy coverage](#2-test-strategy-coverage)
+3. [References](#3-references)
+
+## 1. Tasks
+
+| # | Task | Size | Status | Depends on | Tests | Derived from |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | **`t1`** Add the chat.handover role and the conversation.handover daemon method | M | — | — | unit: conversation.handover: one completion through the handover role, oldest input dropped at the model limit, output capped, missing parameters and empty answers refused, nothing stored; unit: conversation.handover is listed in the method-class table and the repo-call audit | [[c1]] |
+| 2 | **`t2`** Build the handover source from a locked chat, with the size setting | S | — | — | unit: Handover source: newest rows up to the size limit in time order, tool output shortened, markers left out, an oversize newest row keeps its end, an empty chat yields nothing; unit: Handover source: only the rows needed are read from a long chat; unit: Setting: values outside the range are clamped | [[c1]] |
+| 3 | **`t3`** Offer Start new chat in a locked chat and hand over to a new one | M | — | `t1`, `t2` | integration: Panel: a locked chat offers the button and an ordinary chat does not; integration: Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged; integration: Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result; smoke: Window: the button on an earlier chat opens a new chat that replies with a short confirmation and takes no action | [[c1]] |
+| 4 | **`t4`** Show the upgrade panel's controls in writable chats and only its sentence in locked ones | S | — | — | unit: Upgrade panel: 'controls' shows the action row, groups and retained list without the sentence, with or without a projection; unit: Upgrade panel: 'status' shows the sentence only and removes controls drawn earlier; unit: Upgrade panel: without a part the warning and buttons show as before; integration: Panel: a verified upgrade sends 'controls' to a writable chat and 'status' to a locked one, and no part when unverified; integration: Panel: a locked chat still refuses resume, skip and resend; smoke: Window: a chat that can be typed in shows the controls without the sentence, and a locked chat shows the sentence without controls | [[c1]] |
+
+### 1.1 TASK-2737080fb55fb7d5-s1-t1 — Add the chat.handover role and the conversation.handover daemon method
+
+Add the cheap-tier peripheral role to the role taxonomy and refresh the plugin manifest's per-role setting. Add conversation.handover: check the parameters and that the repo is registered, resolve the role for the repo, trim the oldest input to the model's limit, make one tool-less completion with the transcript marked as data, cap the answer and store nothing. List the method in the method-class table and the repo-call audit.
+
+**Acceptance checks:**
+- The method returns context, usedChars and model from one completion of the handover role
+- Missing repo or transcript, an unregistered repo, a model failure and an empty answer each return an error
+- Input over the model's limit loses its oldest part and usedChars says how much was used; context is at most 16,000 characters
+- The role, method-class and repo-call tests pass and the manifest check is clean
+- Nothing is written to any store
+
+### 1.2 TASK-2737080fb55fb7d5-s1-t2 — Build the handover source from a locked chat, with the size setting
+
+Add a module in the extension that reads rows from the newest backwards until the size limit and renders them in time order. Declare insrc.chat.handoverMaxMB (machine scope, default 1, 0.1 to 4, clamped) and pass it to the chat panel from extension.ts.
+
+**Acceptance checks:**
+- User and assistant text in full, a tool result as its command and at most 2,000 characters of output, marker rows left out, in time order
+- A newest row over the limit contributes its end; a chat with no such rows yields nothing
+- Only the rows needed are read
+- A configured value outside the range is clamped
+
+### 1.3 TASK-2737080fb55fb7d5-s1-t3 — Offer Start new chat in a locked chat and hand over to a new one
+
+Add the handover-start and handover-state messages, the button and its working and failed lines in a locked chat, and the handoff: build the source, call the daemon with a five-minute deadline, then open a new chat with the old chat's provider (or the first installed one) and mode, title it, and send the handover note and context as an ordinary message. Accept handover-start in a read-only chat and nothing else new.
+
+**Acceptance checks:**
+- The button shows exactly when the chat is read-only
+- The new chat has the old provider and mode, no model or effort, the title 'Handover: <old title>' and a first message of the note and context, stating when only the newest part was read
+- The old chat is unchanged
+- A failure makes no chat and offers the button again; a second press while working does nothing; switching chats or closing the tab drops the result
+- A daemon that is down or too old, an unregistered repo, a model failure or deadline, a damaged retained copy, no installed CLI and a chat with nothing to hand over each show their own sentence
+
+### 1.4 TASK-2737080fb55fb7d5-s1-t4 — Show the upgrade panel's controls in writable chats and only its sentence in locked ones
+
+Replace the migration-state message's hidden field with an optional part ('controls' or 'status') in the protocol, the panel's publishMigration and the webview drawing.
+
+**Acceptance checks:**
+- A verified writable chat shows the action row, groups and retained list without the sentence, with or without a projection
+- A verified locked chat shows the sentence only and controls drawn earlier are removed
+- An unverified upgrade shows its warning and buttons as before in every chat
+- A locked chat still refuses resume, skip and resend
+
+## 2. Test-strategy coverage
+
+| LLD strategy item | Covered by |
+| :--- | :--- |
+| Handover source: newest rows up to the size limit in time order, tool output shortened, markers left out, an oversize newest row keeps its end, an empty chat yields nothing | `t2` |
+| Handover source: only the rows needed are read from a long chat | `t2` |
+| Setting: values outside the range are clamped | `t2` |
+| conversation.handover: one completion through the handover role, oldest input dropped at the model limit, output capped, missing parameters and empty answers refused, nothing stored | `t1` |
+| conversation.handover is listed in the method-class table and the repo-call audit | `t1` |
+| Upgrade panel: 'controls' shows the action row, groups and retained list without the sentence, with or without a projection | `t4` |
+| Upgrade panel: 'status' shows the sentence only and removes controls drawn earlier | `t4` |
+| Upgrade panel: without a part the warning and buttons show as before | `t4` |
+| Panel: a locked chat offers the button and an ordinary chat does not | `t3` |
+| Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged | `t3` |
+| Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result | `t3` |
+| Panel: a verified upgrade sends 'controls' to a writable chat and 'status' to a locked one, and no part when unverified | `t4` |
+| Panel: a locked chat still refuses resume, skip and resend | `t4` |
+| Window: the button on an earlier chat opens a new chat that replies with a short confirmation and takes no action | `t3` |
+| Window: a chat that can be typed in shows the controls without the sentence, and a locked chat shows the sentence without controls | `t4` |
+
+## 3. References
+
+- **[[c1]]** `prior-artifact` `LLD s1 approved handoff: contract, data model, error and edge cases, test strategy and migration`

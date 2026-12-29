@@ -1692,6 +1692,10 @@ export async function handleInsrcDefinitionNote(args: DefinitionNoteArgs, deps: 
 	if (args.decidingRecord !== undefined && (typeof args.decidingRecord !== 'string' || ArtifactIds.parse(args.decidingRecord) === undefined)) {
 		return err(`\`decidingRecord\` must be an artifact id (for example DEF-<hash> or ISSUE-<hash>).`);
 	}
+	// an explicit repo is used as given: only an omitted one falls back to the session workspace
+	if (args.repo !== undefined && (typeof args.repo !== 'string' || !isAbsolute(args.repo))) {
+		return err('`repo`, when given, must be the absolute path of a registered repository; omit it to use the session workspace.');
+	}
 	const repo = await (deps.resolveRepo ?? resolveRepoPath)(args.repo);
 	if (repo === undefined || !isAbsolute(repo)) {
 		return err('no absolute repo (pass `repo` as an absolute path of a registered repository, or run in a registered repo).');

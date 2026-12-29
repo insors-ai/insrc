@@ -390,4 +390,20 @@ class OnboardingLifecycleTest {
             assertEquals(listOf("insrc enabled for this project."), notify.messages)
         }
     }
+
+    @Test
+    fun conversionReporter_aloneOffersConvert_andConvertCallsPreviewThenApply() {
+        // the reporter the Register dialog uses, driven without the onboarding lifecycle
+        val rpc = RecordingRpc(conversion = null)
+        val conversionOffer = RecordingConversionOffer()
+        val notify = RecordingNotify()
+        ConversionReporter(DaemonGatewayImpl(rpc), notify.sink(), sync, conversionOffer)
+            .report("/work/project", ai.insors.insrc.jetbrains.daemon.RepoConversion("older", "offered", changes = 1))
+        assertEquals(1, conversionOffer.offers.size)
+        assertTrue(conversionOffer.offers[0].second.contains("older format (1 change)"), conversionOffer.offers[0].second)
+        assertTrue(rpc.calls.isEmpty(), "nothing runs before Convert")
+        conversionOffer.onConvert!!.invoke()
+        assertEquals(listOf("repo.convert:preview:/work/project", "repo.convert:apply:/work/project"), rpc.calls)
+        assertTrue(notify.messages.any { it.contains("converted this project's workflow records") })
+    }
 }

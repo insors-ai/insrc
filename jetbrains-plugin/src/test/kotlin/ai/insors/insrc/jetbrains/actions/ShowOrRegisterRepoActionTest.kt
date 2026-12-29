@@ -116,4 +116,14 @@ class ShowOrRegisterRepoActionTest {
         // the success notification reuses the EXISTING 'insrc' NotificationGroup
         assertTrue(src.contains("getNotificationGroup(\"insrc\")"), "the success path reuses the 'insrc' NotificationGroup")
     }
+
+    @Test
+    fun `RegisterRepoDialog offers the conversion after a successful registration`() {
+        val src = read("src/main/kotlin/ai/insors/insrc/jetbrains/actions/RegisterRepoDialog.kt")
+        val success = src.substringAfter("if (outcome.result.registered) {").substringBefore("} else {")
+        assertTrue(success.contains("conversionReporter().report(projectRootPath, outcome.result.conversion)"),
+            "the success branch hands repo.add's conversion report to the shared ConversionReporter")
+        assertTrue(src.contains("conversionReporter: () -> ConversionReporter = ConversionReporter::production"),
+            "the dialog uses the production reporter, the same one the onboarding Enable uses")
+    }
 }

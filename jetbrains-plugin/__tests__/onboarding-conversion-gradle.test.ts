@@ -13,11 +13,12 @@ import { fileURLToPath } from 'node:url';
 test('JetBrains onboarding shows the conversion status after registration (Gradle OnboardingLifecycleTest)', { timeout: 600000 }, () => {
   const scratch = mkdtempSync(join(tmpdir(), 'insrc-onboarding-conversion-gradle-'));
   const name = 'ai.insors.insrc.jetbrains.onboarding.OnboardingLifecycleTest';
+  const dialog = 'ai.insors.insrc.jetbrains.actions.ShowOrRegisterRepoActionTest';
   const init = join(scratch, 'onboarding-conversion.gradle');
   writeFileSync(init, `gradle.beforeProject { project ->
  project.layout.buildDirectory.set(new File('${scratch}/build'))
  project.plugins.withId('org.jetbrains.kotlin.jvm') {
-  project.kotlin.sourceSets.getByName('test').kotlin.setIncludes(['${name.replaceAll('.', '/')}.kt'])
+  project.kotlin.sourceSets.getByName('test').kotlin.setIncludes(['${name.replaceAll('.', '/')}.kt', '${dialog.replaceAll('.', '/')}.kt'])
  }
 }`);
   const plugin = fileURLToPath(new URL('../', import.meta.url));
@@ -27,7 +28,7 @@ test('JetBrains onboarding shows the conversion status after registration (Gradl
   const cached = existsSync(transforms)
     ? readdirSync(transforms).map((id) => join(transforms, id, 'transformed', `ideaIC-${platform}`, 'jbr')).find((path) => existsSync(join(path, 'bin/java')))
     : undefined;
-  const result = spawnSync('./gradlew', ['-I', init, '--no-configuration-cache', 'test', '--offline', '--tests', name, '--console=plain'], {
+  const result = spawnSync('./gradlew', ['-I', init, '--no-configuration-cache', 'test', '--offline', '--tests', name, '--tests', dialog, '--console=plain'], {
     cwd: plugin,
     env: { ...process.env, ...(cached ? { JAVA_HOME: cached } : {}) },
     encoding: 'utf8',
@@ -41,5 +42,9 @@ test('JetBrains onboarding shows the conversion status after registration (Gradl
   assert.match(xml, /testcase name="offeredConversion_previewProblems_skipApply_andApplyFailures_areShown\(\)"/);
   assert.match(xml, /testcase name="failedConversion_showsFailures_noConvertNotice\(\)"/);
   assert.match(xml, /testcase name="currentOrMissingConversion_showsNothingMore\(\)"/);
+  assert.match(xml, /testcase name="conversionReporter_aloneOffersConvert_andConvertCallsPreviewThenApply\(\)"/);
+  const dialogXml = readFileSync(join(scratch, 'build/test-results/test', `TEST-${dialog}.xml`), 'utf8');
+  assert.match(dialogXml, /testcase name="RegisterRepoDialog offers the conversion after a successful registration\(\)"/);
+  assert.doesNotMatch(dialogXml, /<failure|<error|<skipped/);
   assert.doesNotMatch(xml, /<failure|<error|<skipped/);
 });

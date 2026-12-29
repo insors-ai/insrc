@@ -80,6 +80,8 @@ function applyOne(body: HldBody, rec: AmendmentRecord): HldBody {
 		case 'rollout.reorder':                  return applyRolloutReorder(body, a, rec.id);
 		case 'rollout.splitPhase':               return applyRolloutSplit(body, a, rec.id);
 		case 'rollout.mergePhases':              return applyRolloutMerge(body, a, rec.id);
+		case 'definition.supersede':
+			throw new AmendmentApplyError(rec.id, 'a definition note changes the Define, not the HLD, and must never be applied to an HLD');
 		default: {
 			const _exhaustive: never = a;
 			throw new AmendmentApplyError(rec.id, `unknown amendment type '${(a as { type: string }).type}'`);

@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 25 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 36 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -94,3 +94,44 @@ Run at 2026-12-29T11:29:24.482Z on commit `2b34b37ff`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `src/workflow/amendments/__tests__/definition-notes.test.ts` | 0 | 10 | 0.6 s |  |
+
+## t4
+
+Run at 2026-12-29T11:51:51.547Z on commit `c7a695ef4`. Tests check: **passed**. 11 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: src/daemon/__tests__/workflow-definition-note.test.ts: the daemon call refuses an unregistered repo, forwards refusals, and writes a pending AMD that insrc_present lists as presented**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | workflow.proposeDefinitionNote is registered, audited as modifying and refuses a missing or unregistered repo | `src/daemon/__tests__/workflow-definition-note.test.ts` |
+| pass | workflow.proposeDefinitionNote forwards each coded refusal and writes nothing | `src/daemon/__tests__/workflow-definition-note.test.ts` |
+| pass | workflow.proposeDefinitionNote writes one pending AMD that insrc_present lists as presented | `src/daemon/__tests__/workflow-definition-note.test.ts` |
+
+**integration: src/mcp/__tests__/definition-note-tool.test.ts: argument validation, forwarding, description wording; tool-list snapshot and steering rows**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | insrc_definition_note refuses bad arguments before calling the daemon | `src/mcp/__tests__/definition-note-tool.test.ts` |
+| pass | insrc_definition_note forwards a valid note to workflow.proposeDefinitionNote and relays the answer | `src/mcp/__tests__/definition-note-tool.test.ts` |
+| pass | insrc_definition_note says proposing never approves and names insrc_present and insrc_workflow_approve | `src/mcp/__tests__/definition-note-tool.test.ts` |
+| pass | insrc_definition_note has a steering catalog row in the steering block, CLAUDE.md and AGENTS.md | `src/mcp/__tests__/definition-note-tool.test.ts` |
+| pass | MCP tool surface matches the recorded names, descriptions and input schemas | `src/mcp/__tests__/forward-step.test.ts` |
+
+**unit: src/daemon/__tests__/repo-call-audit.test.ts, repo-call-table.test.ts and daemon-doc-repo-table.test.ts pass with the new row**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | repo-call-audit.test.ts: every method of the handler registry and every step phase has an audit entry marked modifying, read-only or daemon-store | `src/daemon/__tests__/repo-call-audit.test.ts` |
+| pass | repo-call-table.test.ts: every registered RPC method and step phase is a table row or on the reviewed read-only list, and every row names a registered method | `src/daemon/__tests__/repo-call-table.test.ts` |
+| pass | daemon-doc-repo-table.test.ts: docs/daemon.md lists the methods of the table and the refusal codes | `src/daemon/__tests__/daemon-doc-repo-table.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/daemon/__tests__/daemon-doc-repo-table.test.ts` | 0 | 1 | 0.3 s |  |
+| `src/daemon/__tests__/repo-call-audit.test.ts` | 0 | 3 | 1 s |  |
+| `src/daemon/__tests__/repo-call-table.test.ts` | 0 | 1 | 1 s |  |
+| `src/daemon/__tests__/workflow-definition-note.test.ts` | 0 | 3 | 0.9 s |  |
+| `src/mcp/__tests__/definition-note-tool.test.ts` | 0 | 4 | 0.7 s |  |
+| `src/mcp/__tests__/forward-step.test.ts` | 0 | 6 | 2.6 s |  |

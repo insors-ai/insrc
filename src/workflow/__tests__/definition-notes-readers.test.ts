@@ -269,6 +269,13 @@ test('renderDefinePage shows each note beside its item with its reason and decid
 		// a later note on ac1 replaces the one with a deciding record, which keeps it on the page
 		const latest = await approvedNote(repo, 8, { type: 'definition.supersede', target: { kind: 'criterion', storyId: 's1', criterionId: 'ac1' }, effect: { kind: 'retired' }, reason: 'ac1 folded into ac2' });
 		const replacedPage = renderDefinePage(getEffectiveDefinition(repo, HASH, stored));
+		// a note spanning lines stays inside its table cell and its sub-bullet
+		const multi = await approvedNote(repo, 9, { type: 'definition.supersede', target: { kind: 'constraint', constraintId: 'k1' }, effect: { kind: 'replaced', text: 'Line one\nline two' }, reason: 'first reason line\nsecond reason line' });
+		const local2 = await approvedNote(repo, 10, { type: 'definition.supersede', target: { kind: 'constraint', constraintId: 'k9', storyId: 's1' }, effect: { kind: 'retired' }, reason: 'gone\nfor good' });
+		const multiPage = renderDefinePage(getEffectiveDefinition(repo, HASH, stored));
+		const row = multiPage.split('\n').find(l => l.startsWith('| `k1` |'))!;
+		assert.ok(row.endsWith('| [[c1]] |') && row.includes(`Now reads: Line one<br>line two (${multi}). Reason: first reason line<br>second reason line`), `the k1 row stays one line\n${row}`);
+		assert.ok(multiPage.includes(`  - _Definition note:_ Retired (${local2}). Reason: gone\n    for good`), 'a multi-line note stays inside its sub-bullet');
 		assert.ok(replacedPage.includes(`- **ac1:** Given g, when w, then t.\n  - _Definition note:_ Retired (${latest}). Reason: ac1 folded into ac2 Replaces the earlier note ${decided}; HLD-${HASH} (Now reads: Given g, when w, then t and u. Reason: u was missing).`), `a replaced note keeps its deciding record\n${replacedPage}`);
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });

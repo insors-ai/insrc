@@ -108,6 +108,8 @@ export interface DefineRenderOptions {
 export function renderDefineMarkdown(artifact: DefineArtifact, opts: DefineRenderOptions = {}): string {
 	const { body, meta } = artifact;
 	const noteOf = (item: object): string | undefined => opts.noteOf?.(item);
+	// a note's text may span lines: its later lines are indented so they stay inside the item's sub-bullet
+	const noteBullet = (note: string): string => `  - _Definition note:_ ${note.replace(/\r?\n/g, '\n    ')}`;
 	const eh = typeof meta.epicHash === 'string' && meta.epicHash.length > 0 ? meta.epicHash : undefined;
 	const marker = eh !== undefined ? artifactIdMarker(defineArtifactId(eh)) : undefined;
 	const h1 = `Epic: ${epicShortName(artifact)}`;
@@ -138,14 +140,14 @@ export function renderDefineMarkdown(artifact: DefineArtifact, opts: DefineRende
 			const ops = ac.operationalizes.length === 0 ? '' : ` _(operationalizes ${ac.operationalizes.map(o => `\`${o}\``).join(', ')})_`;
 			l.push(`- **${ac.id}:** Given ${ac.given}, when ${ac.when}, then ${ac.then}.${ops}`);
 			const note = noteOf(ac);
-			if (note !== undefined) l.push(`  - _Definition note:_ ${note}`);
+			if (note !== undefined) l.push(noteBullet(note));
 		}
 		if (s.localConstraints !== undefined && s.localConstraints.length > 0) {
 			l.push('', '**Local constraints:**', '');
 			for (const c of s.localConstraints) {
 				l.push(`- \`${c.id}\` (${c.type}) ${c.text} [[${c.source}]]`);
 				const note = noteOf(c);
-				if (note !== undefined) l.push(`  - _Definition note:_ ${note}`);
+				if (note !== undefined) l.push(noteBullet(note));
 			}
 		}
 		while (l.length > 0 && l[l.length - 1] === '') l.pop();
@@ -180,7 +182,8 @@ function constraintTable(cs: readonly DefineConstraint[], noteOf: (item: object)
 	for (const c of cs) {
 		// a noted constraint keeps its original text, with its definition note beside it in the same cell
 		const note = noteOf(c);
-		const text = note === undefined ? escapePipes(c.text) : `${escapePipes(c.text)}<br>_Definition note:_ ${escapePipes(note)}`;
+		// a table row is one line: the note's line breaks become <br> inside the cell
+		const text = note === undefined ? escapePipes(c.text) : `${escapePipes(c.text)}<br>_Definition note:_ ${escapePipes(note).replace(/\r?\n/g, '<br>')}`;
 		l.push(`| \`${c.id}\` | ${c.type} | ${text} | [[${c.source}]] |`);
 	}
 	return l;

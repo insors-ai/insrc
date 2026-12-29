@@ -258,7 +258,7 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		// The file that stands for this run before this turn: the previous turn's own, or the one it inherited.
 		// The replacement's file names it as superseded, so a restart drops it even if deleting it below fails.
 		const priorFile = previous?.durable === true ? token : previous?.standInFile;
-		const next = this.mintSync(kind, payload, priorFile ?? token);
+		const next = this.mintSync(kind, payload, priorFile ?? token, token);
 		if (token !== undefined && token !== next) {
 			// The mint's TTL sweep may have expired the previous turn: its file is then that miss, which stays.
 			const swept = this.missMap(kind).get(token)?.miss.error === 'step-expired';
@@ -406,7 +406,7 @@ export class LocalStepStateStore implements SharedStepStateStore {
 		}
 	}
 
-	private mintSync(kind: StepKind, payload: unknown, supersedes?: string | undefined): string {
+	private mintSync(kind: StepKind, payload: unknown, supersedes?: string | undefined, replacing?: string | undefined): string {
 		const copied = structuredClone(payload);
 		const store = this.map(kind);
 		const { maxEntries, ttlMs } = LIFECYCLES[kind];
@@ -418,8 +418,8 @@ export class LocalStepStateStore implements SharedStepStateStore {
 			while (store.size >= maxEntries && oldest.length > 0) {
 				const [evicted, e] = oldest.shift()!;
 				store.delete(evicted);
-				// The turn being superseded keeps its file until update knows whether the replacement was written.
-				if (evicted === supersedes) continue;
+				// The turn being replaced keeps its file (or stand-in) until update knows whether the replacement was written.
+				if (evicted === replacing) continue;
 				if (e.durable === true) this.removeFile(kind, evicted);
 				this.dropStandIn(kind, e);
 			}

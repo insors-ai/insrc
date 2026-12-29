@@ -185,6 +185,37 @@ test('unsafe payload and failed write stay in memory', async () => {
 		const third = await kept2.update('workflow', after, { turn: 3 });
 		assert.deepEqual(files(dir, 'workflow'), [`${third}.json`], 'turn 1\'s stand-in file is gone once turn 3 has its own');
 		assert.equal(readFile(dir, 'workflow', third).supersedes, before, 'it names the file it replaces');
+		// At capacity, updating the oldest token after a failed turn keeps the run's stand-in file until the replacement is written.
+		const capDir = tempDir();
+		try {
+			let ct = 9_000_000;
+			const cap = new LocalStepStateStore(() => ct, undefined, capDir);
+			const t1 = await cap.mint('workflow', { turn: 1 });
+			ct += 1;
+			chmodSync(join(capDir, 'workflow'), 0o500);
+			let t2 = '';
+			try { await captureLogs(async () => { t2 = await cap.update('workflow', t1, { turn: 2 }); }); }
+			finally { chmodSync(join(capDir, 'workflow'), 0o700); }
+			for (let i = 0; i < 99; i++) { ct += 1; await cap.mint('workflow', { other: i }); }
+			ct += 1;
+			// The replacement cannot be written either: the evicted oldest turn must not take the run's only file with it.
+			// (Only temp-file creation fails, so a wrong deletion would still go through.)
+			const realOpen = fs.openSync;
+			fs.openSync = ((path: fs.PathLike, flags?: fs.OpenMode, mode?: fs.Mode | null) => {
+				if (String(path).includes('.tmp-')) throw Object.assign(new Error('ENOSPC: no space left'), { code: 'ENOSPC' });
+				return realOpen(path, flags, mode);
+			}) as typeof fs.openSync;
+			syncBuiltinESMExports();
+			let t3 = '';
+			try { await captureLogs(async () => { t3 = await cap.update('workflow', t2, { turn: 3 }); }); }
+			finally { fs.openSync = realOpen; syncBuiltinESMExports(); }
+			assert.deepEqual(readFile(capDir, 'workflow', t1).entry.payload, { turn: 1 }, 'the stand-in file survives the eviction');
+			ct += 1;
+			const t4 = await cap.update('workflow', t3, { turn: 4 });
+			assert.equal(files(capDir, 'workflow').includes(`${t1}.json`), false, 'the stand-in file is removed after a replacement is written');
+			assert.equal(readFile(capDir, 'workflow', t4).supersedes, t1);
+		} finally { rmSync(capDir, { recursive: true, force: true }); }
+
 		// A run that leaves without a file of its own takes the stand-in file with it.
 		const a1 = await kept2.mint('workflow', { run: 'b', turn: 1 });
 		chmodSync(join(dir, 'workflow'), 0o500);

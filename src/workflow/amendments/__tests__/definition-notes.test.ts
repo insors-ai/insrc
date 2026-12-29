@@ -399,7 +399,7 @@ test('getEffectiveDefinition: the latest approved note on an item is current, ea
 		const body = notedBody(eff);
 		const ac2 = body.stories[0]!.acceptanceCriteria[1] as unknown as { then: string; note: Record<string, unknown> };
 		assert.equal(ac2.then, 't2', 'the original text stays');
-		assert.deepEqual(ac2.note, { status: 'retired', reason: 'r2', amendmentId: second, decidingRecord: `DEF-${HASH}`, earlierNotes: [first] });
+		assert.deepEqual(ac2.note, { status: 'retired', reason: 'r2', amendmentId: second, decidingRecord: `DEF-${HASH}`, earlierNotes: [{ status: 'replaced', text: 'First rewording', reason: 'r1', amendmentId: first }] });
 		const k1 = body.constraints[0] as unknown as { text: string; note: Record<string, unknown> };
 		assert.equal(k1.text, 'Global rule');
 		assert.deepEqual(k1.note, { status: 'replaced', text: 'New global rule', reason: 'r3', amendmentId: glob });

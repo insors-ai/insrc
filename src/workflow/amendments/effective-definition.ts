@@ -37,8 +37,21 @@ export interface ItemNote {
 	readonly reason:          string;
 	readonly amendmentId:     string;
 	readonly decidingRecord?: string | undefined;
-	/** Earlier approved notes on the same item, oldest first. */
-	readonly earlierNotes?:   readonly string[] | undefined;
+	/** Earlier approved notes on the same item, oldest first, each with its own wording and reason. */
+	readonly earlierNotes?:   readonly EarlierNote[] | undefined;
+}
+
+/** An earlier note on an item, replaced by its current note. */
+export type EarlierNote = Omit<ItemNote, 'earlierNotes'>;
+
+function itemNoteOf(n: DefinitionNoteView): EarlierNote {
+	return {
+		status: n.effect.kind,
+		...(n.effect.kind === 'replaced' ? { text: n.effect.text } : {}),
+		reason: n.reason,
+		amendmentId: n.amendmentId,
+		...(n.decidingRecord !== undefined ? { decidingRecord: n.decidingRecord } : {}),
+	};
 }
 
 /** A stable key for the item a target names. */
@@ -102,15 +115,8 @@ function itemNotes(notes: readonly DefinitionNoteView[]): Map<string, ItemNote> 
 	const out = new Map<string, ItemNote>();
 	for (const n of notes) {
 		if (n.orphaned === true || n.replacedBy !== undefined) continue;
-		const earlier = notes.filter(e => e.replacedBy === n.amendmentId).map(e => e.amendmentId);
-		out.set(targetKey(n.target), {
-			status: n.effect.kind,
-			...(n.effect.kind === 'replaced' ? { text: n.effect.text } : {}),
-			reason: n.reason,
-			amendmentId: n.amendmentId,
-			...(n.decidingRecord !== undefined ? { decidingRecord: n.decidingRecord } : {}),
-			...(earlier.length > 0 ? { earlierNotes: earlier } : {}),
-		});
+		const earlier = notes.filter(e => e.replacedBy === n.amendmentId).map(itemNoteOf);
+		out.set(targetKey(n.target), { ...itemNoteOf(n), ...(earlier.length > 0 ? { earlierNotes: earlier } : {}) });
 	}
 	return out;
 }
@@ -148,13 +154,21 @@ export function storyNotes(define: { readonly definitionNotes?: readonly Definit
 	return (define.definitionNotes ?? []).filter(n => n.target.storyId === undefined || n.target.storyId === storyId);
 }
 
-/** One line for a note, for markdown readers: the new wording or 'Retired', the reason, and the earlier notes it replaces. */
-export function noteLine(note: ItemNote | DefinitionNoteView, replaces: readonly string[] = 'earlierNotes' in note ? (note.earlierNotes ?? []) : []): string {
+function effectText(note: EarlierNote | DefinitionNoteView): string {
 	const effect = 'effect' in note ? note.effect : (note.status === 'retired' ? { kind: 'retired' as const } : { kind: 'replaced' as const, text: note.text ?? '' });
-	const what = effect.kind === 'retired' ? 'Retired' : `Now reads: ${effect.text}`;
+	return effect.kind === 'retired' ? 'Retired' : `Now reads: ${effect.text}`;
+}
+
+/**
+ * One line for a note, for markdown readers: the new wording or 'Retired', the reason, and the earlier notes it
+ * replaces. An earlier note given as a note (an item's `earlierNotes`) is shown with its own wording and reason; one
+ * given as an id is only named (plan and build list the earlier notes in full apart).
+ */
+export function noteLine(note: ItemNote | DefinitionNoteView, replaces: readonly (string | EarlierNote)[] = 'earlierNotes' in note ? (note.earlierNotes ?? []) : []): string {
 	const by = note.decidingRecord !== undefined ? `; ${note.decidingRecord}` : '';
-	const earlier = replaces.length > 0 ? ` Replaces the earlier note${replaces.length > 1 ? 's' : ''} ${replaces.join(', ')}.` : '';
-	return `${what} (${note.amendmentId}${by}). Reason: ${note.reason}${earlier}`;
+	const shown = replaces.map(e => typeof e === 'string' ? e : `${e.amendmentId} (${effectText(e)}. Reason: ${e.reason})`);
+	const earlier = shown.length > 0 ? ` Replaces the earlier note${shown.length > 1 ? 's' : ''} ${shown.join(', ')}.` : '';
+	return `${effectText(note)} (${note.amendmentId}${by}). Reason: ${note.reason}${earlier}`;
 }
 
 /** A readable label for the item a target names. */

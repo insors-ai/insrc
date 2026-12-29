@@ -133,7 +133,7 @@ test('the design.story and design.epic contexts show each note beside the origin
 		for (const wf of ['design.story', 'design.epic'] as const) {
 			const p = await promptOf(wf, repo);
 			assert.match(p, /"then": "t2",\s*"operationalizes": \[\],\s*"note": \{\s*"status": "retired",\s*"reason": "ac2 no longer applies"/, `${wf}: ac2 keeps its text with the current note`);
-			assert.match(p, new RegExp(`"earlierNotes": \\[\\s*"${first}"\\s*\\]`), `${wf}: the earlier note is shown as replaced`);
+			assert.match(p, new RegExp(`"earlierNotes": \\[\\s*\\{\\s*"status": "replaced",\\s*"text": "First rewording of ac2",\\s*"reason": "ac2 was ambiguous",\\s*"amendmentId": "${first}"`), `${wf}: the earlier note is shown as replaced, with its wording and reason`);
 			assert.ok(p.includes(second));
 			assert.match(p, /"text": "Global rule",[\s\S]*?"note": \{\s*"status": "replaced",\s*"text": "Reworded global rule"/, `${wf}: k1 keeps its text with the note`);
 			assert.ok(p.includes(glob));
@@ -150,7 +150,7 @@ test('the tracker context shows the note beside the criterion and the constraint
 	try {
 		const { first, second, glob, gone, local } = await addNotes(repo);
 		const { epicBodyMd, storyBodyMd } = await trackerBodies(repo);
-		assert.ok(storyBodyMd.includes(`- **ac2:** Given g2, when w2, then t2.\n  - _Definition note:_ Retired (${second}). Reason: ac2 no longer applies Replaces the earlier note ${first}.`), storyBodyMd);
+		assert.ok(storyBodyMd.includes(`- **ac2:** Given g2, when w2, then t2.\n  - _Definition note:_ Retired (${second}). Reason: ac2 no longer applies Replaces the earlier note ${first} (Now reads: First rewording of ac2. Reason: ac2 was ambiguous).`), storyBodyMd);
 		assert.ok(storyBodyMd.includes(`## Local constraints\n- **k9** (invariant): Local rule\n  - _Definition note:_ Now reads: Reworded local rule (${local}). Reason: k9 was unclear`), storyBodyMd);
 		assert.ok(epicBodyMd.includes(`- **k1** (convention): Global rule\n  - _Definition note:_ Now reads: Reworded global rule (${glob}). Reason: k1 was too strict`), epicBodyMd);
 		assert.ok(epicBodyMd.includes(`## Notes on removed items\n\n- criterion:s1:ac9: Retired (${gone}). Reason: ac9 was dropped`), epicBodyMd);

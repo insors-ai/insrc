@@ -8,9 +8,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { registerWorkspaceCommands, offerWorkspaceRegistration } from '../commands.js';
+import { registerWorkspaceCommands, offerWorkspaceRegistration, offerConversion } from '../commands.js';
 import { createInMemoryPromptStore } from '../types.js';
-import type { RegistrationState, WorkspaceRegistrar } from '../types.js';
+import type { ConvertOutcome, NotifyFn, RegistrationState, RepoAddConversion, WorkspaceRegistrar } from '../types.js';
 import type { CommandRegistry, CommandDescriptor } from '../../surfaces/command-registry.js';
 import type { ConsentGate, ConsentOutcome, ConsentRequest } from '../../surfaces/consent-gate.js';
 import type { StatusSurface, StatusSnapshot } from '../../surfaces/status-surface.js';
@@ -33,6 +33,7 @@ function fakeRegistrar(opts: { registered?: boolean; registerThrows?: boolean })
   return {
     registerCalls,
     async state(root): Promise<RegistrationState> { return { root, registered: opts.registered ?? false }; },
+    async convert() { return { ok: true as const }; },
     async register(root): Promise<RegistrationState> {
       registerCalls.push(root);
       if (opts.registerThrows) throw new Error('rejected repo.add: invalid path');
@@ -111,6 +112,74 @@ test('the durable command offers even when previously dismissed (k6 — a dismis
   assert.equal(consent.asked.length, 1, 'the command asks regardless of any dismissed flag');
   assert.deepEqual(registrar.registerCalls, [ROOT]);
 });
+
+function conversionHarness(convertResult: ConvertOutcome, press: string | undefined): {
+  notify: NotifyFn; shown: Array<{ kind: string; message: string; actions: string[] }>; registrar: WorkspaceRegistrar; converts: string[];
+} {
+  const shown: Array<{ kind: string; message: string; actions: string[] }> = [];
+  const converts: string[] = [];
+  const notify: NotifyFn = async (kind, message, ...actions) => { shown.push({ kind, message, actions }); return actions.length > 0 ? press : undefined; };
+  const registrar: WorkspaceRegistrar = {
+    async state(root) { return { root, registered: false }; },
+    async register(root) { return { root, registered: true }; },
+    async convert(root) { converts.push(root); return convertResult; },
+  };
+  return { notify, shown, registrar, converts };
+}
+const registeredWith = (conversion?: RepoAddConversion): RegistrationState =>
+  conversion === undefined ? { root: ROOT, registered: true } : { root: ROOT, registered: true, conversion };
+
+test('offer shown, Convert calls preview then apply, dismiss calls nothing, failures shown', async () => {
+  const offered: RepoAddConversion = { schema: 'older', conversion: 'offered', changes: 3 };
+
+  // offer shown with a Convert action; pressing it converts once (registrar.convert runs preview then apply)
+  const pressed = conversionHarness({ ok: true }, 'Convert');
+  await offerConversion({ notify: pressed.notify, status: fakeStatus().surface, registrar: pressed.registrar }, registeredWith(offered));
+  assert.deepEqual(pressed.shown[0]?.actions, ['Convert']);
+  assert.match(pressed.shown[0]!.message, /older format/);
+  assert.deepEqual(pressed.converts, [ROOT]);
+  assert.match(pressed.shown[1]!.message, /converted/);
+
+  // dismissing the offer converts nothing
+  const dismissed = conversionHarness({ ok: true }, undefined);
+  await offerConversion({ notify: dismissed.notify, status: fakeStatus().surface, registrar: dismissed.registrar }, registeredWith(offered));
+  assert.equal(dismissed.shown.length, 1);
+  assert.deepEqual(dismissed.converts, []);
+
+  // a failed apply shows each failure
+  const failing = conversionHarness({ ok: false, error: 'conversion incomplete', failures: [{ path: '.insrc/artifacts/A.json', reason: 'unreadable' }, { path: '.insrc/artifacts/B.json', reason: 'bad status' }] }, 'Convert');
+  await offerConversion({ notify: failing.notify, status: fakeStatus().surface, registrar: failing.registrar }, registeredWith(offered));
+  const failure = failing.shown[1]!;
+  assert.equal(failure.kind, 'error');
+  assert.match(failure.message, /A\.json: unreadable/);
+  assert.match(failure.message, /B\.json: bad status/);
+
+  // repo.add reporting 'failed' shows its failures and offers no Convert
+  const preFailed = conversionHarness({ ok: true }, 'Convert');
+  await offerConversion({ notify: preFailed.notify, status: fakeStatus().surface, registrar: preFailed.registrar },
+    registeredWith({ schema: 'older', conversion: 'failed', failures: [{ path: '.insrc/artifacts/C.json', reason: 'unknown status' }] }));
+  assert.equal(preFailed.shown.length, 1);
+  assert.deepEqual(preFailed.shown[0]!.actions, []);
+  assert.match(preFailed.shown[0]!.message, /C\.json: unknown status/);
+  assert.deepEqual(preFailed.converts, []);
+
+  // 'current', 'none' and a missing field show nothing extra
+  for (const r of [registeredWith({ schema: 'current', conversion: 'not-needed' }), registeredWith({ schema: 'none', conversion: 'not-needed' }), registeredWith()]) {
+    const quiet = conversionHarness({ ok: true }, 'Convert');
+    await offerConversion({ notify: quiet.notify, status: fakeStatus().surface, registrar: quiet.registrar }, r);
+    assert.deepEqual(quiet.shown, []);
+    assert.deepEqual(quiet.converts, []);
+  }
+
+  // through the register flow: an accepted registration that reports 'offered' shows the offer
+  const flow = conversionHarness({ ok: true }, undefined);
+  const flowRegistrar: WorkspaceRegistrar = { ...flow.registrar, async register(root) { return { root, registered: true, conversion: offered }; } };
+  await offerWorkspaceRegistration({ consent: fakeConsent('accepted').gate, status: fakeStatus().surface, registrar: flowRegistrar, folders: () => [ROOT], prompts: createInMemoryPromptStore(), notify: flow.notify });
+  await new Promise(r => setImmediate(r));
+  assert.deepEqual(flow.shown.map(s => s.actions), [['Convert']]);
+  assert.deepEqual(flow.converts, []);
+});
+
 
 test('source-scan: vscode-plugin/src/workspace/ imports only node builtins + the shared ipc-client + the s1 surfaces (k5)', () => {
   const allowedNode = new Set(['node:path']);

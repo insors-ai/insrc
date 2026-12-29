@@ -78,3 +78,30 @@ test('register(root) surfaces the error (does not mark registered) when repo.add
   });
   await assert.rejects(() => reg.register(ROOT), /invalid path/);
 });
+
+test('register returns the conversion field', async () => {
+  const offered = { schema: 'older', conversion: 'offered', changes: 4 };
+  const withField = createWorkspaceRegistrar({ client: fakeClient({ 'repo.add': () => ({ ok: true, conversion: offered }) }).client });
+  assert.deepEqual(await withField.register(ROOT), { root: ROOT, registered: true, conversion: offered });
+
+  // an older daemon sends no conversion; a malformed one is treated as absent
+  const without = createWorkspaceRegistrar({ client: fakeClient({ 'repo.add': () => ({ ok: true }) }).client });
+  assert.deepEqual(await without.register(ROOT), { root: ROOT, registered: true });
+  const malformed = createWorkspaceRegistrar({ client: fakeClient({ 'repo.add': () => ({ ok: true, conversion: { schema: 'x', conversion: 'offered' } }) }).client });
+  assert.deepEqual(await malformed.register(ROOT), { root: ROOT, registered: true });
+});
+
+test('convert calls repo.convert preview then apply, and reports a failed apply with its failures', async () => {
+  const ok = fakeClient({ 'repo.convert': (p) => ((p as { mode: string }).mode === 'preview' ? { mode: 'preview', plan: { problems: [] } } : { mode: 'apply', plan: {} }) });
+  assert.deepEqual(await createWorkspaceRegistrar({ client: ok.client }).convert(ROOT), { ok: true });
+  assert.deepEqual(ok.calls, [{ method: 'repo.convert', params: { repo: ROOT, mode: 'preview' } }, { method: 'repo.convert', params: { repo: ROOT, mode: 'apply' } }]);
+
+  const failed = fakeClient({ 'repo.convert': (p) => ((p as { mode: string }).mode === 'preview' ? { mode: 'preview', plan: { problems: [] } } : { error: 'conversion incomplete', failures: [{ path: '.insrc/artifacts/LLD-a-s1.json', reason: 'unreadable' }] }) });
+  assert.deepEqual(await createWorkspaceRegistrar({ client: failed.client }).convert(ROOT), { ok: false, error: 'conversion incomplete', failures: [{ path: '.insrc/artifacts/LLD-a-s1.json', reason: 'unreadable' }] });
+
+  // a preview with problems is never applied
+  const blocked = fakeClient({ 'repo.convert': () => ({ mode: 'preview', plan: { problems: [{ file: '/r/x.json', reason: 'bad' }] } }) });
+  const outcome = await createWorkspaceRegistrar({ client: blocked.client }).convert(ROOT);
+  assert.equal(outcome.ok, false);
+  assert.deepEqual(blocked.calls.map(c => (c.params as { mode: string }).mode), ['preview']);
+});

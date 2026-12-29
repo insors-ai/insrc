@@ -9,7 +9,7 @@
 import { resolve } from 'node:path';
 
 import type { IpcClient } from '../../../src/shared/ipc-client.js';
-import type { RegistrationState, WorkspaceRegistrar } from './types.js';
+import type { ConversionFailure, ConvertOutcome, RegistrationState, RepoAddConversion, WorkspaceRegistrar } from './types.js';
 
 /** A structural subset of the daemon's RegisteredRepo row — only `path` is load-bearing here. */
 interface RepoRow {
@@ -18,6 +18,22 @@ interface RepoRow {
 
 function isRepoRow(value: unknown): value is RepoRow {
   return typeof value === 'object' && value !== null && typeof (value as { path?: unknown }).path === 'string';
+}
+
+/** repo.add's `conversion` when it is well formed; anything else is treated as absent. */
+function conversionOf(result: unknown): RepoAddConversion | undefined {
+  const c = typeof result === 'object' && result !== null ? (result as { conversion?: unknown }).conversion : undefined;
+  if (typeof c !== 'object' || c === null) return undefined;
+  const { schema, conversion } = c as { schema?: unknown; conversion?: unknown };
+  if (schema !== 'current' && schema !== 'older' && schema !== 'none') return undefined;
+  if (conversion !== 'not-needed' && conversion !== 'offered' && conversion !== 'failed') return undefined;
+  return c as RepoAddConversion;
+}
+
+function failuresOf(value: unknown): ConversionFailure[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((f): f is ConversionFailure =>
+    typeof f === 'object' && f !== null && typeof (f as { path?: unknown }).path === 'string' && typeof (f as { reason?: unknown }).reason === 'string');
 }
 
 export interface RegistrarDeps {
@@ -53,8 +69,29 @@ export function createWorkspaceRegistrar(deps: RegistrarDeps): WorkspaceRegistra
       // flow (no double-wiring, k2 boundary). Send the normalized root (the same
       // shape state() compares against). The daemon returns { ok:true } and
       // throws on a bad path, so a rejection propagates to the caller.
-      await client.rpc<{ ok: true }>('repo.add', { path: resolve(root) });
-      return { root, registered: true };
+      const result = await client.rpc<unknown>('repo.add', { path: resolve(root) });
+      const conversion = conversionOf(result);
+      return conversion === undefined ? { root, registered: true } : { root, registered: true, conversion };
+    },
+
+    async convert(root: string): Promise<ConvertOutcome> {
+      const repo = resolve(root);
+      try {
+        // Preview first: an apply runs only when the preview lists no problem.
+        const preview = await client.rpc<unknown>('repo.convert', { repo, mode: 'preview' });
+        const p = (typeof preview === 'object' && preview !== null ? preview : {}) as { error?: unknown; plan?: { problems?: unknown } };
+        if (typeof p.error === 'string') return { ok: false, error: p.error, failures: [] };
+        const problems = Array.isArray(p.plan?.problems) ? p.plan.problems as Array<{ file?: unknown; reason?: unknown }> : [];
+        if (problems.length > 0) {
+          return { ok: false, error: 'the preview lists records that cannot be converted', failures: problems.map(x => ({ path: String(x.file), reason: String(x.reason) })) };
+        }
+        const applied = await client.rpc<unknown>('repo.convert', { repo, mode: 'apply' });
+        const a = (typeof applied === 'object' && applied !== null ? applied : {}) as { error?: unknown; failures?: unknown };
+        if (typeof a.error === 'string') return { ok: false, error: a.error, failures: failuresOf(a.failures) };
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err instanceof Error ? err.message : String(err), failures: [] };
+      }
     },
   };
 }

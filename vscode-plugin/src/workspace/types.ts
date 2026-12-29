@@ -8,11 +8,40 @@
  * t3), so this module carries NO 'vscode' import (k5) — the S002/S003 pattern.
  */
 
+/** One record that cannot be converted, as repo.add and repo.convert report it (sc5). */
+export interface ConversionFailure {
+  path: string;
+  reason: string;
+}
+
+/** repo.add's report of the repository's record format (Story e1bfe4a4 s4, sc5). */
+export interface RepoAddConversion {
+  schema: 'current' | 'older' | 'none';
+  conversion: 'not-needed' | 'offered' | 'failed';
+  failures?: ConversionFailure[] | undefined;
+  /** When offered: the number of changes the preview lists. */
+  changes?: number | undefined;
+}
+
+/** The outcome of converting a registered repository (repo.convert preview, then apply). */
+export type ConvertOutcome =
+  | { ok: true }
+  | { ok: false; error: string; failures: ConversionFailure[] };
+
 /** The enrolment state of a workspace root (verbatim from the HLD sketch). */
 export interface RegistrationState {
   root: string;
   registered: boolean;
+  /** After register: repo.add's conversion report, when the daemon sends one. */
+  conversion?: RepoAddConversion | undefined;
 }
+
+/** A non-modal notification with optional action buttons; resolves to the action pressed, or undefined. */
+export type NotifyFn = (
+  kind: 'info' | 'warning' | 'error',
+  message: string,
+  ...actions: string[]
+) => PromiseLike<string | undefined>;
 
 /** sc7: check whether the open root is enrolled and enrol it via repo.add only (k3). */
 export interface WorkspaceRegistrar {
@@ -20,6 +49,8 @@ export interface WorkspaceRegistrar {
   state(root: string): Promise<RegistrationState>;
   /** Enrol via rpc('repo.add', { path }) (no steering); rejects on a repo.add failure. */
   register(root: string): Promise<RegistrationState>;
+  /** Convert an older-format repository: repo.convert preview, then apply only if the preview is clean. Never throws. */
+  convert(root: string): Promise<ConvertOutcome>;
 }
 
 /** The open workspace roots, injected so root resolution is testable off VS Code. */

@@ -37,7 +37,7 @@ import { registerHostCommands } from './hosts/commands.js';
 import type { HostEnv } from './hosts/types.js';
 import { createWorkspaceRegistrar } from './workspace/registrar.js';
 import { registerWorkspaceCommands } from './workspace/commands.js';
-import type { PromptStore, WorkspaceFolders } from './workspace/types.js';
+import type { NotifyFn, PromptStore, WorkspaceFolders } from './workspace/types.js';
 import { runOnboarding } from './onboarding/onboarding.js';
 import type { OnboardingStore } from './onboarding/types.js';
 import type { StatusBarHandle } from './surfaces/types.js';
@@ -208,7 +208,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }
     },
   };
-  registerWorkspaceCommands({ commands, consent, status, registrar, folders });
+  // Story e1bfe4a4 s4: the conversion offer after registering a repository in an older format.
+  const notify: NotifyFn = (kind, message, ...actions) =>
+    kind === 'error' ? vscode.window.showErrorMessage(message, ...actions)
+      : kind === 'warning' ? vscode.window.showWarningMessage(message, ...actions)
+        : vscode.window.showInformationMessage(message, { modal: false }, ...actions);
+  registerWorkspaceCommands({ commands, consent, status, registrar, folders, notify });
 
   // Story E202610160e1265ed:S001: the controller lets activation start an installed daemon that the
   // probe finds stopped.
@@ -1387,7 +1392,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   void (async () => {
     await activationSettled;
     try {
-      await runOnboarding({ controller, registrar, registry, consent, status, folders, prompts, onboarded });
+      await runOnboarding({ controller, registrar, registry, consent, status, folders, prompts, onboarded, notify });
     } catch {
       /* never let onboarding surface an error into activation */
     }

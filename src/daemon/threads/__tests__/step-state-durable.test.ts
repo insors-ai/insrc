@@ -302,6 +302,7 @@ test('reload (same token in a new store, leftovers, supersedes, ageing, bad file
 		const minted = await first.mint('workflow', { meta: { workflow: 'design.story', repo: '/r', step: 2 } });
 		t += 1_000;
 		const live = await first.update('workflow', minted, payload);
+		const nullTurn = await first.update('analyze', await first.mint('analyze', { n: 0 }), null);
 		const finished = await first.mint('security-review', { repo: '/r' });
 		await first.take('security-review', finished);
 
@@ -335,12 +336,16 @@ test('reload (same token in a new store, leftovers, supersedes, ageing, bad file
 		writeFileSync(join(dir, 'workflow', `${live}.json`), JSON.stringify({ ...touch, entry: { ...touch.entry, touchedAt: new Date(restartAt - 60_000).toISOString() } }));
 		writeFileSync(join(dir, 'workflow', `${newer}.json`), JSON.stringify({ format: 1, entry: { kind: 'workflow', token: newer, touchedAt: new Date(restartAt - 60_000).toISOString(), status: 'active', payload: { new: true } }, supersedes: older }));
 
+		const nullFile = JSON.parse(readFileSync(join(dir, 'analyze', `${nullTurn}.json`), 'utf8')) as DurableStepFile;
+		writeFileSync(join(dir, 'analyze', `${nullTurn}.json`), JSON.stringify({ ...nullFile, entry: { ...nullFile.entry, touchedAt: new Date(restartAt - 60_000).toISOString() } }));
+
 		let second!: LocalStepStateStore;
 		const logs = await captureLogs(async () => { second = new LocalStepStateStore(() => t, undefined, dir); });
 
 		const read = await second.read('workflow', live) as { payload: unknown };
 		assert.deepEqual(read.payload, payload, 'same token, payload and meta intact');
 		assert.deepEqual((await second.read('workflow', newer) as { payload: unknown }).payload, { new: true });
+		assert.equal((await second.read('analyze', nullTurn) as { payload: unknown }).payload, null, 'a live null payload reloads as live');
 
 		assert.equal(readdirSync(join(dir, 'workflow')).some(f => f.startsWith('.tmp-')), false, 'temp leftover removed');
 		assert.equal(files(dir, 'workflow').includes(`${older}.json`), false, 'superseded file dropped');

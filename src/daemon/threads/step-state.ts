@@ -366,7 +366,7 @@ export class LocalStepStateStore implements SharedStepStateStore {
 			}
 		}
 		const superseded = new Set(loaded.map(l => l.file.supersedes).filter((t): t is string => t !== undefined));
-		const { ttlMs, maxEntries } = LIFECYCLES[kind];
+		const { ttlMs } = LIFECYCLES[kind];
 		const now = this.now();
 		const store = this.map(kind);
 		const records = this.missMap(kind);
@@ -377,21 +377,15 @@ export class LocalStepStateStore implements SharedStepStateStore {
 			const touchedAt = Date.parse(entry.touchedAt);
 			if (entry.status === 'finished') {
 				misses.push({ token, record: { miss: { error: 'step-finished', token }, at: mtime } });
-			} else if (entry.payload === null || now - touchedAt > ttlMs) {
+			} else if (now - touchedAt > ttlMs) {
+				// An active file past the TTL is expired; the sweep wrote it so already (payload null) or it aged while the daemon was down.
 				const miss: StepLookupMiss = { error: 'step-expired', token, touchedAt: new Date(touchedAt).toISOString() };
-				const expiredNow = entry.payload !== null;
-				misses.push({ token, record: { miss, at: expiredNow ? now : mtime } });
-				if (expiredNow) this.writeMissOrRemove(kind, token, { format: DURABLE_FORMAT, entry: { ...entry, payload: null } });
+				const agedWhileDown = entry.payload !== null;
+				misses.push({ token, record: { miss, at: agedWhileDown ? now : mtime } });
+				if (agedWhileDown) this.writeMissOrRemove(kind, token, { format: DURABLE_FORMAT, entry: { ...entry, payload: null } });
 			} else {
 				store.set(token, { payload: entry.payload, createdAt: touchedAt, touchedAt, durable: true, persistedTouch: touchedAt, ...(file.supersedes !== undefined ? { supersedes: file.supersedes } : {}) });
 			}
-		}
-		// More live files than the cap (e.g. the cap was lowered): the oldest leave as LRU eviction would.
-		while (store.size > maxEntries) {
-			const oldest = store.keys().next();
-			if (oldest.done === true) break;
-			store.delete(oldest.value);
-			this.removeFile(kind, oldest.value);
 		}
 		for (const { token, record } of misses.sort((a, b) => a.record.at - b.record.at)) records.set(token, record);
 		this.pruneMisses(kind);

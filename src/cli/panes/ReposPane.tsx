@@ -11,7 +11,7 @@
  */
 
 import { Box, Text, useInput } from 'ink';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import type { RegisteredRepo } from '../../shared/types.js';
@@ -56,6 +56,9 @@ export function ReposPane(props: {
 	const [report, setReport] = useState<TrackerSetupReport | null>(null);
 	// Story e1bfe4a4 s4: a repository added with older-format records is offered a conversion; nothing converts before the user's yes.
 	const [convertOffer, setConvertOffer] = useState<{ path: string; changes: number | undefined } | null>(null);
+	// The add is awaited after the prompt closes; the pane may be gone (another tab) when its result arrives.
+	const mounted = useRef(true);
+	useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
 	const finishAdd = (claude: boolean, agents: boolean, vibe: boolean): void => {
 		setModal('none'); ui.capture(false);
@@ -65,6 +68,8 @@ export function ReposPane(props: {
 			const mcpLine = formatMcpOutcome(mcp);
 			const line = `registered ${registered} — indexing started${picks ? ` · steering → ${picks}` : ''}${mcpLine ? ` · mcp: ${mcpLine}` : ''}`;
 			if (conversion?.conversion === 'offered') {
+				// Only a pane still on screen can show the prompt; otherwise say so and leave the keyboard alone.
+				if (!mounted.current) return `${line} · its workflow records are in an older format: add it again from the Repos pane to convert them`;
 				setConvertOffer({ path: registered, changes: conversion.changes });
 				setModal('convert'); ui.capture(true);
 			} else if (conversion?.conversion === 'failed') {

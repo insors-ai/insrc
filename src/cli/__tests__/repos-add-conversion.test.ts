@@ -121,3 +121,22 @@ test('Repos add flow: conversion surfaced, prompt before repo.convert, decline c
 	assert.deepEqual(preConverts, []);
 	d.unmount();
 });
+
+test('Repos add flow: an offer that arrives after the pane is left shows a message and leaves the keyboard free', async () => {
+	const svc = fakeServices();
+	const converts: string[] = [];
+	let release!: () => void;
+	const pending = new Promise<void>(res => { release = res; });
+	svc.repo.add = async p => { await pending; return { path: p, conversion: { schema: 'older', conversion: 'offered', changes: 1 } }; };
+	svc.repo.convert = async p => { converts.push(p); return { ok: true }; };
+	const r = render(createElement(App, { services: svc, pollMs: 0 }));
+	await settle(); await addThroughPane(r.stdin);
+	r.stdin.write('1'); await settle();             // leave the Repos pane while repo.add is pending
+	release(); await settle(); await settle();
+	assert.match((r.lastFrame() ?? '').replace(/\s+/g, ' '), /add it again from the Repos pane to convert/, 'the offer is reported as a message');
+	r.stdin.write('2'); await settle();             // tab switching still works: the keyboard was not captured
+	assert.doesNotMatch(r.lastFrame() ?? '', /convert them to the current format now/);
+	assert.match(r.lastFrame() ?? '', /Repos/);
+	assert.deepEqual(converts, []);
+	r.unmount();
+});

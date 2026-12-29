@@ -55,7 +55,7 @@ test('repo-schema-entry-points.test.ts: a repository with no heads is admitted; 
 		writeFileSync(join(repo, '.insrc', 'artifacts', 'DEF-0123456789abcdef.json'), '{}');
 		const refusal = repoSchemaRefusalOfInput({ repo }) ?? '';
 		assert.match(refusal, NAMING);
-		assert.match(refusal, /registering it offers the conversion/);
+		assert.match(refusal, /insrc: Convert workflow records/);
 
 		// repo.convert stays exempt: its preview runs on the unconverted repository
 		const preview = await handleRepoConvert({ repo }, undefined);

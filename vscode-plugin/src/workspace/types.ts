@@ -28,6 +28,16 @@ export type ConvertOutcome =
   | { ok: true }
   | { ok: false; error: string; failures: ConversionFailure[] };
 
+/** What repo.convert's preview says about a registered repository (Story e1bfe4a4 s4 / t10). */
+export type ConversionPreview =
+  | { state: 'current' }
+  | { state: 'ready'; changes: number }
+  | { state: 'problems'; failures: ConversionFailure[] }
+  | { state: 'refused'; error: string };
+
+/** Run a task under a visible progress indicator titled `title`. */
+export type ProgressFn = <T>(title: string, task: () => Promise<T>) => Promise<T>;
+
 /** The enrolment state of a workspace root (verbatim from the HLD sketch). */
 export interface RegistrationState {
   root: string;
@@ -51,6 +61,8 @@ export interface WorkspaceRegistrar {
   register(root: string): Promise<RegistrationState>;
   /** Convert an older-format repository: repo.convert preview, then apply only if the preview is clean. Never throws. */
   convert(root: string): Promise<ConvertOutcome>;
+  /** repo.convert preview only (writes nothing); paths relative to the repository. Never throws. */
+  preview(root: string): Promise<ConversionPreview>;
 }
 
 /** The open workspace roots, injected so root resolution is testable off VS Code. */

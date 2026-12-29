@@ -390,6 +390,12 @@
             description="Manage saved and temporary insrc connections for an explicitly selected project and registered repository.">
             <add-to-group group-id="ToolsMenu" anchor="last"/>
         </action>
+        <action id="ai.insors.insrc.ConvertRecords"
+            class="ai.insors.insrc.jetbrains.actions.ConvertRecordsAction"
+            text="Convert insrc Workflow Records"
+            description="Convert this registered project's older-format insrc workflow records to the current format, after a preview and your confirmation.">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
         <action
             id="ai.insors.insrc.ShowOrRegisterRepo"
             class="ai.insors.insrc.jetbrains.actions.ShowOrRegisterRepoAction"

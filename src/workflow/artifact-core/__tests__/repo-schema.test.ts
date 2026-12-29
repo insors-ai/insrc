@@ -32,7 +32,11 @@ describe('RepoSchemaGate', () => {
 			assert.equal(RepoSchemaGate.require(repo, 1).ok, true);
 			const refused = RepoSchemaGate.require(repo, 2);
 			assert.equal(refused.ok, false);
-			assert.match(refused.ok ? '' : refused.message, /version 1.*version 2.*registering it offers the conversion/);
+			assert.match(refused.ok ? '' : refused.message, /version 1.*version 2/);
+			// the refusal names every place a registered repository can be converted from (Story e1bfe4a4 s4 / t10)
+			assert.match(refused.ok ? '' : refused.message, /VS Code run 'insrc: Convert workflow records'/);
+			assert.match(refused.ok ? '' : refused.message, /JetBrains use Tools > Convert insrc Workflow Records/);
+			assert.match(refused.ok ? '' : refused.message, /insrc TUI add the repository again from the Repos pane/);
 
 			// a valid marker
 			put(JSON.stringify({ version: 2, convertedAt: '2026-10-20T00:00:00Z' }));

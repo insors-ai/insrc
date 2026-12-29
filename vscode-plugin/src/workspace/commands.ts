@@ -11,7 +11,7 @@
 import type { CommandRegistry } from '../surfaces/command-registry.js';
 import type { ConsentGate } from '../surfaces/consent-gate.js';
 import type { StatusSurface } from '../surfaces/status-surface.js';
-import type { ConversionFailure, NotifyFn, PromptStore, RegistrationState, WorkspaceFolders, WorkspaceRegistrar } from './types.js';
+import type { ConversionFailure, ConvertOutcome, NotifyFn, ProgressFn, PromptStore, RegistrationState, WorkspaceFolders, WorkspaceRegistrar } from './types.js';
 
 export interface WorkspaceCommandDeps {
   commands: CommandRegistry;
@@ -21,6 +21,8 @@ export interface WorkspaceCommandDeps {
   folders: WorkspaceFolders;
   /** Shows the conversion offer after registering; without it no offer is shown. */
   notify?: NotifyFn | undefined;
+  /** Shows progress while converting; without it the conversion runs with no indicator. */
+  progress?: ProgressFn | undefined;
 }
 
 export interface WorkspaceOfferDeps {
@@ -31,9 +33,14 @@ export interface WorkspaceOfferDeps {
   prompts: PromptStore;
   /** Shows the conversion offer after registering; without it no offer is shown. */
   notify?: NotifyFn | undefined;
+  /** Shows progress while converting; without it the conversion runs with no indicator. */
+  progress?: ProgressFn | undefined;
 }
 
 const CONVERT = 'Convert';
+/** The palette name of the command that converts an already-registered repository (t10). */
+export const CONVERT_COMMAND_TITLE = 'insrc: Convert workflow records';
+const PROGRESS_TITLE = 'insrc: converting the workflow records to the current format…';
 
 /** The failures as notification text: one `path: reason` per record. */
 function failureText(failures: readonly ConversionFailure[]): string {
@@ -47,28 +54,69 @@ function failureText(failures: readonly ConversionFailure[]): string {
  * report show nothing.
  */
 export async function offerConversion(
-  deps: { notify?: NotifyFn | undefined; status: StatusSurface; registrar: WorkspaceRegistrar },
+  deps: { notify?: NotifyFn | undefined; status: StatusSurface; registrar: WorkspaceRegistrar; progress?: ProgressFn | undefined },
   registered: RegistrationState,
 ): Promise<void> {
   const { notify } = deps;
   const report = registered.conversion;
   if (notify === undefined || report === undefined) return;
   if (report.conversion === 'failed') {
-    await notify('warning', `insrc: this repository's workflow records are in an older format and cannot be converted: ${failureText(report.failures ?? [])}`);
+    await notify('warning', `insrc: this repository's workflow records are in an older format but cannot be converted yet: ${failureText(report.failures ?? [])}. Resolve this, then run '${CONVERT_COMMAND_TITLE}'.`);
     return;
   }
   if (report.conversion !== 'offered') return;
   const changes = report.changes !== undefined ? ` (${report.changes} change${report.changes === 1 ? '' : 's'})` : '';
   const choice = await notify('info', `insrc: this repository's workflow records are in an older format. Convert them to the current format${changes}?`, CONVERT);
   if (choice !== CONVERT) return; // nothing converted without the user's Convert
-  const outcome = await deps.registrar.convert(registered.root);
+  await reportConvert({ ...deps, notify }, await withProgress(deps.progress, () => deps.registrar.convert(registered.root)));
+}
+
+function withProgress<T>(progress: ProgressFn | undefined, task: () => Promise<T>): Promise<T> {
+  return progress === undefined ? task() : progress(PROGRESS_TITLE, task);
+}
+
+async function reportConvert(deps: { notify: NotifyFn; status: StatusSurface }, outcome: ConvertOutcome): Promise<void> {
   if (outcome.ok) {
     detail(deps.status, 'workflow records converted');
-    await notify('info', 'insrc: workflow records converted to the current format.');
+    await deps.notify('info', 'insrc: workflow records converted to the current format.');
     return;
   }
   const failures = outcome.failures.length > 0 ? `: ${failureText(outcome.failures)}` : '';
-  await notify('error', `insrc: converting the workflow records failed (${outcome.error})${failures}`);
+  await deps.notify('error', `insrc: converting the workflow records failed (${outcome.error})${failures}`);
+}
+
+/**
+ * The durable convert command (t10): for the open, registered repository, run the repo.convert preview and
+ * say there is nothing to convert, list the problems, or ask Convert and, on the user's yes, apply under a
+ * progress indicator. Nothing is converted without Convert.
+ */
+export async function runConvertCommand(
+  deps: { notify: NotifyFn; status: StatusSurface; registrar: WorkspaceRegistrar; progress?: ProgressFn | undefined },
+  root: string,
+): Promise<void> {
+  const { notify } = deps;
+  if (!(await deps.registrar.state(root)).registered) {
+    await notify('info', "insrc: this workspace is not registered: run 'insrc: Register workspace' first.");
+    return;
+  }
+  const preview = await deps.registrar.preview(root);
+  switch (preview.state) {
+    case 'current':
+      await notify('info', 'insrc: the workflow records are already in the current format; there is nothing to convert.');
+      return;
+    case 'refused':
+      await notify('warning', `insrc: the workflow records cannot be converted yet: ${preview.error}`);
+      return;
+    case 'problems':
+      await notify('warning', `insrc: these workflow records cannot be converted, so nothing was changed: ${failureText(preview.failures)}`);
+      return;
+    case 'ready': {
+      const s = preview.changes === 1 ? '' : 's';
+      const choice = await notify('info', `insrc: this repository's workflow records are in an older format. Convert them to the current format (${preview.changes} change${s})?`, CONVERT);
+      if (choice !== CONVERT) return; // nothing converted without the user's Convert
+      await reportConvert(deps, await withProgress(deps.progress, () => deps.registrar.convert(root)));
+    }
+  }
 }
 
 /** Set a status detail without changing the daemon state the surface already shows. */
@@ -84,7 +132,7 @@ function detail(status: StatusSurface, text: string): void {
  * errored status and does NOT trigger onDeclined (retryable).
  */
 async function runRegisterFlow(
-  deps: Pick<WorkspaceOfferDeps, 'consent' | 'status' | 'registrar' | 'notify'>,
+  deps: Pick<WorkspaceOfferDeps, 'consent' | 'status' | 'registrar' | 'notify' | 'progress'>,
   root: string,
   onDeclined?: () => void,
 ): Promise<void> {
@@ -136,7 +184,7 @@ export async function offerWorkspaceRegistration(deps: WorkspaceOfferDeps): Prom
  * always offers (no dismissed gate) — a developer who invoked it wants to enrol.
  */
 export function registerWorkspaceCommands(deps: WorkspaceCommandDeps): void {
-  const { commands, consent, status, registrar, folders, notify } = deps;
+  const { commands, consent, status, registrar, folders, notify, progress } = deps;
 
   commands.register({ id: 'insrc.workspace.register', title: 'insrc: Register workspace' }, async () => {
     const root = folders()[0];
@@ -144,6 +192,16 @@ export function registerWorkspaceCommands(deps: WorkspaceCommandDeps): void {
       detail(status, 'no workspace folder open');
       return;
     }
-    await runRegisterFlow({ consent, status, registrar, notify }, root);
+    await runRegisterFlow({ consent, status, registrar, notify, progress }, root);
+  });
+
+  commands.register({ id: 'insrc.workspace.convert', title: CONVERT_COMMAND_TITLE }, async () => {
+    const root = folders()[0];
+    if (root === undefined) {
+      detail(status, 'no workspace folder open');
+      return;
+    }
+    if (notify === undefined) return; // the command needs a notification surface to ask
+    await runConvertCommand({ notify, status, registrar, progress }, root);
   });
 }

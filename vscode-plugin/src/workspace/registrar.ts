@@ -6,10 +6,10 @@
  * ONLY through repo.add (ac2/k3). Pure over the injected IpcClient — no VS Code
  * dependency — mirroring the S002 createDaemonLifecycleController factory.
  */
-import { resolve } from 'node:path';
+import { isAbsolute, relative, resolve } from 'node:path';
 
 import type { IpcClient } from '../../../src/shared/ipc-client.js';
-import type { ConversionFailure, ConvertOutcome, RegistrationState, RepoAddConversion, WorkspaceRegistrar } from './types.js';
+import type { ConversionFailure, ConversionPreview, ConvertOutcome, RegistrationState, RepoAddConversion, WorkspaceRegistrar } from './types.js';
 
 /** A structural subset of the daemon's RegisteredRepo row — only `path` is load-bearing here. */
 interface RepoRow {
@@ -28,6 +28,11 @@ function conversionOf(result: unknown): RepoAddConversion | undefined {
   if (schema !== 'current' && schema !== 'older' && schema !== 'none') return undefined;
   if (conversion !== 'not-needed' && conversion !== 'offered' && conversion !== 'failed') return undefined;
   return c as RepoAddConversion;
+}
+
+/** A path relative to the repository: an absolute path inside it is made relative; anything else is kept. */
+function repoRelative(repo: string, path: string): string {
+  return isAbsolute(path) ? relative(repo, path) || '.' : path;
 }
 
 function failuresOf(value: unknown): ConversionFailure[] {
@@ -49,7 +54,7 @@ export interface RegistrarDeps {
 export function createWorkspaceRegistrar(deps: RegistrarDeps): WorkspaceRegistrar {
   const { client } = deps;
 
-  return {
+  const registrar: WorkspaceRegistrar = {
     async state(root: string): Promise<RegistrationState> {
       try {
         const target = resolve(root);
@@ -74,24 +79,38 @@ export function createWorkspaceRegistrar(deps: RegistrarDeps): WorkspaceRegistra
       return conversion === undefined ? { root, registered: true } : { root, registered: true, conversion };
     },
 
+    async preview(root: string): Promise<ConversionPreview> {
+      const repo = resolve(root);
+      try {
+        const preview = await client.rpc<unknown>('repo.convert', { repo, mode: 'preview' });
+        const p = (typeof preview === 'object' && preview !== null ? preview : {}) as { error?: unknown; plan?: { problems?: unknown; changes?: unknown } };
+        if (typeof p.error === 'string') return { state: 'refused', error: p.error };
+        const problems = Array.isArray(p.plan?.problems) ? p.plan.problems as Array<{ file?: unknown; reason?: unknown }> : [];
+        if (problems.length > 0) {
+          return { state: 'problems', failures: problems.map(x => ({ path: repoRelative(repo, String(x.file)), reason: String(x.reason) })) };
+        }
+        const changes = Array.isArray(p.plan?.changes) ? p.plan.changes.length : 0;
+        return changes === 0 ? { state: 'current' } : { state: 'ready', changes };
+      } catch (err) {
+        return { state: 'refused', error: err instanceof Error ? err.message : String(err) };
+      }
+    },
+
     async convert(root: string): Promise<ConvertOutcome> {
       const repo = resolve(root);
       try {
         // Preview first: an apply runs only when the preview lists no problem.
-        const preview = await client.rpc<unknown>('repo.convert', { repo, mode: 'preview' });
-        const p = (typeof preview === 'object' && preview !== null ? preview : {}) as { error?: unknown; plan?: { problems?: unknown } };
-        if (typeof p.error === 'string') return { ok: false, error: p.error, failures: [] };
-        const problems = Array.isArray(p.plan?.problems) ? p.plan.problems as Array<{ file?: unknown; reason?: unknown }> : [];
-        if (problems.length > 0) {
-          return { ok: false, error: 'the preview lists records that cannot be converted', failures: problems.map(x => ({ path: String(x.file), reason: String(x.reason) })) };
-        }
+        const preview = await registrar.preview(root);
+        if (preview.state === 'refused') return { ok: false, error: preview.error, failures: [] };
+        if (preview.state === 'problems') return { ok: false, error: 'the preview lists records that cannot be converted', failures: preview.failures };
         const applied = await client.rpc<unknown>('repo.convert', { repo, mode: 'apply' });
         const a = (typeof applied === 'object' && applied !== null ? applied : {}) as { error?: unknown; failures?: unknown };
-        if (typeof a.error === 'string') return { ok: false, error: a.error, failures: failuresOf(a.failures) };
+        if (typeof a.error === 'string') return { ok: false, error: a.error, failures: failuresOf(a.failures).map(f => ({ ...f, path: repoRelative(repo, f.path) })) };
         return { ok: true };
       } catch (err) {
         return { ok: false, error: err instanceof Error ? err.message : String(err), failures: [] };
       }
     },
   };
+  return registrar;
 }

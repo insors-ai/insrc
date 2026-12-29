@@ -18,7 +18,7 @@ test('extension.ts constructs the WorkspaceRegistrar over the shared client + re
   assert.match(entry, /context\.workspaceState\.(get|update)/, 'PromptStore persists via context.workspaceState');
   // Story e1bfe4a4 s4 t6: the conversion offer's notify is passed to the command and to onboarding
   assert.match(entry, /const notify: NotifyFn =/, 'the conversion offer notification is built over vscode.window');
-  assert.match(entry, /registerWorkspaceCommands\(\{\s*commands,\s*consent,\s*status,\s*registrar,\s*folders(,\s*notify)?\s*\}\)/, 'wires the durable command with the s1 surfaces');
+  assert.match(entry, /registerWorkspaceCommands\(\{\s*commands,\s*consent,\s*status,\s*registrar,\s*folders(,\s*notify(,\s*progress)?)?\s*\}\)/, 'wires the durable command with the s1 surfaces');
 });
 
 test('the activation-time workspace register runs through the guarded runOnboarding sequence (S005 coalescing; S001 never-throws)', () => {

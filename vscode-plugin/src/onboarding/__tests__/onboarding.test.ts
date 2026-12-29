@@ -40,6 +40,7 @@ function fakeRegistrar(registered: boolean, opts: { registerThrows?: boolean } =
     registers: 0,
     async state(root: string): Promise<RegistrationState> { return { root, registered: reg }; },
     async convert() { return { ok: true as const }; },
+    async preview() { return { state: 'current' as const }; },
     async register(root: string): Promise<RegistrationState> {
       r.registers += 1;
       if (opts.registerThrows) throw new Error('rejected repo.add: invalid path');

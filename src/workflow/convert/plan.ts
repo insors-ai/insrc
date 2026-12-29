@@ -81,7 +81,7 @@ export async function assertCleanTree(repo: string): Promise<void> {
 		if (!(err instanceof GitCallFailed)) throw err;
 		throw new ConversionRefused(`git status failed: ${failure(err)}`);
 	}
-	if (dirty.length > 0) throw new ConversionRefused(`uncommitted changes under ${PROTECTED_PATHS.join(' and ')}: commit or stash them first (${dirty.slice(0, 5).join(', ')}${dirty.length > 5 ? `, and ${dirty.length - 5} more` : ''})`, dirty);
+	if (dirty.length > 0) throw new ConversionRefused(`uncommitted changes under ${PROTECTED_PATHS.join(' and ')}: commit or stash them first, then convert (${dirty.slice(0, 5).join(', ')}${dirty.length > 5 ? `, and ${dirty.length - 5} more` : ''})`, dirty);
 }
 
 const EMPTY_PLAN: ConversionPlan = {

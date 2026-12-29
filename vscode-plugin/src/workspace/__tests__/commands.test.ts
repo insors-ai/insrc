@@ -8,11 +8,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { registerWorkspaceCommands, offerWorkspaceRegistration, offerConversion } from '../commands.js';
+import { registerWorkspaceCommands, offerWorkspaceRegistration, offerConversion, runConvertCommand } from '../commands.js';
 import { createInMemoryPromptStore } from '../types.js';
 import { createWorkspaceRegistrar } from '../registrar.js';
 import type { IpcClient } from '../../../../src/shared/ipc-client.js';
-import type { ConvertOutcome, NotifyFn, RegistrationState, RepoAddConversion, WorkspaceRegistrar } from '../types.js';
+import type { ConversionPreview, ConvertOutcome, NotifyFn, ProgressFn, RegistrationState, RepoAddConversion, WorkspaceRegistrar } from '../types.js';
 import type { CommandRegistry, CommandDescriptor } from '../../surfaces/command-registry.js';
 import type { ConsentGate, ConsentOutcome, ConsentRequest } from '../../surfaces/consent-gate.js';
 import type { StatusSurface, StatusSnapshot } from '../../surfaces/status-surface.js';
@@ -36,6 +36,7 @@ function fakeRegistrar(opts: { registered?: boolean; registerThrows?: boolean })
     registerCalls,
     async state(root): Promise<RegistrationState> { return { root, registered: opts.registered ?? false }; },
     async convert() { return { ok: true as const }; },
+    async preview(): Promise<ConversionPreview> { return { state: 'current' }; },
     async register(root): Promise<RegistrationState> {
       registerCalls.push(root);
       if (opts.registerThrows) throw new Error('rejected repo.add: invalid path');
@@ -51,7 +52,7 @@ test('registerWorkspaceCommands registers the insrc.workspace.register command i
     commands, consent: fakeConsent('dismissed').gate, status: fakeStatus().surface,
     registrar: fakeRegistrar({}), folders: () => [ROOT],
   });
-  assert.deepEqual(ids, ['insrc.workspace.register']);
+  assert.deepEqual(ids, ['insrc.workspace.register', 'insrc.workspace.convert']);
 });
 
 test('offerWorkspaceRegistration shows NO prompt when no root is open, when already registered, or when previously dismissed (lc1)', async () => {
@@ -107,7 +108,7 @@ test('the durable command offers even when previously dismissed (k6 — a dismis
   const registrar = fakeRegistrar({});
   const commands: { run?: () => Promise<void> } = {};
   registerWorkspaceCommands({
-    commands: { register: (_d, run) => { commands.run = run; } },
+    commands: { register: (d, run) => { if (d.id === 'insrc.workspace.register') commands.run = run; } },
     consent: consent.gate, status: fakeStatus().surface, registrar, folders: () => [ROOT],
   });
   await commands.run!();
@@ -125,6 +126,7 @@ function conversionHarness(convertResult: ConvertOutcome, press: string | undefi
     async state(root) { return { root, registered: false }; },
     async register(root) { return { root, registered: true }; },
     async convert(root) { converts.push(root); return convertResult; },
+    async preview(): Promise<ConversionPreview> { return { state: 'current' }; },
   };
   return { notify, shown, registrar, converts };
 }
@@ -215,4 +217,83 @@ test('source-scan: vscode-plugin/src/workspace/ imports only node builtins + the
       assert.ok(ok, `${f}: unexpected import ${spec} (k5 thin boundary — no daemon internals/indexer/storage/vscode)`);
     }
   }
+});
+
+test('convert command previews, asks, applies on yes, nothing on decline, current repository, preview problems', async () => {
+  // the command over the real registrar and a scripted daemon
+  function daemon(preview: unknown, applied: unknown = { mode: 'apply', plan: {} }, registered = true) {
+    const rpcs: Array<{ method: string; params: unknown }> = [];
+    const client = {
+      async rpc(method: string, params?: unknown) {
+        rpcs.push({ method, params });
+        if (method === 'repo.list') return registered ? [{ path: ROOT }] : [];
+        return (params as { mode?: string } | undefined)?.mode === 'preview' ? preview : applied;
+      },
+    } as unknown as IpcClient;
+    return { rpcs, registrar: createWorkspaceRegistrar({ client }), converts: () => rpcs.filter(r => r.method === 'repo.convert').map(r => (r.params as { mode: string }).mode) };
+  }
+  const progressTitles: string[] = [];
+  const progress: ProgressFn = async (title, task) => { progressTitles.push(title); return task(); };
+  const older = { mode: 'preview', plan: { problems: [], changes: [{}, {}, {}] } };
+
+  // older format: preview, ask with the change count, and on Convert apply under progress
+  const yes = conversionHarness({ ok: true }, 'Convert');
+  const d1 = daemon(older);
+  await runConvertCommand({ notify: yes.notify, status: fakeStatus().surface, registrar: d1.registrar, progress }, ROOT);
+  assert.deepEqual(d1.converts(), ['preview', 'preview', 'apply'], 'preview to ask, then convert (preview again, then apply)');
+  assert.deepEqual(yes.shown[0]!.actions, ['Convert']);
+  assert.match(yes.shown[0]!.message, /older format.*3 changes/);
+  assert.equal(progressTitles.length, 1, 'the apply ran under a progress indicator');
+  assert.match(yes.shown[1]!.message, /converted/);
+
+  // declining applies nothing and shows no progress
+  progressTitles.length = 0;
+  const no = conversionHarness({ ok: true }, undefined);
+  const d2 = daemon(older);
+  await runConvertCommand({ notify: no.notify, status: fakeStatus().surface, registrar: d2.registrar, progress }, ROOT);
+  assert.deepEqual(d2.converts(), ['preview']);
+  assert.equal(no.shown.length, 1);
+  assert.deepEqual(progressTitles, []);
+
+  // a current repository: nothing to convert, no question, no apply
+  const cur = conversionHarness({ ok: true }, 'Convert');
+  const d3 = daemon({ mode: 'preview', plan: { problems: [], changes: [] } });
+  await runConvertCommand({ notify: cur.notify, status: fakeStatus().surface, registrar: d3.registrar, progress }, ROOT);
+  assert.deepEqual(d3.converts(), ['preview']);
+  assert.deepEqual(cur.shown.map(s => s.actions), [[]]);
+  assert.match(cur.shown[0]!.message, /nothing to convert/);
+
+  // preview problems: listed with repository-relative paths, nothing applied
+  const bad = conversionHarness({ ok: true }, 'Convert');
+  const d4 = daemon({ mode: 'preview', plan: { problems: [{ file: `${ROOT}/.insrc/artifacts/C.json`, reason: 'not valid JSON' }], changes: [{}] } });
+  await runConvertCommand({ notify: bad.notify, status: fakeStatus().surface, registrar: d4.registrar, progress }, ROOT);
+  assert.deepEqual(d4.converts(), ['preview']);
+  assert.deepEqual(bad.shown.map(s => s.actions), [[]]);
+  assert.match(bad.shown[0]!.message, /: \.insrc\/artifacts\/C\.json: not valid JSON/);
+  assert.doesNotMatch(bad.shown[0]!.message, new RegExp(ROOT));
+
+  // a refused preview (uncommitted changes) passes the daemon's wording through, nothing applied
+  const dirty = conversionHarness({ ok: true }, 'Convert');
+  const d5 = daemon({ error: 'the repository has uncommitted changes: commit or stash them first, then convert' });
+  await runConvertCommand({ notify: dirty.notify, status: fakeStatus().surface, registrar: d5.registrar, progress }, ROOT);
+  assert.deepEqual(d5.converts(), ['preview']);
+  assert.match(dirty.shown[0]!.message, /commit or stash/);
+
+  // an unregistered workspace is pointed at Register, and nothing is previewed
+  const unreg = conversionHarness({ ok: true }, 'Convert');
+  const d6 = daemon(older, undefined, false);
+  await runConvertCommand({ notify: unreg.notify, status: fakeStatus().surface, registrar: d6.registrar, progress }, ROOT);
+  assert.deepEqual(d6.converts(), []);
+  assert.match(unreg.shown[0]!.message, /Register workspace/);
+
+  // the registration-time Convert also shows progress
+  progressTitles.length = 0;
+  const offered = conversionHarness({ ok: true }, 'Convert');
+  await offerConversion({ notify: offered.notify, status: fakeStatus().surface, registrar: offered.registrar, progress }, registeredWith({ schema: 'older', conversion: 'offered', changes: 1 }));
+  assert.equal(progressTitles.length, 1);
+
+  // the command is registered under its palette title
+  const registered: CommandDescriptor[] = [];
+  registerWorkspaceCommands({ commands: { register: (d) => { registered.push(d); } }, consent: fakeConsent('accepted').gate, status: fakeStatus().surface, registrar: d1.registrar, folders: () => [ROOT], notify: yes.notify, progress });
+  assert.ok(registered.some(d => d.id === 'insrc.workspace.convert' && d.title === 'insrc: Convert workflow records'));
 });

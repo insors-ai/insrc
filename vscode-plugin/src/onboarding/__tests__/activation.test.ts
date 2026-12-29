@@ -13,7 +13,7 @@ const PKG = join(HERE, '..', '..', '..'); // vscode-plugin/
 
 test('extension.ts calls runOnboarding exactly ONCE (guarded fire-and-forget) and NO LONGER fires the three separate offer IIFEs', () => {
   const entry = readFileSync(join(PKG, 'src', 'extension.ts'), 'utf8');
-  assert.match(entry, /runOnboarding\(\{ controller, registrar, registry, consent, status, folders, prompts, onboarded(, notify)? \}\)/, 'one coalesced runOnboarding call');
+  assert.match(entry, /runOnboarding\(\{ controller, registrar, registry, consent, status, folders, prompts, onboarded(, notify(, progress)?)? \}\)/, 'one coalesced runOnboarding call');
   // The scattered offers no longer run directly from activation.
   assert.doesNotMatch(entry, /await offerDaemonInstall\(/, 'offerDaemonInstall no longer fired directly from activation');
   assert.doesNotMatch(entry, /await offerHostWiring\(/, 'offerHostWiring no longer fired directly from activation');

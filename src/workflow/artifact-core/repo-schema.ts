@@ -64,7 +64,7 @@ export const RepoSchemaGate = {
 		if (found >= atLeast) return { ok: true };
 		return {
 			ok: false,
-			message: `this repository is at schema version ${found} but version ${atLeast} is needed; convert it first (registering it offers the conversion, or run repo.convert)`,
+			message: `this repository is at schema version ${found} but version ${atLeast} is needed; convert it first: in VS Code run 'insrc: Convert workflow records', in JetBrains use Tools > Convert insrc Workflow Records, or in the insrc TUI add the repository again from the Repos pane`,
 		};
 	},
 } as const;

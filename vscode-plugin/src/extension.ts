@@ -59,6 +59,7 @@ import type { PanelHandle } from './panels/types.js';
 import { runSetModelTier, type DecisionResult, type ModelCheckResult } from './models/model-tier-picker.js';
 import { runDaemonFreshnessCheck } from './freshness/daemon-freshness.js';
 import { createChatPanelHost, CHAT_PANEL_TITLE, CHAT_VIEW_TYPE, DEFAULT_TURN_LOCK_TIMEOUT_MS, type ChatPanelChannel } from './chat/chat-panel.js';
+import { clampHandoverMB } from './chat/handover-source.js';
 import { createScratchStore } from './chat/scratch-store.js';
 import { createScratchListClient, createScratchListFence } from './chat/scratch-list-client.js';
 import { createScratchHost, SCRATCH_INTENT_TYPES, type ScratchChatSeam } from './chat/scratch-host.js';
@@ -1201,6 +1202,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       sessionLocks: generationSessionLocks,
       turnLockTimeoutMs: () =>
         Math.max(1000, vscode.workspace.getConfiguration().get<number>('insrc.chat.turnLockTimeoutMs') ?? DEFAULT_TURN_LOCK_TIMEOUT_MS),
+      handoverMaxMB: () => clampHandoverMB(vscode.workspace.getConfiguration().get('insrc.chat.handoverMaxMB')),
     });
     // Browse is the only scratchpad webview panel factory. Documents use the
     // native custom editor registered above; the host retains the six intents.

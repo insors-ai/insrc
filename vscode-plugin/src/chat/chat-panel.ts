@@ -278,6 +278,8 @@ export interface ChatPanelHostDeps {
   readonly saveRetryMs?: number | undefined;
   /** Live read of how long a turn waits for the session's previous process before stopping it. */
   readonly turnLockTimeoutMs?: (() => number) | undefined;
+  /** Live read of insrc.chat.handoverMaxMB, already within its range. */
+  readonly handoverMaxMB?: (() => number) | undefined;
   /** This extension host's pid, recorded as the owner of a turn's saved cursor. Default process.pid. */
   readonly hostPid?: number | undefined;
   /** ISSUE-056392991699e275: this host's pid-bound identity (formatOwnerIdentity), recorded beside

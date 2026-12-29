@@ -199,6 +199,14 @@
             "markdownDescription": "How long (in milliseconds) a new chat message waits for the session's previous CLI process to exit before that process is stopped. Only one CLI process works on a chat session at a time, in any window. Default 600000 (10 minutes).",
             "scope": "machine"
           },
+          "insrc.chat.handoverMaxMB": {
+            "type": "number",
+            "default": 1,
+            "minimum": 0.1,
+            "maximum": 4,
+            "markdownDescription": "How much of the newest part of a locked chat 'Start new chat' reads, in megabytes of UTF-8 text. The model that condenses it may accept less; the oldest part is then left out. Default 1.",
+            "scope": "machine"
+          },
           "insrc.scratchpads.richEditor": {
             "type": "boolean",
             "default": true,

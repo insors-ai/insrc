@@ -1399,6 +1399,84 @@
     }
   },
   {
+    "name": "insrc_definition_note",
+    "title": "insrc definition note (propose rewording or retiring a Define constraint or criterion)",
+    "description": "Propose ONE definition note for an APPROVED Epic definition: reword (`effect: {kind:'replaced', text}`) or retire (`effect: {kind:'retired'}`) one constraint (`target: {kind:'constraint', constraintId, storyId?}`) or one Story acceptance criterion (`target: {kind:'criterion', storyId, criterionId}`), with a `reason`. The stored definition text never changes; the note is shown beside the item wherever the definition is read. Proposing NEVER approves: it writes one PENDING amendment and returns its `amendmentId`. To take effect the note must be declared with insrc_present and approved with insrc_workflow_approve on the user's explicit in-chat yes for that amendment, like any other amendment. A note changes no HLD and flags no design record. Refusals come back as `{ error, detail }`: `definition-not-approved` (no approved, unchanged definition for that Epic), `definition-target-absent` (the detail names the missing id) or `invalid-definition-note`. `decidingRecord` optionally names the artifact id whose decision the note records. `repo` falls back to the registered repo that contains the session workspace.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "epicHash": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The Epic whose approved definition the note qualifies."
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "constraint",
+                "criterion"
+              ]
+            },
+            "constraintId": {
+              "type": "string"
+            },
+            "storyId": {
+              "type": "string"
+            },
+            "criterionId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "description": "The item: {kind:'constraint', constraintId, storyId? (for a Story-local constraint)} or {kind:'criterion', storyId, criterionId}."
+        },
+        "effect": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "replaced",
+                "retired"
+              ]
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "description": "{kind:'replaced', text} rewords the item; {kind:'retired'} retires it."
+        },
+        "reason": {
+          "type": "string",
+          "description": "REQUIRED: why the item is reworded or retired; shown with the note."
+        },
+        "decidingRecord": {
+          "type": "string",
+          "description": "Optional artifact id of the record whose decision this note carries out."
+        },
+        "repo": {
+          "type": "string",
+          "description": "Absolute path of a registered repo; defaults to the registered repo that contains the session workspace."
+        }
+      },
+      "required": [
+        "epicHash",
+        "target",
+        "effect",
+        "reason"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
     "name": "insrc_docgen",
     "title": "insrc docgen (generate a self-contained code document)",
     "description": "Generate a self-contained, offline HTML developer document from the indexed code graph (diagram inlined, zoom/pan, no network). Read-only; the graph is read INSIDE the daemon and only the finished document crosses back.\n\n`docType` is a registered document type — e.g. type-structure (class/inheritance), component-dependency (module topology), call-sequence (a flow from an entry-point `symbol`), or narrative (a `base` diagram + an LLM answer to `question`). Enumerate the authoritative current set + each type's inputs via the daemon docgen.list surface rather than assuming this list.\n\nPer-type scope fields: `path` (subtree), `symbol` (call-sequence entry point), `base` + `question` (narrative), `maxDepth` (traversal cap). `repo` falls back to the session workspace / INSRC_REPO and must be registered + finished indexing (else source-not-ready).",

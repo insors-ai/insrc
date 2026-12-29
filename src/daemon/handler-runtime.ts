@@ -593,6 +593,12 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 			const { handleWorkflowAckDrift } = await import('./workflow-ack-drift.js');
 			return handleWorkflowAckDrift(params);
 		},
+		// Proposes one definition note as a pending AMD (Story e1bfe4a4e63b6e95/s6). Gated by its 'modifying'
+		// repo-call-audit.ts entry. Never approves: the note is presented and approved like any amendment.
+		'workflow.proposeDefinitionNote': async (params) => {
+			const { handleWorkflowProposeDefinitionNote } = await import('./workflow-definition-note.js');
+			return handleWorkflowProposeDefinitionNote(params);
+		},
 		// Revises an authored record's content back to draft (Story e1bfe4a4e63b6e95/s2). Gated by its 'modifying'
 		// repo-call-audit.ts entry; bound to the head digest insrc_present returned. Never approves.
 		'workflow.revise': async (params) => {

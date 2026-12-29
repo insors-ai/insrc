@@ -352,6 +352,15 @@ export function reviseWorkflowRecord(
 	return unaryRpc<Record<string, unknown>>('workflow.revise', req, deps);
 }
 
+/** Forward a definition note to the daemon `workflow.proposeDefinitionNote` IPC (Story e1bfe4a4e63b6e95/s6). Pure forward --
+ *  the daemon answers `{ amendmentId }` for the pending AMD or a coded refusal (`{ error, detail }`). It never approves. */
+export function proposeDefinitionNoteWorkflow(
+	req: { repo: string; epicHash: string; target: Record<string, unknown>; effect: Record<string, unknown>; reason: string; decidingRecord?: string; rationale?: string },
+	deps: UnaryRpcDeps = {},
+): Promise<Record<string, unknown>> {
+	return unaryRpc<Record<string, unknown>>('workflow.proposeDefinitionNote', req, deps);
+}
+
 /** Forward an acknowledgement to the daemon `workflow.ackDrift` IPC (Story e1bfe4a4e63b6e95/s3). Pure forward -- the daemon's
  *  handleWorkflowAckDrift answers the DriftResolution or a structured refusal (`{ error, detail, ... }`). */
 export function ackDriftWorkflow(

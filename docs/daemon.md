@@ -2024,6 +2024,7 @@ The calls the rule covers (`src/daemon/repo-call-gate.ts` builds this table from
 | `workflow.end` | `repo` | `artifactPath` |  |
 | `workflow.correct` | `repo` | `artifactPath` |  |
 | `workflow.approvePipeline` | `repo` | `artifactPath` |  |
+| `workflow.proposeDefinitionNote` | `repo` | — |  |
 | `workflow.resolveComment` | `repo` | — |  |
 | `workflow.resumeDeferred` | `repo` | `artifactPath` |  |
 | `workflow.revise` | `repo` | `artifactPath` |  |

@@ -43,7 +43,7 @@ import type { StepMcpEnvelope } from './forward-step.js';
 import { mcpProgressSink } from './progress-forward.js';
 import type { ProgressEvent } from '../shared/types.js';
 import { ArtifactIds } from '../workflow/artifact-ids.js';
-import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, endWorkflowRecord, reviseWorkflowRecord, resumeDeferredWorkflow, ackDriftWorkflow, correctionPresentableWorkflow, revisionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
+import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, endWorkflowRecord, reviseWorkflowRecord, resumeDeferredWorkflow, ackDriftWorkflow, proposeDefinitionNoteWorkflow, correctionPresentableWorkflow, revisionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
 import { MANAGED_TEMP_INPUT, MANAGED_TEMP_READINESS_INPUT } from '../shared/managed-temp-ipc.js';
 import type { ManagedTempReadiness } from '../shared/managed-temp-ipc.js';
 import { probeManagedTempSupervisor } from '../shared/managed-temp-launch.js';
@@ -1151,6 +1151,53 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 	);
 
 	registerAndRecord(
+		'insrc_definition_note',
+		{
+			title: 'insrc definition note (propose rewording or retiring a Define constraint or criterion)',
+			description:
+				'Propose ONE definition note for an APPROVED Epic definition: reword (`effect: {kind:\'replaced\', text}`) or ' +
+				'retire (`effect: {kind:\'retired\'}`) one constraint (`target: {kind:\'constraint\', constraintId, storyId?}`) ' +
+				'or one Story acceptance criterion (`target: {kind:\'criterion\', storyId, criterionId}`), with a `reason`. ' +
+				'The stored definition text never changes; the note is shown beside the item wherever the definition is read. ' +
+				'Proposing NEVER approves: it writes one PENDING amendment and returns its `amendmentId`. To take effect the ' +
+				'note must be declared with insrc_present and approved with insrc_workflow_approve on the user\'s explicit ' +
+				'in-chat yes for that amendment, like any other amendment. A note changes no HLD and flags no design record. ' +
+				'Refusals come back as `{ error, detail }`: `definition-not-approved` (no approved, unchanged definition for ' +
+				'that Epic), `definition-target-absent` (the detail names the missing id) or `invalid-definition-note`. ' +
+				'`decidingRecord` optionally names the artifact id whose decision the note records. `repo` falls back to the ' +
+				'registered repo that contains the session workspace.',
+			annotations: {
+				readOnlyHint:   false,   // writes one pending AMD
+				idempotentHint: false,   // each call proposes a new note
+				openWorldHint:  false,
+			},
+			inputSchema: {
+				epicHash: z.string().min(1)
+					.describe('The Epic whose approved definition the note qualifies.'),
+				target: z.object({
+					kind:         z.enum(['constraint', 'criterion']),
+					constraintId: z.string().optional(),
+					storyId:      z.string().optional(),
+					criterionId:  z.string().optional(),
+				}).describe('The item: {kind:\'constraint\', constraintId, storyId? (for a Story-local constraint)} or {kind:\'criterion\', storyId, criterionId}.'),
+				effect: z.object({
+					kind: z.enum(['replaced', 'retired']),
+					text: z.string().optional(),
+				}).describe('{kind:\'replaced\', text} rewords the item; {kind:\'retired\'} retires it.'),
+				reason: z.string()
+					.describe('REQUIRED: why the item is reworded or retired; shown with the note.'),
+				decidingRecord: z.string()
+					.describe('Optional artifact id of the record whose decision this note carries out.')
+					.optional(),
+				repo: z.string()
+					.describe('Absolute path of a registered repo; defaults to the registered repo that contains the session workspace.')
+					.optional(),
+			},
+		},
+		async (rawArgs) => handleInsrcDefinitionNote(rawArgs),
+	);
+
+	registerAndRecord(
 		'insrc_workflow_correct',
 		{
 			title: 'insrc workflow correct (repair a hash-mismatched artifact)',
@@ -1611,6 +1658,48 @@ export async function handleInsrcWorkflowAckDrift(args: WorkflowAckDriftArgs, de
 		return relay(await ackDriftWorkflow({ ...target, reason: args.reason }, deps));
 	} catch (e) {
 		return err(e instanceof Error ? e.message : String(e));
+	}
+}
+
+export interface DefinitionNoteArgs {
+	readonly epicHash?:       string | undefined;
+	readonly target?:         Record<string, unknown> | undefined;
+	readonly effect?:         Record<string, unknown> | undefined;
+	readonly reason?:         string | undefined;
+	readonly decidingRecord?: string | undefined;
+	readonly repo?:           string | undefined;
+}
+
+/** insrc_definition_note (Story e1bfe4a4e63b6e95/s6): propose one definition note as a pending AMD. Never approves. */
+export async function handleInsrcDefinitionNote(args: DefinitionNoteArgs, deps: WorkflowEndDeps = {}): Promise<ToolEnvelope> {
+	const err = (msg: string): ToolEnvelope => ({ content: [{ type: 'text', text: `insrc_definition_note: ${msg}` }], isError: true });
+	if (typeof args.epicHash !== 'string' || args.epicHash.trim().length === 0) return err('`epicHash` is required.');
+	const t = args.target;
+	if (typeof t !== 'object' || t === null) return err('`target` is required: {kind:\'constraint\', constraintId, storyId?} or {kind:\'criterion\', storyId, criterionId}.');
+	if (t['kind'] === 'constraint') {
+		if (typeof t['constraintId'] !== 'string' || t['constraintId'].trim() === '') return err('a constraint target needs `constraintId`.');
+	} else if (t['kind'] === 'criterion') {
+		if (typeof t['storyId'] !== 'string' || t['storyId'].trim() === '' || typeof t['criterionId'] !== 'string' || t['criterionId'].trim() === '') {
+			return err('a criterion target needs `storyId` and `criterionId`.');
+		}
+	} else return err('`target.kind` must be \'constraint\' or \'criterion\'.');
+	const e = args.effect;
+	if (typeof e !== 'object' || e === null || (e['kind'] !== 'replaced' && e['kind'] !== 'retired')) return err('`effect` is required: {kind:\'replaced\', text} or {kind:\'retired\'}.');
+	if (e['kind'] === 'replaced' && (typeof e['text'] !== 'string' || e['text'].trim() === '')) return err('a replaced effect needs non-blank `text`.');
+	if (typeof args.reason !== 'string' || args.reason.trim().length === 0) return err('`reason` is required: why the item is reworded or retired.');
+	const repo = await (deps.resolveRepo ?? resolveRepoPath)(args.repo);
+	if (repo === undefined || !isAbsolute(repo)) {
+		return err('no absolute repo (pass `repo` as an absolute path of a registered repository, or run in a registered repo).');
+	}
+	const refusal = repoSchemaRefusal(repo);
+	if (refusal !== undefined) return err(refusal);
+	try {
+		return relay(await proposeDefinitionNoteWorkflow({
+			repo, epicHash: args.epicHash, target: t, effect: e, reason: args.reason,
+			...(typeof args.decidingRecord === 'string' ? { decidingRecord: args.decidingRecord } : {}),
+		}, deps));
+	} catch (ex) {
+		return err(ex instanceof Error ? ex.message : String(ex));
 	}
 }
 

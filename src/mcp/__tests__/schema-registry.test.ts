@@ -27,6 +27,7 @@ const EXPECTED_TOOLS = [
 	'insrc_analyze_step',
 	'insrc_build_step',
 	'insrc_code_review_step',
+	'insrc_definition_note',
 	'insrc_docgen',
 	'insrc_guide',
 	'insrc_present',

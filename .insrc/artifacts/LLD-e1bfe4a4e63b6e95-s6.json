@@ -66,6 +66,13 @@
         "choice": "Confirm s6 scope",
         "rationale": "User chose: both names are internal to s6, kept in the s6 LLD; no HLD change.",
         "resolvedAt": "2026-12-29T11:01:16.321Z"
+      },
+      "q4dee7a8b": {
+        "question": "sbdry5 (partial): adding the re-rendered DEF page to a note approval's check-in uses s2's approval check-in (s2 owns its widened file set). The design adds one entry for the new AMD kind and does not change s2's rule for other kinds.",
+        "status": "resolved",
+        "choice": "Add the AMD entry in s2",
+        "rationale": "User chose: one definition-note entry in s2's existing check-in rule, built under s6; the rule for other kinds is unchanged.",
+        "resolvedAt": "2026-12-29T11:01:34.700Z"
       }
     }
   },

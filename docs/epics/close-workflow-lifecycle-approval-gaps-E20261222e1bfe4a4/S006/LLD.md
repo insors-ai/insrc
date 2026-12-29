@@ -340,6 +340,8 @@ Same data model and choke-point filter as a1. Instead of a dedicated tool, the d
 
 - `q68487446` — cd1 (partial): the daemon call workflow.proposeDefinitionNote and the MCP tool insrc_definition_note are new names not in the HLD; s6 owns no shared contract, so they are treated as s6's internal scope. Confirm, or name them in an HLD amendment.
   - **resolved**: Confirm s6 scope — User chose: both names are internal to s6, kept in the s6 LLD; no HLD change. _(2026-12-29T11:01:16.321Z)_
+- `q4dee7a8b` — sbdry5 (partial): adding the re-rendered DEF page to a note approval's check-in uses s2's approval check-in (s2 owns its widened file set). The design adds one entry for the new AMD kind and does not change s2's rule for other kinds.
+  - **resolved**: Add the AMD entry in s2 — User chose: one definition-note entry in s2's existing check-in rule, built under s6; the rule for other kinds is unchanged. _(2026-12-29T11:01:34.700Z)_
 
 ## Citations
 

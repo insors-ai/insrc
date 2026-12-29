@@ -181,3 +181,122 @@ test('approvedInApplyOrder excludes a note; the applier refuses one; driftTarget
 	assert.throws(() => applyAmendments(hldBody(), [approved]), (e: unknown) => e instanceof AmendmentApplyError && /definition note/.test(e.message));
 	assert.deepEqual(driftTargetStories(approved, hldBody()), []);
 });
+
+// ---------------------------------------------------------------------------
+// t3: proposeDefinitionAmendment
+// ---------------------------------------------------------------------------
+
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { defineArtifactPaths } from '../../storage.js';
+import type { DefineArtifact } from '../../artifacts/define.js';
+import { markApprovedSync } from '../../__tests__/lifecycle-fixtures.js';
+import { proposeDefinitionAmendment } from '../definition-notes.js';
+import type { DefinitionNoteInput } from '../definition-notes.js';
+
+const DEF_CREATED = '2026-07-01T00:00:00.000Z';
+
+/** A repo holding a Define with a global constraint k1, Story s1 (criteria ac1, ac2; local constraint k9) and Story s2. */
+function seedDefineRepo(approved: boolean): string {
+	const repo = mkAmendmentRepo(HASH);
+	const paths = defineArtifactPaths(repo, HASH, DEF_CREATED, 'epic', 'test-epic');
+	mkdirSync(dirname(paths.json), { recursive: true });
+	const define: DefineArtifact = {
+		meta: { workflow: 'define', runId: 'r1', repoPath: repo, createdAt: DEF_CREATED, epicCreatedAt: DEF_CREATED, model: 'client', elapsedMs: 0, repoIndexedAt: 'x', schemaVersion: 1, epicHash: HASH, epicSlug: 'test-epic' },
+		body: {
+			flavor: 'enhancement', problem: 'p', nonGoals: [], assumptions: [],
+			constraints: [{ id: 'k1', text: 'Global rule', type: 'convention', source: 'c1' }],
+			stories: [
+				{ id: 's1', title: 'One', userValue: 'v', localConstraints: [{ id: 'k9', text: 'Local rule', type: 'invariant', source: 'c1' }],
+				  acceptanceCriteria: [{ id: 'ac1', given: 'g', when: 'w', then: 't', operationalizes: ['k1'] }, { id: 'ac2', given: 'g2', when: 'w2', then: 't2', operationalizes: [] }] },
+				{ id: 's2', title: 'Two', userValue: 'v', acceptanceCriteria: [{ id: 'ac1', given: 'g', when: 'w', then: 't', operationalizes: [] }] },
+			],
+			openQuestions: [],
+		},
+		citations: [{ id: 'c1', kind: 'analyze-bundle', ref: 'x' }],
+	};
+	writeFileSync(paths.json, JSON.stringify(define, null, 2) + '\n');
+	if (approved) markApprovedSync(paths.json);
+	return repo;
+}
+
+const amdFiles = (repo: string): string[] => readdirSync(join(repo, '.insrc', 'artifacts')).filter(n => n.startsWith('AMD-'));
+
+function input(over: Partial<DefinitionNoteInput> = {}): DefinitionNoteInput {
+	return {
+		epicHash: HASH,
+		target: { kind: 'criterion', storyId: 's1', criterionId: 'ac2' },
+		effect: { kind: 'replaced', text: 'The pane shows the reason.' },
+		reason: 'The criterion named a removed command.',
+		proposedBy: { workflow: 'build', runId: 'run-1', storyId: 's1', stepId: 'note' },
+		...over,
+	};
+}
+
+test('proposeDefinitionAmendment writes one pending AMD on the approved Define', async () => {
+	const repo = seedDefineRepo(true);
+	try {
+		const r = await proposeDefinitionAmendment(repo, input({ decidingRecord: `LLD-${HASH}-s1` }));
+		assert.ok('amendmentId' in r, JSON.stringify(r));
+		assert.equal(r.amendmentId, `AMD-${HASH}-1`);
+		assert.equal(amdFiles(repo).filter(n => n.endsWith('.json') && !n.endsWith('.log.jsonl')).length, 1);
+		const rec2 = readAmendment(repo, r.amendmentId);
+		assert.equal(rec2.status, 'pending');
+		assert.equal(rec2.amendment.type, 'definition.supersede');
+		assert.equal(rec2.hldBaseRunId, '');
+		assert.match(rec2.definitionBaseHash ?? '', /^[0-9a-f]{64}$/);
+		assert.deepEqual(rec2.amendment, { type: 'definition.supersede', target: { kind: 'criterion', storyId: 's1', criterionId: 'ac2' }, effect: { kind: 'replaced', text: 'The pane shows the reason.' }, reason: 'The criterion named a removed command.', decidingRecord: `LLD-${HASH}-s1` });
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});
+
+test('proposeDefinitionAmendment names a missing target and writes nothing', async () => {
+	const repo = seedDefineRepo(true);
+	try {
+		const cases: [DefinitionNoteInput['target'], RegExp][] = [
+			[{ kind: 'constraint', constraintId: 'k7' }, /constraint 'k7' is not among the Define's constraints/],
+			[{ kind: 'constraint', constraintId: 'k1', storyId: 's1' }, /constraint 'k1' is not among Story s1's local constraints/],
+			[{ kind: 'constraint', constraintId: 'k9', storyId: 's5' }, /Story 's5' is not in the Define/],
+			[{ kind: 'criterion', storyId: 's5', criterionId: 'ac1' }, /Story 's5' is not in the Define/],
+			[{ kind: 'criterion', storyId: 's2', criterionId: 'ac2' }, /criterion 'ac2' is not among Story s2's acceptance criteria/],
+		];
+		for (const [target, msg] of cases) {
+			const r = await proposeDefinitionAmendment(repo, input({ target }));
+			assert.ok('error' in r && r.error === 'definition-target-absent', JSON.stringify(r));
+			assert.match(r.detail, msg);
+		}
+		assert.deepEqual(amdFiles(repo), []);
+		// the found ones succeed: a global constraint, a Story-local constraint, retired
+		for (const target of [{ kind: 'constraint', constraintId: 'k1' }, { kind: 'constraint', constraintId: 'k9', storyId: 's1' }] as const) {
+			const ok = await proposeDefinitionAmendment(repo, input({ target, effect: { kind: 'retired' } }));
+			assert.ok('amendmentId' in ok, JSON.stringify(ok));
+		}
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});
+
+test('proposeDefinitionAmendment refuses an unapproved Define and an invalid note, writing nothing', async () => {
+	const draft = seedDefineRepo(false);
+	const repo = seedDefineRepo(true);
+	try {
+		const r = await proposeDefinitionAmendment(draft, input());
+		assert.ok('error' in r && r.error === 'definition-not-approved', JSON.stringify(r));
+		assert.deepEqual(amdFiles(draft), []);
+		const missing = await proposeDefinitionAmendment(repo, input({ epicHash: 'ffffffffffffffff' }));
+		assert.ok('error' in missing && missing.error === 'definition-not-approved', JSON.stringify(missing));
+
+		const bad: [Partial<DefinitionNoteInput>, RegExp][] = [
+			[{ reason: '  ' }, /reason is blank/],
+			[{ effect: { kind: 'replaced', text: '' } }, /replacement wording/],
+			[{ decidingRecord: 'not an id' }, /not an artifact id/],
+			[{ target: { kind: 'criterion', storyId: 's1', criterionId: '' } }, /criterionId is blank/],
+		];
+		for (const [over, msg] of bad) {
+			const b = await proposeDefinitionAmendment(repo, input(over));
+			assert.ok('error' in b && b.error === 'invalid-definition-note', JSON.stringify(b));
+			assert.match(b.detail, msg);
+		}
+		assert.deepEqual(amdFiles(repo), []);
+	} finally {
+		rmSync(draft, { recursive: true, force: true });
+		rmSync(repo, { recursive: true, force: true });
+	}
+});

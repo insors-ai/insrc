@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1798544065888-y9ok9q",
+    "runId": "wf-1798546657786-x0lio3",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-29T11:36:02.644Z",
+    "createdAt": "2026-12-29T12:18:57.296Z",
     "epicCreatedAt": "2026-12-29T05:36:41.484Z",
     "standalone": true,
     "attribution": {
@@ -16,21 +16,21 @@
         }
       ]
     },
-    "elapsedMs": 94485,
+    "elapsedMs": 76599,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "2737080fb55fb7d5",
     "epicSlug": "start-new-chat-from-locked-chat",
     "storyId": "s1",
-    "lldRunId": "wf-1798540753251-5hfs0b",
-    "lldEffectiveHash": "58048405de985a974602e0b5243cafb1bdbbaa19750da67b344c7078f94cecd0",
+    "lldRunId": "wf-1798545938710-c48653",
+    "lldEffectiveHash": "fc1155b6130abf4594dfaa5c313f470832e5cd10fb54f70533224df945133ebf",
     "authoredBy": "controller",
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 3,
-        "contentHash": "b5e889251bd5c0e9c3962765925b26da8963b839f690e9f7aa8e73d281a0ef58",
-        "at": "2026-12-29T11:36:03.353Z",
+        "number": 4,
+        "contentHash": "d69fb98c331ffaa48fd5e9ed6c359753ec25722d6e54a16b33b34cb989ae192d",
+        "at": "2026-12-29T12:18:58.219Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -39,13 +39,13 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 3,
+        "revision": 4,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-29T11:41:07.175Z"
+        "at": "2026-12-29T12:19:38.669Z"
       }
     },
     "envelope": {
@@ -53,12 +53,12 @@
       "references": [],
       "attachments": []
     },
-    "revision": 3,
-    "rangeBase": "335e62bb3b1f7ccba1cb4cbf79ef41ce5f15acfb"
+    "revision": 4,
+    "rangeBase": "7a7639abc38bd7018f659db057e370812d9a394f"
   },
   "body": {
     "summary": {
-      "prose": "The daemon learns to condense a chat with the cheap model, the plugin offers the button on a locked chat and hands over to a new one, and the upgrade panel is put right. All four tasks are built; this revision only corrects the wording of t4's first check, which did not match the approved design for a verified chat with no projection.",
+      "prose": "The daemon condenses a chat with the cheap model, the plugin offers the button on a locked chat and hands over to a new one, and the upgrade panel is put right. All four tasks are built; this revision adds the model list check at the press to t3 and a whole-number size limit to t2.",
       "audience": "technical"
     },
     "tasks": [
@@ -93,13 +93,14 @@
       {
         "id": "t2",
         "title": "Build the handover source from a locked chat, with the size setting",
-        "summary": "Add a module in the extension that reads rows from the newest backwards until the size limit and renders them in time order. Declare insrc.chat.handoverMaxMB (machine scope, default 1, 0.1 to 4, clamped) and pass it to the chat panel from extension.ts.",
+        "summary": "Add a module in the extension that reads rows from the newest backwards until the size limit and renders them in time order. Declare insrc.chat.handoverMaxMB (machine scope, default 1, 0.1 to 4, clamped) and pass it to the chat panel from extension.ts. Built; what remains is making the byte limit a whole number.",
         "size": "S",
         "order": 2,
         "dependsOn": [],
         "acceptanceChecks": [
           "User and assistant text in full, a tool result as its command and at most 2,000 characters of output, marker rows left out, in time order",
           "A newest row over the limit contributes its end; a chat with no such rows yields nothing",
+          "With a size that is a fraction of a byte, the text never exceeds the limit and never starts part way through a character",
           "Only the rows needed are read",
           "A configured value outside the range is clamped"
         ],
@@ -124,7 +125,7 @@
       {
         "id": "t3",
         "title": "Offer Start new chat in a locked chat and hand over to a new one",
-        "summary": "Add the handover-start and handover-state messages, the button and its working and failed lines in a locked chat, and the handoff: build the source, call the daemon with a five-minute deadline, then open a new chat with the old chat's provider (or the first installed one) and mode, with the old chat's model and effort when the provider is the same, title it, and send the handover note and context as an ordinary message. Accept handover-start in a read-only chat and nothing else new. Everything but the model and effort is already built.",
+        "summary": "Add the handover-start and handover-state messages, the button and its working and failed lines in a locked chat, and the handoff: build the source, call the daemon with a five-minute deadline, then open a new chat with the old chat's provider (or the first installed one) and mode, with the old chat's model and effort when the provider is the same, title it, and send the handover note and context as an ordinary message. Accept handover-start in a read-only chat and nothing else new. Built; what remains is the model list check at the press and its tests.",
         "size": "M",
         "order": 3,
         "dependsOn": [
@@ -136,8 +137,11 @@
           "The new chat has the old provider and mode, the title 'Handover: <old title>' and a first message of the note and context, stating when only the newest part was read",
           "With the old provider the new chat has the old chat's model and effort; with another provider, or when the old chat stores none, it has neither",
           "A model the CLI no longer lists is dropped with its effort, and an effort the model does not offer is dropped, before the message is sent",
+          "While the model list is not loaded, a press on a chat whose saved model or effort the new chat would take reads nothing, calls no model, makes no chat and says the list has not loaded; a press on any other chat goes ahead",
+          "Through the session-lease queue the handover message runs once and the new chat is saved",
           "The old chat is unchanged",
-          "A failure makes no chat and offers the button again; a second press while working does nothing; switching chats or closing the tab drops the result",
+          "A failure makes no chat and offers the button again; a second press while working does nothing; switching chats, closing the tab or the chat becoming writable drops the result",
+          "A refused queue message or a failed save leaves no new chat",
           "A daemon that is down or too old, an unregistered repo, a model failure or deadline, a damaged retained copy, no installed CLI and a chat with nothing to hand over each show their own sentence"
         ],
         "derivedFrom": [
@@ -155,6 +159,18 @@
           {
             "level": "integration",
             "name": "Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists"
+          },
+          {
+            "level": "integration",
+            "name": "Panel: a press while the model list is not loaded makes no chat and no model call when the new chat would take a saved model or effort, and goes ahead when it would not"
+          },
+          {
+            "level": "integration",
+            "name": "Panel: a handover through the session-lease queue runs the message once and saves the new chat"
+          },
+          {
+            "level": "integration",
+            "name": "Panel: a chat that becomes writable while the context is being made gets no new chat"
           },
           {
             "level": "integration",
@@ -273,6 +289,24 @@
       },
       {
         "lldStrategyItem": "Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Panel: a press while the model list is not loaded makes no chat and no model call when the new chat would take a saved model or effort, and goes ahead when it would not",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Panel: a handover through the session-lease queue runs the message once and saves the new chat",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Panel: a chat that becomes writable while the context is being made gets no new chat",
         "coveredByTaskIds": [
           "t3"
         ]

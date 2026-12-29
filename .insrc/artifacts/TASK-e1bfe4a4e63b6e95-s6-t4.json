@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-610d1bea-22ab-453e-9dc3-2ab48ec55708",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T11:10:29.687Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s6",
+    "envelope": {
+      "description": "workflow.proposeDefinitionNote daemon call and insrc_definition_note MCP tool",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s6-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "1886dad8b57e235c60de8f906c6be5955fecf633a33703a21c88f993c2edb55d",
+        "at": "2026-12-29T11:10:29.687Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T11:10:29.689Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "workflow.proposeDefinitionNote daemon call and insrc_definition_note MCP tool",
+    "summary": "A daemon call wrapping proposeDefinitionAmendment, registered with the repo gate and an audit row as a modifying call, a docs/daemon.md row, and an MCP tool that validates its arguments and forwards to it, with its tool-list snapshot and steering catalog rows (CLAUDE.md, AGENTS.md, steering block). Both names are internal to s6, per the user.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "The daemon call refuses a missing or unregistered repo and forwards each coded refusal",
+      "A valid call writes a pending AMD that insrc_present lists as presented",
+      "The MCP tool refuses bad arguments before calling the daemon; the tool-list snapshot, steering rows and repo-call audit and doc tables pass",
+      "The tool description says proposing never approves and names insrc_present and insrc_workflow_approve"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "src/daemon/__tests__/workflow-definition-note.test.ts: the daemon call refuses an unregistered repo, forwards refusals, and writes a pending AMD that insrc_present lists as presented"
+      },
+      {
+        "level": "integration",
+        "name": "src/mcp/__tests__/definition-note-tool.test.ts: argument validation, forwarding, description wording; tool-list snapshot and steering rows"
+      },
+      {
+        "level": "unit",
+        "name": "src/daemon/__tests__/repo-call-audit.test.ts, repo-call-table.test.ts and daemon-doc-repo-table.test.ts pass with the new row"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

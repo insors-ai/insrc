@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-99f50aad-fadd-43a9-bad6-bb69f2833ce6",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T11:10:29.702Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Live check on a throwaway repository",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s6-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s6-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s6-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "36a456bffeaece68598713dc107e4b8e613bfab8f8db0aac0002c2be1ce5dddc",
+        "at": "2026-12-29T11:10:29.703Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T11:10:29.705Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Live check on a throwaway repository",
+    "summary": "On a throwaway repository under /home/subho/work/tmp with a copy of an approved epic: propose a note through the MCP tool, present it, approve it on the user's yes, and confirm the DEF page and a design.story start show it and no LLD is flagged; propose a note on a missing criterion and confirm the refusal. Then, in this repository, end EPIC-a9c381c41406d482 as superseded by STORY-e1bfe4a4e63b6e95-s6 with insrc_present and the user's yes.",
+    "size": "S",
+    "order": 8,
+    "acceptanceChecks": [
+      "The note is proposed, presented and approved on the user's yes; the DEF page and a design.story start show it; no LLD is flagged",
+      "A note on a missing criterion is refused naming it, and nothing is written",
+      "EPIC-a9c381c41406d482 is ended as superseded by STORY-e1bfe4a4e63b6e95-s6"
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "Propose, present and approve a note on a throwaway repository; DEF page and design.story start show it; no LLD flagged; missing-criterion refusal"
+      },
+      {
+        "level": "smoke",
+        "name": "End EPIC-a9c381c41406d482 as superseded by STORY-e1bfe4a4e63b6e95-s6"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

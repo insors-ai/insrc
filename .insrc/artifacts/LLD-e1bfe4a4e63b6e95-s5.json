@@ -31,7 +31,7 @@
     "storyTitle": "Keep in-progress workflow and analysis runs across a daemon restart",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "ce1e447ff9731f9f657033d6cd6346b0d5566326a13d7f5d2d924635bf7b4006",

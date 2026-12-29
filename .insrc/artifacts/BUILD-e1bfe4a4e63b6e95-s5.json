@@ -6,7 +6,7 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
         "number": 20,
         "contentHash": "d2197a2453226777307759aecdfd4c0ba80bf81afb9c1b4ee7ada377f092dc20",
@@ -17,7 +17,19 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 20,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T10:02:40.986Z",
+        "override": {
+          "reason": "Automated code review is unavailable; known limits accepted by the user: t1 two existing tests updated for the new wording; t2 supersedes names the file that stands for the run (a memory-only turn's stand-in), function/symbol payloads refused by structuredClone as before s5, {x: undefined} written without the key; t3 an externally altered mtime on a null-payload file can be pruned at reload; t5 a fully admitted session-memory analysis is not driven in-process (the test pins the private-path and shared-store walls); each turn's file is written and synced on the daemon main thread; saved-connection analysis state is on disk (0600) while a run is live."
+        }
+      }
     },
     "workflow": "build",
     "runId": "store-02aa98c2-7b73-4c68-b739-a0f6ff71d3c2",

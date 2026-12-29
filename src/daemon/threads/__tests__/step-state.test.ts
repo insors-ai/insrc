@@ -62,7 +62,7 @@ test("each step kind's token rule, 100-entry eviction, TTL with read refresh and
 	assert.equal((await ttl.read('workflow', dropped) as { error?: string } | undefined)?.error, 'step-expired', 'untouched for over an hour: swept, and remembered as expired (Epic e1bfe4a4 s5)');
 });
 
-test("take: single-use retrieval -- the first take returns the entry and consumes it; a second take with the SAME token (sequential or concurrent) always gets undefined, never the entry twice; expiry is enforced on access, unlike read", async () => {
+test("take: single-use retrieval -- the first take returns the entry and consumes it; a second take with the SAME token (sequential or concurrent) never gets the entry twice (it is reported as finished); expiry is enforced on access, unlike read", async () => {
 	let t = 1_000_000;
 	const s = new LocalStepStateStore(() => t, () => {});
 

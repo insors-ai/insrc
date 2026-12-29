@@ -178,7 +178,7 @@ function testHandlers(): RpcHandlers {
 			if (op === 'mint') return { threadId, token: await store.mint(kind, payload) };
 			if (op === 'update') return { threadId, token: await store.update(kind, token, payload) };
 			const entry = await store.read(kind, token!);
-			return { threadId, payload: entry === undefined || isStepLookupMiss(entry) ? null : entry.payload };
+			return { threadId, payload: entry === undefined || isStepLookupMiss(entry) ? null : (entry.payload ?? null) };
 		},
 		// A detached stub workflow run owned by this worker, whose model never answers, so it stays running.
 		'test.startRun': async (params) => {

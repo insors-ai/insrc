@@ -1,0 +1,434 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 18,
+        "contentHash": "f70532c56d87466fd7108f3c12eea36b3d7fd398c2bf08574a9cb22be7443a5c",
+        "at": "2026-12-29T09:42:48.804Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s5",
+    "createdAt": "2026-12-29T08:40:26.074Z",
+    "updatedAt": "2026-12-29T09:42:48.777Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "revision": 18
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "9f6f1abe3",
+        "ranAt": "2026-12-29T08:41:42.866Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/daemon/threads/__tests__/step-state-misses.test.ts: finished, expired, evicted and pruned lookups",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/step-state-misses.test.ts",
+                "title": "finished, expired, evicted and pruned lookups",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/daemon/threads/__tests__/step-state-misses.test.ts: hub round trip returns the same miss",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/step-state-misses.test.ts",
+                "title": "hub round trip returns the same miss",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/daemon/threads/__tests__/step-state.test.ts (existing, unchanged)",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/step-state.test.ts",
+                "title": "each step kind's token rule, 100-entry eviction, TTL with read refresh and release match today's stores",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/threads/__tests__/step-state.test.ts",
+                "title": "take: single-use retrieval -- the first take returns the entry and consumes it; a second take with the SAME token (sequential or concurrent) never gets the entry twice (it is reported as finished); expiry is enforced on access, unlike read",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/threads/__tests__/step-state-misses.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 538,
+            "titles": [
+              {
+                "title": "finished, expired, evicted and pruned lookups",
+                "result": "pass"
+              },
+              {
+                "title": "hub round trip returns the same miss",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/threads/__tests__/step-state.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 541,
+            "titles": [
+              {
+                "title": "each step kind's token rule, 100-entry eviction, TTL with read refresh and release match today's stores",
+                "result": "pass"
+              },
+              {
+                "title": "take: single-use retrieval -- the first take returns the entry and consumes it; a second take with the SAME token (sequential or concurrent) never gets the entry twice (it is reported as finished); expiry is enforced on access, unlike read",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "0d265e050",
+        "ranAt": "2026-12-29T08:54:55.834Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/daemon/threads/__tests__/step-state-durable.test.ts: write path (files, supersedes, miss rewrites, eviction, touchedAt throttle)",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/step-state-durable.test.ts",
+                "title": "write path (files, supersedes, miss rewrites, eviction, touchedAt throttle)",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/daemon/threads/__tests__/step-state-durable.test.ts: unsafe payload and failed write stay in memory",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/step-state-durable.test.ts",
+                "title": "unsafe payload and failed write stay in memory",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/daemon/threads/__tests__/step-state-durable.test.ts: no durableDir writes nothing",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/step-state-durable.test.ts",
+                "title": "no durableDir writes nothing",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/threads/__tests__/step-state-durable.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 551,
+            "titles": [
+              {
+                "title": "write path (files, supersedes, miss rewrites, eviction, touchedAt throttle)",
+                "result": "pass"
+              },
+              {
+                "title": "unsafe payload and failed write stay in memory",
+                "result": "pass"
+              },
+              {
+                "title": "no durableDir writes nothing",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "1f2b575e4",
+        "ranAt": "2026-12-29T09:02:00.941Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/daemon/threads/__tests__/step-state-durable.test.ts: reload (same token in a new store, leftovers, supersedes, ageing, bad files, pruning, missing directory)",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/step-state-durable.test.ts",
+                "title": "reload (same token in a new store, leftovers, supersedes, ageing, bad files, pruning, missing directory)",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/threads/__tests__/step-state-durable.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 456,
+            "titles": [
+              {
+                "title": "write path (files, supersedes, miss rewrites, eviction, touchedAt throttle)",
+                "result": "pass"
+              },
+              {
+                "title": "unsafe payload and failed write stay in memory",
+                "result": "pass"
+              },
+              {
+                "title": "no durableDir writes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "reload (same token in a new store, leftovers, supersedes, ageing, bad files, pruning, missing directory)",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "bf0b7d660",
+        "ranAt": "2026-12-29T09:11:06.046Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/daemon/steps/__tests__/step-lookup-messages.test.ts: workflow, analyze and security-review miss messages",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/steps/__tests__/step-lookup-messages.test.ts",
+                "title": "workflow, analyze and security-review miss messages",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/daemon/steps/__tests__/step-lookup-messages.test.ts: version check on load and analyze 'not-found'",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/steps/__tests__/step-lookup-messages.test.ts",
+                "title": "version check on load and analyze 'not-found'",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/mcp/__tests__/mcp-process-e2e.test.ts (updated wording)",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/mcp/__tests__/mcp-process-e2e.test.ts",
+                "title": "ac2 restart: an analyze step and a workflow step continue through a new MCP process with the same state token",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/steps/__tests__/step-lookup-messages.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 759,
+            "titles": [
+              {
+                "title": "workflow, analyze and security-review miss messages",
+                "result": "pass"
+              },
+              {
+                "title": "version check on load and analyze 'not-found'",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/mcp/__tests__/mcp-process-e2e.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 11283,
+            "titles": [
+              {
+                "title": "no store in the MCP process: lsof of a real MCP server process shows no store file or lance path after each tool",
+                "result": "pass"
+              },
+              {
+                "title": "ac2 restart: an analyze step and a workflow step continue through a new MCP process with the same state token",
+                "result": "pass"
+              },
+              {
+                "title": "ac5 pass-through: emit_plan and emit_step prompts, schemas and state are byte-identical to the in-process replies",
+                "result": "pass"
+              },
+              {
+                "title": "ac3: with no daemon active tools return DaemonUnreachableError and retired reviews fail locally through a real MCP process, which opens no store; against a daemon without step.call, DaemonTooOldError",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "0873a92be",
+        "ranAt": "2026-12-29T09:25:03.440Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/daemon/steps/__tests__/workflow-step-restart.test.ts",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/steps/__tests__/workflow-step-restart.test.ts",
+                "title": "a stub workflow run continues with the same token after the step-state store is rebuilt",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/daemon/steps/__tests__/analyze-step-restart.test.ts",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/steps/__tests__/analyze-step-restart.test.ts",
+                "title": "an analysis part-way through (after plan) continues after the step-state store is rebuilt",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/steps/__tests__/analyze-step-restart.test.ts",
+                "title": "a session-memory analysis writes no file",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/steps/__tests__/analyze-step-restart.test.ts",
+                "title": "a security review confirm_wait payload is written to disk",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/steps/__tests__/analyze-step-restart.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 791,
+            "titles": [
+              {
+                "title": "an analysis part-way through (after plan) continues after the step-state store is rebuilt",
+                "result": "pass"
+              },
+              {
+                "title": "a session-memory analysis writes no file",
+                "result": "pass"
+              },
+              {
+                "title": "a security review confirm_wait payload is written to disk",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/steps/__tests__/workflow-step-restart.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 725,
+            "titles": [
+              {
+                "title": "a stub workflow run continues with the same token after the step-state store is rebuilt",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "234bb4d2d",
+        "ranAt": "2026-12-29T09:42:48.777Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "live restart check on the installed daemon (evidence t6-smoke.md)",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S005/evidence/t6-smoke.md (commit 234bb4d2d)"
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      }
+    ]
+  },
+  "citations": []
+}

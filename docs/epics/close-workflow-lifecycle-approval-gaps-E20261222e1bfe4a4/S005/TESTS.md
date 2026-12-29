@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 15 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 15 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -133,3 +133,13 @@ Run at 2026-12-29T09:25:03.440Z on commit `0873a92be`. Tests check: **passed**. 
 | :--- | :--- | :--- | :--- | :--- |
 | `src/daemon/steps/__tests__/analyze-step-restart.test.ts` | 0 | 3 | 0.8 s |  |
 | `src/daemon/steps/__tests__/workflow-step-restart.test.ts` | 0 | 1 | 0.7 s |  |
+
+## t6
+
+Run at 2026-12-29T09:42:48.777Z on commit `234bb4d2d`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+
+the gate ran no test: every named test of this Task was reported by the builder
+
+**smoke: live restart check on the installed daemon (evidence t6-smoke.md)**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S005/evidence/t6-smoke.md (commit 234bb4d2d)

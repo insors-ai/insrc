@@ -1,0 +1,255 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 18,
+        "contentHash": "8cd8ef3504fd00871a1c8040ca7e82e9649f13a51d073531ca2a15f1eb78ef75",
+        "at": "2026-12-29T09:43:20.698Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-02aa98c2-7b73-4c68-b739-a0f6ff71d3c2",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T08:40:26.074Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s5",
+    "revision": 18,
+    "updatedAt": "2026-12-29T09:42:48.777Z",
+    "authoredBy": "controller",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": false
+      },
+      {
+        "id": "t2",
+        "passed": false
+      },
+      {
+        "id": "t3",
+        "passed": false
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": false
+      },
+      {
+        "id": "t6",
+        "passed": true
+      }
+    ],
+    "summary": "Epic impact: covers s1, s2, s3 and s4; t6 is a live check of s5 only and touches none of their surfaces. On the installed daemon (e686a67ba), a stub workflow (after plan) and an analysis (after plan) on a throwaway repo were interrupted by daemon-ctl.sh restart and finished with their pre-restart tokens; replaying the finished workflow token reports it finished, before and after a second restart; a never-issued analyze token reports 'not known to this daemon'; no message mentions a restart and no step-state warning was logged. Seen, out of scope: the workflow lookup error code is 'internal' (pre-existing). Throwaway unregistered and deleted.",
+    "testRecord": {
+      "md": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S005/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/daemon/steps/__tests__/peer-state-store-leakfree.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/analyze-step/state-store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/workflow-step/state-store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/review-retirement-runtime.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/step-state-misses.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/step-state.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/session-worker.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/step-state.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/security-review/handle-security-review-step.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-e1bfe4a4e63b6e95-s5.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/step-state-durable.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/shared/paths.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/__tests__/analyze-step-state.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/__tests__/step-lookup-messages.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/analyze-step/phases/bundle.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/analyze-step/phases/narrow.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/analyze-step/phases/plan.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/analyze-step/state.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/step-lookup-messages.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/workflow-step/__tests__/state-store.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/workflow-step/state.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/mcp-process-e2e.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/main.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/__tests__/analyze-step-restart.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/__tests__/workflow-step-restart.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S005/evidence/t6-smoke.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T09:42:48.777Z"
+      }
+    ],
+    "commit": "234bb4d2d"
+  },
+  "citations": []
+}

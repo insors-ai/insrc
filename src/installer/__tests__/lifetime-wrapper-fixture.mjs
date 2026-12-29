@@ -21,11 +21,11 @@ const target = { os: process.platform, arch: process.arch, baseline: 'fixture' }
 const timingCase = process.env.INSRC_TIMING_FRAME_FIXTURE;
 const delivery = timingCase ? qualificationDeliveryFor(home, target, location.installationId) : undefined;
 const send = frame => new Promise((resolve, reject) => process.send(frame, error => error ? reject(error) : resolve()));
-async function waitExitBarrier() {
-  const path = join(home, 'fixture-allow-exit');
+async function waitForBarrier(name) {
+  const path = join(home, name);
   const deadline = Date.now() + 10_000;
   while (!existsSync(path)) {
-    if (Date.now() >= deadline) throw new Error('Fixture exit barrier was not released');
+    if (Date.now() >= deadline) throw new Error('Fixture barrier was not released');
     await delay(20);
   }
   return readFileSync(path, 'utf8');
@@ -38,6 +38,7 @@ if (process.argv[2] === 'wrapper') {
   loss.unref();
   const qualified = await delivery?.admitTiming('lifetime-wrapper');
   const qualificationTiming = qualified && { async recordDaemonTiming(observation, signal) {
+    if (timingCase === 'delayed' || timingCase === 'late') await waitForBarrier('fixture-allow-timing');
     if (timingCase === 'failed-delivery') observation = { ...observation, operationId: 'another-operation' };
     if (timingCase === 'broker-budget') observation = { ...observation, shutdownMs: observation.shutdownMs + 1 };
     await delivery.recordDaemonTiming(observation, signal);
@@ -61,7 +62,7 @@ if (process.argv[2] === 'wrapper') {
   await authorizeStoreAdmission(location, admission, reference, lease);
   if (admission.purpose === 'migration') {
     writeFileSync(join(home, 'fixture-migration-admitted'), admission.sessionId);
-    process.exitCode = Number(await waitExitBarrier());
+    process.exitCode = Number(await waitForBarrier('fixture-allow-exit'));
   } else {
     const identity = { protocolVersion: 1, instanceId: admission.childInstanceId, installationId: location.installationId,
       releaseId: admission.candidateReleaseId, state: 'ready' };
@@ -97,7 +98,7 @@ if (process.argv[2] === 'wrapper') {
       }
       process.disconnect();
       // The retained wrapper must wait for this exact child's lease to release on exit.
-      await waitExitBarrier();
+      await waitForBarrier('fixture-allow-exit');
       process.exitCode = 17;
     } finally {
       if (server?.listening) await new Promise(resolve => server.close(resolve));

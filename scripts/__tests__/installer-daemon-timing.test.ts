@@ -9,20 +9,23 @@ import { spawnFixture, stopOwnedChildren, waitFor } from '../../src/daemon/tools
 import { managerFixture } from '../../src/installer/__tests__/_manager-fixture.js';
 import type { LifetimeEvent } from '../../src/installer/lifetime-wrapper.js';
 import { openLiveAdmission } from '../../src/installer/live-admission.js';
+import { qualificationPolicy } from '../../src/installer/operation-time-budgets.mjs';
 import type { LaunchAdmission } from '../../src/installer/peer-contracts.js';
 import { qualificationDeliveryFor, qualificationDeliveryHint, qualificationDeliverySocket } from '../../src/installer/qualification-delivery.js';
 import { openInstallerPrivateDelivery } from '../installer-private-delivery.mjs';
+import { retainExactDaemonTiming } from '../run-exact-installer-qualification.mjs';
 import { createPrivateQualificationScratch } from './fixtures/private-qualification-scratch.js';
 
 const wrapperEntry = fileURLToPath(new URL('../../src/installer/__tests__/lifetime-wrapper-fixture.mjs', import.meta.url));
 const unsupported = !['darwin', 'linux'].includes(process.platform);
 const rejectedByBroker = ['failed-delivery', 'no-publication', 'broker-budget'];
+type WhileReady = (admission: LaunchAdmission, releaseTiming: () => Promise<void>) => Promise<void>;
 
 async function withTimingFixture<T>(run: (fixture: {
   broker: Awaited<ReturnType<typeof openInstallerPrivateDelivery>>;
   home: string;
   target: Awaited<ReturnType<typeof managerFixture>>['target'];
-  launch: (variant: string, release?: 'old' | 'next') => Promise<LifetimeEvent[]>;
+  launch: (variant: string, release?: 'old' | 'next', whileReady?: WhileReady) => Promise<LifetimeEvent[]>;
 }) => Promise<T>, mode: 'bundle' | 'dev' = 'bundle', timingProfile: 'normal' | 'slow-vm' = 'slow-vm'): Promise<T> {
   const root = await createPrivateQualificationScratch('daemon-time-');
   const home = join(root, 'home'), scratch = join(root, 'scratch');
@@ -41,9 +44,11 @@ async function withTimingFixture<T>(run: (fixture: {
       timingProfile, assertOwner() {}, retainClosure: true,
     });
     const barrier = join(home, 'fixture-allow-exit');
+    const timingBarrier = join(home, 'fixture-allow-timing');
     let sequence = 0;
-    async function launch(variant: string, release: 'old' | 'next' = 'old'): Promise<LifetimeEvent[]> {
+    async function launch(variant: string, release: 'old' | 'next' = 'old', whileReady?: WhileReady): Promise<LifetimeEvent[]> {
       await rm(barrier, { force: true });
+      await rm(timingBarrier, { force: true });
       const candidate = release === 'old' ? f.old : f.next;
       const operationId = 'activate-' + ++sequence, sessionId = 'session-' + sequence;
       const admission: LaunchAdmission = { schemaVersion: 1, purpose: 'activation', installationId: 'fixture',
@@ -67,9 +72,13 @@ async function withTimingFixture<T>(run: (fixture: {
       try {
         child.send({ admission, reference: owner.reference });
         const found = (kind: LifetimeEvent['kind']) => events.some(event => event.kind === kind);
-        const reported = () => variant === 'valid' ? timingProfile === 'normal' || timingSaved
+        if (whileReady) {
+          assert.ok(await waitFor(() => found('ready'), 8000), stderr);
+          await whileReady(admission, () => writeFile(timingBarrier, '', { flag: 'wx', mode: 0o600 }));
+        }
+        const reported = () => ['valid', 'delayed'].includes(variant) ? timingProfile === 'normal' || timingSaved
           : variant === 'replay' ? timingSaved && stderr.includes('child-timing-evidence-invalid')
-          : stderr.includes([...rejectedByBroker, 'rollback'].includes(variant) ? 'child-timing-evidence-unavailable' : 'child-timing-evidence-invalid');
+          : stderr.includes([...rejectedByBroker, 'rollback', 'late'].includes(variant) ? 'child-timing-evidence-unavailable' : 'child-timing-evidence-invalid');
         assert.ok(await waitFor(() => found('ready') && reported(), 8000),
         `${variant} ${JSON.stringify(events)}\n${stderr}`);
         await writeFile(barrier, 'exit', { flag: 'wx', mode: 0o600 });
@@ -88,6 +97,38 @@ async function withTimingFixture<T>(run: (fixture: {
     if (!closureFailed) await rm(root, { recursive: true, force: true });
   }
 }
+
+test('The exact runner correlates the live predecessor before switching endpoints', { skip: unsupported }, async () => {
+  await withTimingFixture(async ({ broker, launch }) => {
+    await launch('delayed', 'old', async (admission, releaseTiming) => {
+      const endpoint = 'predecessor';
+      const witness = { releaseId: admission.candidateReleaseId, instanceId: admission.childInstanceId, operationId: admission.operationId };
+      const signal = AbortSignal.timeout(3000);
+      const policy = qualificationPolicy('slow-vm');
+      assert.deepEqual(broker.daemonTimingStatus(endpoint), { observed: undefined, failed: false });
+      const matched = retainExactDaemonTiming({ broker, endpoint, witness, installationId: 'fixture', policy, signal });
+      const [observation] = await Promise.all([matched, releaseTiming()]);
+      assert.deepEqual(observation, broker.daemonTimingStatus(endpoint).observed);
+      assert.equal(observation.instanceId, admission.childInstanceId);
+      assert.equal(observation.operationId, admission.operationId);
+      assert.equal(observation.verificationMs, policy.runtime.verificationMs);
+      await broker.observe();
+      broker.advance();
+    });
+    await launch('valid', 'next');
+    assert.deepEqual((await broker.observe()).daemonTiming.map(row => row.releaseId), ['old', 'next']);
+  });
+  await withTimingFixture(async ({ broker, launch }) => {
+    await launch('late', 'old', async (_admission, releaseTiming) => {
+      broker.advance();
+      assert.throws(() => broker.daemonTimingStatus('predecessor'), /no matching live timing endpoint/);
+      await releaseTiming();
+    });
+    const retained = await broker.observe();
+    assert.deepEqual(retained.daemonTiming, []);
+    assert.deepEqual(retained.errors, ['qualification-evidence-invalid']);
+  });
+});
 
 test('Private readiness rejects absent malformed mismatched and replayed daemon timing evidence', { skip: unsupported }, async () => {
   for (const variant of ['missing', 'malformed', 'pid', 'budget', ...rejectedByBroker]) {

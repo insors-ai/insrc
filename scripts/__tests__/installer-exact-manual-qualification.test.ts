@@ -142,7 +142,7 @@ test('The timing verdict matches exact inspected release instance and operation 
   await assert.rejects(retain({ role: 'daemon', endpoint: 'predecessor', profile: 'slow-vm' }), /differs from the exact live daemon/);
 });
 
-test('The exact runner correlates the live predecessor before switching endpoints', async () => {
+test('Missing timing expires within the owned verification window', async () => {
   const current = new AbortController();
   let observation: typeof timingObservation | undefined;
   const broker = { daemonTimingStatus: (endpoint: string) => {
@@ -163,11 +163,6 @@ test('The exact runner correlates the live predecessor before switching endpoint
   const cancelled = retainExactDaemonTiming(options);
   current.abort();
   await assert.rejects(cancelled, /was not observed within the allowed time/);
-  const runner = await readFile(new URL('../run-exact-installer-qualification.mjs', import.meta.url), 'utf8');
-  const before = runner.indexOf("await collectLiveTiming('predecessor')");
-  const after = runner.indexOf("await collectLiveTiming('successor')");
-  assert.ok(before !== -1 && before < runner.indexOf('broker.advance()'));
-  assert.ok(after !== -1 && after < runner.indexOf("operationId: 'final-stop'"));
 });
 
 test('native-receipt-rejects-preflight-only-execution-and-unclosed-actor', async t => {

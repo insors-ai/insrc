@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 8 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 11 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -79,3 +79,32 @@ Run at 2026-12-29T09:02:00.941Z on commit `1f2b575e4`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `src/daemon/threads/__tests__/step-state-durable.test.ts` | 0 | 4 | 0.5 s |  |
+
+## t4
+
+Run at 2026-12-29T09:09:00.104Z on commit `e09860d5d`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: src/daemon/steps/__tests__/step-lookup-messages.test.ts: workflow, analyze and security-review miss messages**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | workflow, analyze and security-review miss messages | `src/daemon/steps/__tests__/step-lookup-messages.test.ts` |
+
+**unit: src/daemon/steps/__tests__/step-lookup-messages.test.ts: version check on load and analyze 'not-found'**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | version check on load and analyze 'not-found' | `src/daemon/steps/__tests__/step-lookup-messages.test.ts` |
+
+**integration: src/mcp/__tests__/mcp-process-e2e.test.ts (updated wording)**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | ac2 restart: an analyze step and a workflow step continue through a new MCP process with the same state token | `src/mcp/__tests__/mcp-process-e2e.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/daemon/steps/__tests__/step-lookup-messages.test.ts` | 0 | 2 | 0.8 s |  |
+| `src/mcp/__tests__/mcp-process-e2e.test.ts` | 0 | 4 | 11.1 s |  |

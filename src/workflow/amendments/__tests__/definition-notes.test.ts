@@ -319,7 +319,10 @@ test('proposeDefinitionAmendment refuses a Define changed after its approval or 
 		const r = await proposeDefinitionAmendment(repo, input());
 		assert.ok('error' in r && r.error === 'definition-not-approved', JSON.stringify(r));
 		assert.match(r.detail, /changed after its approval/);
-		for (const raw of ['null', '{"meta":null,"body":{}}', '{"meta":{},"body":{"stories":3}}']) {
+		const nested = JSON.stringify({ meta: head.meta, body: { ...head.body, stories: [null] }, citations: head.citations });
+		const lifecycleNoHash = JSON.parse(nested) as { meta: { lifecycle: { revision: { contentHash: string } } } };
+		lifecycleNoHash.meta.lifecycle.revision.contentHash = '';
+		for (const raw of ['null', '{"meta":null,"body":{}}', '{"meta":{},"body":{"stories":3}}', JSON.stringify(lifecycleNoHash)]) {
 			writeFileSync(path, raw);
 			const u = await proposeDefinitionAmendment(repo, input());
 			assert.ok('error' in u && u.error === 'definition-not-approved', raw + ' ' + JSON.stringify(u));

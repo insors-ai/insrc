@@ -118,7 +118,9 @@ export async function proposeDefinitionAmendment(
 		return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} was changed after its approval; its content no longer matches the approved revision` };
 	}
 
-	const absent = absentTarget(define.body, input.target);
+	let absent: string | undefined;
+	try { absent = absentTarget(define.body, input.target); }
+	catch { return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} is not a readable Define` }; }
 	if (absent !== undefined) return { error: 'definition-target-absent', detail: absent };
 
 	const id = nextAmendmentId(repoPath, input.epicHash);

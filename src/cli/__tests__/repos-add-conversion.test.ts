@@ -160,11 +160,12 @@ test('Repos add flow: two adds whose offers overlap are asked one after the othe
 	for (const key of ['a', '/tmp/second', '\r', 'n', 'n', 'n']) { r.stdin.write(key); await settle(); }
 	gates.get('/tmp/first')!(); await settle(); await settle();
 	gates.get('/tmp/second')!(); await settle(); await settle();
-	assert.match(flatFrame(r.lastFrame()), /convert them to the current format now/, 'the first offer is asked');
+	assert.match(flatFrame(r.lastFrame()), /\/tmp\/first: its workflow records are in an older format .*convert them to the current format now/, 'the first offer is asked, naming its repository');
+	assert.doesNotMatch(flatFrame(r.lastFrame()), /\/tmp\/second: its workflow records/, 'the prompt names only the repository it converts');
 	assert.deepEqual(converts, [], 'nothing converts before an answer');
 	r.stdin.write('y'); await settle(); await settle();
 	assert.deepEqual(converts, ['/tmp/first'], 'yes converts the repository the prompt was for');
-	assert.match(flatFrame(r.lastFrame()), /convert them to the current format now/, 'the second offer is asked next');
+	assert.match(flatFrame(r.lastFrame()), /\/tmp\/second: its workflow records are in an older format .*convert them to the current format now/, 'the second offer is asked next, naming its repository');
 	r.stdin.write('n'); await settle(); await settle();
 	assert.deepEqual(converts, ['/tmp/first'], 'declining the second converts nothing more');
 	assert.match(flatFrame(r.lastFrame()), /not converted: \/tmp\/second/);

@@ -218,7 +218,7 @@ export function ReposPane(props: {
 			<Panel title="Repos · add · convert" active>
 				<ConfirmPrompt
 					active={!approvalPending}
-					label={`this repository's workflow records are in an older format${changes} — convert them to the current format now?`}
+					label={`${convertOffer.path}: its workflow records are in an older format${changes} — convert them to the current format now?`}
 					onNo={() => { close(); ui.toast(`not converted: ${convertOffer.path} keeps its older-format records`); }}
 					onYes={() => {
 						const target = convertOffer.path;

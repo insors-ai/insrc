@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-655df2b9-a586-4d8f-8cf3-719db427bd49",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T08:36:22.438Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s5",
+    "envelope": {
+      "description": "Live restart check",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s5",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s5",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s5-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "d940ca272779722111e1182651ce9d304a814eb43294be8e37a08daed1e2438b",
+        "at": "2026-12-29T08:36:22.438Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T08:36:22.440Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Live restart check",
+    "summary": "On the installed daemon: start a workflow stage and an analysis on a throwaway repository under ~/work/tmp, restart the daemon with daemon-ctl.sh, continue both with their tokens, and replay a finished token. Record the evidence, then unregister and delete the throwaway.",
+    "size": "S",
+    "order": 6,
+    "acceptanceChecks": [
+      "a workflow stage continues after daemon-ctl.sh restart",
+      "an analysis continues after daemon-ctl.sh restart",
+      "replaying a finished workflow token reports it finished"
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "live restart check on the installed daemon (evidence t6-smoke.md)"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

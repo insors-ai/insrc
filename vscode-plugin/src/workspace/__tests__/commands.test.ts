@@ -263,6 +263,14 @@ test('convert command previews, asks, applies on yes, nothing on decline, curren
   assert.deepEqual(cur.shown.map(s => s.actions), [[]]);
   assert.match(cur.shown[0]!.message, /nothing to convert/);
 
+  // a version-1 marker with no record: no planned change, but the daemon says an upgrade is needed, so Convert is offered
+  const marker = conversionHarness({ ok: true }, 'Convert');
+  const d7 = daemon({ mode: 'preview', plan: { problems: [], changes: [] }, needed: true });
+  await runConvertCommand({ notify: marker.notify, status: fakeStatus().surface, registrar: d7.registrar, progress }, ROOT);
+  assert.deepEqual(marker.shown[0]!.actions, ['Convert']);
+  assert.match(marker.shown[0]!.message, /only the format marker changes/);
+  assert.deepEqual(d7.converts(), ['preview', 'preview', 'apply']);
+
   // preview problems: listed with repository-relative paths, nothing applied
   const bad = conversionHarness({ ok: true }, 'Convert');
   const d4 = daemon({ mode: 'preview', plan: { problems: [{ file: `${ROOT}/.insrc/artifacts/C.json`, reason: 'not valid JSON' }], changes: [{}] } });

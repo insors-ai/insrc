@@ -23,6 +23,7 @@ class ConvertRecordsActionTest {
         private val previewError: String? = null,
         private val changes: Int = 3,
         private val problems: List<Map<String, Any?>> = emptyList(),
+        private val needed: Boolean? = null,
     ) : DaemonRpc {
         val calls = mutableListOf<String>()
         override fun call(method: String, params: Map<String, Any?>): DaemonResult = call(method, params, true)
@@ -32,7 +33,7 @@ class ConvertRecordsActionTest {
                 "repo.list" -> DaemonResult(ok = true, list = if (registered) listOf(mapOf("path" to "/work/project")) else emptyList())
                 "repo.convert" -> if (params["mode"] == "preview") {
                     if (!previewOk) DaemonResult(ok = false, error = previewError)
-                    else DaemonResult(ok = true, data = mapOf("mode" to "preview", "plan" to mapOf("problems" to problems, "changes" to List(changes) { mapOf<String, Any?>() })))
+                    else DaemonResult(ok = true, data = mapOf("mode" to "preview", "plan" to mapOf("problems" to problems, "changes" to List(changes) { mapOf<String, Any?>() })) + (if (needed == null) emptyMap() else mapOf("needed" to needed)))
                 } else DaemonResult(ok = true, data = mapOf("mode" to "apply"))
                 else -> DaemonResult(ok = false, error = "unexpected $method")
             }
@@ -117,6 +118,19 @@ class ConvertRecordsActionTest {
             assertTrue(h.notes.single().contains("not registered"), h.notes.toString())
         }
         assertTrue(unregistered.converts().isEmpty())
+    }
+
+    @Test
+    fun convertAction_markerOnlyUpgrade_isOfferedAndApplied() {
+        // a version-1 marker with no record: no planned change, but the daemon says the upgrade is needed
+        val rpc = ScriptedRpc(changes = 0, needed = true)
+        val h = Harness(rpc)
+        h.reporter.convertCommand(root)
+        assertEquals(1, h.offer.messages.size, h.notes.toString())
+        assertTrue(h.offer.messages[0].contains("only the format marker changes"), h.offer.messages[0])
+        h.offer.onConvert!!.invoke()
+        assertEquals(listOf("convert:preview", "convert:preview", "convert:apply"), rpc.converts())
+        assertEquals(listOf(ConversionReporter.PROGRESS_TITLE), h.progressTitles)
     }
 
     @Test

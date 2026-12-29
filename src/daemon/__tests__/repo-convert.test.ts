@@ -90,3 +90,29 @@ test('repo-convert.test.ts: a failed apply leaves the whole repository clean, in
 		assert.match(readFileSync(join(r.repo, '.gitignore'), 'utf8'), /\.insrc\/journal\//);
 	} finally { r.done(); }
 });
+
+test('repo-convert.test.ts: a preview reports needed, and a version-1 marker with no record is upgraded by apply', async () => {
+	const repo = mkdtempSync(join(tmpdir(), 'insrc-repo-convert-marker-'));
+	try {
+		execFileSync('git', ['init', '-q'], { cwd: repo });
+		// no marker and no record: current, nothing needed
+		const fresh = await handleRepoConvert({ repo }, undefined);
+		assert.equal('error' in fresh ? undefined : (fresh as { needed?: boolean }).needed, false);
+
+		// an explicit version-1 marker and no record: no planned change, but the upgrade is still needed
+		execFileSync('mkdir', ['-p', join(repo, '.insrc')]);
+		writeFileSync(join(repo, '.insrc', 'schema.json'), JSON.stringify({ version: 1 }) + '\n');
+		execFileSync('git', ['add', '-A'], { cwd: repo });
+		execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@localhost', 'commit', '-q', '-m', 'v1'], { cwd: repo });
+		const preview = await handleRepoConvert({ repo }, undefined);
+		assert.ok(!('error' in preview), JSON.stringify(preview));
+		assert.equal((preview as { plan: { changes: unknown[] } }).plan.changes.length, 0);
+		assert.equal((preview as { needed?: boolean }).needed, true);
+
+		const applied = await handleRepoConvert({ repo, mode: 'apply' }, undefined);
+		assert.ok(!('error' in applied), JSON.stringify(applied));
+		assert.equal((JSON.parse(readFileSync(join(repo, '.insrc', 'schema.json'), 'utf8')) as { version: number }).version, 2);
+		const after = await handleRepoConvert({ repo }, undefined);
+		assert.equal((after as { needed?: boolean }).needed, false);
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});

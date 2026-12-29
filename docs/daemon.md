@@ -1559,6 +1559,11 @@ lists each record it could not convert as `{ path, reason }` with the path relat
 itself fails, the error names the commands that undo it by hand. A conversion that stopped part-way under an older build is
 refused until its changes are restored or committed.
 
+An already-registered repository is converted from the IDE: `insrc: Convert workflow records` in VS Code, or Tools >
+Convert insrc Workflow Records in JetBrains. Both run `repo.convert` preview first. Its reply carries `needed`: true while the
+repository is below the current schema, so a repository whose only change is its version-1 marker (no workflow record) is
+still offered the conversion although `plan.changes` is empty. The refusal of an unconverted repository names these commands.
+
 #### buildSetup and the Build section
 
 `repo.settings.get` (and the reply of `repo.settings.set`) carries a read-only `buildSetup` beside the values:

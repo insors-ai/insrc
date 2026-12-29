@@ -83,14 +83,15 @@ export function createWorkspaceRegistrar(deps: RegistrarDeps): WorkspaceRegistra
       const repo = resolve(root);
       try {
         const preview = await client.rpc<unknown>('repo.convert', { repo, mode: 'preview' });
-        const p = (typeof preview === 'object' && preview !== null ? preview : {}) as { error?: unknown; plan?: { problems?: unknown; changes?: unknown } };
+        const p = (typeof preview === 'object' && preview !== null ? preview : {}) as { error?: unknown; needed?: unknown; plan?: { problems?: unknown; changes?: unknown } };
         if (typeof p.error === 'string') return { state: 'refused', error: p.error };
         const problems = Array.isArray(p.plan?.problems) ? p.plan.problems as Array<{ file?: unknown; reason?: unknown }> : [];
         if (problems.length > 0) {
           return { state: 'problems', failures: problems.map(x => ({ path: repoRelative(repo, String(x.file)), reason: String(x.reason) })) };
         }
         const changes = Array.isArray(p.plan?.changes) ? p.plan.changes.length : 0;
-        return changes === 0 ? { state: 'current' } : { state: 'ready', changes };
+        // zero planned changes is current only when the daemon does not say an upgrade is still needed (a version-1 marker alone)
+        return changes === 0 && p.needed !== true ? { state: 'current' } : { state: 'ready', changes };
       } catch (err) {
         return { state: 'refused', error: err instanceof Error ? err.message : String(err) };
       }

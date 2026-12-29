@@ -140,6 +140,8 @@ export interface ConversionReport {
 	readonly mode:    'preview' | 'apply';
 	readonly plan:    ConversionPlan;
 	readonly result?: ConversionResult | undefined;
+	/** repo.convert preview only: the repository is below the current schema, so an apply is needed even with no planned change. */
+	readonly needed?: boolean | undefined;
 }
 
 /** Told about each write the moment it is committed: a repair reports exactly what was written even when a later write of the same step fails. */

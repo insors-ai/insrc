@@ -1065,7 +1065,8 @@ class DaemonGatewayImpl(private val rpc: DaemonRpc) : DaemonGateway {
             when {
                 !preview.ok -> ConversionPreview.Refused(preview.error ?: "the conversion preview failed")
                 problems.isNotEmpty() -> ConversionPreview.Problems(problems)
-                changes == 0 -> ConversionPreview.Current
+                // zero planned changes is current only when the daemon does not say an upgrade is still needed
+                changes == 0 && preview.data["needed"] != true -> ConversionPreview.Current
                 else -> ConversionPreview.Ready(changes)
             }
         } catch (e: DaemonUnavailableException) {

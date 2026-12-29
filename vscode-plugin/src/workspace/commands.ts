@@ -111,8 +111,8 @@ export async function runConvertCommand(
       await notify('warning', `insrc: these workflow records cannot be converted, so nothing was changed: ${failureText(preview.failures)}`);
       return;
     case 'ready': {
-      const s = preview.changes === 1 ? '' : 's';
-      const choice = await notify('info', `insrc: this repository's workflow records are in an older format. Convert them to the current format (${preview.changes} change${s})?`, CONVERT);
+      const what = preview.changes === 0 ? 'only the format marker changes' : `${preview.changes} change${preview.changes === 1 ? '' : 's'}`;
+      const choice = await notify('info', `insrc: this repository's workflow records are in an older format. Convert them to the current format (${what})?`, CONVERT);
       if (choice !== CONVERT) return; // nothing converted without the user's Convert
       await reportConvert(deps, await withProgress(deps.progress, () => deps.registrar.convert(root)));
     }

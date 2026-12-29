@@ -15,6 +15,7 @@ import { isAbsolute, join, relative } from 'node:path';
 import { getLogger } from '../shared/logger.js';
 
 import { History } from '../workflow/artifact-core/history.js';
+import { CURRENT_REPO_SCHEMA, RepoSchemaGate } from '../workflow/artifact-core/repo-schema.js';
 import { createFileSidecarStore } from '../workflow/artifact-core/sidecar-store.js';
 import type { Actor } from '../workflow/artifact-core/types.js';
 import { CONVERSION_RULES } from '../workflow/convert/apply.js';
@@ -57,7 +58,9 @@ export async function handleRepoConvert(params: unknown, repoEnv: string | undef
 		// the tracker, when the repository has one, is read by both modes: the plan lists the pre-s8 attach comments on its issues
 		const gate = await openTracker(repoPath);
 		// a preview opens no store and no sidecar: opening them creates files, and a preview writes nothing
-		if (mode === 'preview') return { mode, plan: await planConversion(repoPath, { rules: CONVERSION_RULES, ...('port' in gate ? { tracker: gate.port } : {}) }) };
+		// `needed`: the repository is still below the current schema, so an apply is needed even when the plan lists no change
+		// (a version-1 marker with no record: only the marker is upgraded) (Story e1bfe4a4 s4 / t10)
+		if (mode === 'preview') return { mode, plan: await planConversion(repoPath, { rules: CONVERSION_RULES, ...('port' in gate ? { tracker: gate.port } : {}) }), needed: RepoSchemaGate.read(repoPath).version < CURRENT_REPO_SCHEMA };
 		// Opening the store adds its rules to .gitattributes and .gitignore, outside the paths a failed apply restores: keep their
 		// bytes so an apply that does not succeed leaves them as they were.
 		restoreRules = keepRepoRuleFiles(repoPath);

@@ -74,7 +74,7 @@ class ConversionReporter(
                     is ConversionPreview.Problems -> notify(failureMessage("insrc: these workflow records cannot be converted, so nothing was changed.", preview.failures))
                     is ConversionPreview.Ready -> conversionOffer.offerConvert(
                         projectRootPath,
-                        "insrc: this project's workflow records are in an older format. Convert them to the current format (${preview.changes} change${if (preview.changes == 1) "" else "s"})?",
+                        "insrc: this project's workflow records are in an older format. Convert them to the current format (${if (preview.changes == 0) "only the format marker changes" else "${preview.changes} change${if (preview.changes == 1) "" else "s"}"})?",
                     ) { convertWithProgress(projectRootPath) }
                 }
             } catch (t: Throwable) {

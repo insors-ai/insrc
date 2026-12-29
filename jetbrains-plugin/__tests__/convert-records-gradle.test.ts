@@ -37,7 +37,7 @@ test('JetBrains Convert insrc Workflow Records action: preview, ask, apply with 
   writeFileSync(join(scratch, 'output.log'), `${result.stdout}\n${result.stderr}`);
   assert.equal(result.status, 0, `Kotlin ConvertRecordsActionTest failed; evidence ${scratch}/output.log:\n${result.stdout}\n${result.stderr}`);
   const xml = readFileSync(join(scratch, 'build/test-results/test', `TEST-${name}.xml`), 'utf8');
-  for (const t of ['convertAction_previewsAsksAndAppliesWithProgressOnYes', 'convertAction_declinedAppliesNothing', 'convertAction_currentProblemsRefusedAndUnregistered_neverApply', 'registrationConvert_showsProgressToo', 'convertAction_isRegisteredInTheToolsMenu']) {
+  for (const t of ['convertAction_previewsAsksAndAppliesWithProgressOnYes', 'convertAction_declinedAppliesNothing', 'convertAction_currentProblemsRefusedAndUnregistered_neverApply', 'convertAction_markerOnlyUpgrade_isOfferedAndApplied', 'registrationConvert_showsProgressToo', 'convertAction_isRegisteredInTheToolsMenu']) {
     assert.match(xml, new RegExp(`testcase name="${t}\\(\\)"`));
   }
   assert.doesNotMatch(xml, /<failure|<error|<skipped/);

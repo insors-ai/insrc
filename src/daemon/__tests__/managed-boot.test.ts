@@ -13,7 +13,8 @@ import { privateRuntimeEnvironment, runtimeStorePaths } from '../../installer/ru
 import { managerFixture } from '../../installer/__tests__/_manager-fixture.js';
 import { installedControlFixture } from '../../installer/__tests__/_installed-control-fixture.js';
 import { ownedRuntimeHome } from '../../installer/__tests__/_owned-runtime-home.js';
-import { qualificationDeliverySocket } from '../../installer/qualification-delivery.js';
+import { qualificationDeliveryLock, qualificationDeliverySocket, qualificationSocketIdentity } from '../../installer/qualification-delivery.js';
+import { controlBinding } from '../../installer/native.js';
 import { openInstallerPrivateDelivery } from '../../../scripts/installer-private-delivery.mjs';
 import { spawnFixture, stopOwnedChildren } from '../tools/__tests__/_proc.js';
 
@@ -165,9 +166,15 @@ test('installed daemon preflights its exact home and runtime, then obtains a liv
 			} finally { renameSync(displaced, scratch); }
 			const endpoint = join(capture.root, qualificationDeliverySocket);
 			let interruptedRequests = 0;
+			let closeOwnerBeforeReply: (() => void) | undefined;
 			const interrupted = createServer((_request, response) => {
 				interruptedRequests++;
 				response.writeHead(200, { 'content-type': 'text/plain', 'content-length': 7 });
+				if (closeOwnerBeforeReply) {
+					closeOwnerBeforeReply();
+					response.end('slow-vm');
+					return;
+				}
 				response.write('slow-', () => response.destroy());
 			});
 			const listening = once(interrupted, 'listening');
@@ -175,12 +182,35 @@ test('installed daemon preflights its exact home and runtime, then obtains a liv
 			await listening;
 			try {
 				chmodSync(endpoint, 0o600);
-				const truncated = await launch({ admit: true, hint: lastHint });
-				assert.equal(interruptedRequests, 1);
-				assert.equal(truncated.code, 1, truncated.stderr);
-				assert.match(truncated.stderr, /^admission-unavailable:/m);
+				const replaced = await launch({ admit: true, hint: lastHint });
+				assert.equal(replaced.code, 1, replaced.stderr);
+				assert.match(replaced.stderr, /^admission-unavailable:/m);
+				assert.equal(interruptedRequests, 0);
 				assert.equal(existsSync(tracePath), false);
 				assert.equal(probeDataLease(f.location), 'released');
+				const interruptHint = JSON.stringify({ ...JSON.parse(lastHint), daemonSocketIdentity: qualificationSocketIdentity(endpoint) });
+				const unlocked = await launch({ admit: true, hint: interruptHint });
+				assert.equal(unlocked.code, 1, unlocked.stderr);
+				assert.match(unlocked.stderr, /^admission-unavailable:/m);
+				assert.equal(interruptedRequests, 0);
+				const binding = controlBinding();
+				const owner = binding.acquire(join(capture.root, qualificationDeliveryLock));
+				let ownerClosed = false;
+				try {
+					const truncated = await launch({ admit: true, hint: interruptHint });
+					assert.equal(truncated.code, 1, truncated.stderr);
+					assert.match(truncated.stderr, /^admission-unavailable:/m);
+					assert.equal(interruptedRequests, 1);
+					assert.equal(existsSync(tracePath), false);
+					assert.equal(probeDataLease(f.location), 'released');
+					closeOwnerBeforeReply = () => { binding.close(owner); ownerClosed = true; };
+					const releasedDuringReply = await launch({ admit: true, hint: interruptHint });
+					assert.equal(releasedDuringReply.code, 1, releasedDuringReply.stderr);
+					assert.match(releasedDuringReply.stderr, /^admission-unavailable:/m);
+					assert.equal(interruptedRequests, 2);
+					assert.equal(existsSync(tracePath), false);
+					assert.equal(probeDataLease(f.location), 'released');
+				} finally { if (!ownerClosed) binding.close(owner); }
 			} finally { await new Promise<void>((resolve, reject) => interrupted.close(error => error ? reject(error) : resolve())); }
 		});
 		await t.test('Normal unmanaged and migration paths cannot infer private timing from the ambient selector', async () => {

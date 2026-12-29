@@ -8,6 +8,7 @@ import { pipeline } from 'node:stream/promises';
 import { BUNDLE_LIMITS, canonicalJson, digest } from '../out/installer/release-descriptor.js';
 import { controlBinding } from '../out/installer/native.js';
 import { readBoundedFile } from '../out/installer/safe-zip.js';
+import { qualificationSocketIdentity } from '../out/installer/qualification-delivery.js';
 import { sameQualificationFile } from './installer-qualification-evidence.mjs';
 
 const sha256 = /^[a-f0-9]{64}$/;
@@ -93,7 +94,6 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
   }
   const secret = randomBytes(32).toString('hex');
   const scopeHeader = Buffer.from(canonicalJson(scope)).toString('base64url');
-  const hint = JSON.stringify({ scope, secret, scopeHeader });
   const endpoint = join(phaseRoot, deliverySocket);
   const handle = binding.acquire(join(phaseRoot, publishLock));
   let active = 'predecessor', closing = false, closePromise;
@@ -212,7 +212,7 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
     signal?.addEventListener('abort', stop, { once: true });
     assertOwner();
     return {
-      hint,
+      hint: JSON.stringify({ scope, secret, scopeHeader, daemonSocketIdentity: qualificationSocketIdentity(endpoint) }),
       advance() {
         assertOwner();
         if (closing || active !== 'predecessor' || inFlight.size || errors.length) throw new Error('Private delivery cannot advance to the successor');

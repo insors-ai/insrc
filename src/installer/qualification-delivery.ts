@@ -28,12 +28,18 @@ export interface QualificationDeliveryScope {
   surface: 'manual' | 'vscode' | 'jetbrains';
   scratch: string;
 }
-interface Reference { scope: QualificationDeliveryScope; secret: string }
+interface Reference { scope: QualificationDeliveryScope; secret: string; daemonSocketIdentity?: string }
 type QualificationControlRole = 'bootstrap-publication' | 'terminal' | 'manager' | 'lifetime-wrapper'
   | 'dev-preparation' | 'ollama-service' | 'daemon';
 const token = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const sha256 = /^[a-f0-9]{64}$/;
 const unavailable = (cause?: unknown) => new InstallerError('admission-unavailable', 'Exact qualification delivery has no matching live owner', { cause });
+
+export function qualificationSocketIdentity(path: string): string {
+  const stat = lstatSync(path, { bigint: true });
+  if (!stat.isSocket() || stat.uid !== BigInt(process.getuid?.() ?? -1) || (stat.mode & 0o077n) !== 0n) throw unavailable();
+  return `${stat.dev}:${stat.ino}:${stat.ctimeNs}`;
+}
 
 function ownerDirectory(path: string): boolean {
   const info = lstatSync(path);
@@ -135,9 +141,28 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
       if (canonicalJson(await resolve(descriptor.manifest.releaseId, signal)) !== canonicalJson(descriptor)) throw unavailable();
     },
     async admitTiming(role: QualificationControlRole) {
+      let assertDaemonOwner: (() => void) | undefined;
+      if (role === 'daemon') {
+        const { controlBinding } = await import('./native.js');
+        assertDaemonOwner = () => {
+          try {
+            if (reference.daemonSocketIdentity !== qualificationSocketIdentity(socketPath)) throw unavailable();
+            const lock = lstatSync(lockPath);
+            if (!lock.isFile() || lock.nlink !== 1 || lock.uid !== process.getuid?.() || (lock.mode & 0o077) !== 0) throw unavailable();
+            const binding = controlBinding();
+            try { binding.close(binding.acquire(lockPath)); }
+            catch (error) {
+              if ((error as { code?: string }).code === 'busy') return;
+              throw error;
+            }
+            throw unavailable();
+          } catch (cause) { throw unavailable(cause); }
+        };
+        assertDaemonOwner();
+      }
       const response = await request('/timing/' + role);
       try {
-        if (response.status === 204) { response.body.resume(); return false; }
+        if (response.status === 204) { assertDaemonOwner?.(); response.body.resume(); return false; }
         if (response.status !== 200) throw unavailable();
         let profile = '';
         try {
@@ -147,6 +172,7 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
           }
         } catch (cause) { throw unavailable(cause); }
         if (profile !== 'slow-vm' || target.os !== process.platform || (target.os !== 'darwin' && target.os !== 'linux')) throw unavailable();
+        assertDaemonOwner?.();
         admitQualification(profile);
         return true;
       } finally { response.body.destroy(); await response.closed; }

@@ -22,13 +22,13 @@
           "entityId": "PLAN-e1bfe4a4e63b6e95-s4",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 2"
         }
       ],
       "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "045584602c5e12d8c88f27d317beea94170e0d323a7eb3e2f6ca4be6c1763f95",

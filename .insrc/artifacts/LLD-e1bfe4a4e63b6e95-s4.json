@@ -31,7 +31,7 @@
     "storyTitle": "Convert an older-format repository when it is registered",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "4ed485327119de2876b38428e9f63547814d555d3ab1c678147a4a7eb1086f03",

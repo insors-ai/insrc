@@ -15,6 +15,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { ArtifactIds } from '../artifact-ids.js';
 import { approvalStateOf, lifecycleOfMeta } from '../artifact-core/approval-view.js';
 import { contentHash } from '../artifact-core/lifecycle.js';
+import { isDefineBody } from '../artifacts/define.js';
 import type { DefineBody } from '../artifacts/define.js';
 import { artifactJsonPath, defineArtifactId } from '../storage.js';
 import { nextAmendmentId, proposeAmendment } from './store.js';
@@ -101,6 +102,9 @@ export async function proposeDefinitionAmendment(
 	let define: { meta: Record<string, unknown>; body: DefineBody; citations?: unknown };
 	try { define = JSON.parse(readFileSync(path, 'utf8')) as typeof define; }
 	catch (err) { return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} cannot be read: ${err instanceof Error ? err.message : String(err)}` }; }
+	if (typeof define !== 'object' || define === null || typeof define.meta !== 'object' || define.meta === null || !isDefineBody(define.body)) {
+		return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} is not a readable Define` };
+	}
 	const state = approvalStateOf(define.meta);
 	if (state !== 'approved') {
 		return { error: 'definition-not-approved', detail: `the Define of Epic ${input.epicHash} is ${state}; a note can only qualify an approved Define` };

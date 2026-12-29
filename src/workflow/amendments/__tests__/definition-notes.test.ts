@@ -308,7 +308,7 @@ test('proposeDefinitionAmendment refuses an unapproved Define and an invalid not
 	}
 });
 
-test('proposeDefinitionAmendment refuses a Define changed after its approval, writing nothing', async () => {
+test('proposeDefinitionAmendment refuses a Define changed after its approval or unreadable, writing nothing', async () => {
 	const repo = seedDefineRepo(true);
 	try {
 		const path = defineArtifactPaths(repo, HASH, DEF_CREATED, 'epic', 'test-epic').json;
@@ -319,6 +319,12 @@ test('proposeDefinitionAmendment refuses a Define changed after its approval, wr
 		const r = await proposeDefinitionAmendment(repo, input());
 		assert.ok('error' in r && r.error === 'definition-not-approved', JSON.stringify(r));
 		assert.match(r.detail, /changed after its approval/);
+		for (const raw of ['null', '{"meta":null,"body":{}}', '{"meta":{},"body":{"stories":3}}']) {
+			writeFileSync(path, raw);
+			const u = await proposeDefinitionAmendment(repo, input());
+			assert.ok('error' in u && u.error === 'definition-not-approved', raw + ' ' + JSON.stringify(u));
+			assert.match(u.detail, /not a readable Define/);
+		}
 		assert.deepEqual(amdFiles(repo), []);
 	} finally {
 		rmSync(repo, { recursive: true, force: true });

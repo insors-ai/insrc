@@ -40,7 +40,7 @@ import type {
 import type { SynthesizerPromptKey } from '../../../analyze/context/synthesizer.js';
 import type { AnswerProgress } from '../../../analyze/context/answer-progress.js';
 
-import { loadState, replaceState, saveState, StateTokenNotFound } from './state-store.js';
+import { loadState, replaceState, saveState, StateTokenNotFound, StateVersionMismatch } from './state-store.js';
 
 // ---------------------------------------------------------------------------
 // Payload shape
@@ -184,14 +184,8 @@ export async function decodeState(token: string, execution?: ConnectionExecution
 		if (err instanceof StateTokenNotFound) {
 			throw new StepStateDecodeError('not-found', err.message);
 		}
+		if (err instanceof StateVersionMismatch) throw new StepStateDecodeError('wrong-version', err.message);
 		throw err;
-	}
-	// A run saved by another insrc version (step state survives a daemon restart) is refused, never misread.
-	if (payload.version !== STATE_VERSION) {
-		throw new StepStateDecodeError(
-			'wrong-version',
-			`analyze state token '${token}' was saved by another insrc version (state version ${String(payload.version)}, expected ${STATE_VERSION}). Start the run again with phase='start'.`,
-		);
 	}
 	return payload;
 }

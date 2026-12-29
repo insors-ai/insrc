@@ -30,7 +30,7 @@ export interface QualificationDeliveryScope {
 }
 interface Reference { scope: QualificationDeliveryScope; secret: string }
 type QualificationControlRole = 'bootstrap-publication' | 'terminal' | 'manager' | 'lifetime-wrapper'
-  | 'dev-preparation' | 'ollama-service';
+  | 'dev-preparation' | 'ollama-service' | 'daemon';
 const token = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const sha256 = /^[a-f0-9]{64}$/;
 const unavailable = (cause?: unknown) => new InstallerError('admission-unavailable', 'Exact qualification delivery has no matching live owner', { cause });
@@ -63,7 +63,7 @@ export interface QualificationDeliveryClient {
   readonly transport: DownloadTransport;
   resolve(releaseId?: string, signal?: AbortSignal): Promise<BundleDescriptor>;
   assertContent(descriptor: BundleDescriptor, signal?: AbortSignal): Promise<void>;
-  admitTiming(role: QualificationControlRole): Promise<void>;
+  admitTiming(role: QualificationControlRole): Promise<boolean>;
 }
 
 /** The hint names an actor, but every use requires authorization from its live socket. */
@@ -134,7 +134,7 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
     async admitTiming(role: QualificationControlRole) {
       const response = await request('/timing/' + role);
       try {
-        if (response.status === 204) { response.body.resume(); return; }
+        if (response.status === 204) { response.body.resume(); return false; }
         if (response.status !== 200) throw unavailable();
         let profile = '';
         for await (const chunk of response.body) {
@@ -143,12 +143,13 @@ export function qualificationDeliveryFor(home: string, target: Target, installat
         }
         if (profile !== 'slow-vm' || target.os !== process.platform || (target.os !== 'darwin' && target.os !== 'linux')) throw unavailable();
         admitQualification(profile);
+        return true;
       } finally { response.body.destroy(); await response.closed; }
     },
   });
 }
 
 export async function admitOwnedQualificationTiming(home: string, target: Target, installationId: string | undefined,
-  role: QualificationControlRole): Promise<void> {
-  await qualificationDeliveryFor(home, target, installationId)?.admitTiming(role);
+  role: QualificationControlRole): Promise<boolean> {
+  return await qualificationDeliveryFor(home, target, installationId)?.admitTiming(role) ?? false;
 }

@@ -9,11 +9,13 @@ import { DaemonDataLease } from '../installer/daemon-data-lease.js';
 import { authorizeLiveAdmission, authorizeStoreAdmission } from '../installer/live-admission.js';
 import { parseReadyEvidence } from '../installer/lifecycle-evidence.js';
 import type { LaunchAdmission, ReadyEvidence } from '../installer/peer-contracts.js';
+import { admitOwnedQualificationTiming } from '../installer/qualification-delivery.js';
 
 export interface ManagedDaemonBoot {
 	readonly location: InstallationLocation;
 	readonly admission: LaunchAdmission;
 	readonly lease: DaemonDataLease;
+	readonly qualificationTimingAdmitted?: true;
 	readonly migrationModule?: string;
 }
 
@@ -68,11 +70,16 @@ export async function prepareDaemonBoot(entry: string): Promise<ManagedDaemonBoo
 		return undefined;
 	}
 	const { readInstalledLaunch } = await import('../installer/managed-launch.js');
-	const { location, admission, reference, migrationModule, migrationCandidate } = await readInstalledLaunch(entry, 'daemon');
+	const { location, target, admission, reference, migrationModule, migrationCandidate } = await readInstalledLaunch(entry, 'daemon');
 	await authorizeLiveAdmission(location, admission, reference, 'lease');
+	const qualificationTimingAdmitted = admission.purpose === 'activation'
+		&& await admitOwnedQualificationTiming(location.home, target, location.installationId, 'daemon');
 	const lease = DaemonDataLease.acquire(location);
 	await authorizeStoreAdmission(location, admission, reference, lease);
-	const boot = Object.freeze({ location, admission, lease, ...(migrationModule ? { migrationModule } : {}) });
+	const boot = Object.freeze({ location, admission, lease,
+		...(qualificationTimingAdmitted ? { qualificationTimingAdmitted: true as const } : {}),
+		...(migrationModule ? { migrationModule } : {}),
+	});
 	if (migrationCandidate) migrationBoots.set(boot, migrationCandidate);
 	return boot;
 }

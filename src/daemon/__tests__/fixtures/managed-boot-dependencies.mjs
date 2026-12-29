@@ -16,6 +16,16 @@ registerHooks({
     return next(specifier, context);
   },
   load(url, context, next) {
+    const mode = process.env.INSRC_BOOT_TEST_MODE;
+    if ((mode === 'source' && url.endsWith('/out/daemon/application.js'))
+      || (mode === 'migration' && url.endsWith('/out/daemon/upgrade-hooks.js'))) {
+      const name = mode === 'source' ? 'startDaemon' : 'runUpgradeHooks';
+      return { format: 'module', shortCircuit: true, source: `
+        import { operationTimeBudgets } from '../installer/operation-time-budgets.mjs';
+        export function ${name}(boot) {
+          process.stdout.write(JSON.stringify({ profile: operationTimeBudgets().profile, admitted: boot?.qualificationTimingAdmitted === true }));
+        }` };
+    }
     if (url.endsWith('/out/shared/paths.js')) record('paths');
     if (url.endsWith('/out/db/graph/store.js')) record('graph');
     const result = next(url, context);
@@ -26,7 +36,9 @@ registerHooks({
     return { ...result, source: source.replace(marker, `${marker}
       globalThis[Symbol.for('insrc.fixture.boot-trace')]('declare-live-store-owner');
       if (PATHS.insrc !== boot.location.home) throw new Error('Application paths were captured from a different home');
-      process.stdout.write(JSON.stringify(managedReadyEvidence(boot)));
+      const { operationTimeBudgets } = await import('../installer/operation-time-budgets.mjs');
+      process.stdout.write(JSON.stringify({ ready: managedReadyEvidence(boot), profile: operationTimeBudgets().profile,
+        admitted: boot.qualificationTimingAdmitted === true }));
       return;`) };
   },
 });

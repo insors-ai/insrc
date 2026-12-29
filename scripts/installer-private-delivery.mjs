@@ -15,6 +15,7 @@ const publishLock = 'qualification.lock';
 const deliverySocket = 'qualification.sock';
 const timingRoles = new Set([
   'bootstrap-publication', 'terminal', 'manager', 'lifetime-wrapper', 'dev-preparation', 'ollama-service',
+  'daemon',
 ]);
 
 /** Track ownership from before the first startup action, including a failure
@@ -118,6 +119,7 @@ export async function openInstallerPrivateDelivery({ root, scope, assertOwner, a
       const paths = request.url?.split('/') ?? [];
       const timingRole = paths[2];
       if (paths[1] === 'timing' && paths.length === 3 && timingRoles.has(timingRole)) {
+        if (timingRole === 'daemon' && scope.scenarioId !== 'install-upgrade') { refuse(403); return; }
         if (!timing.some(entry => entry.endpoint === active && entry.role === timingRole)) {
           timing.push({ role: timingRole, endpoint: active, profile: timingProfile });
         }

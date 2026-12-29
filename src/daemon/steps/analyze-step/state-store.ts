@@ -49,7 +49,7 @@ import { assertAnalysisConnectionExecution } from '../../../analyze/connection-a
 import { assertSessionReuse, sessionReuseWindow } from '../../../analyze/session-reuse.js';
 import { ConnectionExecutionError } from '../../../shared/step-context.js';
 import type { ConnectionExecutionContext, SessionConnectionExecution } from '../../../shared/step-context.js';
-import { getStepStateStore } from '../../threads/step-state.js';
+import { getStepStateStore, isStepLookupMiss } from '../../threads/step-state.js';
 import type { StepStatePayload } from './state.js';
 
 interface PrivateState {
@@ -153,7 +153,7 @@ export async function loadState(token: string, execution?: ConnectionExecutionCo
 	if (execution?.mode === 'session-memory') { const entry = await privateEntry(token, execution); sessionReuseWindow(execution).check(); return entry.payload; }
 	if (privateStates.has(token)) throw new ConnectionExecutionError('session-expired');
 	const entry = await getStepStateStore().read<StepStatePayload>('analyze', token);
-	if (entry === undefined) {
+	if (entry === undefined || isStepLookupMiss(entry)) {
 		throw new StateTokenNotFound(
 			`state token '${token}' not found: the insrc daemon was restarted (runs are held in its memory and a restart loses them), ` +
 			`the token went unused for an hour, or the run was already completed. Start the run again with phase='start'.`,

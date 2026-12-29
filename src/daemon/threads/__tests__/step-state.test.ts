@@ -19,7 +19,7 @@ import { STATE_VERSION as ANALYZE_VERSION } from '../../steps/analyze-step/state
 import type { StepStatePayload } from '../../steps/analyze-step/state.js';
 import type { WorkflowStepStatePayload } from '../../steps/workflow-step/state.js';
 import { serveHub } from '../channel.js';
-import { LocalStepStateStore, StepStateNotFound, stepStateHubHandlers } from '../step-state.js';
+import { LocalStepStateStore, StepStateNotFound, isStepLookupMiss, stepStateHubHandlers } from '../step-state.js';
 import type { StepKind } from '../step-state.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -59,7 +59,7 @@ test("each step kind's token rule, 100-entry eviction, TTL with read refresh and
 	t += HOUR - 1; await ttl.read('workflow', kept);
 	t += 2; await ttl.mint('workflow', { trigger: true });
 	assert.notEqual(await ttl.read('workflow', kept), undefined, 'refreshed by the read');
-	assert.equal(await ttl.read('workflow', dropped), undefined, 'untouched for over an hour: swept');
+	assert.equal((await ttl.read('workflow', dropped) as { error?: string } | undefined)?.error, 'step-expired', 'untouched for over an hour: swept, and remembered as expired (Epic e1bfe4a4 s5)');
 });
 
 test("take: single-use retrieval -- the first take returns the entry and consumes it; a second take with the SAME token (sequential or concurrent) always gets undefined, never the entry twice; expiry is enforced on access, unlike read", async () => {
@@ -69,8 +69,8 @@ test("take: single-use retrieval -- the first take returns the entry and consume
 	const token = await s.mint('security-review', { n: 1 });
 	const first = await s.take('security-review', token);
 	assert.deepEqual(first?.payload, { n: 1 });
-	assert.equal(await s.take('security-review', token), undefined, 'the SAME token a second time: already consumed');
-	assert.equal(await s.read('security-review', token), undefined, 'a plain read confirms the entry is genuinely gone, not merely marked');
+	assert.deepEqual(await s.take('security-review', token), { error: 'step-finished', token }, 'the SAME token a second time: already consumed (Epic e1bfe4a4 s5: reported as finished)');
+	assert.deepEqual(await s.read('security-review', token), { error: 'step-finished', token }, 'a plain read confirms the entry is genuinely gone, not merely marked');
 
 	// "Concurrent" racing calls on the same token: since take's lookup-and-delete
 	// is one synchronous step with no internal await, firing two take() calls
@@ -79,7 +79,7 @@ test("take: single-use retrieval -- the first take returns the entry and consume
 	// threaded execution order of each call's synchronous portion.
 	const raceToken = await s.mint('security-review', { race: true });
 	const [a, b] = await Promise.all([s.take('security-review', raceToken), s.take('security-review', raceToken)]);
-	const winners = [a, b].filter(r => r !== undefined);
+	const winners = [a, b].filter(r => r !== undefined && !isStepLookupMiss(r));
 	assert.equal(winners.length, 1, 'exactly one of the two racing take() calls gets the entry, never both, never neither');
 
 	// Expiry: take refuses an entry past its kind's ttlMs since last touch,
@@ -87,7 +87,7 @@ test("take: single-use retrieval -- the first take returns the entry and consume
 	// refreshes the expiry -- it does not itself enforce it on the read side).
 	const expiring = await s.mint('security-review', { expiring: true });
 	t += HOUR + 1;
-	assert.equal(await s.take('security-review', expiring), undefined, 'an entry past its ttl is treated as absent by take');
+	assert.equal((await s.take('security-review', expiring) as { error?: string } | undefined)?.error, 'step-expired', 'an entry past its ttl is never returned by take (Epic e1bfe4a4 s5: reported as expired)');
 });
 
 function connect(store: LocalStepStateStore): () => { worker: Worker; ask: (m: Record<string, unknown>) => Promise<Record<string, unknown>> } {

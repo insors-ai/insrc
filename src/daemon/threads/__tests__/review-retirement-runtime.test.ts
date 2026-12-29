@@ -31,7 +31,7 @@ test('shared worker hub step state and historical progress survive without revie
       assert.equal(await steps.read(kind, a), undefined);
       assert.deepEqual((await steps.read(kind, b))?.payload, { n: 2 });
       await steps.release(kind, b);
-      assert.equal(await steps.read(kind, b), undefined);
+      assert.deepEqual(await steps.read(kind, b), { error: 'step-finished', token: b });
     }
     for (const op of ['review.lifecycle.cleanup', 'board.reviewProgress', 'step.review.mint']) await assert.rejects(hub.request(op, null), /no hub service/);
     assert.deepEqual(services.board.snapshot().threads, []);

@@ -12,6 +12,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createChatLocks } from '../chat-lock.js';
 import { createChatQueueStore, type SqliteDatabase } from '../chat-queue-store.js';
 import { createChatQueueWorker, type QueuedTurnRunner } from '../chat-queue-worker.js';
+import { createQueueFactory } from '../chat-queue-setup.js';
 import { createChatPanelHost, RETAINED_NOTICE, type ChatPanelChannel } from '../chat-panel.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
 import { retainedSession, RETAINED_ROW_PLACEHOLDER } from '../qa-retained-history.js';
@@ -384,6 +385,76 @@ test('Panel: a failure makes no chat and offers the button again; a second press
   assert.equal(states(w.posted).at(-1)!['state'], 'working', 'a reload shows it is still working');
   w.send('new-chat', { provider: 'claude' });
   w.send('open-chat', { chatId: w.chat.id });
+  const restores = w.restored().length;
+  answer();
+  await tick(20);
+  assert.equal(w.restored().length, restores, 'the result is dropped');
+  assert.equal(w.runs(), 0);
+  assert.ok(!w.posted.some((m) => m.type === 'user-row'));
+  w.done();
+});
+
+test('Panel: a press while the model list is not loaded makes no chat and no model call when the new chat would take a saved model or effort, and goes ahead when it would not', async () => {
+  for (const chat of [{ model: 'model-a' }, { effort: 'high' }]) {
+    let calls = 0;
+    const models = [{ id: 'model-a', aliases: ['a'], efforts: ['low', 'high'] }];
+    const w = setup({ locks: true, retained: true, chat, models, handover: async () => { calls++; return { context: 'c', usedChars: 1, model: 'm' }; } });
+    w.send('open-chat', { chatId: w.chat.id }); // before the model list has arrived
+    const before = w.files();
+    w.send('handover-start');
+    assert.equal(states(w.posted).at(-1)!['text'], 'Could not start a new chat: the list of models has not loaded yet; try again in a moment.');
+    assert.equal(calls, 0);
+    assert.equal(w.restored().at(-1)!['sessionId'], w.chat.id);
+    assert.deepEqual(w.files(), before);
+    await tick(20); // now it has arrived
+    w.send('handover-start');
+    await tick(50);
+    assert.notEqual(w.restored().at(-1)!['sessionId'], w.chat.id, 'pressed again, it works');
+    assert.equal(w.runs(), 1);
+    w.done();
+  }
+  // nothing to carry over: a model list that never loads does not stand in the way
+  for (const chat of [{}, { provider: 'codex', model: 'model-a', effort: 'high' }] as const) {
+    const w = setup({ locks: true, retained: true, chat, handover: async () => ({ context: 'c', usedChars: 1, model: 'm' }) });
+    w.send('open-chat', { chatId: w.chat.id });
+    w.send('handover-start');
+    await tick(50);
+    assert.notEqual(w.restored().at(-1)!['sessionId'], w.chat.id);
+    assert.equal(w.runs(), 1);
+    w.done();
+  }
+});
+
+test('Panel: a handover through the session-lease queue runs the message once and saves the new chat', async () => {
+  const dir = fs.mkdtempSync(join(tmpdir(), 'chat-retained-leases-'));
+  const factory = createQueueFactory({ mode: 'session-leases', path: join(dir, 'repo.sqlite'), openDatabase: (p) => new DatabaseSync(p) as unknown as SqliteDatabase,
+    now: () => Date.now(), pluginVersion: 't', claim: { windowKey: 'w-test', pid: process.pid }, isAlive: () => true, log: { info: () => {}, warn: () => {}, error: () => {} }, notify: () => {} })!;
+  const w = setup({ locks: true, retained: true, handover: async () => ({ context: 'c', usedChars: 1, model: 'm' }), queue: factory });
+  w.send('ready');
+  w.send('open-chat', { chatId: w.chat.id });
+  w.send('handover-start');
+  await tick(200);
+  const id = w.restored().at(-1)!['sessionId'] as string;
+  assert.notEqual(id, w.chat.id);
+  assert.equal(w.runs(), 1);
+  const saved = createFileChatSessionStore({ root: join(w.base, 'chats'), lockRoot: join(w.base, 'store-locks') }).get(id)!;
+  assert.equal(saved.title, 'Handover: Fix the cache');
+  assert.equal(saved.transcript.length, 2, 'the message and its reply');
+  w.done();
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('Panel: a chat that becomes writable while the context is being made gets no new chat', async () => {
+  let answer: () => void = () => {};
+  const w = setup({ locks: true, retained: false, viewerTimerMs: 10, handover: () => new Promise((resolve) => { answer = () => resolve({ context: 'c', usedChars: 1, model: 'm' }); }) });
+  const otherWindow = createChatLocks({ fs, lockDir: join(w.base, 'chat-locks'), hostPid: 20, isAlive: () => true });
+  assert.ok(otherWindow.hold(w.chat.id, 'shown'));
+  w.send('open-chat', { chatId: w.chat.id });
+  assert.ok(w.restored().at(-1)!['readOnly'], 'locked while the other window has it');
+  w.send('handover-start');
+  otherWindow.dropAll();
+  await tick(60);
+  assert.equal(w.restored().at(-1)!['readOnly'], undefined, 'the other window let go');
   const restores = w.restored().length;
   answer();
   await tick(20);

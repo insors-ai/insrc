@@ -1557,6 +1557,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const provider = deps.providers.available.includes(source.provider) ? source.provider : deps.providers.available[0];
     if (provider === undefined) return fail('no agent CLI (claude or codex) is installed');
     if (deps.handover === undefined) return fail('this window cannot reach the daemon');
+    // A chat that names a model or effort cannot send until the model list is loaded (startTurn), so a chat
+    // that would carry one over is not made before then.
+    if (provider === source.provider && (source.model || source.effort) && !runCatalogReady) return fail('the list of models has not loaded yet; try again in a moment');
     const damaged = "this chat's kept copy cannot be read";
     let old: ChatSession;
     let read: HandoverSource;

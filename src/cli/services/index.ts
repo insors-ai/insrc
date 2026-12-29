@@ -53,6 +53,8 @@ export interface Services {
 	readonly repo: {
 		list(): Promise<RegisteredRepo[]>;
 		add(path: string, steering?: SteeringSelection): Promise<repo.AddRepoResult>;
+		/** Convert the repository's workflow records to the current format (repo.convert apply). */
+		convert(path: string): Promise<repo.ConvertRepoResult>;
 		remove(path: string): Promise<string>;
 		reindex(path: string): Promise<string>;
 	};
@@ -127,6 +129,7 @@ export function makeServices(): Services {
 		repo: {
 			list:    repo.listRepos,
 			add:     repo.addRepo,
+			convert: repo.convertRepo,
 			remove:  repo.removeRepo,
 			reindex: repo.reindexRepo,
 		},

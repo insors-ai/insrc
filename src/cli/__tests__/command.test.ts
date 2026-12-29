@@ -44,6 +44,7 @@ function ctxWith(overrides: Partial<Services> = {}): { ctx: CommandCtx; spies: S
 		repo: {
 			list: async () => [],
 			add: async (p, steering) => { spies.repoAdd.push(p); spies.repoAddSteering.push(steering); return { path: p }; },
+			convert: async () => ({ ok: true }) as const,
 			remove: async p => p,
 			reindex: async p => p,
 		},

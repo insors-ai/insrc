@@ -17,7 +17,7 @@ import type { ReactElement } from 'react';
 import type { RegisteredRepo } from '../../shared/types.js';
 import type { DaemonState } from '../hooks/useDaemonStatus.js';
 import { useServices, useUi, useCaptured } from '../ui/context.js';
-import { formatMcpOutcome } from '../services/repo.js';
+import { formatConversionFailures, formatMcpOutcome } from '../services/repo.js';
 import { Panel, KeyHints, TextPrompt, ConfirmPrompt } from '../ui/widgets.js';
 import { formatWhen } from '../ui/format.js';
 import { describeDocRelations } from '../../shared/doc-relations-status.js';
@@ -30,7 +30,7 @@ const STATUS_COLOR: Record<RegisteredRepo['status'], string> = {
 	ready: 'green', indexing: 'yellow', pending: 'gray', error: 'red',
 };
 
-type Modal = 'none' | 'add' | 'steer-claude' | 'steer-agents' | 'steer-vibe' | 'confirm-remove' | 'tracker' | 'settings' | 'models';
+type Modal = 'none' | 'add' | 'steer-claude' | 'steer-agents' | 'steer-vibe' | 'convert' | 'confirm-remove' | 'tracker' | 'settings' | 'models';
 
 export function ReposPane(props: {
 	daemon: DaemonState;
@@ -54,14 +54,23 @@ export function ReposPane(props: {
 	// report if it threw).
 	const [running, setRunning] = useState(false);
 	const [report, setReport] = useState<TrackerSetupReport | null>(null);
+	// Story e1bfe4a4 s4: a repository added with older-format records is offered a conversion; nothing converts before the user's yes.
+	const [convertOffer, setConvertOffer] = useState<{ path: string; changes: number | undefined } | null>(null);
 
 	const finishAdd = (claude: boolean, agents: boolean, vibe: boolean): void => {
 		setModal('none'); ui.capture(false);
 		const picks = [claude ? 'CLAUDE.md' : null, agents ? 'AGENTS.md' : null].filter(Boolean).join(' + ');
 		act('add', async () => {
-			const { path: registered, mcp } = await svc.repo.add(addPath, { claude, agents, vibe });
+			const { path: registered, mcp, conversion } = await svc.repo.add(addPath, { claude, agents, vibe });
 			const mcpLine = formatMcpOutcome(mcp);
-			return `registered ${registered} — indexing started${picks ? ` · steering → ${picks}` : ''}${mcpLine ? ` · mcp: ${mcpLine}` : ''}`;
+			const line = `registered ${registered} — indexing started${picks ? ` · steering → ${picks}` : ''}${mcpLine ? ` · mcp: ${mcpLine}` : ''}`;
+			if (conversion?.conversion === 'offered') {
+				setConvertOffer({ path: registered, changes: conversion.changes });
+				setModal('convert'); ui.capture(true);
+			} else if (conversion?.conversion === 'failed') {
+				return `${line} · its workflow records are in an older format and cannot be converted: ${formatConversionFailures(conversion.failures ?? [])}`;
+			}
+			return line;
 		});
 	};
 
@@ -163,6 +172,29 @@ export function ReposPane(props: {
 					label="register the insrc MCP server with Mistral Vibe (vibe mcp add)?"
 					onYes={() => finishAdd(steerClaude, steerAgents, true)}
 					onNo={()  => finishAdd(steerClaude, steerAgents, false)}
+				/>
+			</Panel>
+		);
+	}
+
+	if (modal === 'convert' && convertOffer !== null) {
+		const changes = convertOffer.changes !== undefined ? ` (${convertOffer.changes} change${convertOffer.changes === 1 ? '' : 's'})` : '';
+		const close = (): void => { setModal('none'); setConvertOffer(null); ui.capture(false); };
+		return (
+			<Panel title="Repos · add · convert" active>
+				<ConfirmPrompt
+					label={`this repository's workflow records are in an older format${changes} — convert them to the current format now?`}
+					onNo={() => { close(); ui.toast(`not converted: ${convertOffer.path} keeps its older-format records`); }}
+					onYes={() => {
+						const target = convertOffer.path;
+						close();
+						act('convert', async () => {
+							const result = await svc.repo.convert(target);
+							if (result.ok) return `converted the workflow records of ${target}`;
+							const failures = formatConversionFailures(result.failures);
+							return `✗ convert: ${result.error}${failures ? ` — ${failures}` : ''}`;
+						});
+					}}
 				/>
 			</Panel>
 		);

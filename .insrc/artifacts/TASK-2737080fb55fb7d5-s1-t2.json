@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-333f4339-e497-4365-8cc9-4088b1b7c638",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T06:10:23.389Z",
+    "epicCreatedAt": "2026-12-29T05:36:41.484Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2737080fb55fb7d5",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Build the handover source from a locked chat, with the size setting",
+      "parent": {
+        "entityId": "STORY-2737080fb55fb7d5-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2737080fb55fb7d5-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "56a3bdbb15d5b2854efb1b306067180a44d087343f5242a8d5c63759ec7b4a7c",
+        "at": "2026-12-29T12:19:40.213Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T06:10:23.395Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Build the handover source from a locked chat, with the size setting",
+    "summary": "Add a module in the extension that reads rows from the newest backwards until the size limit and renders them in time order. Declare insrc.chat.handoverMaxMB (machine scope, default 1, 0.1 to 4, clamped) and pass it to the chat panel from extension.ts. Built; what remains is making the byte limit a whole number.",
+    "size": "S",
+    "order": 2,
+    "acceptanceChecks": [
+      "User and assistant text in full, a tool result as its command and at most 2,000 characters of output, marker rows left out, in time order",
+      "A newest row over the limit contributes its end; a chat with no such rows yields nothing",
+      "With a size that is a fraction of a byte, the text never exceeds the limit and never starts part way through a character",
+      "Only the rows needed are read",
+      "A configured value outside the range is clamped"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Handover source: newest rows up to the size limit in time order, tool output shortened, markers left out, an oversize newest row keeps its end, an empty chat yields nothing"
+      },
+      {
+        "level": "unit",
+        "name": "Handover source: only the rows needed are read from a long chat"
+      },
+      {
+        "level": "unit",
+        "name": "Setting: values outside the range are clamped"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

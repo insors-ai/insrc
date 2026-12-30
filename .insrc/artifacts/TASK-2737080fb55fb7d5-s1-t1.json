@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-6a0e01c1-5222-48ec-986f-6243f720e460",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T06:10:23.381Z",
+    "epicCreatedAt": "2026-12-29T05:36:41.484Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2737080fb55fb7d5",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Add the chat.handover role and the conversation.handover daemon method",
+      "parent": {
+        "entityId": "STORY-2737080fb55fb7d5-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2737080fb55fb7d5-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "e5cd8fb97daf1b8bf32e3c6305e42dc2ca0f36a65d2caa1eea02bae1b58055e5",
+        "at": "2026-12-29T06:10:23.386Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T06:10:23.388Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add the chat.handover role and the conversation.handover daemon method",
+    "summary": "Add the cheap-tier peripheral role to the role taxonomy and refresh the plugin manifest's per-role setting. Add conversation.handover: check the parameters and that the repo is registered, resolve the role for the repo, trim the oldest input to the model's limit, make one tool-less completion with the transcript marked as data, cap the answer and store nothing. List the method in the method-class table and the repo-call audit.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "The method returns context, usedChars and model from one completion of the handover role",
+      "Missing repo or transcript, an unregistered repo, a model failure and an empty answer each return an error",
+      "Input over the model's limit loses its oldest part and usedChars says how much was used; context is at most 16,000 characters",
+      "The role, method-class and repo-call tests pass and the manifest check is clean",
+      "Nothing is written to any store"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "conversation.handover: one completion through the handover role, oldest input dropped at the model limit, output capped, missing parameters and empty answers refused, nothing stored"
+      },
+      {
+        "level": "unit",
+        "name": "conversation.handover is listed in the method-class table and the repo-call audit"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

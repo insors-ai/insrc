@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-bc5829a2-08be-4c3a-8b23-fef5eefa1b1b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T06:10:23.404Z",
+    "epicCreatedAt": "2026-12-29T05:36:41.484Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2737080fb55fb7d5",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Show the upgrade panel's controls in writable chats and only its sentence in locked ones",
+      "parent": {
+        "entityId": "STORY-2737080fb55fb7d5-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2737080fb55fb7d5-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "abeca6b798f91ea7a346b45c1059ae43732509ff08fe9270364ba0cab5b9f1b5",
+        "at": "2026-12-29T11:41:08.543Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T06:10:23.410Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Show the upgrade panel's controls in writable chats and only its sentence in locked ones",
+    "summary": "Replace the migration-state message's hidden field with an optional part ('controls' or 'status') in the protocol, the panel's publishMigration and the webview drawing.",
+    "size": "S",
+    "order": 4,
+    "acceptanceChecks": [
+      "A verified writable chat shows no status sentence: with a projection it shows the action row, groups and retained list, and without one the action row only, as there is nothing to list",
+      "A verified locked chat shows the sentence only and controls drawn earlier are removed",
+      "An unverified upgrade shows its warning and buttons as before in every chat",
+      "A locked chat still refuses resume, skip and resend"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Upgrade panel: 'controls' shows the action row, groups and retained list without the sentence, with or without a projection"
+      },
+      {
+        "level": "unit",
+        "name": "Upgrade panel: 'status' shows the sentence only and removes controls drawn earlier"
+      },
+      {
+        "level": "unit",
+        "name": "Upgrade panel: without a part the warning and buttons show as before"
+      },
+      {
+        "level": "integration",
+        "name": "Panel: a verified upgrade sends 'controls' to a writable chat and 'status' to a locked one, and no part when unverified"
+      },
+      {
+        "level": "integration",
+        "name": "Panel: a locked chat still refuses resume, skip and resend"
+      },
+      {
+        "level": "smoke",
+        "name": "Window: a chat that can be typed in shows the controls without the sentence, and a locked chat shows the sentence without controls"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

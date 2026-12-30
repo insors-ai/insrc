@@ -91,3 +91,10 @@ the user reported: "all three checks pass."
 On 2026-12-29, on extension 0.5.24 with `5c67f9c65`, asked which of a list of window checks they had
 seen pass, leaving out any they had not tried, the user ticked among them that sending a message in a
 locked chat is refused.
+
+## Run after the listing and cache fixes
+
+2026-12-30, on the source at `96d5d299a`. The same scripted run on the real generation, without the
+panel host: 17 listed and opened, 249,516 rows, 0 placeholders, append refused with
+WriteRefusedError, 340 generation files identical before and after, queue counts unchanged. The
+window checks were not repeated on this build.

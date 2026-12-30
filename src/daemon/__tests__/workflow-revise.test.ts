@@ -191,3 +191,27 @@ test('workflow-revision-presentable: an approved revisable record is reported wi
 		assert.equal(handleWorkflowRevisionPresentable({ repo, names: [''] }).hasOwnProperty('error'), true);
 	});
 });
+
+test('workflow-revision-presentable (ISSUE-e6fe1bd40fa2d434): an open Epic or Story unit record is reported endOnly with its digest; an ended one is not; it can then be ended with that digest', async () => {
+	await withRepo(async (repo, service, store) => {
+		const EPIC = 'EPIC-3333333333333333';
+		const STORY2 = 'STORY-3333333333333333-s2';
+		for (const id of [EPIC, STORY2]) {
+			await store.write({ id, description: `unit ${id}`, references: [], attachments: [], lifecycle: emptyLifecycle(0), payload: { body: {}, citations: [] } }, alice);
+		}
+		await service.apply(STORY2, 'withdraw', alice, { reason: 'gone' });
+		const r = handleWorkflowRevisionPresentable({ repo, names: [EPIC, STORY, STORY2] });
+		assert.ok(!('error' in r));
+		assert.deepEqual(r.presentable.map(x => x.requestedName), [EPIC, STORY], 'the withdrawn Story is not endable');
+		for (const one of r.presentable) {
+			assert.equal(one.endOnly, true);
+			assert.equal(one.status, 'draft');
+			assert.equal(one.headHash, digest(repo, one.artifactId));
+			assert.equal(one.revisable, undefined, 'never revisable');
+		}
+		const { handleWorkflowEnd } = await import('../workflow-end.js');
+		const ended = await handleWorkflowEnd({ repo, artifactPath: EPIC, expectedHeadHash: r.presentable[0]!.headHash, op: 'supersede', supersededBy: STORY, reason: 'taken over' }, { lifecycleFor: () => service });
+		assert.deepEqual(ended, { artifactId: EPIC, status: 'superseded', supersededBy: STORY, revision: 1 });
+	});
+});
+

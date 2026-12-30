@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { handleWorkflowEnd, handleWorkflowResumeDeferred } from '../workflow-end.js';
-import { artifactJsonPath } from '../../workflow/storage.js';
+import { artifactJsonPath, writeArtifact } from '../../workflow/storage.js';
 import { createRepoLifecycle } from '../../workflow/artifact-core/repo-lifecycle.js';
 import { emptyLifecycle } from '../../workflow/artifact-core/decode.js';
 import { headHashOf } from '../../workflow/artifact-core/journal.js';
@@ -208,3 +208,21 @@ test('handleWorkflowResumeDeferred resume success with nextCall, not-deferred, c
 		assert.equal((await store.readWithHistory(SECOND)).lifecycle.approval?.deferral, undefined, 'deferral stays cleared');
 	});
 });
+
+test('handleWorkflowEnd adopts a head written outside the store (one content change past its log) and ends it', async () => {
+	await withRepo(async (repo, service, store) => {
+		const deps = { lifecycleFor: () => service };
+		// What a raw writer does: change the body and restamp the head's hash and revision (writeArtifact kind 'content').
+		const head = JSON.parse(bytes(repo, OPEN));
+		head.body = { text: 'redrafted outside the store' };
+		writeArtifact(artifactJsonPath(repo, OPEN), head, 'content');
+		const shown = digest(repo, OPEN);
+		const ended = await handleWorkflowEnd({ repo, artifactPath: OPEN, expectedHeadHash: shown, op: 'supersede', supersededBy: APPROVED, reason: 'built elsewhere' }, deps);
+		assert.deepEqual(ended, { artifactId: OPEN, status: 'superseded', supersededBy: APPROVED, revision: 2 });
+		const after = await store.readWithHistory(OPEN);
+		assert.deepEqual(after.changeLog.map(e => e.operation), ['create', 'update', 'supersede']);
+		assert.equal(after.changeLog[1]?.outcome?.result, 'adopted');
+		assert.deepEqual(after.payload.body, { text: 'redrafted outside the store' }, 'the adopted content is kept');
+	});
+});
+

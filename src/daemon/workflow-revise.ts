@@ -49,7 +49,7 @@ import { ArtifactNotFoundError, LifecycleConflictError } from '../workflow/artif
 import type { Status } from '../workflow/artifact-core/types.js';
 import type { LifecycleService } from '../workflow/artifact-core/lifecycle-service.js';
 import { getLogger } from '../shared/logger.js';
-import { endTargetId } from './workflow-end.js';
+import { ENDABLE, endTargetId } from './workflow-end.js';
 import { lifecycleFor } from './lifecycle-registry.js';
 
 const log = getLogger('workflow-revise');
@@ -209,7 +209,13 @@ export interface RevisionPresentable {
 	/** false for a completed record listed only because it carries a drift flag: it can be acknowledged
 	 *  (insrc_workflow_ack_drift), never revised. Absent for an approved, revisable record. */
 	readonly revisable?:    false | undefined;
+	/** ISSUE-e6fe1bd40fa2d434: true for an open Epic or Story unit record (no document, never approvable), listed only so
+	 *  insrc_workflow_end can end it. Absent for every other record. */
+	readonly endOnly?:      true | undefined;
 }
+
+/** Unit records insrc_present lists as endable only: they have no document and are never approved, so the pending list leaves them out. */
+const END_ONLY_UNITS: readonly string[] = ['EPIC', 'STORY'];
 
 /**
  * The `workflow.revisionPresentable` handler: which declared insrc_present names identify an APPROVED record of a kind
@@ -234,10 +240,23 @@ export function handleWorkflowRevisionPresentable(params: unknown): { readonly p
 			bytes = readFileSync(artifactJsonPath(repoPath, id), 'utf8');
 		} catch { continue; }
 		const kind = ArtifactIds.parse(id)?.kind;
-		if (kind === undefined || REVISABLE[kind] === undefined) continue;
+		if (kind === undefined) continue;
+		const unit = END_ONLY_UNITS.includes(kind);
+		if (!unit && REVISABLE[kind] === undefined) continue;
 		let decoded;
 		try { decoded = decodeArtifactHead(id, bytes); } catch { continue; }
 		const status = decoded.artifact.lifecycle.status;
+		if (unit) {
+			if (!ENDABLE.includes(status)) continue;
+			presentable.push({
+				requestedName: name, artifactId: id, headHash: headHashOf(bytes), status,
+				description: decoded.artifact.description,
+				body: decoded.artifact.payload.body as Readonly<Record<string, unknown>>,
+				citations: decoded.artifact.payload.citations,
+				endOnly: true,
+			});
+			continue;
+		}
 		const drift = driftViewOf({ lifecycle: decoded.artifact.lifecycle });
 		// an approved record can be revised; a completed one is listed only when flagged, to be acknowledged
 		const ackOnly = status === 'completed' && drift !== undefined;

@@ -418,3 +418,21 @@ test('insrc_present (Story e1bfe4a4 s3): a flagged record presented through the 
 		assert.deepEqual(r['drift'], { 'LLD-abc-s7': flag }, 'the unflagged correction target carries no drift entry');
 	} finally { await daemon.close(); }
 });
+
+test('insrc_present (ISSUE-e6fe1bd40fa2d434): an open Epic or Story unit record is listed as endable with endableDigests and endableContent, never as presented, revisable or notPending', async () => {
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': PENDING,
+		'workflow.correctionPresentable': { presentable: [] },
+		'workflow.revisionPresentable': { presentable: [{ requestedName: 'EPIC-abc', artifactId: 'EPIC-abc', headHash: 'beef', status: 'draft', description: 'an empty epic', body: {}, citations: [], endOnly: true }] },
+	});
+	try {
+		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5', 'EPIC-abc', 'PLAN-abc-s9'] }, { connect: daemon.connect, resolveRepo: repoIs('/repo') });
+		assert.deepEqual(JSON.parse(text(out)), {
+			presented: ['LLD-abc-s5'], notPending: ['PLAN-abc-s9'],
+			endable: ['EPIC-abc'],
+			endableDigests: { 'EPIC-abc': 'beef' },
+			endableContent: { 'EPIC-abc': { artifactId: 'EPIC-abc', status: 'draft', description: 'an empty epic' } },
+		});
+	} finally { await daemon.close(); }
+});
+

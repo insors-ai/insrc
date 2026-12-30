@@ -121,7 +121,8 @@ export async function handleWorkflowEnd(params: unknown, deps: WorkflowEndDeps =
 	}
 
 	try {
-		const seen = await lifecycle.inspect(id);
+		// A head one content change past its log (written outside the store) is adopted by the bound apply below, as approval does.
+		const seen = await lifecycle.inspect(id, { adoptable: true });
 		if (seen !== undefined && !seen.integrity.ok) throw new LifecycleConflictError(id, seen.integrity.reason);
 		const reason = typeof p.reason === 'string' && p.reason.trim().length > 0 ? p.reason : undefined;
 		const done = await lifecycle.apply(id, op, actor, {

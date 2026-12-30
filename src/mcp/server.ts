@@ -1010,7 +1010,8 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'`reason`, or `op: \'supersede\'` naming the replacing artifact id in `supersededBy`. The record stays ' +
 				'readable and says why it ended; nothing follows (no approval, commit or chain advance). Call this ONLY ' +
 				'after insrc_present has opened the record and the user gave an explicit in-chat yes naming this end. ' +
-				'REQUIRED: `expectedHeadHash`, the record\'s entry in insrc_present\'s `headDigests` answer; the daemon ' +
+				'REQUIRED: `expectedHeadHash`, the record\'s entry in insrc_present\'s `headDigests` answer (an open Epic or ' +
+				'Story unit record: its `endableDigests` entry); the daemon ' +
 				'refuses if the record changed since it was shown. Refusals come back as `{ error, detail, ... }`: ' +
 				'`confirmation-required`, `head-changed` (with `currentHeadHash`), `not-endable` (with `currentStatus`), ' +
 				'`replacement-not-found` or `invalid-request`. `repo` falls back to the registered repo that contains the ' +
@@ -1281,6 +1282,9 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'it says) is also in a `drift` map: its `causedBy` (`artifactId`, `kind`, `revision`), `since` and, when given, ' +
 				'`quote` (what changed). A flagged COMPLETED record is listed in `acknowledgeable`, with a `driftDigests` map ' +
 				'(insrc_workflow_ack_drift\'s `expectedHeadHash`); it can be acknowledged, never revised or approved. ' +
+				'An open Epic or Story unit record (draft, pending-review or rejected; it has no document) named explicitly is ' +
+				'listed in `endable`, with an `endableDigests` map (insrc_workflow_end\'s `expectedHeadHash`) and an ' +
+				'`endableContent` map (`artifactId`, `status`, `description`); it can be ended, never approved. ' +
 				'Changes nothing and approves nothing. `repo` falls back ' +
 				'to the session workspace / INSRC_REPO.',
 			annotations: {
@@ -1826,6 +1830,10 @@ export async function handleInsrcPresent(
 		// that carries one; and name -> digest for a flagged COMPLETED record, which insrc_workflow_ack_drift binds to.
 		const drift = Object.create(null) as Record<string, Readonly<Record<string, unknown>>>;
 		const driftDigests: Record<string, string> = Object.create(null) as Record<string, string>;
+		// ISSUE-e6fe1bd40fa2d434: an open Epic or Story unit record named explicitly -- no document, never approvable --
+		// is listed as `endable` with the digest insrc_workflow_end binds to; never as presented, revisable or approvable.
+		const endableDigests: Record<string, string> = Object.create(null) as Record<string, string>;
+		const endableContent = Object.create(null) as Record<string, { artifactId: string; status: string; description: string }>;
 		if (leftover.length > 0) {
 			let revisions: Awaited<ReturnType<typeof revisionPresentableWorkflow>>;
 			try { revisions = await revisionPresentableWorkflow({ repo, names: leftover }, deps); }
@@ -1833,6 +1841,11 @@ export async function handleInsrcPresent(
 			const found = !('error' in revisions) && Array.isArray(revisions.presentable) ? revisions.presentable : [];
 			for (const r of found) {
 				if (!leftover.includes(r.requestedName)) continue;
+				if (r.endOnly === true) {
+					endableDigests[r.requestedName] = r.headHash;
+					endableContent[r.requestedName] = { artifactId: r.artifactId, status: r.status, description: r.description };
+					continue;
+				}
 				if (r.drift !== undefined) drift[r.requestedName] = r.drift;
 				if (r.revisable === false) {
 					// a flagged completed record: its digest binds an acknowledgement only, never a revision
@@ -1846,7 +1859,8 @@ export async function handleInsrcPresent(
 		// Own keys only: a declared name such as `constructor` must not match an inherited Object.prototype member.
 		const revisable = leftover.filter((n) => Object.hasOwn(revisionDigests, n));
 		const acknowledgeable = leftover.filter((n) => Object.hasOwn(driftDigests, n));
-		const notPending = leftover.filter((n) => !Object.hasOwn(revisionDigests, n) && !Object.hasOwn(driftDigests, n));
+		const endable = leftover.filter((n) => Object.hasOwn(endableDigests, n));
+		const notPending = leftover.filter((n) => !Object.hasOwn(revisionDigests, n) && !Object.hasOwn(driftDigests, n) && !Object.hasOwn(endableDigests, n));
 		// name -> the headHash the daemon read for a name presented through the pending list (a pending
 		// record or a deferred ISSUE): what insrc_workflow_end / insrc_workflow_resume bind to. Additive and
 		// absent when no such entry carries a digest (an older daemon sends none).
@@ -1873,6 +1887,7 @@ export async function handleInsrcPresent(
 					...(Object.keys(correctionDigests).length > 0 ? { correctionDigests, correctionContent } : {}),
 					...(revisable.length > 0 ? { revisable, revisionDigests, revisionContent } : {}),
 					...(acknowledgeable.length > 0 ? { acknowledgeable, driftDigests } : {}),
+					...(endable.length > 0 ? { endable, endableDigests, endableContent } : {}),
 					...(Object.keys(drift).length > 0 ? { drift } : {}),
 				}),
 			}],

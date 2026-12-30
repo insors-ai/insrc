@@ -431,6 +431,8 @@ export interface RevisionPresentable {
 	readonly drift?:        Readonly<Record<string, unknown>> | undefined;
 	/** false for a flagged completed record: acknowledgeable, never revisable. */
 	readonly revisable?:    false | undefined;
+	/** true for an open Epic or Story unit record: endable (insrc_workflow_end) only. */
+	readonly endOnly?:      true | undefined;
 }
 
 /** Forward to the daemon `workflow.revisionPresentable` IPC: which of `names` are approved revisable records

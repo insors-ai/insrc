@@ -69,6 +69,8 @@ export interface ApplyResult {
 const INTEGRITY_CHECKED: readonly Operation[] = ['approve', 'review', 'complete'];
 /** Operations a caller may bind to the exact head bytes it was shown (the store refuses when they changed). */
 const HEAD_BOUND: readonly Operation[] = ['correct', 'withdraw', 'supersede', 'resume', 'ack-stale'];
+/** Ending operations that adopt like INTEGRITY_CHECKED, but only when bound to the head the user was shown (insrc_workflow_end). */
+const ADOPTING_WHEN_BOUND: readonly Operation[] = ['withdraw', 'supersede'];
 
 const UNITS = ['TASK', 'STORY', 'EPIC'] as const;
 
@@ -108,7 +110,7 @@ export class LifecycleService {
 
 			// A head one content change past its log (a raw writer changed it) is adopted: logged once the operation is known to be legal.
 			let adoption: ChangeLogEntry | undefined;
-			if (INTEGRITY_CHECKED.includes(op)) {
+			if (INTEGRITY_CHECKED.includes(op) || (bound !== undefined && ADOPTING_WHEN_BOUND.includes(op))) {
 				const integrity = checkIntegrity({ description: head.description, payload: head.payload, lifecycle: head.lifecycle }, changeLog);
 				if (!integrity.ok) {
 					adoption = integrity.reason === 'head-ahead-of-log' ? this.adoptionOf(head, changeLog) : undefined;
@@ -372,7 +374,7 @@ export class LifecycleService {
 			timestamp,
 			operation: 'update',
 			revision: { number: revision.number, contentHash: revision.contentHash },
-			outcome: { result: 'adopted', summary: 'a content change written outside the store was logged when the head was approved, reviewed or completed' },
+			outcome: { result: 'adopted', summary: 'a content change written outside the store was logged when the head was approved, reviewed, completed or ended' },
 		};
 	}
 

@@ -28,6 +28,12 @@ What this shows:
 - The two technical checks (this file and the folder) were judged on their own and failed honestly, because this file did not exist yet. Before s7, the two approval checks alone would have failed the Task on every round until after the BUILD approval (ISSUE-e6fb9375).
 - Validation wrote no approval: BUILD-e1bfe4a4e63b6e95-s7 stayed draft.
 
-## Run 2
+## Run 2 (after this file was committed, 781746983)
 
-Re-validated after committing this file; the result is in the Task's round log and TESTS.md.
+The judge again deferred both approval checks, the daemon again listed them under `deferredChecks`, and it marked
+the evidence check satisfied. `testsPassed: true`, `typecheckClean: true`, `scopeRespected: true`.
+
+It left the first check unsatisfied: "this Task's validation passes" can only be shown by a passing round, and the
+judge reads only earlier rounds, which had failed. That check refers to its own result, so no round can satisfy it.
+It is recorded as a known limit of the Task's wording; the behaviour it asks about (deferral of the approval checks,
+listed under deferredChecks, failures reported with the verdict) held in both runs.

@@ -425,3 +425,18 @@ test("render.test.ts: the build implement prompt for a later Story begins its Pr
 		assert.equal(prompt.includes(`starts with "${EPIC_IMPACT_LABEL}"`), false);
 	}
 });
+
+test('both validate prompts include the Task boundary section and deferredTo', () => {
+	for (const prompt of [
+		renderValidatePrompt(NODE_REPO, TASK, 'E'),
+		renderStandaloneValidatePrompt({ storyId: 'S001', sizeClass: 'small', lldMdRel: 'docs/x/LLD.md', evidence: 'E' }),
+		renderStandaloneValidatePrompt({ storyId: 'S001', sizeClass: 'trivial', scope: 'x', evidence: 'E' }),
+	]) {
+		assert.match(prompt, /## Task boundary/);
+		assert.match(prompt, /"deferredTo": "story-approval"/);
+		assert.match(prompt, /Never defer a technical check/);
+		assert.ok(prompt.indexOf('## Task boundary') < prompt.indexOf('## What to judge'), 'the boundary comes before what to judge');
+		const verdict = prompt.slice(prompt.indexOf('## Verdict'));
+		assert.match(verdict, /"deferredTo": "story-approval"/, 'the verdict example shows deferredTo');
+	}
+});

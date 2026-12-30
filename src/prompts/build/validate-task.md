@@ -24,6 +24,17 @@ read-only commands that print, search or list files (`cat`, `rg`, `ls`,
 ## Check results (run by the daemon)
 {{evidence}}
 
+## Task boundary
+Judge this Task's own work: its code, its tests and its technical checks. Its
+BUILD record is presented to a person and approved only after the whole Story is
+built, so a check (or the part of one) that names that presentation or a
+person's approval cannot hold yet. Report such a check with
+`"deferredTo": "story-approval"` and `satisfied: false`, and say so in its
+evidence; it does not count against the Task. Never defer a technical check:
+the daemon refuses a deferral whose check names no presentation or approval and
+fails the Task. For a mixed check, judge its technical part and report it
+without `deferredTo`.
+
 ## What to judge
 1. **What actually changed** — read the files this Task touched and confirm the
    change is real and does what the Task says.
@@ -40,7 +51,7 @@ read-only commands that print, search or list files (`cat`, `rg`, `ls`,
 {
   "taskId": "{{taskId}}",
   "passed": false,
-  "checks": [ { "check": "<verbatim acceptance check>", "satisfied": true, "evidence": "<what you observed>" } ],
+  "checks": [ { "check": "<verbatim acceptance check>", "satisfied": true, "evidence": "<what you observed>" }, { "check": "<an approval-worded check>", "satisfied": false, "evidence": "<why it waits for the Story approval>", "deferredTo": "story-approval" } ],
   "scopeRespected": false,
   "reason": "<one line: why passed is true or false>"
 }

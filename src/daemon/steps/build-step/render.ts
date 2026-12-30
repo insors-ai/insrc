@@ -392,6 +392,14 @@ export function renderStandaloneValidatePrompt(spec: StandaloneValidateSpec): st
 		'## Check results (run by the daemon)',
 		evidence,
 		'',
+		'## Task boundary',
+		'Judge this build\'s own work: its code, its tests and its technical checks. Its BUILD record is presented to a ' +
+		'person and approved only after the build, so a check (or the part of one) that names that presentation or a ' +
+		'person\'s approval cannot hold yet. Report such a check with `"deferredTo": "story-approval"` and `satisfied: false`, ' +
+		'and say so in its evidence; it does not count against the build. Never defer a technical check: the daemon refuses ' +
+		'a deferral whose check names no presentation or approval and fails the build. For a mixed check, judge its ' +
+		'technical part and report it without `deferredTo`.',
+		'',
 		'## What to judge',
 		'1. **What actually changed** — read the files the build touched and confirm the change is real.',
 		'2. **Contract** — judge the change against the LLD\'s contract (or, for a trivial build, its stated scope).',
@@ -404,7 +412,7 @@ export function renderStandaloneValidatePrompt(spec: StandaloneValidateSpec): st
 		'{',
 		`  "taskId": "${spec.storyId}",`,
 		'  "passed": false,',
-		'  "checks": [ { "check": "<what you checked>", "satisfied": true, "evidence": "<what you observed>" } ],',
+		'  "checks": [ { "check": "<what you checked>", "satisfied": true, "evidence": "<what you observed>" }, { "check": "<an approval-worded check>", "satisfied": false, "evidence": "<why it waits for the approval>", "deferredTo": "story-approval" } ],',
 		'  "scopeRespected": false,',
 		'  "reason": "<one line: why passed is true or false>"',
 		'}',

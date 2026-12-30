@@ -87,6 +87,12 @@
         "status": "ignored",
         "rationale": "User set aside: the code is built and this note does not change what gets built.",
         "resolvedAt": "2026-12-30T17:12:23.212Z"
+      },
+      "qc472497b": {
+        "question": "Limitation: the shared file store beneath keeps its own cache of opened chats, which this Story does not bound or change; bounding it would be a separate Story.",
+        "status": "ignored",
+        "rationale": "User set aside: recorded as a known limitation; could become separate work later.",
+        "resolvedAt": "2026-12-30T17:12:49.384Z"
       }
     }
   },

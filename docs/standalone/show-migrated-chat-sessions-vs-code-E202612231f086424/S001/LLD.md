@@ -494,6 +494,8 @@ Extend the retained-items list in the migration panel so a head plus rows pair i
   - **ignored**: left to implementer judgment — User set aside: the code is built and this note does not change what gets built. _(2026-12-30T17:11:47.583Z)_
 - `q0062afcc` — alt2: alternatives are judged by rationale, not scored per criterion, because the Story record has no criteria and there are no shared contracts (partial).
   - **ignored**: left to implementer judgment — User set aside: the code is built and this note does not change what gets built. _(2026-12-30T17:12:23.212Z)_
+- `qc472497b` — Limitation: the shared file store beneath keeps its own cache of opened chats, which this Story does not bound or change; bounding it would be a separate Story.
+  - **ignored**: left to implementer judgment — User set aside: recorded as a known limitation; could become separate work later. _(2026-12-30T17:12:49.384Z)_
 
 ## Citations
 

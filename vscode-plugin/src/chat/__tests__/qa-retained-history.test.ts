@@ -16,6 +16,7 @@ import { activateRows, boundLog, logOver, releaseRows } from '../session-index.j
 import { expandRow } from '../row-expand.js';
 import { latestWindow, pageBefore } from '../transcript-window.js';
 import type { SegmentedLog } from '../segmented-log.js';
+import type { TranscriptLog } from '../session-index.js';
 import { buildGeneration, ledgerRows, REPO_KEY, treeHash, userRow } from './qa-retained-fixture.js';
 
 const MUTATORS = ['mkdir', 'copyRange', 'writeText', 'appendText', 'rename', 'remove', 'truncate', 'writeExclusive', 'syncFile', 'syncDirectory'] as const;
@@ -362,6 +363,10 @@ test('a retained chat never opens in place of a generation chat of the same id, 
   assert.equal(history.store.get(id), undefined);
   assert.deepEqual(history.store.list().map((s) => s.id), [], 'it is not listed');
   assert.equal(history.sessionCount, 0, 'and not counted');
+  const direct = history.store as unknown as { listHeads?: unknown; historyFile?: unknown; log(id: string): unknown };
+  assert.equal(direct.listHeads, undefined, 'no head list past the ownership check');
+  assert.equal(direct.historyFile, undefined, 'no history file past the ownership check');
+  assert.equal(direct.log(id), undefined);
 });
 
 test('a retained chat is never active, even when its head was left as working', async () => {
@@ -594,6 +599,7 @@ test('a chat whose head records another chat id does not open, with rows or thro
     assert.ok(warnings[0]!.includes(g.ids[0]!) && warnings[0]!.includes('another chat'), warnings[0]);
     for (let i = 0; i < 3; i++) assert.equal(history.store.get(g.ids[0]!), undefined);
     assert.equal(history.store.get('another-chat'), undefined);
+    assert.equal(history.store.hasMessages(g.ids[0]!), false, 'a chat that does not open has no messages');
     assert.equal(warnings.length, 1, 'named once: ' + warnings.join(' | '));
   }
   // The id it records is another chat's: that chat is listed once, as itself.
@@ -615,6 +621,7 @@ test('a chat whose head cannot be read does not open, and one warning names it',
   assert.equal(warnings.length, 1, 'loading names it, without anything asking to open it: ' + warnings.join(' | '));
   assert.ok(warnings[0]!.includes(g.ids[0]!) && warnings[0]!.includes('cannot be read'), warnings[0]);
   for (let i = 0; i < 3; i++) assert.equal(history.store.get(g.ids[0]!), undefined);
+  assert.equal(history.store.hasMessages(g.ids[0]!), false, 'a chat that does not open has no messages');
   assert.equal(warnings.length, 1, 'named once: ' + warnings.join(' | '));
 });
 
@@ -644,6 +651,8 @@ for (const salvaged of [false, true]) {
     activateRows(opened.transcript);
     const log = logOver(opened.transcript);
     assert.deepEqual(bad.map((i) => log.row(i)?.role), bad.map(() => 'marker'));
+    const served = (history.store as unknown as { log(id: string): TranscriptLog | undefined }).log(g.ids[0]!)!;
+    assert.deepEqual(bad.map((i) => served.row(i)?.role), bad.map(() => 'marker'), "the store's own log of the chat is checked too");
     const window = latestWindow(log);
     assert.equal(window.rows[360 - window.firstIndex]!.role, 'marker');
     assert.equal(latestAssistantPin(log), null);

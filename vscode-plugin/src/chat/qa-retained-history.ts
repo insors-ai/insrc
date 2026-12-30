@@ -273,7 +273,6 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
   const fses: QaRetainedFs[] = [];
   // One bound over every root: the newest few opened chats are kept for the next open.
   const opened = new Map<string, ChatSession>();
-  const salvaged = new Map<string, TranscriptLog>();
   const rootDirs: string[] = [];
   for (const [rootId, rows] of roots) {
     const rootDir = join(deps.location.chatHome, 'migration', 'retained-roots', rootId);
@@ -349,16 +348,19 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
         const from = path === p.backup && backupHeadHash(fs, path) !== undefined ? BACKUP_ROWS_FROM : 0;
         const read = (offset: number, length: number) => fs.readBytes(path, from + offset, length);
         const log = openSegmentedLog({ fs, path, read }).log;
-        salvaged.set(at(id), log);
         transcript = log.rows;
       }
       return { ...fields, transcript } as unknown as ChatSession;
     };
-    const wrapped: ChatSessionStore & { log(id: string): TranscriptLog | undefined } = { ...inner,
+    // The file store's head list and history files are not passed on: they would reach a chat past the
+    // ownership and damage checks made here. Both are optional, and the history list reads list().
+    const { listHeads: _heads, historyFile: _files, ...base } = inner;
+    const wrapped: ChatSessionStore & { log(id: string): TranscriptLog | undefined } = { ...base,
       // Retained history never holds live Q&A state. A refused capability over this wrapper, not the file store's own:
       // a merged store routes Q&A reads through the capability's store, which must be the checked one.
       qa: createQaRefusedCapability(() => wrapped, () => 'absent'),
-      log: (id) => inner.log(id) ?? salvaged.get(at(id)),
+      // The log of the chat as it is shown, so it passes the same checks as opening it.
+      log: (id) => { const s = wrapped.get(id); return s === undefined ? undefined : boundLog(s.transcript); },
       // A retained chat is never running: a head left as working must not be followed or restored.
       activeChats: () => [],
       // The file store returns quietly from these when it cannot read a chat itself (a damaged one opened by salvage): refuse them always.
@@ -366,11 +368,15 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       setStatus: (id) => { throw new WriteRefusedError(id, rootDir); },
       // A chat whose current rows copy failed verification has no messages, even when an older rows copy exists.
       list: () => inner.list().filter((x) => deps.ownedElsewhere?.(x.id) !== true && !ownedEarlier(x.id)),
-      hasMessages: (id) => deps.ownedElsewhere?.(id) !== true && !ownedEarlier(id) && inner.hasMessages(id) && !damagedChat(id),
+      // A chat that does not open for its head has no messages either.
+      hasMessages: (id) => {
+        if (deps.ownedElsewhere?.(id) === true || ownedEarlier(id) || !inner.hasMessages(id) || damagedChat(id)) return false;
+        try { return !unusableHead(id); } catch { return false; } // a copy that changed under the read
+      },
       get: (id) => {
         if (deps.ownedElsewhere?.(id) === true || ownedEarlier(id) || damagedChat(id)) return undefined;
         const kept = opened.get(at(id));
-        if (kept !== undefined) { if (inner.hasHead(id)) { opened.delete(at(id)); opened.set(at(id), kept); return kept; } opened.delete(at(id)); salvaged.delete(at(id)); }
+        if (kept !== undefined) { if (inner.hasHead(id)) { opened.delete(at(id)); opened.set(at(id), kept); return kept; } opened.delete(at(id)); }
         try {
           if (unusableHead(id)) return undefined;
           const previous = fromPrevious(id);
@@ -380,7 +386,7 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
           const shown = retainedSession(read ?? (inner.hasHead(id) ? salvage(id, previous) : undefined), deps.repoKey);
           if (shown !== undefined) {
             opened.set(at(id), shown);
-            while (opened.size > RETAINED_OPEN_KEPT) { const oldest = opened.keys().next().value as string; opened.delete(oldest); salvaged.delete(oldest); }
+            while (opened.size > RETAINED_OPEN_KEPT) opened.delete(opened.keys().next().value as string);
           }
           return shown;
         } catch (e) { deps.logger?.warn(`retained chat ${id} not shown: ${String(e)}`); return undefined; }

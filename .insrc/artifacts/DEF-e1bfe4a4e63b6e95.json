@@ -22,7 +22,7 @@
     "epicSlug": "close-workflow-lifecycle-approval-gaps",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 3,
         "contentHash": "9351eda845d1f24275dc5641c75d9078a5396dc22fe76afcb769265bde69d379",

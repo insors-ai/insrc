@@ -31,7 +31,7 @@
     "storyTitle": "Judge a Task on its own work, not the Story's later approval",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "a15d589eea13efe0ced7ce71ae7fd9ebbe9f1fcbd479ead78a568a8d460c6122",
@@ -51,6 +51,16 @@
           "properties": {}
         },
         "at": "2026-12-30T15:13:14.592Z"
+      },
+      "stale": {
+        "upstream": {
+          "entityId": "BUILD-e1bfe4a4e63b6e95-s7",
+          "type": "BUILD",
+          "relation": "deviated-by",
+          "quote": "runValidateTurn's passed rule is refined: a judge's passed:false is overridden only when accepted deferrals explain it (passed = scopeRespected && every non-deferred check satisfied && no refused deferral && tests && typecheck && (judge.passed || at least one accepted deferral)), so a judge that fails a Task without itemising checks still fails it. DEFERRABLE_WORDING is presented / presentation / presenting / insrc_present / approve forms / user's yes / sign-off; bare 'person' and 'human' are not deferrable wording. For a plan Task a deferral is also accepted only when its check text matches one of the Task's acceptance checks (case, spacing and a trailing full stop ignored), so a judge cannot invent an approval check to defer; standalone builds keep the wording rule only."
+        },
+        "upstreamRevision": 6,
+        "since": "2026-12-30T16:39:33.700Z"
       }
     },
     "revision": 1,

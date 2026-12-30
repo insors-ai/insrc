@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 6,
+        "contentHash": "1e1a8062dc0d170d088c847066769f9afe1b4db163471618368199eabd7b6f92",
+        "at": "2026-12-30T15:47:42.181Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 6,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-30T16:39:33.696Z",
+        "override": {
+          "reason": "Automated code review is unavailable; known limits accepted by the user: t1 an unknown deferredTo leaves the daemon's TESTS record (written before the judge, as before s7) and a provider-side schema refusal returns verdict-session-failed rather than unparseable-verdict; t1 the designDeviations regression lives in design-deviations.test.ts, not build-step.test.ts; t1 the technical half of a mixed check can be deferred when its wording names approval (the prompt says not to; the daemon cannot split a sentence); t2 deferredTo also added to the plan-driven verdict example; t3 its first check refers to its own result, so no round can satisfy it (behaviour shown in t3-smoke.md)."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-af40f309-29fb-430b-b2f7-3cb028b5b400",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-30T15:18:21.941Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s7",
+    "revision": 6,
+    "updatedAt": "2026-12-30T15:46:23.750Z",
+    "authoredBy": "controller",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": false
+      },
+      {
+        "id": "t2",
+        "passed": false
+      },
+      {
+        "id": "t3",
+        "passed": false
+      }
+    ],
+    "testRecord": {
+      "md": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S007/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/daemon/steps/build-step/__tests__/validate-deferred-checks.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T15:46:23.750Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/build-step/phases/validate.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T15:46:23.750Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/build-step/__tests__/render.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T15:46:23.750Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/build-step/render.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T15:46:23.750Z"
+      },
+      {
+        "target": {
+          "file": "src/prompts/build/validate-task.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T15:46:23.750Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-e1bfe4a4e63b6e95-s7.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T15:46:23.750Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S007/evidence/t3-smoke.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T15:46:23.750Z"
+      }
+    ],
+    "commit": "828bee836",
+    "designDeviations": [
+      {
+        "artifactId": "LLD-e1bfe4a4e63b6e95-s7",
+        "change": "runValidateTurn's passed rule is refined: a judge's passed:false is overridden only when accepted deferrals explain it (passed = scopeRespected && every non-deferred check satisfied && no refused deferral && tests && typecheck && (judge.passed || at least one accepted deferral)), so a judge that fails a Task without itemising checks still fails it. DEFERRABLE_WORDING is presented / presentation / presenting / insrc_present / approve forms / user's yes / sign-off; bare 'person' and 'human' are not deferrable wording. For a plan Task a deferral is also accepted only when its check text matches one of the Task's acceptance checks (case, spacing and a trailing full stop ignored), so a judge cannot invent an approval check to defer; standalone builds keep the wording rule only."
+      }
+    ],
+    "summary": "Epic impact: covers s1, s2, s3, s4, s5 and s6. s7 changes only the build validate judge: s1's end and defer paths, s2's approval surfaces and check-in, s3's drift flagging (s7 records one design deviation on its own LLD through it), s4's converter, s5's step-state store and s6's definition notes are untouched and keep working; the implement prompt s6 changed is unchanged.\n\ns7 lets the validate judge set aside an acceptance check that names the Story's BUILD presentation or a person's approval (deferredTo 'story-approval'); the daemon computes passed itself, accepts a deferral only for one of the Task's own approval-worded checks, refuses any other, and lists accepted deferrals as deferredChecks on the verdict and task round. Both judge prompts gained a Task boundary section. Live on the installed daemon, the real judge deferred t3's two approval checks and the daemon accepted them (evidence t3-smoke.md)."
+  },
+  "citations": []
+}

@@ -282,14 +282,25 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
     fses.push(fs); rootDirs.push(rootDir);
     /** An earlier root's ledger holds this chat's head, damaged or not: that root owns the chat, and a later one never stands in for it. */
     const ownedEarlier = (id: string): boolean => fses.slice(0, position).some((f, i) => f.holds(sessionPaths(rootDirs[i]!, id).head));
-    // The file store lists a head under the id it records. One that records another chat's is left out of
-    // the listing, so it is never filed under that chat; asking for its own id opens nothing (below).
+    // A chat left out for its head is named once, whether the listing or an open finds it first.
+    const refused = new Set<string>();
+    const refuse = (path: string, chat: string, readable: boolean): void => {
+      if (refused.has(path)) return;
+      refused.add(path);
+      deps.logger?.warn(`retained chat ${chat} not shown: its head ${readable ? 'records another chat' : 'cannot be read'}`);
+    };
+    // The file store lists a head under the id it records. One that cannot be read, or records another
+    // chat's, is left out of the listing, so it is never filed under that chat; asking for its own id
+    // opens nothing (below).
     const listing: SessionFilesFs = { ...fs, list: (dir) => fs.list(dir).filter((name) => {
       if (!name.endsWith(HEAD_SUFFIX)) return true;
+      const path = `${dir}/${name}`;
       try {
-        const head = readHead(fs, `${dir}/${name}`);
-        return head === undefined || sessionPaths(dir, head.id).head === `${dir}/${name}`;
-      } catch { return true; } // the file store leaves an unreadable head out itself
+        const head = readHead(fs, path);
+        if (head !== undefined && sessionPaths(dir, head.id).head === path) return true;
+        refuse(path, name.slice(0, -HEAD_SUFFIX.length), head !== undefined);
+        return false;
+      } catch { return true; } // a copy that changed under the read is named by the copy check
     }) };
     const inner = createFileChatSessionStore({ root: rootDir, fs: listing, repoKey: deps.repoKey, writeGuard: () => false, repairOnRead: () => false, maxSessions: Number.MAX_SAFE_INTEGER, evictGuard: () => false, ...(deps.logger ? { logger: deps.logger } : {}) });
     heads.push({ id: rootId, has: (id) => inner.hasHead(id) });
@@ -310,18 +321,14 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
     };
     /**
      * A head that cannot be read, or records another chat id (it would open under it, past the checks made for this one):
-     * the chat is asked for neither from the file store nor by salvage, and is named once.
+     * the chat is asked for neither from the file store nor by salvage.
      */
-    const refused = new Set<string>();
     const unusableHead = (id: string): boolean => {
       const path = sessionPaths(rootDir, id).head;
       if (fs.stat(path) === undefined) return false;
       const head = readHead(fs, path);
       if (head?.id === id) return false;
-      if (!refused.has(id)) {
-        refused.add(id);
-        deps.logger?.warn(`retained chat ${id} not shown: its head ${head === undefined ? 'cannot be read' : 'records another chat'}`);
-      }
+      refuse(path, id, head !== undefined);
       return true;
     };
     /** A chat opened here with the rows that parse: one the file store will not accept (fewer than its head records), or one read from its previous rows copy. */

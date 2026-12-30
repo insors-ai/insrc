@@ -63,6 +63,12 @@
         "status": "ignored",
         "rationale": "User set aside: the code is built and this note does not change what gets built.",
         "resolvedAt": "2026-12-30T17:08:45.702Z"
+      },
+      "q5e4a0e63": {
+        "question": "dm2: the field-modify and invariant-change entries name what stays unchanged but do not cite an analyze bundle by id (partial).",
+        "status": "ignored",
+        "rationale": "User set aside: the code is built and this note does not change what gets built.",
+        "resolvedAt": "2026-12-30T17:09:53.603Z"
       }
     }
   },

@@ -486,6 +486,8 @@ Extend the retained-items list in the migration panel so a head plus rows pair i
 
 - `q00e99273` — dm1: extension.ts, session-store.ts, qa-custody-ledger.ts and qa-generation-stage.ts are listed as call sites from revision 4 and are not in this run's analyze bundles (partial).
   - **ignored**: left to implementer judgment — User set aside: the code is built and this note does not change what gets built. _(2026-12-30T17:08:45.702Z)_
+- `q5e4a0e63` — dm2: the field-modify and invariant-change entries name what stays unchanged but do not cite an analyze bundle by id (partial).
+  - **ignored**: left to implementer judgment — User set aside: the code is built and this note does not change what gets built. _(2026-12-30T17:09:53.603Z)_
 
 ## Citations
 

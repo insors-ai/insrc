@@ -11,11 +11,17 @@
     "epicHash": "a9c381c41406d482",
     "envelope": {
       "description": "",
-      "references": [],
+      "references": [
+        {
+          "entityId": "STORY-e1bfe4a4e63b6e95-s6",
+          "type": "STORY",
+          "relation": "supersedes"
+        }
+      ],
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "superseded",
       "revision": {
         "number": 1,
         "contentHash": "7f67311f00c6101c952763f219208b46e606b381c765f6354708dffd623980a3",

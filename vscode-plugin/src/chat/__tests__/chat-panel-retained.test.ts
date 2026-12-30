@@ -34,7 +34,7 @@ const CHANGING: Partial<Record<WebviewToHostType, Record<string, unknown>>> = {
   'docs-decision': { artifactId: 'a', decision: 'approve', comments: [] }, 'open-companion': { artifactId: 'a', relPath: 'b' }, 'open-doc': { artifactId: 'a' },
 };
 
-function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean; upgrade?: { verified: boolean }; handover?: (params: { repo: string; transcript: string }) => Promise<{ context: string; usedChars: number; model: string }>; installed?: boolean; rows?: number; chat?: { provider?: 'claude' | 'codex'; model?: string; effort?: string }; models?: readonly { id: string; aliases: string[]; efforts: string[] }[]; submit?: (text: string) => { ok: true } | { ok: false; note: string }; refuseSave?: () => boolean; cancelFails?: boolean; queue?: (runner: QueuedTurnRunner) => ReturnType<typeof createChatQueueWorker> }) {
+function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean; upgrade?: { verified: boolean }; handover?: (params: { repo: string; transcript: string }) => Promise<{ context: string; usedChars: number; model: string }>; installed?: boolean; rows?: number; chat?: { provider?: 'claude' | 'codex'; model?: string; effort?: string }; models?: readonly { id: string; aliases: string[]; efforts: string[] }[]; submit?: (text: string) => { ok: true } | { ok: false; note: string }; refuseSave?: () => boolean; cancelFails?: boolean; noMode?: boolean; queue?: (runner: QueuedTurnRunner) => ReturnType<typeof createChatQueueWorker> }) {
   const base = fs.mkdtempSync(join(tmpdir(), 'chat-retained-panel-'));
   const chats = join(base, 'chats'), lockDir = join(base, 'chat-locks');
   let runs = 0;
@@ -44,7 +44,7 @@ function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number
   const chat = seed.create(opts.chat?.provider ?? 'claude', opts.chat);
   for (let i = 0; i < (opts.rows ?? 3); i++) seed.append(chat.id, row(i));
   seed.append(chat.id, { role: 'widget', at: '2026-01-01T00:01:00.000Z' } as never);
-  if (opts.handover) { const s = seed.get(chat.id)!; s.title = 'Fix the cache'; s.mode = 'manual'; seed.save(s); }
+  if (opts.handover) { const s = seed.get(chat.id)!; s.title = 'Fix the cache'; if (opts.noMode) delete s.mode; else s.mode = 'manual'; seed.save(s); }
   if (opts.native) { const s = seed.get(chat.id)!; s.nativeSessionId = 'native-1'; seed.save(s); }
   const inner = createFileChatSessionStore({ root: chats, lockRoot: join(base, 'store-locks') });
   const flagRef = { gone: false };
@@ -219,11 +219,13 @@ test('Panel: a locked chat still refuses resume, skip and resend', async () => {
 const states = (posted: readonly Payload[]): Payload[] => posted.filter((m) => m.type === 'handover-state');
 
 test("Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged", async () => {
-  for (const usedAll of [true, false]) {
+  for (const [usedAll, noMode] of [[true, false], [false, false], [true, true]] as const) {
     const asked: { repo: string; transcript: string }[] = [];
-    const w = setup({ locks: true, retained: true, handover: async (p) => { asked.push(p); return { context: 'We were fixing the cache.', usedChars: usedAll ? p.transcript.length : 5, model: 'm' }; } });
+    const w = setup({ locks: true, retained: true, noMode, handover: async (p) => { asked.push(p); return { context: 'We were fixing the cache.', usedChars: usedAll ? p.transcript.length : 5, model: 'm' }; } });
     w.send('open-chat', { chatId: w.chat.id });
     const before = w.files();
+    const readers = createFileChatSessionStore({ root: join(w.base, 'chats'), lockRoot: join(w.base, 'store-locks') });
+    assert.equal(readers.get(w.chat.id)!.mode, noMode ? undefined : 'manual');
     w.send('handover-start');
     await tick(50);
     assert.deepEqual(asked, [{ repo: w.base, transcript: 'User: row 0\n\nUser: row 1\n\nUser: row 2' }]);
@@ -242,7 +244,7 @@ test("Panel: pressing it opens a new chat with the old chat's provider and mode,
     const saved = createFileChatSessionStore({ root: join(w.base, 'chats'), lockRoot: join(w.base, 'store-locks') }).get(shown['sessionId'] as string)!;
     assert.equal(saved.title, 'Handover: Fix the cache');
     assert.equal(saved.provider, 'claude');
-    assert.equal(saved.mode, 'manual');
+    assert.equal(saved.mode, noMode ? undefined : 'manual', 'the old chat\'s mode, or none when it stores none');
     assert.equal(saved.model, undefined);
     assert.equal(saved.effort, undefined);
     w.done();

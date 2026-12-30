@@ -1588,7 +1588,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const next = deps.store.draft(provider, provider === old.provider ? old : undefined);
     if (!canAcceptImportedText(next)) return fail('saved-chat storage is unavailable');
     next.title = `${HANDOVER_TITLE_PREFIX}${old.title}`;
+    // The draft starts with a mode of its own: a chat that stores none passes none on.
     if (old.mode !== undefined) next.mode = old.mode;
+    else delete next.mode;
     const message = handoverMessage(out.context, read.partial || out.usedChars < read.text.length);
     // The queue takes the message before the new chat is saved or shown, and without a queue the chat
     // is saved before it is shown: a refusal or a failed save leaves no chat, and the locked one stays

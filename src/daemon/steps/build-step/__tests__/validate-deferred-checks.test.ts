@@ -161,3 +161,18 @@ test('a passing verdict leaves the BUILD record pending (not approved)', async (
 		assert.equal(approvalStateOf(rec.meta), 'pending');
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
+
+test('a deferral of a check that is not one of the Task\'s acceptance checks is refused, so an invented approval check cannot pass a Task the judge failed', async () => {
+	const repo = repoWithPlan();
+	try {
+		const invented: Check = { check: 'the BUILD record is approved by the user', satisfied: false, evidence: 'pending', deferredTo: 'story-approval' };
+		const out = await validate(repo, judge({ passed: false, checks: [techMet, invented], reason: 'the change misses the point' }));
+		assert.equal(out['passed'], false);
+		const verdict = out['verdict'] as Record<string, unknown>;
+		assert.equal(verdict['deferredChecks'], undefined);
+		assert.match(String(verdict['reason']), /not one of the Task's acceptance checks/);
+		// the Task's own check, quoted with different case and a trailing full stop, is still accepted
+		const quoted = await validate(repo, judge({ passed: false, checks: [techMet, { ...deferredApproval, check: `${APPROVAL_CHECK.toUpperCase()}.` }] }));
+		assert.equal(quoted['passed'], true);
+	} finally { rmSync(repo, { recursive: true, force: true }); }
+});

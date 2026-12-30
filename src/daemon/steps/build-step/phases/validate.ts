@@ -141,10 +141,14 @@ interface JudgeCheck {
 /** A check may be left to the Story's approval only when its own text names that presentation or a person's approval. */
 export const DEFERRABLE_WORDING = /\b(presented|presentation|presenting|insrc_present|approv(?:e|ed|al|es|ing)|user'?s yes|sign-?off)\b/i;
 
+/** Check text compared the way a judge may quote it: case, surrounding space, runs of space and a trailing full stop ignored. */
+const sameCheck = (c: string): string => c.trim().replace(/\s+/g, ' ').replace(/\.$/, '').toLowerCase();
+
 /** The Task's result from the judge's verdict and the daemon's own checks: an approval-worded check the judge set aside does not
  *  count against the Task, a deferral of any other check is refused and counts as unsatisfied, and the judge's own `passed:false`
- *  stands unless accepted deferrals are what explain it. */
-function combineVerdict(judge: JudgeVerdict, testsPassed: boolean, typecheckClean: boolean): {
+ *  stands unless accepted deferrals are what explain it. With `acceptanceChecks` (a plan Task), a deferral is accepted only for
+ *  one of the Task's own checks, so a judge cannot invent an approval check to defer. */
+function combineVerdict(judge: JudgeVerdict, testsPassed: boolean, typecheckClean: boolean, acceptanceChecks?: readonly string[]): {
 	readonly passed: boolean;
 	readonly deferredChecks: readonly { readonly check: string; readonly evidence: string }[];
 	readonly refused: readonly string[];
@@ -153,9 +157,10 @@ function combineVerdict(judge: JudgeVerdict, testsPassed: boolean, typecheckClea
 	const deferredChecks: { check: string; evidence: string }[] = [];
 	const refused: string[] = [];
 	const unmet: string[] = [];
+	const own = acceptanceChecks === undefined ? undefined : new Set(acceptanceChecks.map(sameCheck));
 	for (const c of judge.checks) {
 		if (c.deferredTo === 'story-approval') {
-			if (DEFERRABLE_WORDING.test(c.check)) deferredChecks.push({ check: c.check, evidence: c.evidence });
+			if (DEFERRABLE_WORDING.test(c.check) && (own === undefined || own.has(sameCheck(c.check)))) deferredChecks.push({ check: c.check, evidence: c.evidence });
 			else refused.push(c.check);
 		} else if (!c.satisfied) unmet.push(c.check);
 	}
@@ -289,6 +294,7 @@ export async function handleValidate(input: BuildStepInputValidate): Promise<Bui
 		storyId:  ref.storyId,
 		taskId:   ref.taskId,
 		...(input.designDeviations !== undefined ? { designDeviations: input.designDeviations } : {}),
+		acceptanceChecks: ref.task.acceptanceChecks,
 	}, await planTaskCheckPlan(repoPath, ref.task, mapping.entries, profile), input.summary, mapping.note);
 	if (done.next !== 'done') return done;
 	const commentSync = await runTaskCommentSync(repoPath, ref.epicHash, ref.storyId, ref.taskId);
@@ -513,6 +519,8 @@ async function runValidateTurn(
 		readonly designDeviations?: readonly DesignDeviation[] | undefined;
 		/** Present ONLY on the standalone branch: the route the caller declared. */
 		readonly standalone?: { readonly sizeClass?: string; readonly triageRationale?: string } | undefined;
+		/** A plan Task's acceptance checks: a deferral is accepted only for one of these. Absent on the standalone branch. */
+		readonly acceptanceChecks?: readonly string[] | undefined;
 	},
 	/** The typecheck and test files the daemon runs before the judge. */
 	checks:   ValidationCheckPlan,
@@ -624,10 +632,10 @@ async function runValidateTurn(
 		await recheckGate();
 		const testsPassed = results.tests.ok;
 		const typecheckClean = results.typecheck.ok;
-		const combined = combineVerdict(judge, testsPassed, typecheckClean);
+		const combined = combineVerdict(judge, testsPassed, typecheckClean, ident.acceptanceChecks);
 		const passed = combined.passed;
 		const daemonFindings = [
-			...(combined.refused.length > 0 ? [`a deferral to the Story's approval was refused because the check names no presentation or approval: ${combined.refused.map(c => `"${c}"`).join('; ')}`] : []),
+			...(combined.refused.length > 0 ? [`a deferral to the Story's approval was refused because the check names no presentation or approval${ident.acceptanceChecks !== undefined ? ', or is not one of the Task\'s acceptance checks' : ''}: ${combined.refused.map(c => `"${c}"`).join('; ')}`] : []),
 			...(judge.passed && combined.unmet.length > 0 ? [`the judge passed it with unsatisfied checks: ${combined.unmet.map(c => `"${c}"`).join('; ')}`] : []),
 			...(judge.passed && !judge.scopeRespected ? ['the judge passed it with scope not respected'] : []),
 			...((judge.passed || combined.deferredChecks.length > 0) && (!typecheckClean || !testsPassed) ? [`the daemon's checks failed: ${[typecheckClean ? undefined : 'typecheck', testsPassed ? undefined : 'tests'].filter(x => x !== undefined).join(' and ')}`] : []),

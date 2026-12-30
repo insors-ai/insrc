@@ -112,3 +112,18 @@ window checks were not repeated on this build.
 host: 17 listed and opened, 17 with messages, 249,516 rows, 0 placeholders, 0 warnings, append
 refused with WriteRefusedError, 340 generation files identical before and after, queue counts
 unchanged. The window checks were not repeated on this build.
+
+## Run after retained chats were made unchangeable in memory
+
+2026-12-30, on the source at `6a85c35d8`, on the real generation.
+
+- Store run: 17 listed and opened, 17 with messages, 249,516 rows, 0 placeholders, append refused
+  with WriteRefusedError, 340 generation files identical before and after, queue counts unchanged.
+- Through the panel host: all 17 shown read-only with the retained notice, older pages and row
+  expansion answered, 0 warnings, generation files identical and queue counts unchanged.
+- Handover reader over all 17 transcripts: 17 read, 0 failures, 0 warnings.
+- Open time of the largest chat (74,469 rows) through the panel host: 1,008 to 1,084 ms in five runs,
+  and 1,021 to 1,056 ms in five runs without this change. This is over the design's "under 1 s",
+  which was measured at 801 ms earlier; the cause of the difference was not looked into.
+
+The window checks were not repeated on this build.

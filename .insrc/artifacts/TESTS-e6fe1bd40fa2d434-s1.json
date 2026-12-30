@@ -1,0 +1,292 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "db525478030d8cb041c7e60d4918fce41860a169d12864dc18965ac36f5f80fb",
+        "at": "2026-12-30T12:15:45.642Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "e6fe1bd40fa2d434",
+    "storyId": "s1",
+    "createdAt": "2026-12-30T12:13:46.923Z",
+    "updatedAt": "2026-12-30T12:15:45.569Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-30T09:42:49.153Z",
+    "epicSlug": "end-records-whose-content-written-outside",
+    "revision": 2
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "20f12bd17",
+        "ranAt": "2026-12-30T12:15:45.569Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/daemon/__tests__/workflow-end.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/daemon/__tests__/workflow-end.test.ts"
+            ]
+          },
+          {
+            "name": "src/daemon/__tests__/workflow-revise.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/daemon/__tests__/workflow-revise.test.ts"
+            ]
+          },
+          {
+            "name": "src/mcp/__tests__/forward-step.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/mcp/__tests__/forward-step.test.ts"
+            ]
+          },
+          {
+            "name": "src/mcp/__tests__/present-dispatch.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/mcp/__tests__/present-dispatch.test.ts"
+            ]
+          },
+          {
+            "name": "src/workflow/artifact-core/__tests__/lifecycle-adopt.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/workflow/artifact-core/__tests__/lifecycle-adopt.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/workflow-end.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 717,
+            "titles": [
+              {
+                "title": "handleWorkflowEnd withdraw/supersede success and every refusal, head and log byte-identical on refusal",
+                "result": "pass"
+              },
+              {
+                "title": "handleWorkflowResumeDeferred resume success with nextCall, not-deferred, confirmation-required, head-changed and advance-failure paths",
+                "result": "pass"
+              },
+              {
+                "title": "handleWorkflowEnd adopts a head written outside the store (one content change past its log) and ends it",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/workflow-revise.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 610,
+            "titles": [
+              {
+                "title": "workflow-revise: approved record revised returns draft with revision+1, change log update entry with reason, page re-rendered, no approval recorded",
+                "result": "pass"
+              },
+              {
+                "title": "workflow-revise: missing/stale expectedHeadHash, not-revisable kinds and statuses, invalid body, integrity mismatch and no-change are refused and write nothing",
+                "result": "pass"
+              },
+              {
+                "title": "workflow-revise: a page re-render failure returns an error naming the page while the head keeps the new draft revision",
+                "result": "pass"
+              },
+              {
+                "title": "workflow-revision-presentable: an approved revisable record is reported with the digest and content of the same read; drafts, ended, generated and unknown names are not",
+                "result": "pass"
+              },
+              {
+                "title": "workflow-revision-presentable (ISSUE-e6fe1bd40fa2d434): an open Epic or Story unit record is reported endOnly with its digest; an ended one is not; it can then be ended with that digest",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/mcp/__tests__/forward-step.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2755,
+            "titles": [
+              {
+                "title": "forwarder named errors: ENOENT/ECONNREFUSED give DaemonUnreachableError, unknown method or step-unknown-tool give DaemonTooOldError, and no handler runs",
+                "result": "pass"
+              },
+              {
+                "title": "forwarder progress: frames relayed only with a progress token; the done envelope returned unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "MCP forwarder: a forwarded insrc_analyze_step with a progressToken emits notifications/progress for each progress frame",
+                "result": "pass"
+              },
+              {
+                "title": "MCP tool surface matches the recorded names, descriptions and input schemas",
+                "result": "pass"
+              },
+              {
+                "title": "the MCP tool surface golden fixture includes insrc_present and insrc_temp_resolve",
+                "result": "pass"
+              },
+              {
+                "title": "forwarder: a multi-byte character split across two socket chunks arrives whole",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/mcp/__tests__/present-dispatch.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 709,
+            "titles": [
+              {
+                "title": "writer-created AMD heads are presented only while their lifecycle is pending",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_present answers presented and notPending against the daemon's pending list and rejects an empty or oversized list",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_present with a resolver that finds no repo answers an error and presents nothing",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-6dbf14435972af7a: a pending record with no document file is presented BY ID (the pane opens it through the evidence read)",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_present: a daemon error or an unreachable daemon is answered as an error, never as presented",
+                "result": "pass"
+              },
+              {
+                "title": "a name that matches more than one pending document is not presented, and a full repo-relative path or an id is",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_present falls back to workflow.correctionPresentable for a name the pending list does not recognize (a TASK, or an already-approved head)",
+                "result": "pass"
+              },
+              {
+                "title": "code review round 7 finding 1: the correction fallback's answer also carries correctionContent (description/body/citations), the SAME read the digest covers, so the controller can present a summary bound to exactly what the eventual correction call will certify -- never a separate read of its own",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_present checks correction eligibility for EVERY name (code review round 5 finding 3), even one the pending list already presents, but a name correction does not resolve still opens through the ordinary pending match",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_present: a name BOTH on the ordinary pending list AND genuinely hash-mismatched is presented with a correctionDigests entry -- the correction answer wins, consistent with the VS Code presenter (code review round 5 finding 3)",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_present: headDigests present for pending and deferred entries, absent when the daemon sends no headHash",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_present (Story e1bfe4a4 s2): an approved record insrc_workflow_revise accepts is listed as revisable with revisionDigests and revisionContent, never as presented; an unresolved name stays notPending",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_present (Story e1bfe4a4 s3): drift map for presented and revisable names; a flagged completed record is acknowledgeable with driftDigests, never revisable",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_workflow_ack_drift: a missing digest or blank reason is refused without calling the daemon; otherwise the answer is relayed",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_present (Story e1bfe4a4 s3): a flagged record presented through the correction path keeps its drift entry",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_present (ISSUE-e6fe1bd40fa2d434): an open Epic or Story unit record is listed as endable with endableDigests and endableContent, never as presented, revisable or notPending",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_present (ISSUE-e6fe1bd40fa2d434): a hash-mismatched open unit record is presented for correction first (the end call refuses a hash mismatch), not endable",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/artifact-core/__tests__/lifecycle-adopt.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 576,
+            "titles": [
+              {
+                "title": "a head moved past its log by a raw content write is approved with one adopted entry before the approve",
+                "result": "pass"
+              },
+              {
+                "title": "the same head is reviewed and then completed with the same adoption",
+                "result": "pass"
+              },
+              {
+                "title": "a hand-edited number, a hash mismatch, a log ahead of the head and restored content are refused with nothing written or logged",
+                "result": "pass"
+              },
+              {
+                "title": "a head with no revision-bearing entry is approved with no adopted entry and two raw writes give one adopted entry",
+                "result": "pass"
+              },
+              {
+                "title": "an adopted entry that cannot be appended fails the operation and a later attempt adopts",
+                "result": "pass"
+              },
+              {
+                "title": "inspect answers the strict integrity unless the caller is about to approve and asks for adoptable, and logs nothing either way",
+                "result": "pass"
+              },
+              {
+                "title": "a Story completed with a member that has a raw content write follows the same rule",
+                "result": "pass"
+              },
+              {
+                "title": "a bound withdraw or supersede adopts a raw content write; an unbound one and every other conflict are not adopted",
+                "result": "pass"
+              },
+              {
+                "title": "LifecycleService adopts a raw content write",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

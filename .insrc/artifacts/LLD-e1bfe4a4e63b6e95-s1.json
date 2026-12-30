@@ -49,6 +49,16 @@
           "properties": {}
         },
         "at": "2026-12-22T18:14:38.673Z"
+      },
+      "stale": {
+        "upstream": {
+          "entityId": "ISSUE-e6fe1bd40fa2d434",
+          "type": "ISSUE",
+          "relation": "fixed-by",
+          "quote": "Error path 'The head fails its integrity check': withdraw and supersede now adopt a head exactly one content change past its log (logged as adopted, as approve does) instead of refusing and sending the caller to insrc_workflow_correct, which cannot repair that case; every other integrity conflict is still refused. insrc_present gains an additive endable listing (with fingerprints) for open Epic and Story unit records, which the end call accepts."
+        },
+        "upstreamRevision": 1,
+        "since": "2026-12-30T13:14:15.378Z"
       }
     },
     "envelope": {

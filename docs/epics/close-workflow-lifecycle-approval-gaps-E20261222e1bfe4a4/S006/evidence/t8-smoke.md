@@ -39,9 +39,20 @@ Unregistered with `repo.remove`, deleted the folder, restored `~/.insrc/repo-con
 → `{"error":"definition-target-absent","detail":"criterion 'ac99' is not among Story s6's acceptance criteria"}`.
 No AMD file was written: the store still holds AMD-e1bfe4a4e63b6e95-1..3 only, and `git status` shows no AMD change.
 
-## 6. design.story start
+## 6. Re-run on a fresh throwaway (after the first t8 validation)
 
-Not exercised live: the throwaway with the approved note was deleted before this check, and the real repository holds no approved note. The reader path (requireApprovedEpic → getEffectiveDefinition, used by design.story start) is covered by t5's tests in `src/workflow/__tests__/definition-notes-readers.test.ts`.
+The first validation failed because design.story start was not exercised live and the refusal ran on the real repository. Re-run on the installed daemon `27147e616`:
+
+Throwaway `/home/subho/work/tmp/insrc-t8b-s6`, built the same way (this Epic's committed DEF/HLD/AMD-1..3/EXT/EPIC/STORY/LLD records and pages, committed as `fixture`, the same local-only tracker entry). `repo.add` → `{"ok":true,"conversion":{"schema":"current","conversion":"not-needed"}}`. Before the note: LLD s1 `completed` with the stale flag ISSUE-e6fe1bd40fa2d434's BUILD set; s2–s5 `completed`, s6 `approved`, no flag.
+
+- Refusal on the throwaway: `insrc_definition_note` on criterion `ac99` → `definition-target-absent` "criterion 'ac99' is not among Story s6's acceptance criteria"; the store held AMD-1..3 plus the one proposal below, nothing else.
+- Proposal: ac3 reworded (reason "t8 smoke (re-run): …", decidingRecord LLD-e1bfe4a4e63b6e95-s6) → `AMD-e1bfe4a4e63b6e95-4`, pending. `insrc_present` → presented.
+- The user answered "approved"; `insrc_workflow_approve` → approved 2026-12-30T14:28:46Z, no `driftFlagged`; followOn `artifact-commit` committed `96ac146` (AMD-4 json, log, DEF.md), push failed (no remote).
+- After: LLD flags unchanged (s1 keeps its earlier flag; s2–s6 none). DEF page under ac3: `_Definition note:_ Now reads: Given an approved note, when it is approved, …`.
+- design.story start: `insrc_workflow_step({phase:'start', workflow:'design.story', params:{epicHash:'e1bfe4a4e63b6e95', storyId:'s6'}})`, then the plan turn; the `context.assemble` prompt's Story detail carries ac3 with its original given/when/then and `"note": {"status":"replaced","text":"Given an approved note, when it is approved, …","reason":"t8 smoke (re-run): …","amendmentId":"AMD-e1bfe4a4e63b6e95-4","decidingRecord":"LLD-e1bfe4a4e63b6e95-s6"}`. The run was then dropped (no further turn; nothing written to the throwaway).
+- Cleanup: unregistered with `repo.remove`, folder deleted, `~/.insrc/repo-config.json` restored from the backup.
+
+The real-repository refusal in section 5 stays as a second observation.
 
 ## 7. End EPIC-a9c381c41406d482
 

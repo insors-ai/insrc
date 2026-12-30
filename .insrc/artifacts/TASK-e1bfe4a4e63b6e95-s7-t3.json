@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-7ec09495-0c0e-4ade-a4f3-29b0ddc6bbff",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-30T15:15:48.705Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s7",
+    "envelope": {
+      "description": "Live check and end the subsumed ISSUE",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s7",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s7",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s7-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s7-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "91fc8dfa79515adba553b3a61b82ed2aea593aa7b2533e600e6a73c4175fe77e",
+        "at": "2026-12-30T15:15:48.705Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-30T15:15:48.706Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Live check and end the subsumed ISSUE",
+    "summary": "After push and daemon restart (with the user's go-ahead), validate this Task on the installed daemon; its acceptance wording names the Story's BUILD presentation and approval. Record the evidence. Then the BUILD is presented and approved only on the user's yes, and ISSUE-e6fb9375e217de64 (in the wsl-s1 worktree) is presented and ended as superseded by STORY-e1bfe4a4e63b6e95-s7 on the user's yes.",
+    "size": "S",
+    "order": 3,
+    "acceptanceChecks": [
+      "On the installed daemon this Task's validation passes on its technical evidence; if the judge set the approval check aside it is listed under deferredChecks, and any failure is reported with the verdict",
+      "Evidence of the live run is recorded in the Story's evidence folder",
+      "BUILD-e1bfe4a4e63b6e95-s7 is presented and approved by the user",
+      "ISSUE-e6fb9375e217de64 is ended as superseded by STORY-e1bfe4a4e63b6e95-s7 through insrc_workflow_end after insrc_present and the user's yes"
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "Validate s7/t3 on the installed daemon and record its verdict and deferredChecks"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

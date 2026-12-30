@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-b22a3b71-c6d2-4626-9d2b-130686a0a3cf",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-30T15:15:48.702Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s7",
+    "envelope": {
+      "description": "Task boundary in both judge prompts",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s7",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s7",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s7-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "f78b8bbffedd0fb2b8b787155b599eacd3c9821f06dbeb76cb67453683dc0831",
+        "at": "2026-12-30T15:15:48.702Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-30T15:15:48.703Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Task boundary in both judge prompts",
+    "summary": "Add a 'Task boundary' section to src/prompts/build/validate-task.md and to renderStandaloneValidatePrompt in src/daemon/steps/build-step/render.ts: judge the Task's own code, tests and technical checks; a check, or the part of one, that names the Story's BUILD presentation or a person's approval is reported with deferredTo 'story-approval'; a technical check is never deferred; judge the technical part of a mixed check. Add deferredTo to the standalone verdict example. The rest of each prompt, and the implement prompt s6 changed, stay unchanged.",
+    "size": "S",
+    "order": 2,
+    "acceptanceChecks": [
+      "renderValidatePrompt output contains the Task boundary section and names deferredTo 'story-approval'",
+      "renderStandaloneValidatePrompt output contains the same section and deferredTo in its verdict example",
+      "The existing render.test.ts cases pass unchanged"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "src/daemon/steps/build-step/__tests__/render.test.ts: both validate prompts include the Task boundary section and deferredTo"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

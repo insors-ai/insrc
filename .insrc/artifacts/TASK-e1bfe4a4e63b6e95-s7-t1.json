@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-f0152553-bdc4-4bc6-b98d-340c64b6776f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-30T15:15:48.698Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s7",
+    "envelope": {
+      "description": "Deferred checks and a daemon-computed verdict",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s7",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s7",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "dfff3a55ce026c163c1ab8faae7ed176dfeb397f749007c90ae0ac6503603417",
+        "at": "2026-12-30T15:15:48.698Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-30T15:15:48.700Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Deferred checks and a daemon-computed verdict",
+    "summary": "In src/daemon/steps/build-step/phases/validate.ts: add optional deferredTo 'story-approval' to the JUDGE_VERDICT_SCHEMA check item and JudgeVerdict; judgeShapeError refuses any other deferredTo value; add DEFERRABLE_WORDING; runValidateTurn computes passed = scopeRespected && every non-deferred check satisfied && no refused deferral && tests && typecheck && (judge.passed || at least one accepted deferral). This refines the LLD's postcondition: a judge's passed:false is overridden only when accepted deferrals explain it, so a judge that fails a Task without itemising checks still fails it; the BUILD records this as a design deviation on LLD-e1bfe4a4e63b6e95-s7. The verdict gains deferredChecks (non-empty only) and a reason naming a refused deferral or an unsatisfied check the judge passed; recordTaskRound data gains deferredChecks. designDeviations handling and BUILD persistence are unchanged.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "An approval-worded check with deferredTo 'story-approval' and satisfied:false does not fail the Task when scope, the other checks, tests and typecheck pass, even if the judge said passed:false; it appears in the verdict's deferredChecks and in the task round's data",
+      "A deferral whose check text names no presentation or approval is refused: it counts as unsatisfied, passed is false and reason names it",
+      "A judge passed:true with an unsatisfied non-deferred check, or with scopeRespected false, gives passed:false",
+      "Failing tests or typecheck give passed:false whatever the deferrals",
+      "A judge passed:false with no accepted deferral still gives passed:false (existing build-step and validate-task-round tests pass unchanged)",
+      "A deferredTo other than 'story-approval' returns unparseable-verdict and records nothing",
+      "A passing verdict with a deferred check leaves the BUILD record pending, not approved; validation writes no approval",
+      "The existing designDeviations tests in build-step.test.ts pass unchanged"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "src/daemon/steps/build-step/__tests__/validate-deferred-checks.test.ts: an approval-worded deferral passes the Task and is listed in deferredChecks and the task round"
+      },
+      {
+        "level": "integration",
+        "name": "src/daemon/steps/build-step/__tests__/validate-deferred-checks.test.ts: a deferral of a technical check is refused and fails the Task"
+      },
+      {
+        "level": "integration",
+        "name": "src/daemon/steps/build-step/__tests__/validate-deferred-checks.test.ts: failing tests or typecheck fail the Task whatever the deferrals"
+      },
+      {
+        "level": "integration",
+        "name": "src/daemon/steps/build-step/__tests__/validate-deferred-checks.test.ts: judge passed:true with an unsatisfied check or scope not respected fails"
+      },
+      {
+        "level": "integration",
+        "name": "src/daemon/steps/build-step/__tests__/validate-deferred-checks.test.ts: an unknown deferredTo is unparseable-verdict"
+      },
+      {
+        "level": "integration",
+        "name": "src/daemon/steps/build-step/__tests__/validate-deferred-checks.test.ts: a passing verdict leaves the BUILD record pending (not approved)"
+      },
+      {
+        "level": "integration",
+        "name": "src/daemon/steps/build-step/__tests__/build-step.test.ts: existing validate and designDeviations tests pass unchanged"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

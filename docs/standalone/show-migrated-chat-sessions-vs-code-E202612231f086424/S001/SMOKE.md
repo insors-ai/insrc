@@ -105,3 +105,10 @@ window checks were not repeated on this build.
 host: 17 listed and opened, 249,516 rows, 0 placeholders, 0 warnings, append refused with
 WriteRefusedError, 340 generation files identical before and after, queue counts unchanged. The
 window checks were not repeated on this build.
+
+## Run after the store's other readers were closed
+
+2026-12-30, on the source at `472b71dd4`. The same scripted run on the real generation, without the panel
+host: 17 listed and opened, 17 with messages, 249,516 rows, 0 placeholders, 0 warnings, append
+refused with WriteRefusedError, 340 generation files identical before and after, queue counts
+unchanged. The window checks were not repeated on this build.

@@ -56,7 +56,15 @@
       "attachments": []
     },
     "revision": 7,
-    "rangeBase": "337b868755d6f4d8617013d886a3ea1b65b4b224"
+    "rangeBase": "337b868755d6f4d8617013d886a3ea1b65b4b224",
+    "questionResolutions": {
+      "q00e99273": {
+        "question": "dm1: extension.ts, session-store.ts, qa-custody-ledger.ts and qa-generation-stage.ts are listed as call sites from revision 4 and are not in this run's analyze bundles (partial).",
+        "status": "ignored",
+        "rationale": "User set aside: the code is built and this note does not change what gets built.",
+        "resolvedAt": "2026-12-30T17:08:45.702Z"
+      }
+    }
   },
   "body": {
     "summary": {

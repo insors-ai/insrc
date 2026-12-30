@@ -481,3 +481,16 @@ Extend the retained-items list in the migration panel so a head plus rows pair i
 - alt2: alternatives are judged by rationale, not scored per criterion, because the Story record has no criteria and there are no shared contracts (partial).
 - Limitation: the shared file store beneath keeps its own cache of opened chats, which this Story does not bound or change; bounding it would be a separate Story.
 - Limitation: how a chat that is not retained shows a badly formed line is not changed or checked by this Story.
+
+## Resolved questions
+
+- `q00e99273` — dm1: extension.ts, session-store.ts, qa-custody-ledger.ts and qa-generation-stage.ts are listed as call sites from revision 4 and are not in this run's analyze bundles (partial).
+  - **ignored**: left to implementer judgment — User set aside: the code is built and this note does not change what gets built. _(2026-12-30T17:08:45.702Z)_
+
+## Citations
+
+- **[[c1]]** `code` `vscode-plugin/src/chat/qa-retained-history.ts`
+- **[[c2]]** `code` `vscode-plugin/src/chat/qa-custody-ledger.ts`
+- **[[c3]]** `code` `vscode-plugin/src/chat/chat-panel.ts`
+- **[[c4]]** `code` `vscode-plugin/src/chat/session-file-store.ts`
+- **[[c5]]** `code` `vscode-plugin/src/chat/session-index.ts`

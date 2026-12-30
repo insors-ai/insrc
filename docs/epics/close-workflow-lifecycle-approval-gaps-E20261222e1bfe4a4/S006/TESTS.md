@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 48 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 48 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -77,7 +77,7 @@ Run at 2026-12-29T11:16:26.361Z on commit `ad493afd0`. Tests check: **passed**. 
 
 ## t3
 
-Run at 2026-12-29T11:29:24.482Z on commit `2b34b37ff`. Tests check: **passed**. 5 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-30T14:47:12.982Z on commit `2786fccc1`. Tests check: **passed**. 5 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: src/workflow/amendments/__tests__/definition-notes.test.ts: proposeDefinitionAmendment writes one pending AMD; each refusal names its target or field and writes nothing**
 
@@ -93,7 +93,7 @@ Run at 2026-12-29T11:29:24.482Z on commit `2b34b37ff`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/workflow/amendments/__tests__/definition-notes.test.ts` | 0 | 10 | 0.6 s |  |
+| `src/workflow/amendments/__tests__/definition-notes.test.ts` | 0 | 12 | 0.6 s |  |
 
 ## t4
 
@@ -138,7 +138,7 @@ Run at 2026-12-29T11:51:51.547Z on commit `c7a695ef4`. Tests check: **passed**. 
 
 ## t5
 
-Run at 2026-12-29T12:15:14.287Z on commit `fa8ed27a6`. Tests check: **passed**. 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-30T14:51:30.320Z on commit `7292f154b`. Tests check: **passed**. 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: src/workflow/amendments/__tests__/definition-notes.test.ts: getEffectiveDefinition latest-wins with replacedBy, orphaned notes, no-notes identity**
 
@@ -161,8 +161,8 @@ Run at 2026-12-29T12:15:14.287Z on commit `fa8ed27a6`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/workflow/__tests__/definition-notes-readers.test.ts` | 0 | 6 | 0.7 s |  |
-| `src/workflow/amendments/__tests__/definition-notes.test.ts` | 0 | 11 | 0.6 s |  |
+| `src/workflow/__tests__/definition-notes-readers.test.ts` | 0 | 8 | 0.8 s |  |
+| `src/workflow/amendments/__tests__/definition-notes.test.ts` | 0 | 12 | 0.6 s |  |
 
 ## t6
 
@@ -183,7 +183,7 @@ Run at 2026-12-29T12:24:12.285Z on commit `2538b2f7f`. Tests check: **passed**. 
 
 ## t7
 
-Run at 2026-12-29T12:31:42.718Z on commit `a27f60c66`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-30T14:52:48.625Z on commit `7292f154b`. Tests check: **passed**. 3 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: src/daemon/__tests__/workflow-definition-note.test.ts: approving the note through the approve pipeline flags no record, leaves every LLD's staleness unchanged, and commits the re-rendered DEF page with the AMD head**
 
@@ -202,5 +202,19 @@ Run at 2026-12-29T12:31:42.718Z on commit `a27f60c66`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `src/daemon/__tests__/workflow-definition-note.test.ts` | 0 | 5 | 1 s |  |
-| `src/workflow/amendments/__tests__/definition-notes.test.ts` | 0 | 12 | 0.7 s |  |
+| `src/daemon/__tests__/workflow-definition-note.test.ts` | 0 | 7 | 1 s |  |
+| `src/workflow/amendments/__tests__/definition-notes.test.ts` | 0 | 12 | 0.6 s |  |
+
+## t8
+
+Run at 2026-12-30T14:29:39.499Z on commit `5a7aba56d`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 2 reported by the builder and not run by the gate.
+
+the gate ran no test: every named test of this Task was reported by the builder
+
+**smoke: Propose, present and approve a note on a throwaway repository; DEF page and design.story start show it; no LLD flagged; missing-criterion refusal**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S006/evidence/t8-smoke.md section 6 (re-run on throwaway insrc-t8b-s6, commit 5a7aba56d): refusal, proposal, user-approved note, commit 96ac146, no new LLD flag, DEF page, design.story start prompt carrying the ac3 note
+
+**smoke: End EPIC-a9c381c41406d482 as superseded by STORY-e1bfe4a4e63b6e95-s6**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: t8-smoke.md section 7; commit 0537630dc (after ISSUE-e6fe1bd40fa2d434's fix went live)

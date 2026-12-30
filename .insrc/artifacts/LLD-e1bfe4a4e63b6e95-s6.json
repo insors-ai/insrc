@@ -31,7 +31,7 @@
     "storyTitle": "Note a changed or retired definition constraint or criterion",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "73cd4c360d07351226fb6ac36705d023cd2f411fd7b9704ed624b581068dca0b",
@@ -51,6 +51,16 @@
           "properties": {}
         },
         "at": "2026-12-29T10:39:30.658Z"
+      },
+      "stale": {
+        "upstream": {
+          "entityId": "BUILD-e1bfe4a4e63b6e95-s6",
+          "type": "BUILD",
+          "relation": "deviated-by",
+          "quote": "A definition.supersede amendment also stores the noted item's wording at proposal (optional amendment.originalText). Approval refuses a note whose Define is not approved, whose item is gone, or whose item was reworded since (definition-changed); readers mark a note whose item was reworded since ('Written against an earlier wording of this item'), falling back to the Define's content hash for a note with no recorded wording. Build reads the Story notes from the approved Define directly (storyDefinitionNotes), not through the plan upstream, so a stale LLD or HLD does not hide them."
+        },
+        "upstreamRevision": 30,
+        "since": "2026-12-30T15:05:36.231Z"
       }
     },
     "revision": 1,

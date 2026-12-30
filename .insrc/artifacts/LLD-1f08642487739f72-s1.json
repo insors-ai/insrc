@@ -93,6 +93,12 @@
         "status": "ignored",
         "rationale": "User set aside: recorded as a known limitation; could become separate work later.",
         "resolvedAt": "2026-12-30T17:12:49.384Z"
+      },
+      "q087b22f2": {
+        "question": "Limitation: how a chat that is not retained shows a badly formed line is not changed or checked by this Story.",
+        "status": "ignored",
+        "rationale": "User set aside: recorded as a known limitation; could become separate work later.",
+        "resolvedAt": "2026-12-30T17:13:05.190Z"
       }
     }
   },

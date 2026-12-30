@@ -58,6 +58,7 @@ describe('LifecycleService adopts a raw content write', () => {
 			assert.equal(entry?.actor.id, 'insrc:system');
 			assert.equal(entry?.actor.kind, 'system');
 			assert.equal(entry?.revision?.number, 2);
+			assert.equal(entry?.outcome?.summary, 'a content change written outside the store was logged when the head was approved, reviewed or completed', 'the approve wording is unchanged');
 			assert.equal(entry?.revision?.contentHash, JSON.parse(bytesOf(k, id)).meta.lifecycle.revision.contentHash);
 			assert.equal(log[2]?.revision?.number, 2, 'the approve is at the adopted revision');
 			assert.equal(adopted(log).length, 1);
@@ -225,7 +226,16 @@ describe('LifecycleService adopts a raw content write', () => {
 				assert.deepEqual(log.map(e => e.operation), ['create', 'update', op], `${op}: adopted, then ended`);
 				assert.equal(adopted(log).length, 1);
 				assert.equal(log[2]?.revision?.number, 2, `${op} is at the adopted revision`);
+				assert.equal(adopted(log)[0]?.outcome?.summary, 'a content change written outside the store was logged when the head was ended');
 			}
+			// As approve does, several raw writes since the log are adopted as one entry at the head's revision.
+			const twice = `PLAN-${H}-s9`;
+			await k.store.write(artifact(twice), alice);
+			rawEdit(k, twice, 'first redraft'); rawEdit(k, twice, 'second redraft');
+			await svc.apply(twice, 'withdraw', bob, { reason: 'r', expectedHeadHash: headHash(twice) });
+			const twiceLog = await logOf(k, twice);
+			assert.deepEqual(twiceLog.map(e => e.operation), ['create', 'update', 'withdraw']);
+			assert.equal(adopted(twiceLog)[0]?.revision?.number, 3);
 			// Unbound (an internal caller such as a re-plan): no adoption entry is written, as before.
 			const unbound = `PLAN-${H}-s3`;
 			await k.store.write(artifact(unbound), alice);

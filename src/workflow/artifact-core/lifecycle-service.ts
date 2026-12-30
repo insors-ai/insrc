@@ -113,7 +113,7 @@ export class LifecycleService {
 			if (INTEGRITY_CHECKED.includes(op) || (bound !== undefined && ADOPTING_WHEN_BOUND.includes(op))) {
 				const integrity = checkIntegrity({ description: head.description, payload: head.payload, lifecycle: head.lifecycle }, changeLog);
 				if (!integrity.ok) {
-					adoption = integrity.reason === 'head-ahead-of-log' ? this.adoptionOf(head, changeLog) : undefined;
+					adoption = integrity.reason === 'head-ahead-of-log' ? this.adoptionOf(head, changeLog, op) : undefined;
 					if (adoption === undefined) throw new LifecycleConflictError(id, integrity.reason);
 				}
 			}
@@ -359,7 +359,7 @@ export class LifecycleService {
 	 * adopted only when its content differs from the last logged revision: a revision number raised by hand, or content put
 	 * back to what was logged, is not a raw write and stays refused.
 	 */
-	private adoptionOf(head: { readonly lifecycle: Lifecycle }, changeLog: readonly ChangeLogEntry[]): ChangeLogEntry | undefined {
+	private adoptionOf(head: { readonly lifecycle: Lifecycle }, changeLog: readonly ChangeLogEntry[], op: Operation = 'approve'): ChangeLogEntry | undefined {
 		const tail = [...changeLog].reverse().find(e => e.revision !== undefined);
 		const revision = head.lifecycle.revision;
 		if (tail?.revision === undefined || tail.revision.contentHash === revision.contentHash) return undefined;
@@ -374,7 +374,7 @@ export class LifecycleService {
 			timestamp,
 			operation: 'update',
 			revision: { number: revision.number, contentHash: revision.contentHash },
-			outcome: { result: 'adopted', summary: 'a content change written outside the store was logged when the head was approved, reviewed, completed or ended' },
+			outcome: { result: 'adopted', summary: ADOPTING_WHEN_BOUND.includes(op) ? 'a content change written outside the store was logged when the head was ended' : 'a content change written outside the store was logged when the head was approved, reviewed or completed' },
 		};
 	}
 

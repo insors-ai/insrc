@@ -436,3 +436,18 @@ test('insrc_present (ISSUE-e6fe1bd40fa2d434): an open Epic or Story unit record 
 	} finally { await daemon.close(); }
 });
 
+test('insrc_present (ISSUE-e6fe1bd40fa2d434): a hash-mismatched open unit record is presented for correction first (the end call refuses a hash mismatch), not endable', async () => {
+	const content = { artifactId: 'EPIC-abc', mdPath: '', headHash: 'f00d', description: 'an epic', body: {}, citations: [] };
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': PENDING,
+		'workflow.correctionPresentable': { presentable: [{ requestedName: 'EPIC-abc', ...content }] },
+		'workflow.revisionPresentable': { presentable: [] },
+	});
+	try {
+		const out = JSON.parse(text(await handleInsrcPresent({ documents: ['EPIC-abc'] }, { connect: daemon.connect, resolveRepo: repoIs('/repo') }))) as Record<string, unknown>;
+		assert.deepEqual(out['presented'], ['EPIC-abc']);
+		assert.deepEqual(out['correctionDigests'], { 'EPIC-abc': 'f00d' });
+		assert.equal(out['endable'], undefined);
+	} finally { await daemon.close(); }
+});
+

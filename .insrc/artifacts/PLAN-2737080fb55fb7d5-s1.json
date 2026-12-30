@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1798546657786-x0lio3",
+    "runId": "wf-1798636879383-zrrm4k",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-29T12:18:57.296Z",
+    "createdAt": "2026-12-30T13:22:43.954Z",
     "epicCreatedAt": "2026-12-29T05:36:41.484Z",
     "standalone": true,
     "attribution": {
@@ -12,25 +12,25 @@
           "role": "(client)",
           "tier": "core",
           "runner": "cli-claude",
-          "model": "unknown"
+          "model": "claude-sonnet-5-6"
         }
       ]
     },
-    "elapsedMs": 76599,
+    "elapsedMs": 81125,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "2737080fb55fb7d5",
     "epicSlug": "start-new-chat-from-locked-chat",
     "storyId": "s1",
-    "lldRunId": "wf-1798545938710-c48653",
-    "lldEffectiveHash": "fc1155b6130abf4594dfaa5c313f470832e5cd10fb54f70533224df945133ebf",
+    "lldRunId": "wf-1798636499758-s0pafy",
+    "lldEffectiveHash": "c3c881a77bc3646d1298c35e3801bd2a23ac1f9bf31177362c797604fbac4710",
     "authoredBy": "controller",
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 4,
-        "contentHash": "d69fb98c331ffaa48fd5e9ed6c359753ec25722d6e54a16b33b34cb989ae192d",
-        "at": "2026-12-29T12:18:58.219Z",
+        "number": 5,
+        "contentHash": "a209dd9778688fe2293d0ab1f8878d84552a13d83eb07112a07990ba9c08d79e",
+        "at": "2026-12-30T13:22:45.044Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -39,13 +39,13 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 4,
+        "revision": 5,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-29T12:19:38.669Z"
+        "at": "2026-12-30T13:36:53.400Z"
       }
     },
     "envelope": {
@@ -53,12 +53,12 @@
       "references": [],
       "attachments": []
     },
-    "revision": 4,
-    "rangeBase": "7a7639abc38bd7018f659db057e370812d9a394f"
+    "revision": 5,
+    "rangeBase": "3a59f912ca8106abdaca9733a9fd1f49546bf2c2"
   },
   "body": {
     "summary": {
-      "prose": "The daemon condenses a chat with the cheap model, the plugin offers the button on a locked chat and hands over to a new one, and the upgrade panel is put right. All four tasks are built; this revision adds the model list check at the press to t3 and a whole-number size limit to t2.",
+      "prose": "The daemon condenses a chat with the cheap model, the plugin offers the button on a locked chat and hands over to a new one, and the upgrade panel is put right. All four tasks are built; this revision rewords t3's model list check to match what was built.",
       "audience": "technical"
     },
     "tasks": [
@@ -125,7 +125,7 @@
       {
         "id": "t3",
         "title": "Offer Start new chat in a locked chat and hand over to a new one",
-        "summary": "Add the handover-start and handover-state messages, the button and its working and failed lines in a locked chat, and the handoff: build the source, call the daemon with a five-minute deadline, then open a new chat with the old chat's provider (or the first installed one) and mode, with the old chat's model and effort when the provider is the same, title it, and send the handover note and context as an ordinary message. Accept handover-start in a read-only chat and nothing else new. Built; what remains is the model list check at the press and its tests.",
+        "summary": "Add the handover-start and handover-state messages, the button and its working and failed lines in a locked chat, and the handoff: build the source, call the daemon with a five-minute deadline, then open a new chat with the old chat's provider (or the first installed one) and mode, with the old chat's model and effort when the provider is the same, title it, and send the handover note and context as an ordinary message. Accept handover-start in a read-only chat and nothing else new. Built.",
         "size": "M",
         "order": 3,
         "dependsOn": [
@@ -137,7 +137,7 @@
           "The new chat has the old provider and mode, the title 'Handover: <old title>' and a first message of the note and context, stating when only the newest part was read",
           "With the old provider the new chat has the old chat's model and effort; with another provider, or when the old chat stores none, it has neither",
           "A model the CLI no longer lists is dropped with its effort, and an effort the model does not offer is dropped, before the message is sent",
-          "While the model list is not loaded, a press on a chat whose saved model or effort the new chat would take reads nothing, calls no model, makes no chat and says the list has not loaded; a press on any other chat goes ahead",
+          "While the model list is not loaded, a press on a chat whose saved model or effort the new chat would take (the saved copy decides, and opening it may load its rows) builds no handover text, calls no model, sends nothing, makes no chat and says the list has not loaded; a press on any other chat goes ahead",
           "Through the session-lease queue the handover message runs once and the new chat is saved",
           "The old chat is unchanged",
           "A failure makes no chat and offers the button again; a second press while working does nothing; switching chats, closing the tab or the chat becoming writable drops the result",

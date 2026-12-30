@@ -139,7 +139,7 @@ interface JudgeCheck {
 }
 
 /** A check may be left to the Story's approval only when its own text names that presentation or a person's approval. */
-export const DEFERRABLE_WORDING = /\b(presented|presentation|presenting|insrc_present|approv(?:e|ed|al|es|ing)|person|human|user'?s yes|sign-?off)\b/i;
+export const DEFERRABLE_WORDING = /\b(presented|presentation|presenting|insrc_present|approv(?:e|ed|al|es|ing)|user'?s yes|sign-?off)\b/i;
 
 /** The Task's result from the judge's verdict and the daemon's own checks: an approval-worded check the judge set aside does not
  *  count against the Task, a deferral of any other check is refused and counts as unsatisfied, and the judge's own `passed:false`

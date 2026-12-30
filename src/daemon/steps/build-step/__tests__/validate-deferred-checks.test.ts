@@ -104,6 +104,11 @@ test('a deferral of a technical check is refused and fails the Task', async () =
 		assert.match(String(verdict['reason']), /deferral to the Story's approval was refused/);
 		assert.match(String(verdict['reason']), new RegExp(TECH_CHECK));
 		assert.equal((await lastRound(repo)).result, 'fail');
+		// a check that names a person but no presentation or approval is technical too
+		const human = 'a human can read the diagnostic';
+		const named = await validate(repo, judge({ passed: true, checks: [{ check: human, satisfied: false, evidence: 'unclear', deferredTo: 'story-approval' }] }));
+		assert.equal(named['passed'], false);
+		assert.match(String((named['verdict'] as Record<string, unknown>)['reason']), new RegExp(human));
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
 

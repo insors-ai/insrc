@@ -32,3 +32,17 @@ followOn `artifact-commit` ok: `committed: true, pushed: false` ("push failed: f
 ## 4. Cleanup
 
 Unregistered with `repo.remove`, deleted the folder, restored `~/.insrc/repo-config.json` from the backup.
+
+## 5. Missing-criterion refusal (installed daemon `27147e616`, real repository)
+
+`insrc_definition_note({ epicHash: 'e1bfe4a4e63b6e95', target: {kind:'criterion', storyId:'s6', criterionId:'ac99'}, effect: {kind:'retired'}, reason: 't8 smoke: …' })`
+→ `{"error":"definition-target-absent","detail":"criterion 'ac99' is not among Story s6's acceptance criteria"}`.
+No AMD file was written: the store still holds AMD-e1bfe4a4e63b6e95-1..3 only, and `git status` shows no AMD change.
+
+## 6. design.story start
+
+Not exercised live: the throwaway with the approved note was deleted before this check, and the real repository holds no approved note. The reader path (requireApprovedEpic → getEffectiveDefinition, used by design.story start) is covered by t5's tests in `src/workflow/__tests__/definition-notes-readers.test.ts`.
+
+## 7. End EPIC-a9c381c41406d482
+
+After the ISSUE-e6fe1bd40fa2d434 fix went live (daemon `27147e616`), `insrc_present({documents:['LLD-a9c381c41406d482-s1','EPIC-a9c381c41406d482']})` → LLD `presented` (headDigest `ccf2f09a…`), EPIC in `endable` (`b8920476…`). On the user's "yes, end both", `insrc_workflow_end` superseded both by `STORY-e1bfe4a4e63b6e95-s6` (LLD revision 2, outside write adopted; EPIC revision 1). Committed in `0537630dc`.

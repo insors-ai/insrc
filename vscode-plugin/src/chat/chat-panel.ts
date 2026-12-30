@@ -1557,9 +1557,6 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     const provider = deps.providers.available.includes(source.provider) ? source.provider : deps.providers.available[0];
     if (provider === undefined) return fail('no agent CLI (claude or codex) is installed');
     if (deps.handover === undefined) return fail('this window cannot reach the daemon');
-    // A chat that names a model or effort cannot send until the model list is loaded (startTurn), so a chat
-    // that would carry one over is not made before then.
-    if (provider === source.provider && (source.model || source.effort) && !runCatalogReady) return fail('the list of models has not loaded yet; try again in a moment');
     const damaged = "this chat's kept copy cannot be read";
     let old: ChatSession;
     let read: HandoverSource;
@@ -1567,6 +1564,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       const stored = deps.store.get(source.id);
       if (stored === undefined) return fail(damaged);
       old = stored;
+      // A chat that names a model or effort cannot send until the model list is loaded (startTurn), so a chat
+      // that would carry one over is not made before then. The saved chat says which it has: another window
+      // may have changed them since this one showed it.
+      if (provider === old.provider && (old.model || old.effort) && !runCatalogReady) return fail('the list of models has not loaded yet; try again in a moment');
       read = handoverSource(logOver(old.transcript), (deps.handoverMaxMB?.() ?? HANDOVER_DEFAULT_MB) * 1024 * 1024);
       // Reading may have found a copy changed: the store then no longer gives the chat.
       if (deps.store.get(source.id) === undefined) return fail(damaged);

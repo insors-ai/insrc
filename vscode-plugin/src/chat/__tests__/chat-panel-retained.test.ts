@@ -413,6 +413,25 @@ test('Panel: a press while the model list is not loaded makes no chat and no mod
     assert.equal(w.runs(), 1);
     w.done();
   }
+  // the window that holds the chat saves a model this one has not re-read: the saved chat decides
+  {
+    let calls = 0;
+    const w = setup({ locks: true, retained: false, chat: {}, models: [{ id: 'model-a', aliases: ['a'], efforts: ['low'] }], handover: async () => { calls++; return { context: 'c', usedChars: 1, model: 'm' }; } });
+    const otherWindow = createChatLocks({ fs, lockDir: join(w.base, 'chat-locks'), hostPid: 20, isAlive: () => true });
+    assert.ok(otherWindow.hold(w.chat.id, 'shown'));
+    w.send('open-chat', { chatId: w.chat.id });
+    const theirs = createFileChatSessionStore({ root: join(w.base, 'chats'), lockRoot: join(w.base, 'store-locks') });
+    const saved = theirs.get(w.chat.id)!;
+    saved.model = 'model-a';
+    theirs.save(saved);
+    const before = w.files();
+    w.send('handover-start');
+    assert.equal(states(w.posted).at(-1)!['text'], 'Could not start a new chat: the list of models has not loaded yet; try again in a moment.');
+    assert.equal(calls, 0);
+    assert.deepEqual(w.files(), before);
+    otherWindow.dropAll();
+    w.done();
+  }
   // nothing to carry over: a model list that never loads does not stand in the way
   for (const chat of [{}, { provider: 'codex', model: 'model-a', effort: 'high' }] as const) {
     const w = setup({ locks: true, retained: true, chat, handover: async () => ({ context: 'c', usedChars: 1, model: 'm' }) });

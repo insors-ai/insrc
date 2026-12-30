@@ -322,6 +322,11 @@ test('the newest four opened chats are kept over all roots together, not four fo
   const first = history.store.get(g.ids[0]!)!;
   for (const id of [g.ids[1]!, g.ids[2]!, g.ids[3]!, g.ids[4]!]) history.store.get(id);
   assert.notEqual(history.store.get(g.ids[0]!), first, 'the first is pushed out although its own root holds only three');
+  // A chat with no messages is kept like any other.
+  const bare = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }], dropRows: true });
+  const empty = (await load(bare))!;
+  assert.equal(empty.store.hasMessages(bare.ids[0]!), false);
+  assert.equal(empty.store.get(bare.ids[0]!), empty.store.get(bare.ids[0]!), 'the second open hands back the empty chat opened before');
 });
 
 test('a chat held by two roots opens from the root the snapshot lists first', async () => {
@@ -589,7 +594,14 @@ test('a chat whose head records another chat id does not open, with rows or thro
     assert.equal(history.store.get('another-chat'), undefined);
     assert.equal(warnings.length, 1, warnings.join(' | '));
     assert.ok(warnings[0]!.includes(g.ids[0]!) && warnings[0]!.includes('another chat'), warnings[0]);
+    assert.deepEqual(history.store.list(), [], 'it is not listed under the id it records');
   }
+  // The id it records is another chat's: that chat is listed once, as itself.
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }, { root: 'r1', rows: [userRow(2)], headIdOf: 0 }] });
+  const history = (await load(g))!;
+  assert.deepEqual(history.store.list().map((x) => x.id), [g.ids[0]]);
+  assert.equal(history.sessionCount, 1);
+  assert.equal((history.store.get(g.ids[0]!)!.transcript[0] as { text: string }).text, 'row 1');
 });
 
 test('a chat whose head cannot be read does not open, and one warning names it', async () => {

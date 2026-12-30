@@ -13,7 +13,7 @@ import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from '
 import { basename, dirname, join } from 'node:path';
 import { QaNativeFiles } from './qa-migration-files.js';
 import { readQaVerifiedLedger } from './qa-custody-ledger.js';
-import { createFileChatSessionStore, readHead, sessionPaths } from './session-file-store.js';
+import { createFileChatSessionStore, HEAD_SUFFIX, readHead, sessionPaths } from './session-file-store.js';
 import { createQaRefusedCapability } from './qa-session-routing.js';
 import { openSegmentedLog } from './segmented-log.js';
 import { BACKUP_ROWS_FROM, backupHeadHash, backupMatchesHead } from './session-row-backup.js';
@@ -282,7 +282,16 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
     fses.push(fs); rootDirs.push(rootDir);
     /** An earlier root's ledger holds this chat's head, damaged or not: that root owns the chat, and a later one never stands in for it. */
     const ownedEarlier = (id: string): boolean => fses.slice(0, position).some((f, i) => f.holds(sessionPaths(rootDirs[i]!, id).head));
-    const inner = createFileChatSessionStore({ root: rootDir, fs, repoKey: deps.repoKey, writeGuard: () => false, repairOnRead: () => false, maxSessions: Number.MAX_SAFE_INTEGER, evictGuard: () => false, ...(deps.logger ? { logger: deps.logger } : {}) });
+    // The file store lists a head under the id it records. One that records another chat's is left out of
+    // the listing, so it is never filed under that chat; asking for its own id opens nothing (below).
+    const listing: SessionFilesFs = { ...fs, list: (dir) => fs.list(dir).filter((name) => {
+      if (!name.endsWith(HEAD_SUFFIX)) return true;
+      try {
+        const head = readHead(fs, `${dir}/${name}`);
+        return head === undefined || sessionPaths(dir, head.id).head === `${dir}/${name}`;
+      } catch { return true; } // the file store leaves an unreadable head out itself
+    }) };
+    const inner = createFileChatSessionStore({ root: rootDir, fs: listing, repoKey: deps.repoKey, writeGuard: () => false, repairOnRead: () => false, maxSessions: Number.MAX_SAFE_INTEGER, evictGuard: () => false, ...(deps.logger ? { logger: deps.logger } : {}) });
     heads.push({ id: rootId, has: (id) => inner.hasHead(id) });
     // The copies cannot change (a change makes one unreadable), so an opened chat is kept for the next
     // open: reading a very long one costs seconds. Only the newest few are kept; a copy that has since
@@ -354,7 +363,7 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       get: (id) => {
         if (deps.ownedElsewhere?.(id) === true || ownedEarlier(id) || damagedChat(id)) return undefined;
         const kept = opened.get(at(id));
-        if (kept !== undefined) { if (inner.hasHead(id) && inner.hasMessages(id)) { opened.delete(at(id)); opened.set(at(id), kept); return kept; } opened.delete(at(id)); salvaged.delete(at(id)); }
+        if (kept !== undefined) { if (inner.hasHead(id)) { opened.delete(at(id)); opened.set(at(id), kept); return kept; } opened.delete(at(id)); salvaged.delete(at(id)); }
         try {
           if (unusableHead(id)) return undefined;
           const previous = fromPrevious(id);

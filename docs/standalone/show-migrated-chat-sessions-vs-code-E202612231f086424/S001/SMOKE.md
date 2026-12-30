@@ -127,3 +127,18 @@ unchanged. The window checks were not repeated on this build.
   which was measured at 801 ms earlier; the cause of the difference was not looked into.
 
 The window checks were not repeated on this build.
+
+## Open time against earlier builds
+
+2026-12-30, the largest chat (74,469 rows) through the panel host, on the same data, to see whether
+the longer open time came from a code change.
+
+| Build | Recorded when built | Measured 2026-12-30 |
+| :--- | :--- | :--- |
+| `a2ffda8c4` | at most 893 ms | 1,037 to 1,070 ms (five runs) |
+| `766d99ab4` | not recorded | 1,042 to 1,058 ms (six runs, alternating with `6a85c35d8`) |
+| `6a85c35d8` | | 1,032 to 1,050 ms (the same six alternations) |
+
+The older builds measure the same as the current one, so the difference from the recorded figures is
+not from a code change. What changed on the machine or its setup was not determined. LLD revision 6,
+approved the same day, sets the limit at under 2 seconds.

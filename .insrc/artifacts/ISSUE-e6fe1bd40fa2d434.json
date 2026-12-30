@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1798623719866-ya31ph",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-30T09:42:49.153Z",
+    "epicCreatedAt": "2026-12-30T09:42:49.153Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 49286,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "e6fe1bd40fa2d434",
+    "epicSlug": "end-records-whose-content-written-outside",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "236c1332cac7a467f5b2ff55e9b298d61d6d1a04b2dbfa5a33d5e00eff089558",
+        "at": "2026-12-30T09:42:49.159Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-30T12:09:20.316Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "e6fe1bd40fa2d434",
+      "slug": "EPIC-e6fe1bd40fa2d434"
+    }
+  },
+  "body": {
+    "title": "End records whose content was written outside the store, and empty Epic records",
+    "reproduction": "Observed on 2026-12-30 in this repository.\n\n1. LLD-a9c381c41406d482-s1 is a draft whose head file holds revision 2, written by commit dfc439a5d with no change-log entry; its log's last entry is the approval of revision 1. `insrc_present({documents:['LLD-a9c381c41406d482-s1']})` lists it presented with a headDigests entry. `insrc_workflow_end({artifactPath:'LLD-a9c381c41406d482-s1', op:'supersede', supersededBy:'STORY-e1bfe4a4e63b6e95-s6', reason, expectedHeadHash})` is refused: `workflow.end: LifecycleConflictError: LLD-a9c381c41406d482-s1 is in conflict (head-ahead-of-log); a person has to resolve it before this can proceed`. Approving the same record would succeed, because approval adopts the outside write; `insrc_workflow_correct` refuses it too (it only repairs a hash mismatch). So the record can be approved but never withdrawn or superseded.\n\n2. EPIC-a9c381c41406d482 is a draft Epic record the tracker created (workflow 'define', empty body, no document page). `insrc_present({documents:['EPIC-a9c381c41406d482']})` answers it notPending with no headDigests entry, so `insrc_workflow_end`, which needs that fingerprint, cannot be called for it.\n\nExpected: both records can be ended, with the user's yes, after insrc_present has shown them.",
+    "rootCause": "(1) The lifecycle service adopts a head that is one content change past its change log (logs it as an 'adopted' update, then applies the operation) only for the operations in INTEGRITY_CHECKED, which lists approve, review and complete (src/workflow/artifact-core/lifecycle-service.ts:69; adoption at src/workflow/artifact-core/lifecycle-service.ts:110-116 and adoptionOf at src/workflow/artifact-core/lifecycle-service.ts:360). withdraw and supersede are head-bound (HEAD_BOUND, src/workflow/artifact-core/lifecycle-service.ts:71) but not integrity-checked there, so the store's own integrity check refuses them with LifecycleConflictError (src/workflow/artifact-core/store.ts:318). Story e1bfe4a4 s1's LLD told the caller to repair such a conflict with insrc_workflow_correct first, but correct deliberately refuses head-ahead-of-log (src/workflow/artifact-core/lifecycle-service.ts:119-150). (2) insrc_present resolves names against the pending list and its fallbacks (src/mcp/server.ts:1849). The pending list holds only approvable kinds (PENDING_KINDS, src/workflow/pending.ts:54), which correctly excludes Epic and Story unit records, and no fallback lists an open unit record, so it gets no fingerprint and the end call (ENDABLE statuses, src/daemon/workflow-end.ts:51) is never reachable for it.",
+    "fixIntent": "Ending a record whose content was written outside the store works the way approving it already does: withdraw and supersede adopt a head that is exactly one content change past its log (the adoption is logged, then the record is ended), still bound to the fingerprint insrc_present returned and still refused for any other integrity conflict (a hash mismatch, a log ahead of its head, a revision number raised by hand). insrc_present lists an open Epic or Story unit record that is named explicitly in a separate endable listing with its fingerprint, never as presented or approvable, so insrc_workflow_end can end it with the user's yes. Nothing else about approval, correction or the pending list changes.",
+    "designImpact": [
+      {
+        "artifactId": "LLD-e1bfe4a4e63b6e95-s1",
+        "change": "Error path 'The head fails its integrity check': withdraw and supersede now adopt a head exactly one content change past its log (logged as adopted, as approve does) instead of refusing and sending the caller to insrc_workflow_correct, which cannot repair that case; every other integrity conflict is still refused. insrc_present gains an additive endable listing (with fingerprints) for open Epic and Story unit records, which the end call accepts."
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/lifecycle-service.ts:69",
+      "quotedText": "const INTEGRITY_CHECKED: readonly Operation[] = ['approve', 'review', 'complete'];"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/lifecycle-service.ts:360",
+      "quotedText": "private adoptionOf(head: { readonly lifecycle: Lifecycle }, changeLog: readonly ChangeLogEntry[]): ChangeLogEntry | undefined {"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/artifact-core/store.ts:318",
+      "quotedText": "if (!integrity.ok && integrity.reason !== 'head-ahead-of-log') throw new LifecycleConflictError(a.id, integrity.reason);"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/workflow/pending.ts:54",
+      "quotedText": "export const PENDING_KINDS = ['SPEC', 'DEF', 'HLD', 'LLD', 'PLAN', 'ISSUE', 'BUILD', 'CR', 'EXT', 'AMD'] as const;"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/daemon/workflow-end.ts:51",
+      "quotedText": "export const ENDABLE: readonly Status[] = ['draft', 'pending-review', 'rejected'];"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/mcp/server.ts:1849",
+      "quotedText": "const notPending = leftover.filter((n) => !Object.hasOwn(revisionDigests, n) && !Object.hasOwn(driftDigests, n));"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S001/LLD.md",
+      "quotedText": "Return { error: '<method>: <reason>' } without writing; the record must first be repaired with insrc_workflow_correct."
+    },
+    {
+      "id": "c8",
+      "kind": "stakeholder",
+      "ref": "user, 2026-12-30: \"yes, triage it as a bugfix now\""
+    }
+  ]
+}

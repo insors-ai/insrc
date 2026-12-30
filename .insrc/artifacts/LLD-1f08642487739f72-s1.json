@@ -75,6 +75,12 @@
         "status": "ignored",
         "rationale": "User set aside: the code is built and this note does not change what gets built.",
         "resolvedAt": "2026-12-30T17:10:58.047Z"
+      },
+      "q2e0317a5": {
+        "question": "ts1: ac1-ac4 are mapped to tests but the Story record carries no acceptance criteria; they come from the approved ISSUE and PLAN (partial).",
+        "status": "ignored",
+        "rationale": "User set aside: the code is built and this note does not change what gets built.",
+        "resolvedAt": "2026-12-30T17:11:47.583Z"
       }
     }
   },

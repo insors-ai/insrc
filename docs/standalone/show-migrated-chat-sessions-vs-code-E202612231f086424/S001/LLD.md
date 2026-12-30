@@ -490,6 +490,8 @@ Extend the retained-items list in the migration panel so a head plus rows pair i
   - **ignored**: left to implementer judgment — User set aside: the code is built and this note does not change what gets built. _(2026-12-30T17:09:53.603Z)_
 - `qe9b84e87` — ep3: invariants cite positional citation ids c1-c3 rather than a named bundle each (partial).
   - **ignored**: left to implementer judgment — User set aside: the code is built and this note does not change what gets built. _(2026-12-30T17:10:58.047Z)_
+- `q2e0317a5` — ts1: ac1-ac4 are mapped to tests but the Story record carries no acceptance criteria; they come from the approved ISSUE and PLAN (partial).
+  - **ignored**: left to implementer judgment — User set aside: the code is built and this note does not change what gets built. _(2026-12-30T17:11:47.583Z)_
 
 ## Citations
 

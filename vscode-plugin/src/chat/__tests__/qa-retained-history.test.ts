@@ -12,7 +12,7 @@ import { createFileChatSessionStore } from '../session-file-store.js';
 import { createInMemoryChatSessionStore, createMergedChatSessionStore, WriteRefusedError } from '../session-store.js';
 import { qaPending, qaScope } from './qa-session-fixture.js';
 import { latestAssistantPin } from '../chat-panel.js';
-import { activateRows, boundLog, logOver, releaseRows } from '../session-index.js';
+import { activateRows, appendRow, boundLog, logOver, releaseRows } from '../session-index.js';
 import { expandRow } from '../row-expand.js';
 import { latestWindow, pageBefore } from '../transcript-window.js';
 import type { SegmentedLog } from '../segmented-log.js';
@@ -156,12 +156,12 @@ test('a retained chat opened twice is read once, and only the newest four opened
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: Array.from({ length: 6 }, (_, i) => ({ root: 'r1', rows: [userRow(i)] })) });
   const history = (await load(g))!;
   const first = history.store.get(g.ids[0]!)!;
-  assert.equal(history.store.get(g.ids[0]!), first, 'the second open hands back the chat opened before');
+  assert.equal(history.store.get(g.ids[0]!)!.transcript, first.transcript, 'the second open hands back the chat opened before');
   for (const id of g.ids.slice(1, 5)) history.store.get(id); // four newer chats push the first out
   const again = history.store.get(g.ids[0]!)!;
-  assert.notEqual(again, first, 'a chat pushed out of the kept four is read again');
+  assert.notEqual(again.transcript, first.transcript, 'a chat pushed out of the kept four is read again');
   assert.equal(again.transcript.length, 1);
-  assert.equal(history.store.get(g.ids[0]!), again, 'and is kept again');
+  assert.equal(history.store.get(g.ids[0]!)!.transcript, again.transcript, 'and is kept again');
 });
 
 test('a chat whose rows file holds fewer rows than its head records opens with the rows that parse', async () => {
@@ -322,12 +322,12 @@ test('the newest four opened chats are kept over all roots together, not four fo
   const history = (await load(g))!;
   const first = history.store.get(g.ids[0]!)!;
   for (const id of [g.ids[1]!, g.ids[2]!, g.ids[3]!, g.ids[4]!]) history.store.get(id);
-  assert.notEqual(history.store.get(g.ids[0]!), first, 'the first is pushed out although its own root holds only three');
+  assert.notEqual(history.store.get(g.ids[0]!)!.transcript, first.transcript, 'the first is pushed out although its own root holds only three');
   // A chat with no messages is kept like any other.
   const bare = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }], dropRows: true });
   const empty = (await load(bare))!;
   assert.equal(empty.store.hasMessages(bare.ids[0]!), false);
-  assert.equal(empty.store.get(bare.ids[0]!), empty.store.get(bare.ids[0]!), 'the second open hands back the empty chat opened before');
+  assert.equal(empty.store.get(bare.ids[0]!)!.transcript, empty.store.get(bare.ids[0]!)!.transcript, 'the second open hands back the empty chat opened before');
 });
 
 test('a chat held by two roots opens from the root the snapshot lists first', async () => {
@@ -675,5 +675,46 @@ for (const current of [false, true]) {
     assert.ok(file.heldSegments().length <= 2, `held ${file.heldSegments().length} segments of ${file.segmentCount}`);
     assert.equal((opened.transcript[0] as { text: string }).text, 'row 0');
     assert.equal((opened.transcript[999] as { text: string }).text, 'row 999', 'the rows the head committed');
+  });
+}
+
+for (const long of [false, true]) {
+  test(`an opened retained chat${long ? ', read by segment,' : ''} cannot be changed in its rows, and a change to its fields is not seen by the next open`, async () => {
+    const rows = Array.from({ length: long ? 400 : 3 }, (_, i) => userRow(i));
+    const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows, qaState: true }] });
+    const history = (await load(g))!;
+    const id = g.ids[0]!;
+    const opened = history.store.get(id)!;
+    const t = opened.transcript;
+    const last = t.length - 1;
+    const before = JSON.stringify([...t]);
+    const title = opened.title;
+    const row = userRow(999);
+    const changes: Record<string, () => unknown> = {
+      push: () => t.push(row), pop: () => t.pop(), splice: () => t.splice(0, 1), shift: () => t.shift(), unshift: () => t.unshift(row),
+      reverse: () => t.reverse(), sort: () => t.sort(), fill: () => t.fill(row), copyWithin: () => t.copyWithin(0, 1),
+      appendRow: () => appendRow(t, row), assign: () => { t[0] = row; }, length: () => { t.length = 0; },
+      delete: () => { delete (t as unknown as Record<string, unknown>)['0']; }, define: () => Object.defineProperty(t, '0', { value: row }),
+    };
+    for (const [name, change] of Object.entries(changes)) assert.throws(change, WriteRefusedError, name);
+    const edit = (r: unknown) => () => { (r as { text: string }).text = 'changed'; };
+    assert.throws(edit(t[last]), TypeError, 'a row read by index');
+    assert.throws(edit(t.slice(last)[0]), TypeError, 'a row from a slice');
+    assert.throws(edit(Object.getOwnPropertyDescriptor(t, '0')!.value), TypeError, 'a row read from its descriptor');
+    const log = logOver(t) as SegmentedLog;
+    assert.throws(edit(log.row(last)), TypeError, 'a row from the log');
+    assert.throws(edit(log.slice(last, last + 1)[0]), TypeError, 'a row from the log slice');
+    if (long) {
+      assert.throws(() => log.append(row), WriteRefusedError);
+      assert.throws(() => log.truncate(0), WriteRefusedError);
+    }
+    const state = (chat: unknown) => (chat as { qaState: { records: unknown[] } }).qaState;
+    state(opened).records.push('changed');
+    opened.title = 'changed';
+    opened.transcript = [];
+    const again = history.store.get(id)!;
+    assert.equal(again.title, title);
+    assert.deepEqual(state(again).records, [], 'a nested field');
+    assert.equal(JSON.stringify([...again.transcript]), before);
   });
 }

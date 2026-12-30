@@ -215,13 +215,26 @@ export function retainedRow(row: TranscriptEntry, scope?: QaSessionScope): Trans
     (r['role'] === 'diff' && typeof r['path'] === 'string' && Array.isArray(r['lines'])));
   return ok ? row : { role: 'marker', text: RETAINED_ROW_PLACEHOLDER, at };
 }
+/** Freezes a row and everything in it: a retained chat is not changed in memory either. */
+function frozen<T>(value: T): T {
+  if (typeof value === 'object' && value !== null && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const inner of Object.values(value)) frozen(inner);
+  }
+  return value;
+}
+/** A retained row as it is handed out: checked, and not changeable. */
+const handedOut = (row: TranscriptEntry, scope: QaSessionScope): TranscriptEntry => frozen(retainedRow(row, scope));
+/** The array methods that change an array. A segmented view's push and pop write to its file log directly. */
+const CHANGING: ReadonlySet<string> = new Set(['push', 'pop', 'shift', 'unshift', 'splice', 'sort', 'reverse', 'fill', 'copyWithin']);
+const changeRefused = (): never => refusedWrite('transcript');
 /**
  * The log of a long chat that is read by segment, handing out checked rows. The rest is the file log's
  * own: the index built as the file was read answers the panel without another pass over the rows, and
  * going on and off screen reaches the segments held. A retained chat is never saved.
  */
 function checkedLog(log: SegmentedLog, view: TranscriptEntry[], scope: QaSessionScope): SegmentedLog {
-  const checked = (row: TranscriptEntry | undefined): TranscriptEntry | undefined => row === undefined ? undefined : retainedRow(row, scope);
+  const checked = (row: TranscriptEntry | undefined): TranscriptEntry | undefined => row === undefined ? undefined : handedOut(row, scope);
   log.onPressure = undefined; // the file store would save the chat when it goes off screen
   return {
     onPressure: undefined,
@@ -232,13 +245,13 @@ function checkedLog(log: SegmentedLog, view: TranscriptEntry[], scope: QaSession
     get rows() { return view; },
     row: (i) => checked(log.row(i)),
     peek: (i) => checked(log.peek(i)),
-    slice: (from, end) => log.slice(from, end).map((r) => retainedRow(r, scope)),
-    append: (row) => log.append(row),
+    slice: (from, end) => log.slice(from, end).map((r) => handedOut(r, scope)),
+    append: changeRefused,
     markSaved: (rows) => log.markSaved(rows),
     sealsNext: (bytes) => log.sealsNext(bytes),
     heldSegments: () => log.heldSegments(),
     reload: () => log.reload(),
-    truncate: (rows) => log.truncate(rows),
+    truncate: changeRefused,
     release: () => log.release(),
     activate: () => log.activate(),
   };
@@ -246,19 +259,33 @@ function checkedLog(log: SegmentedLog, view: TranscriptEntry[], scope: QaSession
 /** How many opened retained chats are kept for the next open. */
 const RETAINED_OPEN_KEPT = 4;
 /**
- * The chat as it is shown: each row is checked as it is read, never copied up front. A long chat's
+ * The chat as it is shown: each row is checked as it is read, never copied up front, and neither the
+ * transcript nor a row of it can be changed. A long chat's
  * transcript is a view over its file that reads a row from its segment when asked for, so copying it
  * would read the whole file.
  */
 export function retainedSession(s: ChatSession | undefined, repoKey: string): ChatSession | undefined {
   if (s === undefined) return undefined;
   const scope = { repoKey, sessionId: s.id };
-  const rows = new Proxy(s.transcript, { get(target, key) {
-    // The view's own slice hands out the file's rows directly, so it is checked too.
-    if (key === 'slice') return (from?: number, end?: number) => (Reflect.get(target, 'slice', target) as (a?: number, b?: number) => TranscriptEntry[]).call(target, from, end).map((r) => retainedRow(r, scope));
-    const value = Reflect.get(target, key, target) as unknown;
-    return typeof key === 'string' && /^\d+$/.test(key) && value !== undefined ? retainedRow(value as TranscriptEntry, scope) : value;
-  } });
+  const isRow = (key: string | symbol): boolean => typeof key === 'string' && /^\d+$/.test(key);
+  const rows = new Proxy(s.transcript, {
+    get(target, key) {
+      if (typeof key === 'string' && CHANGING.has(key)) return changeRefused;
+      // The view's own slice hands out the file's rows directly, so it is checked too.
+      if (key === 'slice') return (from?: number, end?: number) => (Reflect.get(target, 'slice', target) as (a?: number, b?: number) => TranscriptEntry[]).call(target, from, end).map((r) => handedOut(r, scope));
+      const value = Reflect.get(target, key, target) as unknown;
+      return isRow(key) && value !== undefined ? handedOut(value as TranscriptEntry, scope) : value;
+    },
+    getOwnPropertyDescriptor(target, key) {
+      const held = Reflect.getOwnPropertyDescriptor(target, key);
+      return held !== undefined && isRow(key) ? { ...held, value: handedOut(held.value as TranscriptEntry, scope) } : held;
+    },
+    set: changeRefused,
+    deleteProperty: changeRefused,
+    defineProperty: changeRefused,
+    setPrototypeOf: changeRefused,
+    preventExtensions: changeRefused,
+  });
   const file = boundLog(s.transcript) as SegmentedLog | undefined;
   if (file !== undefined) bindLog(rows, checkedLog(file, rows, scope));
   return { ...s, transcript: rows };
@@ -308,6 +335,8 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
     // become unreadable is dropped.
     const at = (id: string) => `${rootId}\u0000${id}`;
     const rowsPath = (id: string) => sessionPaths(rootDir, id).rows;
+    /** Each open gets its own copy of the chat's fields, so a change made to one is not seen by the next. The transcript cannot be changed, so it is shared. */
+    const opening = ({ transcript, ...fields }: ChatSession): ChatSession => ({ ...structuredClone(fields), transcript });
     /** A chat with a head, current rows or previous rows copy that failed verification neither lists with messages nor opens. */
     const damagedChat = (id: string): boolean => fs.damaged(sessionPaths(rootDir, id).head) || fs.damaged(rowsPath(id)) || fs.damaged(sessionPaths(rootDir, id).backup);
     /**
@@ -376,7 +405,7 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       get: (id) => {
         if (deps.ownedElsewhere?.(id) === true || ownedEarlier(id) || damagedChat(id)) return undefined;
         const kept = opened.get(at(id));
-        if (kept !== undefined) { if (inner.hasHead(id)) { opened.delete(at(id)); opened.set(at(id), kept); return kept; } opened.delete(at(id)); }
+        if (kept !== undefined) { if (inner.hasHead(id)) { opened.delete(at(id)); opened.set(at(id), kept); return opening(kept); } opened.delete(at(id)); }
         try {
           if (unusableHead(id)) return undefined;
           const previous = fromPrevious(id);
@@ -388,7 +417,7 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
             opened.set(at(id), shown);
             while (opened.size > RETAINED_OPEN_KEPT) opened.delete(opened.keys().next().value as string);
           }
-          return shown;
+          return shown === undefined ? undefined : opening(shown);
         } catch (e) { deps.logger?.warn(`retained chat ${id} not shown: ${String(e)}`); return undefined; }
       } };
     stores.push(wrapped);

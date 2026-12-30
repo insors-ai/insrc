@@ -114,7 +114,7 @@ const JUDGE_VERDICT_SCHEMA: StructuredSchema = {
 			items: {
 				type: 'object',
 				required: ['check', 'satisfied', 'evidence'],
-				properties: { check: { type: 'string' }, satisfied: { type: 'boolean' }, evidence: { type: 'string' } },
+				properties: { check: { type: 'string' }, satisfied: { type: 'boolean' }, evidence: { type: 'string' }, deferredTo: { type: 'string', enum: ['story-approval'] } },
 			},
 		},
 		scopeRespected: { type: 'boolean' },
@@ -125,9 +125,43 @@ const JUDGE_VERDICT_SCHEMA: StructuredSchema = {
 interface JudgeVerdict {
 	readonly taskId:         string;
 	readonly passed:         boolean;
-	readonly checks:         readonly { readonly check: string; readonly satisfied: boolean; readonly evidence: string }[];
+	readonly checks:         readonly JudgeCheck[];
 	readonly scopeRespected: boolean;
 	readonly reason:         string;
+}
+
+/** One acceptance check as the judge reports it. `deferredTo` sets the check aside for the Story's later BUILD approval. */
+interface JudgeCheck {
+	readonly check:       string;
+	readonly satisfied:   boolean;
+	readonly evidence:    string;
+	readonly deferredTo?: 'story-approval' | undefined;
+}
+
+/** A check may be left to the Story's approval only when its own text names that presentation or a person's approval. */
+export const DEFERRABLE_WORDING = /\b(presented|presentation|presenting|insrc_present|approv(?:e|ed|al|es|ing)|person|human|user'?s yes|sign-?off)\b/i;
+
+/** The Task's result from the judge's verdict and the daemon's own checks: an approval-worded check the judge set aside does not
+ *  count against the Task, a deferral of any other check is refused and counts as unsatisfied, and the judge's own `passed:false`
+ *  stands unless accepted deferrals are what explain it. */
+function combineVerdict(judge: JudgeVerdict, testsPassed: boolean, typecheckClean: boolean): {
+	readonly passed: boolean;
+	readonly deferredChecks: readonly { readonly check: string; readonly evidence: string }[];
+	readonly refused: readonly string[];
+	readonly unmet: readonly string[];
+} {
+	const deferredChecks: { check: string; evidence: string }[] = [];
+	const refused: string[] = [];
+	const unmet: string[] = [];
+	for (const c of judge.checks) {
+		if (c.deferredTo === 'story-approval') {
+			if (DEFERRABLE_WORDING.test(c.check)) deferredChecks.push({ check: c.check, evidence: c.evidence });
+			else refused.push(c.check);
+		} else if (!c.satisfied) unmet.push(c.check);
+	}
+	const judgeOk = judge.passed || deferredChecks.length > 0;
+	const passed = judge.scopeRespected && unmet.length === 0 && refused.length === 0 && judgeOk && testsPassed && typecheckClean;
+	return { passed, deferredChecks, refused, unmet };
 }
 
 /** The judge object's shape, checked here because runReadOnlySession does not. Returns the failing field, or undefined. */
@@ -136,6 +170,12 @@ function judgeShapeError(v: unknown): string | undefined {
 	const o = v as Record<string, unknown>;
 	if (typeof o['passed'] !== 'boolean') return '`passed` is missing or not a boolean';
 	if (!Array.isArray(o['checks'])) return '`checks` is missing or not an array';
+	for (const [i, c] of (o['checks'] as unknown[]).entries()) {
+		if (typeof c !== 'object' || c === null) return `\`checks[${i}]\` is not an object`;
+		const item = c as Record<string, unknown>;
+		if (typeof item['check'] !== 'string' || typeof item['satisfied'] !== 'boolean') return `\`checks[${i}]\` needs a string \`check\` and a boolean \`satisfied\``;
+		if (item['deferredTo'] !== undefined && item['deferredTo'] !== 'story-approval') return `\`checks[${i}].deferredTo\` must be absent or 'story-approval'`;
+	}
 	if (typeof o['scopeRespected'] !== 'boolean') return '`scopeRespected` is missing or not a boolean';
 	if (typeof o['reason'] !== 'string') return '`reason` is missing or not a string';
 	return undefined;
@@ -584,16 +624,22 @@ async function runValidateTurn(
 		await recheckGate();
 		const testsPassed = results.tests.ok;
 		const typecheckClean = results.typecheck.ok;
-		const passed = judge.passed && testsPassed && typecheckClean;
+		const combined = combineVerdict(judge, testsPassed, typecheckClean);
+		const passed = combined.passed;
+		const daemonFindings = [
+			...(combined.refused.length > 0 ? [`a deferral to the Story's approval was refused because the check names no presentation or approval: ${combined.refused.map(c => `"${c}"`).join('; ')}`] : []),
+			...(judge.passed && combined.unmet.length > 0 ? [`the judge passed it with unsatisfied checks: ${combined.unmet.map(c => `"${c}"`).join('; ')}`] : []),
+			...(judge.passed && !judge.scopeRespected ? ['the judge passed it with scope not respected'] : []),
+			...((judge.passed || combined.deferredChecks.length > 0) && (!typecheckClean || !testsPassed) ? [`the daemon's checks failed: ${[typecheckClean ? undefined : 'typecheck', testsPassed ? undefined : 'tests'].filter(x => x !== undefined).join(' and ')}`] : []),
+		];
 		const verdict = {
 			...judge,
 			taskId: ident.taskId,
 			passed,
 			testsPassed,
 			typecheckClean,
-			...(passed || judge.passed === false ? {} : {
-				reason: `${judge.reason} — but the daemon's checks failed: ${[typecheckClean ? undefined : 'typecheck', testsPassed ? undefined : 'tests'].filter(x => x !== undefined).join(' and ')}.`,
-			}),
+			...(combined.deferredChecks.length > 0 ? { deferredChecks: combined.deferredChecks } : {}),
+			...(passed || daemonFindings.length === 0 ? {} : { reason: `${judge.reason} — but ${daemonFindings.join('; ')}.` }),
 			evidence: {
 				...results,
 				...(testRecordMd() !== undefined ? { testRecord: testRecordMd() } : {}),
@@ -714,7 +760,7 @@ async function runValidateTurn(
 		// The round also goes into the Task's own log (a Task that has an artifact); a failure is named in the evidence, never an error.
 		let taskRoundNote: string | undefined;
 		if (epicHash.length > 0 && storyId.length > 0 && ident.standalone === undefined) {
-			taskRoundNote = await recordTaskRound(repoPath, epicHash, storyId, taskId, { passed, summary: typeof verdict.reason === 'string' && verdict.reason.length > 0 ? verdict.reason : passed ? 'passed' : 'failed', data: { testsPassed, typecheckClean } });
+			taskRoundNote = await recordTaskRound(repoPath, epicHash, storyId, taskId, { passed, summary: typeof verdict.reason === 'string' && verdict.reason.length > 0 ? verdict.reason : passed ? 'passed' : 'failed', data: { testsPassed, typecheckClean, ...(combined.deferredChecks.length > 0 ? { deferredChecks: combined.deferredChecks } : {}) } });
 			if (taskRoundNote !== undefined) log.warn({ storyId, taskId }, `insrc_build_step[validate]: ${taskRoundNote}`);
 		}
 		const notes = { ...(buildRecordNote !== undefined ? { buildRecordNote } : {}), ...(taskRoundNote !== undefined ? { taskRoundNote } : {}) };

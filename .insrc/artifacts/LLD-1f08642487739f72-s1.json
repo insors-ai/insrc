@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1798464973990-u56lbz",
+    "runId": "wf-1798645546762-rgra97",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-28T13:40:33.649Z",
+    "createdAt": "2026-12-30T15:48:47.018Z",
     "epicCreatedAt": "2026-12-23T06:35:07.229Z",
     "attribution": {
       "outputs": [
@@ -11,28 +11,28 @@
           "role": "(client)",
           "tier": "core",
           "runner": "cli-claude",
-          "model": "unknown"
+          "model": "claude-sonnet-5-6"
         }
       ]
     },
-    "elapsedMs": 254349,
+    "elapsedMs": 176590,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "1f08642487739f72",
     "epicSlug": "show-migrated-chat-sessions-vs-code",
     "storyId": "s1",
-    "hldBaseRunId": "wf-1798464973990-u56lbz",
-    "hldEffectiveHash": "0699e9d2fa268c24924b1dffa1d61fc8661d58de190add9b2f5760089e3cb446",
+    "hldBaseRunId": "wf-1798645546762-rgra97",
+    "hldEffectiveHash": "6b238af337a15a30fd2a603429f5c50678c5c967bb0da29cbf81f01d92c3ee33",
     "hldAmendmentsApplied": [],
-    "storyTitle": "REVISION 5 of LLD-1f08642487739f72-s1 (ISSUE-1f08642487739f72). Keep alternative a1 and everything in revision 4. Record what the build changed after it. (1) The shared transcript index, vscode-plugin/src/chat/session-index.ts, used by every chat, takes a file line that is not a row object, and attachments that are not a list of objects with a string id, as holding nothing; before, such a line stopped a chat of over 100 rows from opening. For well-formed rows nothing changes. This is the one change to shared chat code, and it narrows the earlier statement that generation and legacy history behaviour is unchanged. (2) The checked view of a retained transcript is bound to the file's own segmented log, so the index built as the file was read is reused and going on or off screen reaches the held segments; a retained log has no save hook. (3) A head that records another chat id opens nothing. (4) A retained chat read from its previous rows copy (the copy belongs to the head, or there is no current copy) is read by segment by the retained history itself, not by the file store.",
+    "storyTitle": "Show migrated chat sessions in the VS Code history dropdown after the Q&A cutover",
     "standalone": true,
     "authoredBy": "controller",
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 6,
-        "contentHash": "08b6755c5183864fe5802148fd4003012f0d2d4eca08b225ec86a460298a9c2d",
-        "at": "2026-12-28T13:40:35.495Z",
+        "number": 7,
+        "contentHash": "dd9084cb733fe407c7b89582704a6d141d69208b87ff9ed4b1cd3784e1f7edbd",
+        "at": "2026-12-30T15:48:48.280Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -41,13 +41,13 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 6,
+        "revision": 7,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-28T13:42:08.015Z"
+        "at": "2026-12-30T16:39:40.632Z"
       }
     },
     "envelope": {
@@ -55,12 +55,12 @@
       "references": [],
       "attachments": []
     },
-    "revision": 6,
-    "rangeBase": "a6bd928872490be36ea0261ea9e4800da44b5081"
+    "revision": 7,
+    "rangeBase": "337b868755d6f4d8617013d886a3ea1b65b4b224"
   },
   "body": {
     "summary": {
-      "prose": "The 17 chats the chat-storage upgrade retained show in the history dropdown and open as read-only transcripts. They are read from the generation's own verified copies, checked before the list is shown and again if they change, and nothing is written, copied or sent. A long chat shows in under a second because only the rows on screen are read. This revision makes one change to code every chat uses: its transcript index no longer fails on a badly formed line.",
+      "prose": "The 17 chats the chat-storage upgrade retained show in the history dropdown and open as read-only transcripts. They are read from the generation's own verified copies, checked before the list is shown and again if they change, and nothing is written, copied or sent. A long chat shows in under 2 seconds because only the rows on screen are read. The Story makes one change to code every chat uses: its transcript index no longer fails on a badly formed line.",
       "audience": "technical"
     },
     "hldContextSlice": {
@@ -71,7 +71,7 @@
         "storyId": "s1",
         "owns": [],
         "depends": [],
-        "internal": "REVISION 5 of LLD-1f08642487739f72-s1 (ISSUE-1f08642487739f72). Keep alternative a1 and everything in revision 4. Record what the build changed after it. (1) The shared transcript index, vscode-plugin/src/chat/session-index.ts, used by every chat, takes a file line that is not a row object, and attachments that are not a list of objects with a string id, as holding nothing; before, such a line stopped a chat of over 100 rows from opening. For well-formed rows nothing changes. This is the one change to shared chat code, and it narrows the earlier statement that generation and legacy history behaviour is unchanged. (2) The checked view of a retained transcript is bound to the file's own segmented log, so the index built as the file was read is reused and going on or off screen reaches the held segments; a retained log has no save hook. (3) A head that records another chat id opens nothing. (4) A retained chat read from its previous rows copy (the copy belongs to the head, or there is no current copy) is read by segment by the retained history itself, not by the file store."
+        "internal": "Show migrated chat sessions in the VS Code history dropdown after the Q&A cutover"
       },
       "adjacentBoundaries": [],
       "rolloutPhase": "standalone",
@@ -642,7 +642,7 @@
         },
         {
           "input": "A very long retained chat is shown, paged back and a row expanded",
-          "expected": "Only the rows asked for are read: the index built at load is reused and the segments read stay held while the chat is on screen. The largest real chat (74,469 rows) shows in under 1 s."
+          "expected": "Only the rows asked for are read: the index built at load is reused and the segments read stay held while the chat is on screen. The largest real chat (74,469 rows) shows in under 2 seconds."
         },
         {
           "input": "More than four retained chats are opened across the roots",
@@ -802,7 +802,7 @@
         "pros": [
           "No data is written or copied",
           "Reuses the file store, segmented log and merged store",
-          "Shows the largest chat in under 1 s"
+          "Shows the largest chat in under 2 seconds"
         ],
         "cons": [
           "Hashing every copy at activation costs about 1 s per GB",
@@ -853,7 +853,14 @@
       "alt2: alternatives are judged by rationale, not scored per criterion, because the Story record has no criteria and there are no shared contracts (partial).",
       "Limitation: the shared file store beneath keeps its own cache of opened chats, which this Story does not bound or change; bounding it would be a separate Story.",
       "Limitation: how a chat that is not retained shows a badly formed line is not changed or checked by this Story."
-    ]
+    ],
+    "epicImpact": {
+      "applies": false,
+      "reason": "Standalone Story with no other Story in its Epic.",
+      "storiesCovered": [],
+      "findings": "Does not apply.",
+      "sources": []
+    }
   },
   "citations": [
     {

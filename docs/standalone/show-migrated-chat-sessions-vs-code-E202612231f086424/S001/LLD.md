@@ -1,37 +1,42 @@
 <!-- insrc:artifact LLD-1f08642487739f72-s1 -->
 
-# LLD: STORY-1f08642487739f72-s1 — REVISION 5 of LLD-1f08642487739f72-s1 (ISSUE-1f08642487739f72). Keep alternative a1 and everything in revision 4. Record what the build changed after it. (1) The shared transcript index, vscode-plugin/src/chat/session-index.ts, used by every chat, takes a file line that is not a row object, and attachments that are not a list of objects with a string id, as holding nothing; before, such a line stopped a chat of over 100 rows from opening. For well-formed rows nothing changes. This is the one change to shared chat code, and it narrows the earlier statement that generation and legacy history behaviour is unchanged. (2) The checked view of a retained transcript is bound to the file's own segmented log, so the index built as the file was read is reused and going on or off screen reaches the held segments; a retained log has no save hook. (3) A head that records another chat id opens nothing. (4) A retained chat read from its previous rows copy (the copy belongs to the head, or there is no current copy) is read by segment by the retained history itself, not by the file store.
+# LLD: STORY-1f08642487739f72-s1 — Show migrated chat sessions in the VS Code history dropdown after the Q&A cutover
 
 ## Summary
 
 **Epic:** `show-migrated-chat-sessions-vs-code`
-**HLD base run:** `wf-1798464973990-u56lbz`
-**HLD effective hash:** `0699e9d2fa26...`
+**HLD base run:** `wf-1798645546762-rgra97`
+**HLD effective hash:** `6b238af337a1...`
 
-The 17 chats the chat-storage upgrade retained show in the history dropdown and open as read-only transcripts. They are read from the generation's own verified copies, checked before the list is shown and again if they change, and nothing is written, copied or sent. A long chat shows in under a second because only the rows on screen are read. This revision makes one change to code every chat uses: its transcript index no longer fails on a badly formed line.
+The 17 chats the chat-storage upgrade retained show in the history dropdown and open as read-only transcripts. They are read from the generation's own verified copies, checked before the list is shown and again if they change, and nothing is written, copied or sent. A long chat shows in under 2 seconds because only the rows on screen are read. The Story makes one change to code every chat uses: its transcript index no longer fails on a badly formed line.
 
 ## Contents
 
-1. [HLD context](#1-hld-context)
-2. [Contract details](#2-contract-details)
-3. [Data model changes](#3-data-model-changes)
-4. [Error paths](#4-error-paths)
-5. [Test strategy](#5-test-strategy)
-6. [Migration](#6-migration)
-7. [Alternatives considered](#7-alternatives-considered)
-8. [References](#8-references)
-9. [Open questions](#9-open-questions)
+1. [Epic impact analysis](#1-epic-impact-analysis)
+2. [HLD context](#2-hld-context)
+3. [Contract details](#3-contract-details)
+4. [Data model changes](#4-data-model-changes)
+5. [Error paths](#5-error-paths)
+6. [Test strategy](#6-test-strategy)
+7. [Migration](#7-migration)
+8. [Alternatives considered](#8-alternatives-considered)
+9. [References](#9-references)
+10. [Open questions](#10-open-questions)
 
-## 1. HLD context
+## 1. Epic impact analysis
+
+**Does not apply**: Standalone Story with no other Story in its Epic.
+
+## 2. HLD context
 
 **Framework:** Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.
 **Rollout phase:** standalone
 
-## 2. Contract details
+## 3. Contract details
 
 **Surface level:** internal
 
-### 2.1 `createIndex`
+### 3.1 `createIndex`
 
 ```typescript
 createIndex(): IndexBuilder
@@ -45,7 +50,7 @@ createIndex(): IndexBuilder
 - For well-formed rows the index is the same as before.
 - This is the one change this Story makes to chat code that generation and legacy chats also use.
 
-### 2.2 `readQaVerifiedLedger`
+### 3.2 `readQaVerifiedLedger`
 
 ```typescript
 readQaVerifiedLedger(db: DatabaseSync, ledgerHash: string): Record<string, unknown>[]
@@ -66,7 +71,7 @@ readQaVerifiedLedger(db: DatabaseSync, ledgerHash: string): Record<string, unkno
 **Postconditions:**
 - Used by both the retained history and the migration stage; nothing is written.
 
-### 2.3 `readQaRetainedRoots`
+### 3.3 `readQaRetainedRoots`
 
 ```typescript
 readQaRetainedRoots(deps: QaRetainedHistoryDeps): Promise<ReadonlyMap<string, readonly LedgerRow[]>>
@@ -87,7 +92,7 @@ readQaRetainedRoots(deps: QaRetainedHistoryDeps): Promise<ReadonlyMap<string, re
 - Only roots of kind chat-sessions, workspace or profile whose repoKeys include the repo key are returned.
 - The first listed root wins a shared session id.
 
-### 2.4 `createQaRetainedFs`
+### 3.4 `createQaRetainedFs`
 
 ```typescript
 createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], chatHome: string, logger?: FileStoreLogger): QaRetainedFs
@@ -115,7 +120,7 @@ createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], chatHome: string
 - A copy that failed verification looks absent to stat and list, and damaged(path) reports it.
 - verifyAll hashes only what is not yet hashed.
 
-### 2.5 `retainedRow`
+### 3.5 `retainedRow`
 
 ```typescript
 retainedRow(row: TranscriptEntry, scope?: QaSessionScope): TranscriptEntry
@@ -131,7 +136,7 @@ retainedRow(row: TranscriptEntry, scope?: QaSessionScope): TranscriptEntry
 - Never throws, whatever the row holds.
 - Shown rows: a qa row that passes readQaTranscriptRef; user, assistant or marker with a string role, string text and attachments that are objects with a string id; tool-result with a string output; permission-outcome with a string toolName; selection-outcome whose chosen is an array of strings; diff with a string path and a lines array.
 
-### 2.6 `retainedSession`
+### 3.6 `retainedSession`
 
 ```typescript
 retainedSession(s: ChatSession | undefined, repoKey: string): ChatSession | undefined
@@ -148,7 +153,7 @@ retainedSession(s: ChatSession | undefined, repoKey: string): ChatSession | unde
 - When the transcript is read by segment, the checked view is bound to the file's own log (bindLog): the index built as the file was read is reused, every row and slice it hands out is checked, and going on or off screen reaches the held segments.
 - A retained log has no save hook, so leaving the screen never tries to save the chat.
 
-### 2.7 `backupMatchesHead`
+### 3.7 `backupMatchesHead`
 
 ```typescript
 backupMatchesHead(fs: ByteReader, path: string, head: string | undefined): boolean
@@ -164,7 +169,7 @@ backupMatchesHead(fs: ByteReader, path: string, head: string | undefined): boole
 **Postconditions:**
 - Unchanged; the retained history uses it to choose which rows copy to read.
 
-### 2.8 `loadQaRetainedHistory`
+### 3.8 `loadQaRetainedHistory`
 
 ```typescript
 loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promise<QaRetainedHistory | undefined>
@@ -191,7 +196,7 @@ loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promise<QaRetainedHistory | 
 - qa.presence is always absent, activeChats is always empty, and append and setStatus always throw WriteRefusedError.
 - The newest four opened chats are kept for the next open, one bound over all roots together; the file store beneath keeps its own cache of opened chats, which this Story does not bound.
 
-### 2.9 `isQaRetainedChat`
+### 3.9 `isQaRetainedChat`
 
 ```typescript
 isQaRetainedChat(retained: Pick<QaRetainedHistory, 'hasHead'> | undefined, generationStores: readonly { hasHead(id: string): boolean }[], id: string): boolean
@@ -207,7 +212,7 @@ isQaRetainedChat(retained: Pick<QaRetainedHistory, 'hasHead'> | undefined, gener
 **Postconditions:**
 - Supplied to the panel as isRetainedChat.
 
-### 2.10 `createFileChatSessionStore`
+### 3.10 `createFileChatSessionStore`
 
 ```typescript
 createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStore & { hasHead(id: string): boolean; log(id: string): TranscriptLog | undefined }
@@ -228,7 +233,7 @@ createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStore & { hasHead(id
 - Nothing is created, modified, truncated, removed or evicted.
 - The file store itself is not changed by this Story.
 
-### 2.11 `ChatPanelHostDeps`
+### 3.11 `ChatPanelHostDeps`
 
 ```typescript
 interface ChatPanelHostDeps { readonly isRetainedChat?: ((sessionId: string) => boolean) | undefined }
@@ -245,7 +250,7 @@ interface ChatPanelHostDeps { readonly isRetainedChat?: ((sessionId: string) => 
 **Postconditions:**
 - takeShown checks it first and sets RETAINED_NOTICE; watchShown starts no viewer timer for such a chat; only READ_ONLY_MESSAGES are answered.
 
-### 2.12 `takeShown`
+### 3.12 `takeShown`
 
 ```typescript
 takeShown(id: string): boolean
@@ -263,7 +268,7 @@ takeShown(id: string): boolean
 - A retained chat returns false without a lock, with or without chatLocks; other chats are unchanged.
 - A chat shown as retained stays read-only through a webview reload after its copy is damaged.
 
-### 2.13 `readQaVerifiedGeneration`
+### 3.13 `readQaVerifiedGeneration`
 
 ```typescript
 readQaVerifiedGeneration(token: QaVerifiedGeneration): { scope: QaGenerationScope; identity: ReturnType<typeof readQaGenerationScope>; paths: ReturnType<typeof qaGenerationPaths>; generationId: string }
@@ -283,9 +288,9 @@ readQaVerifiedGeneration(token: QaVerifiedGeneration): { scope: QaGenerationScop
 **Postconditions:**
 - Unchanged; used only to locate the generation.
 
-## 3. Data model changes
+## 4. Data model changes
 
-### 3.1 `Transcript index` — invariant-change
+### 4.1 `Transcript index` — invariant-change
 
 Shared by every chat. A line that is not a row object, and attachments that are not a list of objects with a string id, now contribute nothing instead of throwing. Well-formed rows are indexed as before.
 
@@ -294,7 +299,7 @@ Shared by every chat. A line that is not a row object, and attachments that are 
 - `vscode-plugin/src/chat/segmented-log.ts`
 - `vscode-plugin/src/chat/chat-panel.ts`
 
-### 3.2 `Retained history root` — new
+### 4.2 `Retained history root` — new
 
 A virtual read-only sessions folder for one snapshot root id, built from the ledger rows whose source starts with that root id. Roots are those of kind chat-sessions, workspace or profile whose repoKeys include the active repo key, kept in snapshot order. A name <stem>.head.json, <stem>.rows.ndjson or <stem>.rows.previous.ndjson resolves to the row whose source is <rootId>/<encodeURIComponent(name)>; its bytes come from the custody copy <chatHome>/migration/retained/<key> after verification.
 
@@ -303,7 +308,7 @@ A virtual read-only sessions folder for one snapshot root id, built from the led
 - `vscode-plugin/src/chat/qa-custody-ledger.ts`
 - `vscode-plugin/src/chat/qa-generation-stage.ts`
 
-### 3.3 `ChatSessionStore chain` — field-modify
+### 4.3 `ChatSessionStore chain` — field-modify
 
 In generation mode the chain gains the retained read-only store at the lowest precedence, below the local, fallback and legacy stores; the merged store lets the higher store win a shared id. The retained store is not in the retention or eviction lists because nothing in it is written or removed. Legacy mode and a generation without retained roots are unchanged.
 
@@ -312,14 +317,14 @@ In generation mode the chain gains the retained read-only store at the lowest pr
 - `vscode-plugin/src/chat/session-store.ts`
 - `vscode-plugin/src/chat/session-file-store.ts`
 
-### 3.4 `Chat panel read-only state` — field-modify
+### 4.4 `Chat panel read-only state` — field-modify
 
 A shown chat has at most one read-only reason: open in another window, unlockable, or retained; retained is checked first and is permanent. A retained chat never holds a lock, never starts the viewer timer and is never promoted to writable.
 
 **Call sites:**
 - `vscode-plugin/src/chat/chat-panel.ts`
 
-## 4. Error paths
+## 5. Error paths
 
 **Error cases**
 
@@ -382,7 +387,7 @@ A shown chat has at most one read-only reason: open in another window, unlockabl
 | The ledger holds more than 256 read-only rows (295 here) | It is read in pages of 256 until exhausted, so no row is missed. |
 | A custody copy over 16 MB (up to 280 MB here) | It is hashed as a stream and read by range; readText refuses to read it whole. |
 | The platform has no process.getuid (Windows) | The owner check is skipped and the other checks still apply, so copies verify. |
-| A very long retained chat is shown, paged back and a row expanded | Only the rows asked for are read: the index built at load is reused and the segments read stay held while the chat is on screen. The largest real chat (74,469 rows) shows in under 1 s. |
+| A very long retained chat is shown, paged back and a row expanded | Only the rows asked for are read: the index built at load is reused and the segments read stay held while the chat is on screen. The largest real chat (74,469 rows) shows in under 2 seconds. |
 | More than four retained chats are opened across the roots | The oldest opened ones beyond four, counted over all roots together, are dropped from the kept set and read again when next opened; the file store beneath keeps its own cache, which this Story does not bound. |
 
 **Invariants to preserve**
@@ -393,7 +398,7 @@ A shown chat has at most one read-only reason: open in another window, unlockabl
 - A chat that another window holds, or that cannot be locked, keeps its existing read-only behaviour, notices and viewer timer. [[c3]]
 - Queued, held and uncertain messages act only through the migration panel and are never sent by this feature. [[c1]]
 
-## 5. Test strategy
+## 6. Test strategy
 
 **Test framework:** `node:test with node:assert/strict, run through tsx`
 
@@ -418,7 +423,7 @@ A shown chat has at most one read-only reason: open in another window, unlockabl
 | `ac3` | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a damaged head leaves the chat without messages and unopenable, whatever the rows hold`, `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a copy changed or removed after verification is damaged`, `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: same-size corruption is refused`, `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a damaged previous copy leaves the chat out` |
 | `ac4` | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: append and setStatus are refused`, `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: nothing on disk changes`, `Real generation smoke: 322 generation files identical before and after (S001/SMOKE.md)` |
 
-## 6. Migration
+## 7. Migration
 
 **State before:** Revision 4 built the retained store with a row-checking view over the file store's transcript (vscode-plugin/src/chat/qa-retained-history.ts). The build then found that the panel built a second index by reading every row of a long chat, that a badly formed line stopped a long chat opening (vscode-plugin/src/chat/session-index.ts), that salvage accepted a head recording another id, and that a chat read from its previous rows copy was held whole.
 
@@ -435,15 +440,15 @@ A shown chat has at most one read-only reason: open in another window, unlockabl
 
 **Backward compat:** No public API, stored data or message shape changes. One change is in code every chat uses: the shared transcript index and its attachment lookup no longer throw on a badly formed line or entry, and give the same answers as before for well-formed rows. Showing such a line in a chat that is not retained is not changed or checked by this Story. Legacy mode and the migration panel behave as before. Nothing on disk is written.
 
-## 7. Alternatives considered
+## 8. Alternatives considered
 
-### 7.1 a1: Ledger-backed read-only retained store with a permanent read-only chat mode — **CHOSEN**
+### 8.1 a1: Ledger-backed read-only retained store with a permanent read-only chat mode — **CHOSEN**
 
 Serve the retained sessions from the generation's verified custody copies through read-only file stores, and mark them permanently read-only in the panel.
 
 After the staged receipt's ledger hash and the snapshot hash are checked, build one file store per retained sessions root, in snapshot order, over a read-only fs that maps head and rows names to ledger rows and reads them by verified range. Every copy is hashed before the history is handed out and re-checked for change on later use; the stores hold no Q&A authority and no active chats, refuse append and setStatus, and show rows through a lazy checking view bound to the file's segmented log. A badly formed line indexes as nothing in the shared transcript index. They join the chain at the lowest precedence, and the panel treats a retained chat as read-only with no lock or viewer timer.
 
-### 7.2 a2: Materialize legacy sessions into the generation
+### 8.2 a2: Materialize legacy sessions into the generation
 
 Copy each retained session into the generation's session roots through a new forward-recovery step.
 
@@ -451,7 +456,7 @@ A new maintenance mode, run as forward recovery, reads the retained items from t
 
 **Rejected because:** Would make the chats ordinary, but writes into a published generation through a new qualified operation, which the runbook allows only as forward recovery. The user was told it would let these chats be continued and chose to leave them read-only.
 
-### 7.3 a3: Migration panel lists retained sessions as chats
+### 8.3 a3: Migration panel lists retained sessions as chats
 
 Add a retained-chats section to the migration panel that opens a read-only transcript.
 
@@ -459,7 +464,7 @@ Extend the retained-items list in the migration panel so a head plus rows pair i
 
 **Rejected because:** Leaves the history dropdown empty, which is the main ask.
 
-## 8. References
+## 9. References
 
 - **[[c1]]** `code` `vscode-plugin/src/chat/qa-retained-history.ts`
 - **[[c2]]** `code` `vscode-plugin/src/chat/qa-custody-ledger.ts`
@@ -467,7 +472,7 @@ Extend the retained-items list in the migration panel so a head plus rows pair i
 - **[[c4]]** `code` `vscode-plugin/src/chat/session-file-store.ts`
 - **[[c5]]** `code` `vscode-plugin/src/chat/session-index.ts`
 
-## 9. Open questions
+## 10. Open questions
 
 - dm1: extension.ts, session-store.ts, qa-custody-ledger.ts and qa-generation-stage.ts are listed as call sites from revision 4 and are not in this run's analyze bundles (partial).
 - dm2: the field-modify and invariant-change entries name what stays unchanged but do not cite an analyze bundle by id (partial).

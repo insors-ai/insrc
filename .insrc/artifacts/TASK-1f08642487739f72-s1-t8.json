@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-3ba4be8d-eea1-4e20-82c3-bdb434fa0e7a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T10:51:54.946Z",
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1f08642487739f72",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Build, install and smoke on this machine",
+      "parent": {
+        "entityId": "STORY-1f08642487739f72-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1f08642487739f72-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-1f08642487739f72-s1-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-1f08642487739f72-s1-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "b1cfb3709be8337996883a046491aae1ed1520d3cb21dfdd47a80b0fa1ebbbde",
+        "at": "2026-12-23T10:51:54.946Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T10:51:54.948Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Build, install and smoke on this machine",
+    "summary": "Run the unit and integration tests, build the extension and install it, and run a script that hashes the custody folder and generation folders and counts the queue rows before and after. The build does the install and the scripted comparison; the VS Code reload and the opening of the 17 chats happen in the user's real window and are confirmed by the user, and the BUILD records what was confirmed.",
+    "size": "S",
+    "order": 8,
+    "acceptanceChecks": [
+      "The history dropdown lists the 17 earlier chats, as confirmed by the user",
+      "Every one of the 17 opens with the retained notice and none fails, as confirmed by the user",
+      "A send in a retained chat is refused and nothing is dispatched, as confirmed by the user",
+      "The scripted custody and generation hashes and queue row counts are identical before and after"
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "Reload VS Code on this machine: the history dropdown lists the 17 earlier chats (user confirms)"
+      },
+      {
+        "level": "smoke",
+        "name": "Open every one of the 17: each opens with the retained notice and none fails to open (user confirms)"
+      },
+      {
+        "level": "smoke",
+        "name": "Trying to send in a retained chat is refused and nothing is dispatched (user confirms)"
+      },
+      {
+        "level": "smoke",
+        "name": "Scripted hashes of the custody folder and generation folders and the queue database row counts are identical before and after"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

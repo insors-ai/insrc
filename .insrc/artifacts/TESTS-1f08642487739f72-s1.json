@@ -1,0 +1,889 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 26,
+        "contentHash": "6fdbde9071f56f6ea7d8e401841ecc4bc3229c75286b9b7148d5bc4f969a21b7",
+        "at": "2026-12-30T16:40:26.377Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "1f08642487739f72",
+    "storyId": "s1",
+    "createdAt": "2026-12-23T11:02:19.685Z",
+    "updatedAt": "2026-12-30T16:40:26.247Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "epicSlug": "show-migrated-chat-sessions-vs-code",
+    "revision": 26
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "5ea0c0d9e",
+        "ranAt": "2026-12-30T16:40:26.247Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Verified read: a copy whose bytes, size, link count, owner or identity do not match is damaged and looks absent",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a custody copy whose bytes or size differ from its row is refused while other sessions still read",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a copy with a second hard link is refused",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a copy owned by another user is refused, and says so",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a copy that gains a hard link or changes its mode while it is being hashed is refused",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Verified read: the owner check is skipped when the platform has no process.getuid",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "copies are verified on a platform with no process.getuid",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Verified read: same-size corruption is refused",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a custody copy changed without changing its size is still refused",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Verified read: a copy changed or deleted after verification is marked damaged on the next stat, list, damaged check or read, and a chat held in memory stops opening",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a chat held in memory no longer opens once its custody copy is deleted or replaced",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a rows file over 16 MB is verified once, read by range and refused once it changes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a copy that changes after verification is damaged on stat, list and damaged, with one warning naming its chat",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a copy that changes under a read is damaged and the read says so once",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Verified read: a damaged head leaves the chat without messages and unopenable, whatever the rows hold",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a damaged head leaves the chat without messages and unopenable, whatever the rows hold",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Verified read: a damaged previous rows copy next to a good current one leaves the chat out of the feed and unopenable",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a damaged previous rows copy leaves the chat out of the feed even when the current copy is intact",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Read-only store: append, setStatus and the ten fs mutators throw and nothing on disk changes",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "every mutator including copyRange throws and leaves the custody folder and ledger byte-identical",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a file store over this fs refuses save, append and setStatus with WriteRefusedError and a torn rows file is not repaired",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "building and reading the retained stores leaves queue rows and every file byte-identical",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "an opened retained chat cannot be changed in its rows, and a change to its fields is not seen by the next open",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "an opened retained chat, read by segment, cannot be changed in its rows, and a change to its fields is not seen by the next open",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Read-only store: a retained chat is never active, even when its head says working",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a retained chat is never active, even when its head was left as working",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Read-only store: a chat a generation store holds is neither listed, counted nor opened from here",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a retained chat never opens in place of a generation chat of the same id, even when the generation one cannot be read",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a retained chat carrying Q&A state is still read through the checks, with one root or two and as the app composes it",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Read-only store: a chat held by two roots opens from the first-listed root",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a chat held by two roots opens from the root the snapshot lists first",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a chat whose copy in the first-listed root is damaged does not open from a later root",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Read-only store: the newest four opened chats are kept over all roots together",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "the newest four opened chats are kept over all roots together, not four for each root",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Read-only store: a head that records another chat id opens nothing",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a chat whose head records another chat id does not open, with rows or through salvage",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Row checks: a row the panel cannot show becomes a marker, including selection-outcome choices that are not strings",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a selection-outcome row whose choices are not all strings becomes a marker",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a row whose role is not a string becomes a marker instead of throwing",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a retained row of an unsupported kind becomes a labelled marker in its place and supported rows are unchanged",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Salvage: a missing, short or previous-only rows file opens with every row that parses and creates nothing",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a chat whose rows file holds fewer rows than its head records opens with the rows that parse",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a chat whose rows file is missing opens empty, is left out of the feed, and nothing is created",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a chat with only a previous rows copy opens with those rows",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Long chats: showing, paging and expanding a long retained chat, read as it is or by salvage, reads only the rows asked for",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "showing, paging and expanding a long retained chat reads only the rows asked for",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "showing, paging and expanding a long retained chat opened by salvage reads only the rows asked for",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a long retained chat is shown lazily: opening reads no more than the file store needs, and older rows are read when asked for",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Long chats: a long retained chat read from its previous rows copy is read by segment",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a long retained chat read from its previous rows copy is read by segment",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a long retained chat read from its previous rows copy, which its head committed over a newer current one, is read by segment",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Long chats: a long retained chat with badly formed rows opens and shows each as a marker",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a long retained chat with badly formed rows opens and shows each as a marker",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a long retained chat with badly formed rows, opened by salvage, opens and shows each as a marker",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Shared index: a badly formed line indexes as nothing and the rows around it index as before",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/session-index.test.ts",
+                "title": "a badly formed line indexes as nothing and the rows around it index as before",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/session-index.test.ts",
+                "title": "index answers equal a scan of the array",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Panel: a retained chat opens with the retained notice, holds no lock and refuses a send, with or without chatLocks",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "a retained chat is read-only with the retained notice and no lock, with chatLocks",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "a retained chat is read-only with the retained notice and no lock, without chatLocks",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "every changing message is refused in a retained chat, including a chat with a native session, and nothing changes",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "a retained chat stays read-only when its copy is damaged and the window reloads",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Panel: no viewer timer runs for a retained chat",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "no viewer timer runs for a retained chat, so it is not re-rendered or made writable",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Panel: a chat held by another window keeps its existing read-only behaviour",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
+                "title": "a second window shows a held chat read-only and every changing message is refused with both files unchanged",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "a chat that is not retained, and a chat after a retained one, keep their ordinary behaviour",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Real generation: all 17 retained chats open, 249,516 rows, no placeholders, append refused and no generation file changed",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/show-migrated-chat-sessions-vs-code-E202612231f086424/S001/SMOKE.md, 'Run after retained chats were made unchangeable in memory', on source 6a85c35d8: 17 listed and opened, 249,516 rows, 0 placeholders, append refused with WriteRefusedError, 340 generation files identical, queue counts unchanged; through the panel host all 17 shown with 0 warnings."
+            }
+          },
+          {
+            "name": "Window: the dropdown lists the earlier chats",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "Checked by the user on an earlier build, not on this one. SMOKE.md: on the build with 766d99ab4, 'confirmed, all three window checks pass.'; on the later build with a772ad204 and 07001d1aa, opening each of the 17 earlier chats was in the list the user confirmed with 'all three checks pass.'"
+            }
+          },
+          {
+            "name": "Window: each opens read-only with the notice",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "Checked by the user on an earlier build, not on this one. SMOKE.md: 2026-12-29, on the build with a772ad204 and 07001d1aa, asked to check that each of the 17 earlier chats opens read-only with the notice: 'all three checks pass.'"
+            }
+          },
+          {
+            "name": "Window: sending is refused",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "Checked by the user on earlier builds, not on this one. SMOKE.md: on the build with 766d99ab4 sending in an earlier chat was one of the checks confirmed; on 5c67f9c65 the user ticked that sending a message in a locked chat is refused. On 6a85c35d8 the scripted run shows append refused."
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1898,
+            "titles": [
+              {
+                "title": "a second window shows a held chat read-only and every changing message is refused with both files unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "every webview message is either answered by a read-only chat or listed as changing it",
+                "result": "pass"
+              },
+              {
+                "title": "switching chats or closing the tab gives the shown chat up, hiding the tab does not",
+                "result": "pass"
+              },
+              {
+                "title": "a window that takes a chat over shows what the previous holder wrote",
+                "result": "pass"
+              },
+              {
+                "title": "a reload that takes a read-only chat over re-reads it first",
+                "result": "pass"
+              },
+              {
+                "title": "switching away keeps the lock while a turn runs or a message is queued, then releases it",
+                "result": "pass"
+              },
+              {
+                "title": "a reloaded window holds the chats of its pending messages again, and only those",
+                "result": "pass"
+              },
+              {
+                "title": "the detached-turn observer and a queued run act only on a chat the window holds",
+                "result": "pass"
+              },
+              {
+                "title": "a followed turn keeps the chat held until its process exits, although following it fails",
+                "result": "pass"
+              },
+              {
+                "title": "a queued message that fails releases the chat, and so does dismissing it",
+                "result": "pass"
+              },
+              {
+                "title": "a viewer follows the holder's new rows and becomes writable after the holder releases",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3105,
+            "titles": [
+              {
+                "title": "a retained chat is read-only with the retained notice and no lock, with chatLocks",
+                "result": "pass"
+              },
+              {
+                "title": "a retained chat is read-only with the retained notice and no lock, without chatLocks",
+                "result": "pass"
+              },
+              {
+                "title": "every changing message is refused in a retained chat, including a chat with a native session, and nothing changes",
+                "result": "pass"
+              },
+              {
+                "title": "no viewer timer runs for a retained chat, so it is not re-rendered or made writable",
+                "result": "pass"
+              },
+              {
+                "title": "a chat that is not retained, and a chat after a retained one, keep their ordinary behaviour",
+                "result": "pass"
+              },
+              {
+                "title": "a retained row of an unsupported kind shows as a labelled marker and the chat still opens",
+                "result": "pass"
+              },
+              {
+                "title": "a retained chat stays read-only when its copy is damaged and the window reloads",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a verified upgrade sends 'controls' to a writable chat and 'status' to a locked one, and no part when unverified",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a locked chat still refuses resume, skip and resend",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: showing a locked chat whose saved model is no longer listed changes none of its files",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a press while the model list is not loaded makes no chat and no model call when the new chat would take a saved model or effort, and goes ahead when it would not",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a handover through the session-lease queue runs the message once and saves the new chat",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a chat that becomes writable while the context is being made gets no new chat",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a handover message that could not be withdrawn finds no chat in the real queue and fails without running",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a locked chat with nothing to hand over says so, and a writable chat ignores the message",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4524,
+            "titles": [
+              {
+                "title": "a ledger whose hash differs from the staged receipt makes the loader refuse and return nothing",
+                "result": "pass"
+              },
+              {
+                "title": "a ledger of 300 read-only rows is read completely",
+                "result": "pass"
+              },
+              {
+                "title": "only chat-sessions, workspace and profile roots for the active repo key are selected",
+                "result": "pass"
+              },
+              {
+                "title": "a snapshot whose hash differs from the receipt yields no roots",
+                "result": "pass"
+              },
+              {
+                "title": "a repo with no retained roots has no retained history",
+                "result": "pass"
+              },
+              {
+                "title": "every mutator including copyRange throws and leaves the custody folder and ledger byte-identical",
+                "result": "pass"
+              },
+              {
+                "title": "head, rows and rows.previous names resolve to the ledger row and an unknown name is not found",
+                "result": "pass"
+              },
+              {
+                "title": "a rows file over 16 MB is verified once, read by range and refused once it changes",
+                "result": "pass"
+              },
+              {
+                "title": "a custody copy whose bytes or size differ from its row is refused while other sessions still read",
+                "result": "pass"
+              },
+              {
+                "title": "a file store over this fs refuses save, append and setStatus with WriteRefusedError and a torn rows file is not repaired",
+                "result": "pass"
+              },
+              {
+                "title": "more sessions than maxSessions are all listed and none is evicted",
+                "result": "pass"
+              },
+              {
+                "title": "isRetainedChat is true only when the retained store has the head and no generation store does",
+                "result": "pass"
+              },
+              {
+                "title": "a retained chat opened twice is read once, and only the newest four opened chats are kept",
+                "result": "pass"
+              },
+              {
+                "title": "a chat whose rows file holds fewer rows than its head records opens with the rows that parse",
+                "result": "pass"
+              },
+              {
+                "title": "a chat whose rows file is missing opens empty, is left out of the feed, and nothing is created",
+                "result": "pass"
+              },
+              {
+                "title": "a damaged current rows copy leaves the chat out of the feed even when an older rows copy exists, and the log names the chat",
+                "result": "pass"
+              },
+              {
+                "title": "a chat with only a previous rows copy opens with those rows",
+                "result": "pass"
+              },
+              {
+                "title": "a damaged history over 16 MB opens with its newest rows instead of being refused",
+                "result": "pass"
+              },
+              {
+                "title": "a user row with malformed attachments becomes a marker and one with well-formed attachments is shown as it is",
+                "result": "pass"
+              },
+              {
+                "title": "the retained store holds no Q&A authority, so a retained chat never wins over a generation chat of the same id",
+                "result": "pass"
+              },
+              {
+                "title": "a retained chat carrying Q&A state is still read through the checks, with one root or two and as the app composes it",
+                "result": "pass"
+              },
+              {
+                "title": "a long retained chat is shown lazily: opening reads no more than the file store needs, and older rows are read when asked for",
+                "result": "pass"
+              },
+              {
+                "title": "a damaged long chat keeps every row that parses, not only the newest",
+                "result": "pass"
+              },
+              {
+                "title": "a damaged copy is never listed, even before anything calls verifyAll",
+                "result": "pass"
+              },
+              {
+                "title": "a segmented chat checks the rows its slice hands out, not only the rows read by index",
+                "result": "pass"
+              },
+              {
+                "title": "append and setStatus on a chat opened by salvage are refused, not silently dropped",
+                "result": "pass"
+              },
+              {
+                "title": "roots are returned in snapshot order, so the first listed root wins a shared id",
+                "result": "pass"
+              },
+              {
+                "title": "a custody copy changed without changing its size is still refused",
+                "result": "pass"
+              },
+              {
+                "title": "a chat held in memory no longer opens once its custody copy is deleted or replaced",
+                "result": "pass"
+              },
+              {
+                "title": "the newest four opened chats are kept over all roots together, not four for each root",
+                "result": "pass"
+              },
+              {
+                "title": "a chat held by two roots opens from the root the snapshot lists first",
+                "result": "pass"
+              },
+              {
+                "title": "a damaged head leaves the chat without messages and unopenable, whatever the rows hold",
+                "result": "pass"
+              },
+              {
+                "title": "a row whose role is not a string becomes a marker instead of throwing",
+                "result": "pass"
+              },
+              {
+                "title": "a retained chat never opens in place of a generation chat of the same id, even when the generation one cannot be read",
+                "result": "pass"
+              },
+              {
+                "title": "a retained chat is never active, even when its head was left as working",
+                "result": "pass"
+              },
+              {
+                "title": "copies are verified on a platform with no process.getuid",
+                "result": "pass"
+              },
+              {
+                "title": "a selection-outcome row whose choices are not all strings becomes a marker",
+                "result": "pass"
+              },
+              {
+                "title": "a damaged previous rows copy leaves the chat out of the feed even when the current copy is intact",
+                "result": "pass"
+              },
+              {
+                "title": "a save that would evict an old chat is refused before anything is removed, over a store with a small cap",
+                "result": "pass"
+              },
+              {
+                "title": "a merged chain with an empty generation store lists, opens and counts the retained sessions in the history feed",
+                "result": "pass"
+              },
+              {
+                "title": "a retained row of an unsupported kind becomes a labelled marker in its place and supported rows are unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "building and reading the retained stores leaves queue rows and every file byte-identical",
+                "result": "pass"
+              },
+              {
+                "title": "the retained-history module imports no migration, publication or maintenance module",
+                "result": "pass"
+              },
+              {
+                "title": "a chat whose copy in the first-listed root is damaged does not open from a later root",
+                "result": "pass"
+              },
+              {
+                "title": "a copy with a second hard link is refused",
+                "result": "pass"
+              },
+              {
+                "title": "a copy owned by another user is refused, and says so",
+                "result": "pass"
+              },
+              {
+                "title": "a copy that changes after verification is damaged on stat, list and damaged, with one warning naming its chat",
+                "result": "pass"
+              },
+              {
+                "title": "a copy that changes under a read is damaged and the read says so once",
+                "result": "pass"
+              },
+              {
+                "title": "a copy that gains a hard link or changes its mode while it is being hashed is refused",
+                "result": "pass"
+              },
+              {
+                "title": "showing, paging and expanding a long retained chat reads only the rows asked for",
+                "result": "pass"
+              },
+              {
+                "title": "showing, paging and expanding a long retained chat opened by salvage reads only the rows asked for",
+                "result": "pass"
+              },
+              {
+                "title": "a chat whose head records another chat id does not open, with rows or through salvage",
+                "result": "pass"
+              },
+              {
+                "title": "a chat whose head cannot be read does not open, and one warning names it",
+                "result": "pass"
+              },
+              {
+                "title": "the first line of a previous rows copy is never read as a row, even when it parses",
+                "result": "pass"
+              },
+              {
+                "title": "a long retained chat with badly formed rows opens and shows each as a marker",
+                "result": "pass"
+              },
+              {
+                "title": "a long retained chat with badly formed rows, opened by salvage, opens and shows each as a marker",
+                "result": "pass"
+              },
+              {
+                "title": "a long retained chat read from its previous rows copy is read by segment",
+                "result": "pass"
+              },
+              {
+                "title": "a long retained chat read from its previous rows copy, which its head committed over a newer current one, is read by segment",
+                "result": "pass"
+              },
+              {
+                "title": "an opened retained chat cannot be changed in its rows, and a change to its fields is not seen by the next open",
+                "result": "pass"
+              },
+              {
+                "title": "an opened retained chat, read by segment, cannot be changed in its rows, and a change to its fields is not seen by the next open",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/session-index.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 279,
+            "titles": [
+              {
+                "title": "index answers equal a scan of the array",
+                "result": "pass"
+              },
+              {
+                "title": "a badly formed line indexes as nothing and the rows around it index as before",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-12b8200f-aa73-433d-a7f5-6bc40c9e09ee",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T10:51:54.932Z",
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1f08642487739f72",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Panel permanent read-only mode",
+      "parent": {
+        "entityId": "STORY-1f08642487739f72-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1f08642487739f72-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "01e639561c2e334b94af9e053f5b58008e7f34e56245fc2dd61518aade29c646",
+        "at": "2026-12-23T10:51:54.932Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T10:51:54.935Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Panel permanent read-only mode",
+    "summary": "Add the optional isRetainedChat dep to ChatPanelHostDeps and a RETAINED_NOTICE constant. takeShown checks isRetainedChat first, before the chatLocks early return, sets readOnly to RETAINED_NOTICE, takes no lock and returns false; watchShown starts no viewer timer for a retained chat. Everything else stays as it is, and only READ_ONLY_MESSAGES are answered.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "With isRetainedChat true and chatLocks supplied, takeShown returns false, holds no lock and sets the retained notice",
+      "The same with chatLocks absent",
+      "No viewer timer runs for a retained chat past the timer interval and the chat is never writable",
+      "A send is refused, typed text is handed back and nothing is dispatched",
+      "With isRetainedChat absent or false, lock-based read-only behaviour and its timer are unchanged"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: with chatLocks supplied a retained chat holds no lock, shows the retained notice and answers only READ_ONLY_MESSAGES"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: with chatLocks absent a retained chat is still read-only"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: no viewer timer runs for a retained chat past the timer interval and it never becomes writable"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: a send in a retained chat is refused, typed text is handed back and nothing is dispatched or continued natively"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: with isRetainedChat absent or false lock-based read-only behaviour and its timer are unchanged"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

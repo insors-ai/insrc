@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-2cf11927-7d43-4207-87c3-447632889663",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T10:51:54.929Z",
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1f08642487739f72",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Retained store builder",
+      "parent": {
+        "entityId": "STORY-1f08642487739f72-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1f08642487739f72-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-1f08642487739f72-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "0b1018db3597342c30b0201878b0907e68c9f479a59ffad464fdf2c44c466152",
+        "at": "2026-12-23T10:51:54.929Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T10:51:54.931Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Retained store builder",
+    "summary": "Build one file store per retained root with createFileChatSessionStore over the fs from t3, with writeGuard and repairOnRead returning false, no eviction, and a logger that records a left-out session once. Return the stores, the chain-ready combined store and a hasHead lookup, and verify each session's head and rows against the ledger before it is listed.",
+    "size": "S",
+    "order": 4,
+    "acceptanceChecks": [
+      "save, append, setStatus and eviction throw WriteRefusedError and the in-memory transcript is unchanged",
+      "A torn rows file is not repaired and the session opens with the rows that parse",
+      "A session whose file fails verification is left out and logged once, and the rest load",
+      "More sessions than maxSessions are all listed and none is evicted"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-store.test.ts: save, append, setStatus and eviction throw WriteRefusedError and the in-memory transcript is unchanged"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-store.test.ts: a torn rows file is not repaired and the session opens with the rows that parse"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-store.test.ts: a session whose file fails verification is left out and logged once"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-store.test.ts: more sessions than maxSessions are all listed and none is evicted"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

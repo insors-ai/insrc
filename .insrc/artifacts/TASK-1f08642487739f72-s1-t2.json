@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-33ede3f8-aec1-44da-8697-e20dfcfd1d48",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T10:51:54.923Z",
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1f08642487739f72",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Snapshot roots from the verified source snapshot",
+      "parent": {
+        "entityId": "STORY-1f08642487739f72-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1f08642487739f72-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-1f08642487739f72-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "19c98c605589c268637dd2cb6f05f00b969b02420f60d64dde2a69f9791a81de",
+        "at": "2026-12-23T10:51:54.924Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T10:51:54.925Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Snapshot roots from the verified source snapshot",
+    "summary": "Read migration/source-snapshot.json from the staged generation, check its sha256 against sourceSnapshotHash in the staged receipt before using it (the pattern at qa-migration-recovery.ts:56), and select the roots whose kind is chat-sessions, workspace or profile and whose repoKeys include the active repo key. Return the root ids with their ledger rows grouped by root.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "A snapshot whose hash differs from the receipt yields no roots and a single warning",
+      "Only chat-sessions, workspace and profile roots for the active repo key are returned",
+      "On this machine's shape, 295 items group under the two roots (a99824cd and 452c6636) with 17 sessions and no overlap",
+      "A repo with no retained roots returns an empty selection"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-roots.test.ts: a snapshot whose hash differs from the receipt yields no roots and one warning"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-roots.test.ts: only chat-sessions, workspace and profile roots for the active repo key are selected"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-roots.test.ts: a 15 plus 2 session fixture groups under two roots with no overlap"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-roots.test.ts: a repo with no retained roots returns an empty selection"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

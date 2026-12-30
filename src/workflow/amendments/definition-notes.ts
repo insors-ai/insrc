@@ -22,7 +22,7 @@ import type { DefineBody } from '../artifacts/define.js';
 import { artifactJsonPath, defineArtifactId } from '../storage.js';
 import { nextAmendmentId, proposeAmendment } from './store.js';
 import type { AmendmentDecisionOptions } from './store.js';
-import type { AmendmentRecord, DefinitionEffect, DefinitionTarget } from './types.js';
+import type { AmendmentRecord, DefinitionEffect, DefinitionSupersede, DefinitionTarget } from './types.js';
 
 export interface DefinitionNoteInput {
 	readonly epicHash:        string;
@@ -83,6 +83,69 @@ function absentTarget(body: DefineBody, target: DefinitionTarget): string | unde
 	return story.acceptanceCriteria.some(ac => ac.id === target.criterionId)
 		? undefined
 		: `criterion '${target.criterionId}' is not among Story ${story.id}'s acceptance criteria`;
+}
+
+/**
+ * The content hash of the Epic's Define as it stands, and whether that content is the approved revision; undefined
+ * when there is no readable Define. A note is written against this hash (its definitionBaseHash); approval and the
+ * readers compare against it so a note never silently stands for a Define revision it was not written for.
+ */
+export function currentDefinitionState(repoPath: string, epicHash: string): { readonly hash: string; readonly approved: boolean; readonly body: DefineBody } | undefined {
+	let path: string;
+	try { path = artifactJsonPath(repoPath, defineArtifactId(epicHash)); } catch { return undefined; }
+	if (!existsSync(path)) return undefined;
+	try {
+		const decoded = decodeArtifactHead(defineArtifactId(epicHash), readFileSync(path, 'utf8'));
+		const hash = contentHash(decoded.artifact.description, decoded.artifact.payload);
+		const lifecycle = decoded.artifact.lifecycle;
+		const body = decoded.head.body as unknown;
+		if (!isDefineBody(body)) return undefined;
+		const approved = approvalStateOf(decoded.head.meta as Record<string, unknown>) === 'approved'
+			&& lifecycle.approval !== undefined
+			&& lifecycle.approval.revision === lifecycle.revision.number
+			&& lifecycle.revision.contentHash === hash;
+		return { hash, approved, body };
+	} catch { return undefined; }
+}
+
+/**
+ * Why a definition note cannot be approved now, or undefined when it can: its Define must still be approved, at the
+ * very content the note was proposed against. A Define revised since then means the note may no longer fit the item;
+ * it is proposed again against the current Define.
+ */
+export function definitionNoteApprovalRefusal(repoPath: string, record: Pick<AmendmentRecord, 'id' | 'epicHash' | 'definitionBaseHash'> & { readonly amendment: DefinitionSupersede }): string | undefined {
+	const state = currentDefinitionState(repoPath, record.epicHash);
+	if (state === undefined) return `definition-changed: ${record.id} notes the Define of Epic ${record.epicHash}, which cannot be read`;
+	if (!state.approved) return `definition-changed: the Define of Epic ${record.epicHash} is not at an approved revision; ${record.id} can only be approved against an approved Define`;
+	if (itemTextOf(state.body, record.amendment.target) === undefined) {
+		return `definition-changed: the item ${record.id} notes is no longer in the Define of Epic ${record.epicHash}; end this note`;
+	}
+	if (!noteFitsDefine(record, state.body, state.hash)) {
+		return `definition-changed: the item ${record.id} notes was reworded in the Define of Epic ${record.epicHash} after the note was proposed; propose the note again against the current wording (and end this one)`;
+	}
+	return undefined;
+}
+
+/** The stored text of the item a target names, or undefined when it is not in the Define. A criterion reads as its
+ *  given/when/then sentence. */
+export function itemTextOf(body: DefineBody, t: DefinitionTarget): string | undefined {
+	if (t.kind === 'constraint' && t.storyId === undefined) return body.constraints.find(c => c.id === t.constraintId)?.text;
+	const story = body.stories.find(s => s.id === t.storyId);
+	if (story === undefined) return undefined;
+	if (t.kind === 'constraint') return (story.localConstraints ?? []).find(c => c.id === t.constraintId)?.text;
+	const ac = story.acceptanceCriteria.find(a => a.id === t.criterionId);
+	return ac === undefined ? undefined : `Given ${ac.given}, when ${ac.when}, then ${ac.then}.`;
+}
+
+/**
+ * Whether a note still fits the Define it is read against: its item reads as it did when the note was proposed. A note
+ * that recorded the item's wording compares that; an older note, with none, compares the whole Define's content hash.
+ * A note whose item is gone is not judged here (it is orphaned).
+ */
+export function noteFitsDefine(record: Pick<AmendmentRecord, 'definitionBaseHash'> & { readonly amendment: DefinitionSupersede }, body: DefineBody, currentHash: string): boolean {
+	const original = record.amendment.originalText;
+	if (original !== undefined) return itemTextOf(body, record.amendment.target) === original;
+	return record.definitionBaseHash === currentHash;
 }
 
 /** Proposals per repository run one at a time, so two at once never allocate the same AMD id. */
@@ -157,6 +220,8 @@ async function proposeNow(repoPath: string, input: DefinitionNoteInput, opts: Am
 		amendment: {
 			type: 'definition.supersede', target: input.target, effect: input.effect, reason: input.reason,
 			...(input.decidingRecord !== undefined ? { decidingRecord: input.decidingRecord } : {}),
+			// the item's wording now, so a later rewording of the item is told apart from an unrelated Define change
+			originalText: itemTextOf(body, input.target) as string,
 		},
 		rationale: input.rationale !== undefined && input.rationale.trim() !== '' ? input.rationale : input.reason,
 		citations: [],

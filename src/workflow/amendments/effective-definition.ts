@@ -7,6 +7,7 @@
  */
 
 import type { DefineArtifact, DefineBody, DefineConstraint, DefineStory } from '../artifacts/define.js';
+import { currentDefinitionState, itemTextOf, noteFitsDefine } from './definition-notes.js';
 import { listAmendments } from './store.js';
 import { isDefinitionNote } from './types.js';
 import type { AmendmentRecord, DefinitionEffect, DefinitionSupersede, DefinitionTarget } from './types.js';
@@ -25,6 +26,9 @@ export interface DefinitionNoteView {
 	readonly orphaned?:       true | undefined;
 	/** Set when a later approved note on the same item replaced this one: that note's AMD id. */
 	readonly replacedBy?:     string | undefined;
+	/** Set when the note's item was reworded since the note was proposed (for an older note that recorded no wording:
+	 *  when the Define changed at all since), so readers say so beside the note. */
+	readonly baseChanged?:    true | undefined;
 }
 
 /** The stored Define with its approved notes; with none it is the stored Define itself, with no added field. */
@@ -37,6 +41,8 @@ export interface ItemNote {
 	readonly reason:          string;
 	readonly amendmentId:     string;
 	readonly decidingRecord?: string | undefined;
+	/** Set when the note was written against an earlier Define revision (see DefinitionNoteView.baseChanged). */
+	readonly baseChanged?:    true | undefined;
 	/** Earlier approved notes on the same item, oldest first, each with its own wording and reason. */
 	readonly earlierNotes?:   readonly EarlierNote[] | undefined;
 }
@@ -51,6 +57,7 @@ function itemNoteOf(n: DefinitionNoteView): EarlierNote {
 		reason: n.reason,
 		amendmentId: n.amendmentId,
 		...(n.decidingRecord !== undefined ? { decidingRecord: n.decidingRecord } : {}),
+		...(n.baseChanged === true ? { baseChanged: true as const } : {}),
 	};
 }
 
@@ -60,15 +67,6 @@ export function targetKey(t: DefinitionTarget): string {
 		: t.storyId !== undefined ? `constraint:${t.storyId}:${t.constraintId}` : `constraint::${t.constraintId}`;
 }
 
-/** The stored text of the item a target names, or undefined when it is not in the Define. */
-function originalTextOf(body: DefineBody, t: DefinitionTarget): string | undefined {
-	if (t.kind === 'constraint' && t.storyId === undefined) return body.constraints.find(c => c.id === t.constraintId)?.text;
-	const story = body.stories.find(s => s.id === t.storyId);
-	if (story === undefined) return undefined;
-	if (t.kind === 'constraint') return (story.localConstraints ?? []).find(c => c.id === t.constraintId)?.text;
-	const ac = story.acceptanceCriteria.find(a => a.id === t.criterionId);
-	return ac === undefined ? undefined : `Given ${ac.given}, when ${ac.when}, then ${ac.then}.`;
-}
 
 /** Approved definition notes of the Epic, oldest approval first (ties by AMD number). */
 export function listApprovedDefinitionNotes(repoPath: string, epicHash: string): readonly (AmendmentRecord & { readonly amendment: DefinitionSupersede })[] {
@@ -81,12 +79,17 @@ export function listApprovedDefinitionNotes(repoPath: string, epicHash: string):
 }
 
 /** The views of `notes` against `body`: latest wins per item, earlier ones replacedBy it, missing items orphaned. */
-export function definitionNoteViews(body: DefineBody, notes: readonly (AmendmentRecord & { readonly amendment: DefinitionSupersede })[]): DefinitionNoteView[] {
+export function definitionNoteViews(
+	body: DefineBody,
+	notes: readonly (AmendmentRecord & { readonly amendment: DefinitionSupersede })[],
+	/** The content hash of the Define being read; a note written against another hash is marked baseChanged. */
+	currentHash?: string | undefined,
+): DefinitionNoteView[] {
 	const latest = new Map<string, string>();
 	for (const n of notes) latest.set(targetKey(n.amendment.target), n.id);
 	return notes.map(n => {
 		const a = n.amendment;
-		const text = originalTextOf(body, a.target);
+		const text = itemTextOf(body, a.target);
 		const current = latest.get(targetKey(a.target));
 		return {
 			amendmentId: n.id,
@@ -98,6 +101,9 @@ export function definitionNoteViews(body: DefineBody, notes: readonly (Amendment
 			approvedAt: n.approvedAt!,
 			...(text === undefined ? { orphaned: true as const } : {}),
 			...(current !== undefined && current !== n.id ? { replacedBy: current } : {}),
+			// a note whose item was reworded since it was proposed (or, for an older note with no recorded wording, any
+			// later Define revision) is marked; a removed item is orphaned instead
+			...(text !== undefined && currentHash !== undefined && !noteFitsDefine(n, body, currentHash) ? { baseChanged: true as const } : {}),
 		};
 	});
 }
@@ -107,7 +113,7 @@ export function definitionNoteViews(body: DefineBody, notes: readonly (Amendment
 export function getEffectiveDefinition(repoPath: string, epicHash: string, define: DefineArtifact): EffectiveDefinition {
 	const notes = listApprovedDefinitionNotes(repoPath, epicHash);
 	if (notes.length === 0) return define;
-	return { ...define, definitionNotes: definitionNoteViews(define.body, notes) };
+	return { ...define, definitionNotes: definitionNoteViews(define.body, notes, currentDefinitionState(repoPath, epicHash)?.hash) };
 }
 
 /** The item notes keyed by item: the current note of each item that is still in the Define. */
@@ -170,7 +176,8 @@ export function noteLine(note: ItemNote | DefinitionNoteView, replaces: readonly
 	const shown = replaces.map(e => typeof e === 'string' ? e
 		: `${e.amendmentId}${e.decidingRecord !== undefined ? `; ${e.decidingRecord}` : ''} (${effectText(e)}. Reason: ${e.reason})`);
 	const earlier = shown.length > 0 ? ` Replaces the earlier note${shown.length > 1 ? 's' : ''} ${shown.join(', ')}.` : '';
-	return `${effectText(note)} (${note.amendmentId}${by}). Reason: ${note.reason}${earlier}`;
+	const base = note.baseChanged === true ? ' Written against an earlier wording of this item: check it still fits.' : '';
+	return `${effectText(note)} (${note.amendmentId}${by}). Reason: ${note.reason}${base}${earlier}`;
 }
 
 /** ' Replaced by <id>.' for a note a later note on the same item replaced, else ''. */

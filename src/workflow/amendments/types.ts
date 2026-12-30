@@ -181,6 +181,9 @@ export interface DefinitionSupersede {
 	readonly effect:          DefinitionEffect;
 	readonly reason:          string;
 	readonly decidingRecord?: string | undefined;
+	/** The item's stored wording when the note was proposed, so a later Define revision that rewords the item is told
+	 *  apart from one that leaves it as it was. Absent on notes proposed before it was recorded. */
+	readonly originalText?:   string | undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -273,6 +276,7 @@ function isDefinitionSupersede(r: Record<string, unknown>): boolean {
 	if (effect['kind'] === 'replaced') { if (!nonBlank(effect['text'])) return false; }
 	else if (effect['kind'] !== 'retired') return false;
 	if (!nonBlank(r['reason'])) return false;
+	if (r['originalText'] !== undefined && typeof r['originalText'] !== 'string') return false;
 	return r['decidingRecord'] === undefined || nonBlank(r['decidingRecord']);
 }
 

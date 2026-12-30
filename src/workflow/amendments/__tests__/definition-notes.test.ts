@@ -223,7 +223,7 @@ test('proposeDefinitionAmendment writes one pending AMD on the approved Define',
 		assert.equal(rec2.hldBaseRunId, '');
 		const def = JSON.parse(readFileSync(defineArtifactPaths(repo, HASH, DEF_CREATED, 'epic', 'test-epic').json, 'utf8')) as { body: unknown; citations: unknown };
 		assert.equal(rec2.definitionBaseHash, contentHash('', { body: def.body, citations: def.citations }), 'the base is the approved Define\'s content hash');
-		assert.deepEqual(rec2.amendment, { type: 'definition.supersede', target: { kind: 'criterion', storyId: 's1', criterionId: 'ac2' }, effect: { kind: 'replaced', text: 'The pane shows the reason.' }, reason: 'The criterion named a removed command.', decidingRecord: `LLD-${HASH}-s1` });
+		assert.deepEqual(rec2.amendment, { type: 'definition.supersede', target: { kind: 'criterion', storyId: 's1', criterionId: 'ac2' }, effect: { kind: 'replaced', text: 'The pane shows the reason.' }, reason: 'The criterion named a removed command.', decidingRecord: `LLD-${HASH}-s1`, originalText: 'Given g2, when w2, then t2.' }, 'the note records the item\'s wording at proposal');
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
 
@@ -356,12 +356,13 @@ test('proposeDefinitionAmendment refuses a Define changed after its approval or 
 
 import { getEffectiveDefinition, notedBody, orphanedNotes } from '../effective-definition.js';
 import type { DefinitionSupersede } from '../types.js';
+import { currentDefinitionState, itemTextOf } from '../definition-notes.js';
 
 async function approvedNote(repo: string, n: number, amendment: DefinitionSupersede): Promise<string> {
 	const id = `AMD-${HASH}-${n}`;
 	await proposeAmendment(repo, {
-		id, epicHash: HASH, epicSlug: 'test-epic', hldBaseRunId: '', definitionBaseHash: 'base-hash',
-		amendment, rationale: amendment.reason, citations: [],
+		id, epicHash: HASH, epicSlug: 'test-epic', hldBaseRunId: '', definitionBaseHash: currentDefinitionState(repo, HASH)?.hash ?? 'no-define',
+		amendment: ((t) => t === undefined ? amendment : { ...amendment, originalText: t })(itemTextOf(currentDefinitionState(repo, HASH)!.body, amendment.target)), rationale: amendment.reason, citations: [],
 		proposedBy: { workflow: 'definition-note', runId: 'r', stepId: 'propose' },
 		proposedAt: '2026-12-29T00:00:00Z', status: 'pending',
 	});

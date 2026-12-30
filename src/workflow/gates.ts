@@ -32,6 +32,7 @@ import { driftFlagOf, driftReasonOf, driftViewOf, hashedAmendmentsFor, type Drif
 import { flagApprovedAmendment, listApprovedAmendments, readAmendment } from './amendments/store.js';
 import { isDefinitionNote } from './amendments/types.js';
 import { flagRecords } from './amendments/drift-targets.js';
+import { definitionNoteApprovalRefusal } from './amendments/definition-notes.js';
 import { getEffectiveDefinition, storyNotes } from './amendments/effective-definition.js';
 import type { DefinitionNoteView, EffectiveDefinition } from './amendments/effective-definition.js';
 import { isDesignImpact } from './artifacts/issue.js';
@@ -111,6 +112,15 @@ export class ReviewBlockedError extends Error {
 	constructor(msg: string, readonly summary: string) {
 		super(msg);
 		this.name = 'ReviewBlockedError';
+	}
+}
+
+/** Thrown when a definition note (Story e1bfe4a4 s6) is approved but its Define is no longer at the approved content
+ *  the note was proposed against. The message begins 'definition-changed:'. Nothing is written. */
+export class DefinitionChangedError extends Error {
+	constructor(message: string) {
+		super(message);
+		this.name = 'DefinitionChangedError';
 	}
 }
 
@@ -823,6 +833,12 @@ export async function approveArtifactByJsonPath(jsonPath: string, opts: ApproveO
 		approvedAt = seen.lifecycle.approval?.at ?? new Date().toISOString();   // approved already: it stays as it is
 	} else {
 		if (seen !== undefined && seen.status !== 'draft') throw new IllegalTransitionError(`${id} cannot be approved from ${seen.status}`);
+		// a definition note is approved only against the very Define revision it was proposed for (Story e1bfe4a4 s6)
+		if (isNote) {
+			const record = readAmendment(repoOfHead(jsonPath), id);
+			const refusal = isDefinitionNote(record.amendment) ? definitionNoteApprovalRefusal(repoOfHead(jsonPath), { ...record, amendment: record.amendment }) : undefined;
+			if (refusal !== undefined) throw new DefinitionChangedError(refusal);
+		}
 		// an override the caller gave is recorded on the approval, whether or not this artifact needed it
 		// a definition note (Story e1bfe4a4 s6) changes no HLD: it is approved without drift targeting and flags nothing
 		const isAmendment = ArtifactIds.parse(id)?.kind === 'AMD' && !isNote;

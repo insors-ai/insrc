@@ -22,6 +22,16 @@ import { renderImplementPrompt } from '../../daemon/steps/build-step/render.js';
 import type { ResolvedTask } from '../../daemon/steps/build-step/render.js';
 import { approveAmendment, proposeAmendment } from '../amendments/store.js';
 import type { DefinitionSupersede } from '../amendments/types.js';
+import { currentDefinitionState, itemTextOf } from '../amendments/definition-notes.js';
+
+/** The content hash of the Define as it stands: what a note proposed now records as its base. */
+const baseOf = (repo: string, hash: string): string => currentDefinitionState(repo, hash)?.hash ?? 'no-define';
+/** The note as a proposal writes it now: with the item's wording at proposal (none for an item not in the Define). */
+const asProposed = (repo: string, hash: string, a: DefinitionSupersede): DefinitionSupersede => {
+	const body = currentDefinitionState(repo, hash)?.body;
+	const text = body === undefined ? undefined : itemTextOf(body, a.target);
+	return text === undefined ? a : { ...a, originalText: text };
+};
 import { artifactJsonPath, defineArtifactId, hldArtifactId, lldArtifactId } from '../storage.js';
 import { computeHldEffectiveHash } from '../artifacts/lld.js';
 import { approvedMeta, writeHead } from './lifecycle-fixtures.js';
@@ -75,8 +85,8 @@ function epicRepo(): string {
 async function approvedNote(repo: string, n: number, amendment: DefinitionSupersede): Promise<string> {
 	const id = `AMD-${HASH}-${n}`;
 	await proposeAmendment(repo, {
-		id, epicHash: HASH, epicSlug: 'notes', hldBaseRunId: '', definitionBaseHash: 'base-hash',
-		amendment, rationale: amendment.reason, citations: [],
+		id, epicHash: HASH, epicSlug: 'notes', hldBaseRunId: '', definitionBaseHash: baseOf(repo, HASH),
+		amendment: asProposed(repo, HASH, amendment), rationale: amendment.reason, citations: [],
 		proposedBy: { workflow: 'definition-note', runId: 'r', stepId: 'propose' },
 		proposedAt: '2026-12-29T00:00:00Z', status: 'pending',
 	});
@@ -307,7 +317,7 @@ test('every DEF page re-render path keeps the notes: extend, tracker link, quest
 	try {
 		const note = `AMD-${KIT_HASH}-1`;
 		await proposeAmendment(fx.repo, {
-			id: note, epicHash: KIT_HASH, epicSlug: KIT_SLUG, hldBaseRunId: '', definitionBaseHash: 'base-hash',
+			id: note, epicHash: KIT_HASH, epicSlug: KIT_SLUG, hldBaseRunId: '', definitionBaseHash: baseOf(fx.repo, KIT_HASH),
 			amendment: { type: 'definition.supersede', target: { kind: 'constraint', constraintId: 'k1' }, effect: { kind: 'retired' }, reason: 'the sidebar is gone' },
 			rationale: 'r', citations: [], proposedBy: { workflow: 'definition-note', runId: 'r', stepId: 'propose' }, proposedAt: '2026-12-29T00:00:00Z', status: 'pending',
 		});

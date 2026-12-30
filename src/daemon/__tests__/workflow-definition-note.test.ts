@@ -254,3 +254,81 @@ test('an HLD amendment commits the same files as before; a failed DEF page write
 	} finally { rmSync(md, { recursive: true, force: true }); }
 	assert.equal(existsSync(md), false);
 });
+
+const { contentHash } = await import('../../workflow/artifact-core/lifecycle.js');
+const { DefinitionChangedError, readDefineArtifact } = await import('../../workflow/gates.js');
+const { getEffectiveDefinition, noteLine } = await import('../../workflow/amendments/effective-definition.js');
+const { renderDefinePage } = await import('../../workflow/record-pages.js');
+
+/** Reword the Define's ac2 of Story s1 in place; `approved` keeps its approval covering the new content (a revise then
+ *  re-approve), otherwise the stored approved hash no longer matches. Returns the prior bytes to restore. */
+function rewordDefine(approved: boolean): string {
+	const path = artifactJsonPath(repo, `DEF-${HASH}`);
+	const prior = readFileSync(path, 'utf8');
+	const head = JSON.parse(prior) as { meta: { lifecycle: { revision: { contentHash: string } } }; body: { stories: { id: string; acceptanceCriteria: { id: string; then: string }[] }[] }; citations: unknown };
+	head.body.stories.find(s => s.id === 's1')!.acceptanceCriteria.find(a => a.id === 'ac2')!.then = 'a reworded outcome';
+	if (approved) head.meta.lifecycle.revision.contentHash = contentHash('', { body: head.body, citations: head.citations });
+	writeFileSync(path, JSON.stringify(head, null, 2) + '\n');
+	return prior;
+}
+
+test('a note whose Define changed since it was proposed is not approved: definition-changed, the note stays pending and nothing is written', async () => {
+	const { service } = createRepoLifecycle(repo);
+	for (const approved of [true, false]) {
+		const id = await pendingNote(approved ? 3 : 4, 'Wording for a changed Define.');
+		const amdBytes = readFileSync(amendmentPath(repo, id), 'utf8');
+		const page = defineArtifactPaths(repo, HASH, DEF_CREATED, 'epic', 'test-epic').md;
+		const pageBytes = existsSync(page) ? readFileSync(page, 'utf8') : undefined;
+		const prior = rewordDefine(approved);
+		try {
+			await assert.rejects(
+				approveArtifactByJsonPath(amendmentPath(repo, id), { lifecycle: service, actor: alice }),
+				(err: unknown) => err instanceof DefinitionChangedError && /^definition-changed: /.test((err as Error).message)
+					&& (approved ? /was reworded in the Define/ : /not at an approved revision/).test((err as Error).message),
+			);
+			assert.equal(readFileSync(amendmentPath(repo, id), 'utf8'), amdBytes, 'the note head is unchanged (still pending)');
+			assert.equal(existsSync(page) ? readFileSync(page, 'utf8') : undefined, pageBytes, 'the Define page is not re-rendered');
+		} finally { writeFileSync(artifactJsonPath(repo, `DEF-${HASH}`), prior); }
+		// against the Define it was written for, the same note is approved
+		const ok = await approveArtifactByJsonPath(amendmentPath(repo, id), { lifecycle: service, actor: alice });
+		assert.equal(typeof ok.approvedAt, 'string');
+	}
+});
+
+test('an approved note on a Define revised since is marked written against an earlier revision on every reader line; one on the current Define is not', async () => {
+	const fresh = getEffectiveDefinition(repo, HASH, readDefineArtifact(repo, HASH));
+	assert.ok((fresh.definitionNotes ?? []).length > 0, 'the earlier tests left approved notes');
+	assert.equal((fresh.definitionNotes ?? []).some(n => n.baseChanged === true), false, 'notes on the Define they were written for carry no mark');
+	assert.equal(renderDefinePage(fresh).includes('Written against an earlier wording'), false);
+	const prior = rewordDefine(true);
+	try {
+		const later = getEffectiveDefinition(repo, HASH, readDefineArtifact(repo, HASH));
+		const views = later.definitionNotes ?? [];
+		assert.ok(views.length > 0 && views.every(n => n.baseChanged === true), 'every note is marked once the Define changed');
+		for (const v of views) assert.match(noteLine(v, []), /Written against an earlier wording of this item: check it still fits\./);
+		assert.ok(renderDefinePage(later).includes('Written against an earlier wording of this item'), 'the DEF page says so beside the note');
+	} finally { writeFileSync(artifactJsonPath(repo, `DEF-${HASH}`), prior); }
+
+	// a revision that leaves the noted item as it was (here: Story s2's criterion) marks nothing, and a pending note is still approved
+	const path = artifactJsonPath(repo, `DEF-${HASH}`);
+	const before = readFileSync(path, 'utf8');
+	const pending = await pendingNote(5, 'Wording kept across an unrelated revision.');
+	const head = JSON.parse(before) as { meta: { lifecycle: { revision: { contentHash: string } } }; body: { stories: { id: string; acceptanceCriteria: { id: string; then: string }[] }[] }; citations: unknown };
+	head.body.stories.find(s => s.id === 's2')!.acceptanceCriteria[0]!.then = 'an unrelated change';
+	head.meta.lifecycle.revision.contentHash = contentHash('', { body: head.body, citations: head.citations });
+	writeFileSync(path, JSON.stringify(head, null, 2) + '\n');
+	try {
+		const views = getEffectiveDefinition(repo, HASH, readDefineArtifact(repo, HASH)).definitionNotes ?? [];
+		assert.equal(views.some(n => n.baseChanged === true), false, 'an unrelated Define change marks no note');
+		const { service } = createRepoLifecycle(repo);
+		const ok = await approveArtifactByJsonPath(amendmentPath(repo, pending), { lifecycle: service, actor: alice });
+		assert.equal(typeof ok.approvedAt, 'string', 'a note whose item is unchanged is still approved');
+		// an older note that recorded no wording falls back to the whole Define: any later revision marks it
+		const legacy = readAmendment(repo, pending);
+		assert.equal(typeof (legacy.amendment as { originalText?: unknown }).originalText, 'string', 'a proposal records the item\'s wording');
+		const { definitionNoteViews } = await import('../../workflow/amendments/effective-definition.js');
+		const { originalText: _drop, ...old } = legacy.amendment as { originalText?: string } & Record<string, unknown>;
+		const [view] = definitionNoteViews(readDefineArtifact(repo, HASH).body, [{ ...legacy, definitionBaseHash: 'an-earlier-hash', amendment: old as never }], 'the-current-hash');
+		assert.equal(view?.baseChanged, true, 'a note with no recorded wording is marked once the Define hash differs');
+	} finally { writeFileSync(path, before); }
+});

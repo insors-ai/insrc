@@ -228,6 +228,14 @@ test('the build implement prompt shows the Story notes beside the original text,
 		assert.ok(after.includes(`- constraint k1: original "Global rule". Now reads: Reworded global rule (${glob})`));
 		assert.ok(after.includes(`Notes on items no longer in the Define (listed apart, never attached to another item):\n- Story s1 criterion ac9: Retired (${gone})`));
 		assert.equal(after.replace(/\n\nApproved definition notes[\s\S]*?(?=\n\n## The smallest complete change)/, ''), before, 'the notes are the only addition');
+		// a Story LLD gone stale after admission (its HLD base no longer matches) still gives build the notes
+		const lldPath = artifactJsonPath(repo, lldArtifactId(HASH, 's1'));
+		const lldBefore = readFileSync(lldPath, 'utf8');
+		const lld = JSON.parse(lldBefore) as { meta: Record<string, unknown> };
+		writeFileSync(lldPath, JSON.stringify({ ...lld, meta: { ...lld.meta, hldEffectiveHash: 'an-older-hld' } }));
+		assert.throws(() => readPlanUpstream(repo, HASH, 's1'), 'the plan upstream refuses the stale LLD');
+		assert.equal(renderImplementPrompt(repo, TASK, ''), after, 'a stale LLD does not hide the notes from build');
+		writeFileSync(lldPath, lldBefore);
 		// a Define that is no longer approved shows no notes, as plan's gate would refuse it
 		const head = JSON.parse(readFileSync(artifactJsonPath(repo, defineArtifactId(HASH)), 'utf8')) as { meta: { lifecycle: { status: string } } };
 		head.meta.lifecycle.status = 'draft';

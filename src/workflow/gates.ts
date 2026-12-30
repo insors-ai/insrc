@@ -502,12 +502,20 @@ export interface PlanUpstream {
 	readonly definitionNotes?: readonly DefinitionNoteView[];
 }
 
-/** The approved definition notes bearing on one Story (Story e1bfe4a4 s6), for build's implement prompt, read through
- *  the plan upstream (`readPlanUpstream`) and so under its gates: a Define, HLD or LLD that is not approved shows no
- *  notes. Empty when the work item has no plan upstream (a standalone or ISSUE-anchored build) or no notes; never
- *  throws, so the prompt renders as before. */
+/** The approved definition notes bearing on one Story (Story e1bfe4a4 s6), for build's implement prompt, read from the
+ *  approved Define. Empty when the work item has no approved Define (a standalone or ISSUE-anchored build) or no notes.
+ *  A stale LLD or HLD does not hide them. */
 export function storyDefinitionNotes(repoPath: string, epicHash: string, storyId: string): readonly DefinitionNoteView[] {
-	try { return readPlanUpstream(repoPath, epicHash, storyId).definitionNotes ?? []; } catch { return []; }
+	// read from the Define itself, not through the plan upstream: a stale LLD or HLD (which the build admission does not
+	// re-check) must not make an admitted build lose the approved notes. Only a work item with no approved Define (a
+	// standalone or ISSUE-anchored build) has none; any other read failure is raised, never turned into "no notes".
+	let define: EffectiveDefinition;
+	try { define = requireApprovedEpic(repoPath, epicHash); }
+	catch (err) {
+		if (err instanceof ArtifactMissingError || err instanceof ArtifactNotApprovedError) return [];
+		throw err;
+	}
+	return storyNotes(define, storyId);
 }
 
 /** Compose the plan's upstream inputs: `requireApprovedLld` (gates the

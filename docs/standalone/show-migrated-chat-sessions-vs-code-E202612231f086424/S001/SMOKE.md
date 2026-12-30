@@ -98,3 +98,10 @@ locked chat is refused.
 panel host: 17 listed and opened, 249,516 rows, 0 placeholders, append refused with
 WriteRefusedError, 340 generation files identical before and after, queue counts unchanged. The
 window checks were not repeated on this build.
+
+## Run after the left-out chat warning
+
+2026-12-30, on the source at `5032ef7b6`. The same scripted run on the real generation, without the panel
+host: 17 listed and opened, 249,516 rows, 0 placeholders, 0 warnings, append refused with
+WriteRefusedError, 340 generation files identical before and after, queue counts unchanged. The
+window checks were not repeated on this build.

@@ -5,8 +5,8 @@
 ## Summary
 
 **Epic:** `start-new-chat-from-locked-chat`
-**HLD base run:** `wf-1798545938710-c48653`
-**HLD effective hash:** `fc1155b6130a...`
+**HLD base run:** `wf-1798636499758-s0pafy`
+**HLD effective hash:** `c3c881a77bc3...`
 
 A locked chat gets a 'Start new chat' button: it condenses the newest part of that chat with the cheap model and opens a new chat, with the old chat's provider, model, effort and mode, that receives it as a handover with a note asking it to take no action. In the same change the upgrade panel is put right: chats that can be typed in show its controls again, and locked chats show only its status sentence.
 
@@ -113,7 +113,7 @@ From the webview: 'handover-start', accepted in a read-only chat. To the webview
 
 ### 3.5 `Handover chat` — new
 
-The new chat is titled 'Handover: ' followed by the old title. It uses the old chat's provider when installed, else the first installed one, and stores the old chat's mode. When it uses the old chat's provider it also takes the old chat's stored model and effort; with another provider it takes neither, because they name that provider's models. A chat that stores no model or effort passes none on, so the CLI's defaults apply. Before the first message is sent, the run-config check that every shown chat passes through drops a model the CLI no longer lists and an effort the model does not offer. That check needs the model list, and a message of a chat with a saved model or effort is refused while the list is not loaded: so a press made then, on a chat whose saved model or effort the new chat would take, is refused on the locked chat before anything is read or sent. The first message is a fixed note followed by the context: this is a handover from an earlier chat, to be read for understanding; run no command, change no file and take no other action until the user asks; reply only by confirming what was understood. The message is sent and run like any other: today every ordinary chat runs in Auto, whatever mode is stored, so the note is what asks for no action. The new chat is saved only once the chat queue has taken its message, or, without a queue, before it is shown. The old chat is not changed.
+The new chat is titled 'Handover: ' followed by the old title. It uses the old chat's provider when installed, else the first installed one, and stores the old chat's mode. When it uses the old chat's provider it also takes the old chat's stored model and effort; with another provider it takes neither, because they name that provider's models. A chat that stores no model or effort passes none on, so the CLI's defaults apply. Before the first message is sent, the run-config check that every shown chat passes through drops a model the CLI no longer lists and an effort the model does not offer. That check needs the model list, and a message of a chat with a saved model or effort is refused while the list is not loaded: so a press made then, on a chat whose saved model or effort the new chat would take, is refused on the locked chat. The saved chat is opened to decide this, which may load its rows, and the saved copy decides rather than the one on screen; no handover text is built, no model is called, nothing is sent and no chat is made. The first message is a fixed note followed by the context: this is a handover from an earlier chat, to be read for understanding; run no command, change no file and take no other action until the user asks; reply only by confirming what was understood. The message is sent and run like any other: today every ordinary chat runs in Auto, whatever mode is stored, so the note is what asks for no action. The new chat is saved only once the chat queue has taken its message, or, without a queue, before it is shown. The old chat is not changed.
 
 **Call sites:**
 - `vscode-plugin/src/chat/chat-panel.ts`
@@ -162,8 +162,8 @@ The field 'hidden' is replaced by an optional 'part' with the values 'controls' 
   - Response: The button says so instead of calling the daemon
   - User impact: Must install a CLI
 - **The model list has not loaded and the new chat would take a saved model or effort** (recoverable)
-  - Detection: At the press the panel has no model list, the new chat would use the old chat's provider, and the old chat stores a model or an effort
-  - Response: Nothing is read, nothing is sent and no chat is made. The locked chat says the list of models has not loaded yet, and the button can be pressed again
+  - Detection: At the press the panel has no model list, the new chat would use the old chat's provider, and the old chat's saved copy stores a model or an effort (the saved copy decides, not what is on screen, because another window may have changed it)
+  - Response: The saved chat is opened to read its saved model and effort, which may load its rows. No handover text is built, no model is called, nothing is sent and no chat is made. The locked chat says the list of models has not loaded yet, and the button can be pressed again
   - User impact: Presses again shortly; while the list cannot be read at all, this chat cannot be handed over
 - **The chat queue refuses the handover message, or the new chat cannot be saved** (recoverable)
   - Detection: The queue answers that it did not take the message, or the store refuses the save
@@ -237,7 +237,7 @@ The field 'hidden' is replaced by an optional 'part' with the values 'controls' 
 
 **State before:** As built: the handover makes its new chat without looking at whether the model list has loaded. On a chat with a saved model or effort, its first message is then refused, leaving a chat that history does not list with the message failed in its queue box.
 
-**State after:** A press made while the model list is not loaded, on such a chat, is refused on the locked chat before anything is read or sent, and no chat is made.
+**State after:** A press made while the model list is not loaded, on such a chat, is refused on the locked chat after the saved chat is opened for its settings and before any handover text is built, the model is called or anything is sent, and no chat is made.
 
 **Zero downtime:** yes — **Data rewrite:** no
 
@@ -255,7 +255,7 @@ The field 'hidden' is replaced by an optional 'part' with the values 'controls' 
 
 At the press, a chat whose saved model or effort would be carried over is refused on the locked chat while the list is not loaded.
 
-Before anything is read or sent to the daemon, check whether the new chat would carry a saved model or effort and whether the model list has loaded. If it would and the list has not, show the failure sentence on the locked chat with the button available. Nothing else changes.
+Open the saved chat and, before any handover text is built or anything is sent to the daemon, check whether the new chat would carry its saved model or effort and whether the model list has loaded. If it would and the list has not, show the failure sentence on the locked chat with the button available. Nothing else changes.
 
 ### 8.2 a2: Hand over without the saved model and effort
 

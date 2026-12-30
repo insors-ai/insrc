@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1798545938710-c48653",
+    "runId": "wf-1798636499758-s0pafy",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-29T12:07:44.111Z",
+    "createdAt": "2026-12-30T13:17:19.888Z",
     "epicCreatedAt": "2026-12-29T05:36:41.484Z",
     "attribution": {
       "outputs": [
@@ -11,18 +11,18 @@
           "role": "(client)",
           "tier": "core",
           "runner": "cli-claude",
-          "model": "unknown"
+          "model": "claude-sonnet-5-6"
         }
       ]
     },
-    "elapsedMs": 122433,
+    "elapsedMs": 136601,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "2737080fb55fb7d5",
     "epicSlug": "start-new-chat-from-locked-chat",
     "storyId": "s1",
-    "hldBaseRunId": "wf-1798545938710-c48653",
-    "hldEffectiveHash": "fc1155b6130abf4594dfaa5c313f470832e5cd10fb54f70533224df945133ebf",
+    "hldBaseRunId": "wf-1798636499758-s0pafy",
+    "hldEffectiveHash": "c3c881a77bc3646d1298c35e3801bd2a23ac1f9bf31177362c797604fbac4710",
     "hldAmendmentsApplied": [],
     "storyTitle": "Start a new chat from a locked chat using a generated context",
     "standalone": true,
@@ -31,9 +31,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 5,
-        "contentHash": "2eac27d83472265b440f41830e8f069767177c83ff256fc66d15c03b2bd18ee3",
-        "at": "2026-12-29T12:07:45.157Z",
+        "number": 6,
+        "contentHash": "1d560b9b32a6e2eb7ee48e1be5e672f766434ee99f8500573161c9bb12a2fafb",
+        "at": "2026-12-30T13:17:21.217Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -42,13 +42,13 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 5,
+        "revision": 6,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-29T12:17:24.430Z"
+        "at": "2026-12-30T13:20:51.547Z"
       }
     },
     "envelope": {
@@ -56,8 +56,8 @@
       "references": [],
       "attachments": []
     },
-    "revision": 5,
-    "rangeBase": "beb32a5af4c74c4c3a7024d0deaa0a222cb3719c"
+    "revision": 6,
+    "rangeBase": "db71f36a6f26b81e86e6efc0bd921b747e005a8b"
   },
   "body": {
     "summary": {
@@ -193,7 +193,7 @@
       {
         "entity": "Handover chat",
         "change": "new",
-        "details": "The new chat is titled 'Handover: ' followed by the old title. It uses the old chat's provider when installed, else the first installed one, and stores the old chat's mode. When it uses the old chat's provider it also takes the old chat's stored model and effort; with another provider it takes neither, because they name that provider's models. A chat that stores no model or effort passes none on, so the CLI's defaults apply. Before the first message is sent, the run-config check that every shown chat passes through drops a model the CLI no longer lists and an effort the model does not offer. That check needs the model list, and a message of a chat with a saved model or effort is refused while the list is not loaded: so a press made then, on a chat whose saved model or effort the new chat would take, is refused on the locked chat before anything is read or sent. The first message is a fixed note followed by the context: this is a handover from an earlier chat, to be read for understanding; run no command, change no file and take no other action until the user asks; reply only by confirming what was understood. The message is sent and run like any other: today every ordinary chat runs in Auto, whatever mode is stored, so the note is what asks for no action. The new chat is saved only once the chat queue has taken its message, or, without a queue, before it is shown. The old chat is not changed.",
+        "details": "The new chat is titled 'Handover: ' followed by the old title. It uses the old chat's provider when installed, else the first installed one, and stores the old chat's mode. When it uses the old chat's provider it also takes the old chat's stored model and effort; with another provider it takes neither, because they name that provider's models. A chat that stores no model or effort passes none on, so the CLI's defaults apply. Before the first message is sent, the run-config check that every shown chat passes through drops a model the CLI no longer lists and an effort the model does not offer. That check needs the model list, and a message of a chat with a saved model or effort is refused while the list is not loaded: so a press made then, on a chat whose saved model or effort the new chat would take, is refused on the locked chat. The saved chat is opened to decide this, which may load its rows, and the saved copy decides rather than the one on screen; no handover text is built, no model is called, nothing is sent and no chat is made. The first message is a fixed note followed by the context: this is a handover from an earlier chat, to be read for understanding; run no command, change no file and take no other action until the user asks; reply only by confirming what was understood. The message is sent and run like any other: today every ordinary chat runs in Auto, whatever mode is stored, so the note is what asks for no action. The new chat is saved only once the chat queue has taken its message, or, without a queue, before it is shown. The old chat is not changed.",
         "callSites": [
           "vscode-plugin/src/chat/chat-panel.ts",
           "vscode-plugin/src/chat/session-store.ts"
@@ -251,8 +251,8 @@
         },
         {
           "scenario": "The model list has not loaded and the new chat would take a saved model or effort",
-          "detection": "At the press the panel has no model list, the new chat would use the old chat's provider, and the old chat stores a model or an effort",
-          "response": "Nothing is read, nothing is sent and no chat is made. The locked chat says the list of models has not loaded yet, and the button can be pressed again",
+          "detection": "At the press the panel has no model list, the new chat would use the old chat's provider, and the old chat's saved copy stores a model or an effort (the saved copy decides, not what is on screen, because another window may have changed it)",
+          "response": "The saved chat is opened to read its saved model and effort, which may load its rows. No handover text is built, no model is called, nothing is sent and no chat is made. The locked chat says the list of models has not loaded yet, and the button can be pressed again",
           "userImpact": "Presses again shortly; while the list cannot be read at all, this chat cannot be handed over",
           "recoverable": true
         },
@@ -472,7 +472,7 @@
     },
     "migration": {
       "stateBefore": "As built: the handover makes its new chat without looking at whether the model list has loaded. On a chat with a saved model or effort, its first message is then refused, leaving a chat that history does not list with the message failed in its queue box.",
-      "stateAfter": "A press made while the model list is not loaded, on such a chat, is refused on the locked chat before anything is read or sent, and no chat is made.",
+      "stateAfter": "A press made while the model list is not loaded, on such a chat, is refused on the locked chat after the saved chat is opened for its settings and before any handover text is built, the model is called or anything is sent, and no chat is made.",
       "migrationSteps": [
         {
           "order": 1,
@@ -499,14 +499,15 @@
         "id": "a1",
         "name": "Refuse the handover until the model list is loaded",
         "oneLineSummary": "At the press, a chat whose saved model or effort would be carried over is refused on the locked chat while the list is not loaded.",
-        "approach": "Before anything is read or sent to the daemon, check whether the new chat would carry a saved model or effort and whether the model list has loaded. If it would and the list has not, show the failure sentence on the locked chat with the button available. Nothing else changes.",
+        "approach": "Open the saved chat and, before any handover text is built or anything is sent to the daemon, check whether the new chat would carry its saved model or effort and whether the model list has loaded. If it would and the list has not, show the failure sentence on the locked chat with the button available. Nothing else changes.",
         "pros": [
           "One check, before any cost",
           "Never makes a chat whose first message is refused",
           "The new chat always has the previous chat's model and effort, which the user asked for"
         ],
         "cons": [
-          "While the list cannot be read, such a chat cannot be handed over"
+          "While the list cannot be read, such a chat cannot be handed over",
+          "Opening the saved chat may load its rows even when the press is then refused"
         ],
         "costEstimate": "XS"
       },
@@ -656,7 +657,7 @@
         {
           "from": "panel",
           "to": "panel",
-          "label": "stop if a model or effort would be carried and the model list is not loaded",
+          "label": "open the saved chat; stop if its model or effort would be carried and the model list is not loaded",
           "kind": "recurse",
           "description": "The locked chat says why and offers the button again"
         },

@@ -492,6 +492,8 @@ Extend the retained-items list in the migration panel so a head plus rows pair i
   - **ignored**: left to implementer judgment — User set aside: the code is built and this note does not change what gets built. _(2026-12-30T17:10:58.047Z)_
 - `q2e0317a5` — ts1: ac1-ac4 are mapped to tests but the Story record carries no acceptance criteria; they come from the approved ISSUE and PLAN (partial).
   - **ignored**: left to implementer judgment — User set aside: the code is built and this note does not change what gets built. _(2026-12-30T17:11:47.583Z)_
+- `q0062afcc` — alt2: alternatives are judged by rationale, not scored per criterion, because the Story record has no criteria and there are no shared contracts (partial).
+  - **ignored**: left to implementer judgment — User set aside: the code is built and this note does not change what gets built. _(2026-12-30T17:12:23.212Z)_
 
 ## Citations
 

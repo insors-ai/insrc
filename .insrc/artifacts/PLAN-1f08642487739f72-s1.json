@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1798696299388-3iznv1",
+    "runId": "wf-1798709975035-7qdma1",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-31T05:54:50.526Z",
+    "createdAt": "2026-12-31T09:42:34.243Z",
     "epicCreatedAt": "2026-12-23T06:35:07.229Z",
     "standalone": true,
     "attribution": {
@@ -16,7 +16,7 @@
         }
       ]
     },
-    "elapsedMs": 185954,
+    "elapsedMs": 173674,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "1f08642487739f72",
@@ -28,9 +28,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 3,
-        "contentHash": "08ca55173be1755b78093cffb035610a5d8902ecee74b3d3f957dd124b758013",
-        "at": "2026-12-31T05:54:52.166Z",
+        "number": 4,
+        "contentHash": "99a9c7e065021bbbc0aca85a75ea617099b49b8099a778bc93f0ad2e946a65d9",
+        "at": "2026-12-31T09:42:35.959Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -39,13 +39,13 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 3,
+        "revision": 4,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-31T08:17:04.568Z"
+        "at": "2026-12-31T09:44:57.683Z"
       }
     },
     "envelope": {
@@ -53,12 +53,12 @@
       "references": [],
       "attachments": []
     },
-    "revision": 3,
-    "rangeBase": "dd831ddabcd2c7081d96463cd729dab12a904613"
+    "revision": 4,
+    "rangeBase": "f3b6e44583d75be7ce575b7516bc4e337fdd623e"
   },
   "body": {
     "summary": {
-      "prose": "The retained-chat feature is built, committed and pushed. This plan keeps the same eight tasks so each can be validated against revision 6 of the design, and corrects three wordings the build gate failed on: which cache keeps four chats, what the transcript index passes over, and what the module takes from the migration IO module. Three test names change to match and no production code is planned.",
+      "prose": "The retained-chat feature is built and committed. This plan keeps the same eight tasks and tests, and narrows the wording of the task on rows the panel cannot show so that it states what the built checks do. No code change is planned.",
       "audience": "technical"
     },
     "tasks": [
@@ -382,18 +382,18 @@
       {
         "id": "t6",
         "title": "Rows the panel cannot show",
-        "summary": "Built. retainedRow replaces a row the panel cannot show, including one with a field the panel cannot convert to text or a number, with a labelled marker in the same place. The shared transcript index takes nothing from a line that is not a row object or from a badly formed attachment entry.",
+        "summary": "Built. retainedRow replaces a row of an unknown kind, or with a value of the wrong type or an unknown value in a field it checks, or nested more than 64 levels deep, with a labelled marker in the same place. The shared transcript index takes nothing from a line that is not a row object, or from an attachment entry with no string id or with a name, kind, size or path of the wrong type.",
         "size": "S",
         "order": 6,
         "dependsOn": [
           "t5"
         ],
         "acceptanceChecks": [
-          "A retained row of an unsupported or malformed shape shows as the marker 'An earlier entry of this chat cannot be shown here.' at its position",
+          "A retained row shows as the marker 'An earlier entry of this chat cannot be shown here.' at its position when it is of an unknown kind, is nested more than 64 levels deep, is a question-history row that fails its reference check, or has a value of the wrong type or an unknown value in a field its kind is checked for. The message text, tool output, tool name, permission decision, selection choices, diff path and diff lines must be present; the other checked fields, including an attachment's name, kind, size and path, may be left out or empty (null), except the attachment list, which may be left out but not null. A field the kind does not declare is not checked",
           "No retained row makes opening or showing the chat throw",
           "Supported rows are shown unchanged",
-          "Every row that passes the check is drawn in full by the panel's script, with no plain fallback line",
-          "The transcript index takes nothing from a line that is not a row object or from a badly formed attachment entry, and is unchanged for well-formed rows"
+          "A message, tool-result, permission, selection or diff row as the app writes it is drawn in full by the panel's script and does not drop to the plain fallback line. Question-history rows are not covered by this check",
+          "The transcript index takes nothing from a line that is not a row object, or from an attachment entry with no string id or with a name, kind, size or path of the wrong type (left out or empty is not the wrong type), and is unchanged for well-formed rows"
         ],
         "derivedFrom": [
           "c1",

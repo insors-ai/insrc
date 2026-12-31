@@ -290,6 +290,46 @@ test('the reader is aborted on every loop exit', async () => {
     assert.equal(journal.opened[0]!.signal.aborted, true, 'consumer return');
     vibe.release();
   }
+  // a detach while the turn is idle: return() is called with a read still pending
+  {
+    const journal = fakeJournal();
+    const vibe = pausedVibe([REASONING], [EFFECT]);
+    const it = createProviderRegistry(vibeDeps(vibe.spawn, journal.read)).get('vibe').run(REQ('vibe'))[Symbol.asyncIterator]();
+    await it.next();
+    const pending = it.next(); // waits on both the output and the journal
+    await tick();
+    assert.equal(journal.opened.length, 1);
+    const ret = it.return!(undefined); // queued behind the pending read
+    await tick();
+    assert.equal(journal.opened[0]!.signal.aborted, true, 'idle detach stops the reader at once');
+    vibe.release();
+    await pending;
+    await ret;
+  }
+  // an idle reattach whose caller aborts its signal
+  {
+    const journal = fakeJournal();
+    const root = mkdtempSync(join(tmpdir(), 'vibe-race-sig-'));
+    try {
+      const output = createSessionOutput({ root, pollMs: 2 });
+      const segment = await output.beginTurn('session', 'turn');
+      appendFileSync(segment.outPath, REASONING + '\n');
+      const adapter = createProviderRegistry(vibeDeps(makeFakeSpawner({ lines: [] }).spawn, journal.read, { sessionOutput: output, isAlive: () => true, livenessPollMs: 2 })).get('vibe');
+      const ac = new AbortController();
+      const it = adapter.resume!({ cursor: segment.cursor, pid: 4242, startedAt: null, decoderState: { selectionSeq: 0 } }, { signal: ac.signal })[Symbol.asyncIterator]();
+      const first = await it.next(); // the reasoning row; the reader starts after it
+      assert.equal(first.done, false);
+      const pending = it.next();
+      await tick(30);
+      assert.equal(journal.opened.length, 1);
+      ac.abort();
+      await tick();
+      assert.equal(journal.opened[0]!.signal.aborted, true, 'aborting the reattach stops the reader at once');
+      await pending;
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
   // a reattach whose consumer stops at its first event
   {
     const journal = fakeJournal();

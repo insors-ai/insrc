@@ -1374,8 +1374,14 @@ async function* raceVibeJournal<T>(
   /** Close `source` when this generator ends, as a for-await over it would (the reattach tail).
    *  run() keeps its stdout open: it goes on draining it after the terminal event. */
   closeSource: boolean,
+  /** Stops the reader at once, even while this generator waits on a read: a consumer's return()
+   *  queues behind that wait, so the caller aborts this instead (run()'s return, resume's signal). */
+  stop: AbortSignal | undefined,
 ): AsyncGenerator<VibeSourceItem<T>, void, undefined> {
   const ac = new AbortController();
+  const onStop = (): void => ac.abort();
+  if (stop?.aborted === true) ac.abort();
+  else stop?.addEventListener('abort', onStop, { once: true });
   let reader: AsyncIterator<VibeToolStart> | undefined;
   let readerOver = false;
   let startP: Promise<{ readonly start: IteratorResult<VibeToolStart> } | { readonly failed: unknown }> | undefined;
@@ -1420,6 +1426,7 @@ async function* raceVibeJournal<T>(
       yield { kind: 'start', start: won.start.value };
     }
   } finally {
+    stop?.removeEventListener('abort', onStop);
     ac.abort();
     // a line read still pending when the consumer stopped must not surface as an unhandled rejection
     lineP?.catch(() => {});
@@ -1639,7 +1646,24 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
   const pendingByTurn = new Map<string, Set<string>>();
   let turnSeq = 0;
 
-  async function* run(req: TurnRequest, opts?: RunOptions): AsyncIterable<TurnEvent> {
+  /**
+   * ISSUE-6062cafbcac5d979: a Vibe turn's iterator stops its session-journal reader as soon as the
+   * consumer returns (a detach), not only once the generator's pending read settles.
+   */
+  function run(req: TurnRequest, opts?: RunOptions): AsyncIterable<TurnEvent> {
+    if (mapper.id !== 'vibe') return runTurn(req, opts, undefined);
+    const stop = new AbortController();
+    const gen = runTurn(req, opts, stop.signal);
+    const it: AsyncGenerator<TurnEvent, void, undefined> = {
+      next: (...args: [] | [undefined]) => gen.next(...args),
+      return: (value?: void | PromiseLike<void>) => { stop.abort(); return gen.return(value as void); },
+      throw: (err?: unknown) => { stop.abort(); return gen.throw(err); },
+      [Symbol.asyncIterator]() { return it; },
+    };
+    return it;
+  }
+
+  async function* runTurn(req: TurnRequest, opts: RunOptions | undefined, journalStop: AbortSignal | undefined): AsyncGenerator<TurnEvent, void, undefined> {
     const requestUuid = mapper.formatInput === undefined ? undefined : randomUUID();
     const turnId = req.qa?.originTurnId ?? (requestUuid === undefined ? `${mapper.id}-${Date.now()}-${turnSeq++}` : `claude-request-${requestUuid}`);
     // Honor the capability: if this provider can't resume, drop the handle and
@@ -1849,7 +1873,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     });
     const stdout = proc.lines()[Symbol.asyncIterator]();
     // ISSUE-6062cafbcac5d979: on the Vibe route the turn's lines are raced against its session journal
-    const vibeSource = isVibeDirectSpawn ? raceVibeJournal(stdout, state, deps, log, false) : undefined;
+    const vibeSource = isVibeDirectSpawn ? raceVibeJournal(stdout, state, deps, log, false, journalStop) : undefined;
     // the position after the last line decoded: a journal start's checkpoint must not use
     // proc.cursor, which a pending read may already have moved past an undecoded line
     let decodedAt: TurnCursor | undefined;
@@ -2337,7 +2361,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       // ISSUE-6062cafbcac5d979: a reattached Vibe turn races its session journal too, so a call
       // still running shows its row; Claude and Codex read the tail exactly as before.
       const source: AsyncIterable<{ line: string; cursor: TurnCursor } | VibeSourceItem<{ line: string; cursor: TurnCursor }>> =
-        mapper.id === 'vibe' ? raceVibeJournal(tail[Symbol.asyncIterator](), state, deps, log, true) : tail;
+        mapper.id === 'vibe' ? raceVibeJournal(tail[Symbol.asyncIterator](), state, deps, log, true, opts?.signal) : tail;
       for await (const item of source) {
         if (aborted()) return; // A buffered tail batch must still honor the saved frame boundary.
         if ('kind' in item) {

@@ -216,12 +216,12 @@ test('a live ignore-rule change queues the clean-up pass, which removes stored f
 class RecordingWatcher extends Watcher {
 	readonly recorded: string[][] = [];
 	protected override subscribe(repoPath: string, filter: FileFilter | undefined, ignored: readonly string[]) {
-		this.recorded.push(ignored.map(p => p.slice(repoPath.length + 1)));
+		this.recorded.push(ignored.map(p => p.startsWith(repoPath) ? p.slice(repoPath.length + 1) : p));
 		return super.subscribe(repoPath, filter, ignored);
 	}
 }
 
-test('the watcher natively ignores what the filter leaves out -- pruned directories, nested repositories, .insrc -- and re-subscribes when the rules change', async () => {
+test('the watcher natively ignores what the filter leaves out -- pruned directories, nested repositories, inside .insrc -- and re-subscribes when the rules change', async () => {
 	const repo = indexedRepo();   // .gitignore: a/
 	try {
 		mkdirSync(join(repo, 'node_modules', 'pkg'), { recursive: true });
@@ -234,12 +234,12 @@ test('the watcher natively ignores what the filter leaves out -- pruned director
 		const seen: FileEvent[] = [];
 		watcher.onEvents(events => seen.push(...events));
 		await watcher.addRepo(repo, filter);
-		assert.deepEqual(watcher.recorded, [['.insrc', 'a', 'node_modules', 'vendor/lib']]);
+		assert.deepEqual(watcher.recorded, [['.insrc/*', '.insrc/*/**', 'a', 'node_modules', 'vendor/lib']]);
 
 		writeFileSync(join(repo, '.gitignore'), 'node_modules/\n', 'utf8');   // a/ no longer left out
 		await waitFor(() => watcher.recorded.length === 2 && seen.some(e => e.path === join(repo, 'a', 'x.ts')));
 		await watcher.close();
-		assert.deepEqual(watcher.recorded[1], ['.insrc', 'node_modules', 'vendor/lib'], 'a/ is watched again');
+		assert.deepEqual(watcher.recorded[1], ['.insrc/*', '.insrc/*/**', 'node_modules', 'vendor/lib'], 'a/ is watched again');
 		assert.ok(seen.some(e => e.path === join(repo, 'a', 'x.ts') && e.type === 'create'), 'and its file entered');
 	} finally {
 		rmSync(repo, { recursive: true, force: true });

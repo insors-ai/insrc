@@ -448,8 +448,10 @@ export function excludesDirectory(filter: FileFilter, absDir: string): boolean {
 /**
  * The directories a file watcher need not watch at all, as absolute paths,
  * sorted: every directory the filter's walk did not enter (excluded by the
- * rules, nothing tracked under it), every nested repository, and the daemon's
- * own `.insrc`. Nothing below them is ever included while the rules stand, so
+ * rules, nothing tracked under it), every nested repository, and -- as patterns
+ * relative to the repository -- everything inside the daemon's own `.insrc`.
+ * The `.insrc` folder itself is watched whatever the rules say, so that the
+ * watcher sees it appear and can watch its config folders. Nothing below them is ever included while the rules stand, so
  * native ignores lose no event the filter would pass -- and a large
  * `node_modules/` costs no watches (s6 code review). The answer changes when
  * the filter is refreshed; the watcher re-reads it then.
@@ -457,7 +459,8 @@ export function excludesDirectory(filter: FileFilter, absDir: string): boolean {
 export function nativelyIgnoredPaths(filter: FileFilter): string[] {
 	const state = stateByFilter.get(filter);
 	if (state === undefined) return [];
-	return [...new Set([...state.prunedDirs, ...state.nestedRepos, join(filter.repoPath, '.insrc')])].sort();
+	const insrc = join(filter.repoPath, '.insrc');
+	return [...new Set([...state.prunedDirs, ...state.nestedRepos, '.insrc/*', '.insrc/*/**'])].filter(p => p !== insrc).sort();
 }
 
 /** Records directories the rules leave out that appeared after the filter's walk,

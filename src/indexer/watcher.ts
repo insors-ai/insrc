@@ -1,6 +1,6 @@
 import * as parcelWatcher from '@parcel/watcher';
-import { lstatSync, readdirSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { existsSync, lstatSync, readdirSync } from 'node:fs';
+import { dirname, join, relative, sep } from 'node:path';
 
 import { getLogger } from '../shared/logger.js';
 import { changedIgnoreFile, excludesDirectory, nativelyIgnoredPaths, notePrunedDirs, refreshFileFilter, type FileFilter } from './file-filter.js';
@@ -68,9 +68,9 @@ export class Watcher {
   private readonly handlers:     EventHandler[]   = [];
   private readonly refreshHandlers: Array<(repoPath: string) => void> = [];
   private readonly subscriptions: Map<string, Watched> = new Map();
-  /** Per repository, the native-ignore update in flight (they run one at a
-   *  time, and close() waits for them: a parcel call still running when the
-   *  daemon's worker ends aborts the process). */
+  /** Per repository or config directory, the resubscription in flight (they run
+   *  one at a time, and close() waits for them: a parcel call still running
+   *  when the daemon's worker ends aborts the process). */
   private readonly resyncs: Map<string, Promise<void>> = new Map();
   /**
    * Own subscriptions for directories that appeared with subdirectories. @parcel/watcher on Linux reports a
@@ -83,6 +83,8 @@ export class Watcher {
   /** Repositories whose first subscription is being made: events arriving meanwhile are kept. */
   private readonly adding:       Set<string> = new Set();
   private closing = false;
+  /** Config directories watched only in the named folders, whether they exist yet or not. */
+  private readonly configDirs:   Map<string, readonly string[]> = new Map();
   private debounceTimer:          ReturnType<typeof setTimeout> | null = null;
   private pendingEvents:          FileEvent[] = [];
 
@@ -110,7 +112,7 @@ export class Watcher {
   }
 
   private async add(repoPath: string, filter: FileFilter | undefined, ignored: readonly string[]): Promise<void> {
-    if (this.subscriptions.has(repoPath)) return;
+    if (this.subscriptions.has(repoPath) || this.adding.has(repoPath)) return;
     this.adding.add(repoPath);
     try {
       const sub = await this.subscribe(repoPath, filter, ignored);
@@ -128,19 +130,59 @@ export class Watcher {
    * a new one is made (see resubscribe).
    */
   syncIgnores(repoPath: string): Promise<void> {
-    const prior = this.resyncs.get(repoPath) ?? Promise.resolve();
-    const next = prior.then(async () => {
+    return this.inTurn(repoPath, 'watcher: native ignores not updated; the filter still judges every event', async () => {
       const watched = this.subscriptions.get(repoPath);
       if (this.closing || watched?.filter === undefined) return;
       const ignored = nativelyIgnoredPaths(watched.filter);
       if (ignored.length === watched.ignored.length && ignored.every((p, i) => p === watched.ignored[i])) return;
       await this.resubscribe(repoPath, watched, ignored);
-    }).catch(err => {
-      log.warn({ repo: repoPath, err: err instanceof Error ? err.message : String(err) }, 'watcher: native ignores not updated; the filter still judges every event');
     });
-    this.resyncs.set(repoPath, next);
-    void next.finally(() => { if (this.resyncs.get(repoPath) === next) this.resyncs.delete(repoPath); });
+  }
+
+  /** Run a change to one directory's subscription after the one before it; a failure is logged. */
+  private inTurn(key: string, failure: string, work: () => Promise<void>): Promise<void> {
+    const prior = this.resyncs.get(key) ?? Promise.resolve();
+    const next = prior.then(work).catch(err => {
+      log.warn({ repo: key, err: err instanceof Error ? err.message : String(err) }, failure);
+    });
+    this.resyncs.set(key, next);
+    void next.finally(() => { if (this.resyncs.get(key) === next) this.resyncs.delete(key); });
     return next;
+  }
+
+  /**
+   * Bring a config directory's subscription in line with the disk. `changed`:
+   * an event named the directory itself, so a subscription it has is dead.
+   * `report`: it appeared after watching was asked for, so its files are new.
+   */
+  private syncConfigDir(dirPath: string, { changed, report }: { changed: boolean; report: boolean }): Promise<void> {
+    return this.inTurn(dirPath, 'config directory not watched', async () => {
+      if (changed) await this.dropSubscription(dirPath);
+      const folders = this.configDirs.get(dirPath);
+      if (this.closing || folders === undefined || this.subscriptions.has(dirPath) || !existsSync(dirPath)) return;
+      const others = `!(${folders.join('|')})`;
+      await this.add(dirPath, undefined, [others, `${others}/**`]);
+      if (!report) return;
+      for (const folder of folders) {
+        for (const path of this.filesUnder(dirPath, join(dirPath, folder))) this.pendingEvents.push({ type: 'create', path });
+      }
+      this.scheduleDrain();
+    });
+  }
+
+  private async dropSubscription(root: string): Promise<void> {
+    const watched = this.subscriptions.get(root);
+    if (watched === undefined) return;
+    this.subscriptions.delete(root);
+    try { await watched.sub.unsubscribe(); } catch { /* the directory is gone */ }
+    for (const [dir, entry] of [...this.dirSubscriptions]) {
+      if (entry.repo === root) await this.releaseDirectory(dir);
+    }
+  }
+
+  /** The config directories that lie directly in a repository. */
+  private configDirsOf(repoPath: string): string[] {
+    return [...this.configDirs.keys()].filter(dir => dirname(dir) === repoPath);
   }
 
   /**
@@ -173,6 +215,8 @@ export class Watcher {
     }
     for (const handler of this.refreshHandlers) handler(repoPath);
     this.scheduleDrain();
+    // One that appeared while nothing was subscribed sent no event.
+    for (const dir of this.configDirsOf(repoPath)) void this.syncConfigDir(dir, { changed: false, report: true });
   }
 
   /** A directory the rules leave out that appeared after its parent was subscribed has a watch: drop it. */
@@ -184,10 +228,11 @@ export class Watcher {
     void this.syncIgnores(repoPath);
   }
 
-  /** Left out by the ignore rules. Not git's own directory: it is watched as before, and gains
-   *  subdirectories with every commit. */
+  /** Left out by the ignore rules. Not git's own directory (watched as before, and gaining
+   *  subdirectories with every commit), nor `.insrc`, watched to see config folders appear. */
   private isLeftOutByRules(repoPath: string, dir: string): boolean {
-    return !relative(repoPath, dir).split(sep).includes('.git') && this.isIgnored(repoPath, dir, true);
+    const rel = relative(repoPath, dir);
+    return rel !== '.insrc' && !rel.split(sep).includes('.git') && this.isIgnored(repoPath, dir, true);
   }
 
   /** The directories under `dir` the ignore rules leave out, the topmost of each branch. */
@@ -222,6 +267,7 @@ export class Watcher {
       void this.syncIgnores(owner);
     })));
     for (const e of events) {
+      if (this.configDirs.has(e.path)) void this.syncConfigDir(e.path, { changed: e.type !== 'create', report: true });
       if (e.type === 'create') {
         this.dropWatchOnIgnored(owner, e.path);
         void this.adoptDirectory(owner, e.path);
@@ -325,12 +371,20 @@ export class Watcher {
    * holds temporary and working data that must cost no watches.
    */
   async addConfigDir(dirPath: string, folders?: readonly string[]): Promise<void> {
-    const others = folders === undefined ? undefined : `!(${folders.join('|')})`;
-    await this.add(dirPath, undefined, others === undefined ? [] : [others, `${others}/**`]);
+    if (folders === undefined) {
+      await this.add(dirPath, undefined, []);
+      return;
+    }
+    this.configDirs.set(dirPath, folders);
+    await this.syncConfigDir(dirPath, { changed: false, report: false });
   }
 
   /** Stop watching a repo directory. */
   async removeRepo(repoPath: string): Promise<void> {
+    for (const dir of this.configDirsOf(repoPath)) {
+      this.configDirs.delete(dir);
+      await this.inTurn(dir, 'config directory not released', () => this.dropSubscription(dir));
+    }
     await this.resyncs.get(repoPath);
     const watched = this.subscriptions.get(repoPath);
     if (watched) {
@@ -355,6 +409,7 @@ export class Watcher {
       await watched.sub.unsubscribe();
     }
     this.subscriptions.clear();
+    this.configDirs.clear();
     for (const dir of [...this.dirSubscriptions.keys()]) await this.releaseDirectory(dir);
     await Promise.allSettled([...this.releasing]);
   }

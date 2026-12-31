@@ -19,7 +19,10 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpa
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import type { DbClient } from '../../db/client.js';
+import { IndexQueue } from '../../daemon/queue.js';
 import { createFileFilter } from '../file-filter.js';
+import { IndexerService } from '../index.js';
 import { Watcher, type FileEvent } from '../watcher.js';
 import { CONFIG_CATEGORIES } from '../../config/paths.js';
 
@@ -163,5 +166,91 @@ test('a directory that becomes ignored loses its watches', { skip }, async () =>
 		assert.equal(watched(join(w.repo, 'src')), true);
 	} finally {
 		await w.done();
+	}
+});
+
+/** A repository watched the way the indexer watches it: its root, then its `.insrc` for config files. */
+async function watchingConfig(gitignore: string): Promise<Awaited<ReturnType<typeof watching>> & { base: string }> {
+	const w = await watching(gitignore);
+	const base = join(w.repo, '.insrc');
+	await w.watcher.addConfigDir(base, CONFIG_CATEGORIES);
+	return { ...w, base };
+}
+
+test('config folders created after watching began are picked up, when the repository had no .insrc', { skip }, async () => {
+	const w = await watchingConfig('.insrc/tmp/\n');
+	try {
+		mkdirSync(join(w.base, 'conventions'), { recursive: true });
+		writeFileSync(join(w.base, 'conventions', 'naming.md'), 'x', 'utf8');
+		mkdirSync(join(w.base, 'tmp', 'deep'), { recursive: true });
+		await waitFor(() => reported(w.seen, join(w.base, 'conventions', 'naming.md')));
+		assert.ok(reported(w.seen, join(w.base, 'conventions', 'naming.md')), 'a file written with the new folder');
+
+		await settle();
+		mkdirSync(join(w.base, 'feedback'));
+		await settle();
+		writeFileSync(join(w.base, 'feedback', 'review.md'), 'x', 'utf8');
+		await waitFor(() => reported(w.seen, join(w.base, 'feedback', 'review.md')));
+		assert.ok(reported(w.seen, join(w.base, 'feedback', 'review.md')), 'a feedback folder created later still');
+		assert.equal(watched(join(w.base, 'tmp')), false);
+		assert.equal(watched(join(w.base, 'tmp', 'deep')), false);
+	} finally {
+		await w.done();
+	}
+});
+
+test('a .insrc that is removed and made again is watched again', { skip }, async () => {
+	const w = await watchingConfig('# none\n');
+	try {
+		for (const name of ['first.md', 'second.md']) {
+			mkdirSync(join(w.base, 'templates'), { recursive: true });
+			await settle();
+			writeFileSync(join(w.base, 'templates', name), 'x', 'utf8');
+			await waitFor(() => reported(w.seen, join(w.base, 'templates', name)));
+			assert.ok(reported(w.seen, join(w.base, 'templates', name)), name);
+			rmSync(w.base, { recursive: true });
+			await settle();
+		}
+	} finally {
+		await w.done();
+	}
+});
+
+test('config folders stay watched when the gitignore rules exclude them, or .insrc as a whole', { skip }, async () => {
+	for (const rule of ['.insrc/feedback/\n', '.insrc/\n']) {
+		const w = await watchingConfig(rule);
+		try {
+			mkdirSync(join(w.base, 'feedback'), { recursive: true });
+			await settle();
+			writeFileSync(join(w.base, 'feedback', 'review.md'), 'x', 'utf8');
+			await waitFor(() => reported(w.seen, join(w.base, 'feedback', 'review.md')));
+			assert.ok(reported(w.seen, join(w.base, 'feedback', 'review.md')), rule.trim());
+			assert.equal(watched(join(w.base, 'feedback')), true);
+		} finally {
+			await w.done();
+		}
+	}
+});
+
+test('the indexer asks for the config folders of every repository, with or without a .insrc yet', async () => {
+	const repo = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-wiring-')));
+	const added = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-wiring-')));
+	try {
+		writeFileSync(join(repo, '.gitignore'), '# none\n', 'utf8');
+		writeFileSync(join(added, '.gitignore'), '# none\n', 'utf8');
+		const asked: Array<[string, readonly string[] | undefined]> = [];
+		const watcher = { onEvents() {}, onFilterRefreshed() {}, async addRepo() {}, async removeRepo() {}, async syncIgnores() {}, async addConfigDir(dir: string, folders?: readonly string[]) { asked.push([dir, folders]); } } as unknown as Watcher;
+		const queue = new IndexQueue();
+		queue.enqueue = (() => {}) as typeof queue.enqueue;
+		const svc = new IndexerService(null as unknown as DbClient, queue, watcher, {} as never, 600_000);
+		await svc.start([{ path: repo, name: '', addedAt: '2026-11-01T00:00:00.000Z', status: 'pending' }]);
+		await svc.addRepo(added);
+
+		for (const dir of [repo, added]) {
+			assert.deepEqual(asked.find(a => a[0] === join(dir, '.insrc'))?.[1], CONFIG_CATEGORIES, dir);
+		}
+	} finally {
+		rmSync(repo, { recursive: true, force: true });
+		rmSync(added, { recursive: true, force: true });
 	}
 });

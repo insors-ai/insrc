@@ -328,11 +328,8 @@ export class IndexerService {
       // The vector backfill, in its own lane, after the start-up reconciliation (Epic c2ba6fa6 s2).
       this.queue.enqueue({ kind: 'reembed', repoPath: repo.path });
 
-      // Watch project config dir if it exists
-      const projectConfig = projectConfigBase(repo.path);
-      if (existsSync(projectConfig)) {
-        await this.watcher.addConfigDir(projectConfig, CONFIG_CATEGORIES);
-      }
+      // Watch the project's config folders, whether they exist yet or not
+      await this.watcher.addConfigDir(projectConfigBase(repo.path), CONFIG_CATEGORIES);
     }
 
     // Watch global config dirs and enqueue initial config index
@@ -433,11 +430,11 @@ export class IndexerService {
     await this.watcher.addRepo(repoPath, this.refreshedFileFilter(repoPath));
     this.queue.enqueue({ kind: 'full', repoPath });
 
-    // Watch project config dir if it exists
+    // Watch the project's config folders, whether they exist yet or not
     const projectConfig = projectConfigBase(repoPath);
-    if (existsSync(projectConfig) && this.configStore) {
+    if (this.configStore) {
       await this.watcher.addConfigDir(projectConfig, CONFIG_CATEGORIES);
-      this.queue.enqueue({ kind: 'config-full', scope: { kind: 'project', repoPath } });
+      if (existsSync(projectConfig)) this.queue.enqueue({ kind: 'config-full', scope: { kind: 'project', repoPath } });
     }
   }
 

@@ -15,7 +15,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -291,5 +291,88 @@ test('a .insrc nested inside a directory added later is watched like any other',
 		assert.ok(reported(w.seen, join(nested, 'a.ts')), 'a file in it is reported');
 	} finally {
 		await w.done();
+	}
+});
+
+/** A folder with its own ignore rules, one level down too, and files on both sides of them. */
+function fillWithOwnRules(lib: string): void {
+	mkdirSync(join(lib, 'out', 'deep'), { recursive: true });
+	mkdirSync(join(lib, 'pkg', 'gen', 'deep'), { recursive: true });
+	writeFileSync(join(lib, '.gitignore'), 'out/\n', 'utf8');
+	writeFileSync(join(lib, 'pkg', '.gitignore'), 'gen/\n', 'utf8');
+	writeFileSync(join(lib, 'out', 'deep', 'built.ts'), 'x', 'utf8');
+	writeFileSync(join(lib, 'pkg', 'gen', 'deep', 'made.ts'), 'x', 'utf8');
+	writeFileSync(join(lib, 'pkg', 'kept.ts'), 'x', 'utf8');
+}
+
+async function assertOwnRulesApplied(w: Awaited<ReturnType<typeof watching>>, lib: string): Promise<void> {
+	const ignored = [join(lib, 'out'), join(lib, 'pkg', 'gen')];
+	await settle();
+	await waitFor(() => ignored.every(d => !watched(d)) && watched(join(lib, 'pkg')));
+	for (const d of ignored) assert.equal(watched(d), false, `${d} is not watched`);
+	assert.equal(watched(join(lib, 'pkg')), true);
+	assert.ok(reported(w.seen, join(lib, 'pkg', 'kept.ts')), 'a file the rules keep is reported');
+	for (const file of [join(lib, 'out', 'deep', 'built.ts'), join(lib, 'pkg', 'gen', 'deep', 'made.ts')]) {
+		assert.equal(reported(w.seen, file), false, `${file} is not reported`);
+	}
+}
+
+for (const [how, rules] of [['moved in', '# none\n'], ['moved into a repository that ignores dotfiles', '.*\n']] as const) {
+	test(`a folder ${how} is judged by the ignore files it brings`, { skip }, async () => {
+		const w = await watching(rules);
+		const outside = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-outside-')));
+		try {
+			fillWithOwnRules(join(outside, 'lib'));
+			renameSync(join(outside, 'lib'), join(w.repo, 'lib'));
+			await assertOwnRulesApplied(w, join(w.repo, 'lib'));
+		} finally {
+			await w.done();
+			rmSync(outside, { recursive: true, force: true });
+		}
+	});
+}
+
+test('a folder written in place with its own ignore files is judged by them', { skip }, async () => {
+	for (let round = 0; round < 3; round++) {
+		const w = await watching('# none\n');
+		try {
+			fillWithOwnRules(join(w.repo, 'lib'));
+			await assertOwnRulesApplied(w, join(w.repo, 'lib'));
+		} finally {
+			await w.done();
+		}
+	}
+});
+
+for (const how of ['written', 'moved in'] as const) test(`a folder ${how} while the watches are being remade is judged by its ignore files`, { skip }, async () => {
+	let arrive: (() => void) | undefined;
+	class Arriving extends Watcher {
+		protected override subscribe(...args: Parameters<Watcher['subscribe']>): ReturnType<Watcher['subscribe']> {
+			arrive?.();
+			arrive = undefined;
+			return super.subscribe(...args);
+		}
+	}
+	const repo = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-gap-')));
+	execFileSync('git', ['init', '-q'], { cwd: repo });
+	writeFileSync(join(repo, '.gitignore'), '# none\n', 'utf8');
+	const outside = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-outside-')));
+	if (how === 'moved in') fillWithOwnRules(join(outside, 'lib'));
+	const watcher = new Arriving();
+	const seen: FileEvent[] = [];
+	watcher.onEvents(events => seen.push(...events));
+	try {
+		await watcher.addRepo(repo, createFileFilter(repo));
+		// Nothing is subscribed at this point of a resubscription: no event will name the new files.
+		arrive = how === 'written'
+			? () => fillWithOwnRules(join(repo, 'lib'))
+			: () => renameSync(join(outside, 'lib'), join(repo, 'lib'));
+		writeFileSync(join(repo, '.gitignore'), 'unused/\n', 'utf8');
+		mkdirSync(join(repo, 'unused'));
+		await assertOwnRulesApplied({ repo, watcher, seen, done: async () => {} }, join(repo, 'lib'));
+	} finally {
+		await watcher.close();
+		rmSync(repo, { recursive: true, force: true });
+		rmSync(outside, { recursive: true, force: true });
 	}
 });

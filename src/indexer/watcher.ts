@@ -208,11 +208,13 @@ export class Watcher {
    * @parcel/watcher keeps one directory tree for each watched root, and a new
    * subscription made while an old one is alive reuses it: the new ignores
    * would add and remove no watch. So every subscription of the repository is
-   * dropped first. What changed in between is read from disk (files) and left
-   * to the clean-up pass (deletions).
+   * dropped first. What changed in between is read from disk -- files that
+   * were not there before (a folder moved in keeps its files' times) or were
+   * written since -- and deletions are left to the clean-up pass.
    */
   private async resubscribe(repoPath: string, watched: Watched, ignored: readonly string[]): Promise<void> {
     const since = Date.now() - CLOCK_SLACK_MS;
+    const before = new Set(this.filesUnder(repoPath, repoPath));
     await watched.sub.unsubscribe();
     // The new subscription walks the whole tree, so the directory subscriptions are not needed again.
     for (const [dir, entry] of [...this.dirSubscriptions]) {
@@ -227,13 +229,16 @@ export class Watcher {
     }
     // A file with a report still waiting (one the refresh let in) is read when it is handled.
     const waiting = new Set(this.pendingEvents.map(e => e.path));
+    const missed: FileEvent[] = [];
     for (const file of this.filesUnder(repoPath, repoPath)) {
+      if (waiting.has(file)) continue;
       try {
-        if (!waiting.has(file) && lstatSync(file).ctimeMs >= since) this.pendingEvents.push({ type: 'update', path: file });
+        if (!before.has(file)) missed.push({ type: 'create', path: file });
+        else if (lstatSync(file).ctimeMs >= since) missed.push({ type: 'update', path: file });
       } catch { /* removed meanwhile: the clean-up pass sees to it */ }
     }
+    this.report(repoPath, watched.filter, missed);
     for (const handler of this.refreshHandlers) handler(repoPath);
-    this.scheduleDrain();
     // One that appeared while nothing was subscribed sent no event.
     for (const dir of this.configDirsOf(repoPath)) void this.syncConfigDir(dir, { changed: false, report: true });
   }
@@ -281,10 +286,7 @@ export class Watcher {
   private onBackendEvents(owner: string, filter: FileFilter | undefined, events: readonly parcelWatcher.Event[]): void {
     if (!this.subscriptions.has(owner) && !this.adding.has(owner)) return;     // the repo was removed or the watcher closed: a late subscription delivers nothing
     const batch = events.map(e => ({ type: e.type as FileEventType, path: e.path }));
-    this.pendingEvents.push(...(filter === undefined ? batch : filterBatch(filter, batch, () => {
-      for (const handler of this.refreshHandlers) handler(owner);
-      void this.syncIgnores(owner);
-    })));
+    this.report(owner, filter, batch);
     for (const e of events) {
       if (this.configDirs.has(e.path)) void this.syncConfigDir(e.path, { changed: e.type !== 'create', report: true });
       if (e.type === 'create') {
@@ -293,6 +295,18 @@ export class Watcher {
       }
       else if (e.type === 'delete') this.trackRelease(this.releaseDirectory(e.path, true));
     }
+  }
+
+  /**
+   * Queue a repository's files, however they were found -- named by an event or
+   * read from disk -- as its filter judges them: an ignore file among them is
+   * applied first, to the watches too.
+   */
+  private report(repoPath: string, filter: FileFilter | undefined, events: FileEvent[]): void {
+    this.pendingEvents.push(...(filter === undefined ? events : filterBatch(filter, events, () => {
+      for (const handler of this.refreshHandlers) handler(repoPath);
+      void this.syncIgnores(repoPath);
+    })));
     this.scheduleDrain();
   }
 
@@ -342,8 +356,8 @@ export class Watcher {
         await entry.settled;
       }
       if (!this.subscriptions.has(repoPath)) return;
-      for (const file of this.filesUnder(repoPath, dir)) this.pendingEvents.push({ type: 'create', path: file });
-      this.scheduleDrain();
+      const found = this.filesUnder(repoPath, dir).map(path => ({ type: 'create' as const, path }));
+      this.report(repoPath, this.subscriptions.get(repoPath)?.filter, found);
     } catch (err) {
       log.debug({ dir, err: err instanceof Error ? err.message : String(err) }, 'new directory not adopted');
     }
@@ -367,7 +381,8 @@ export class Watcher {
     } catch { return false; }
   }
 
-  /** Every regular file under a directory, skipping directories the filter leaves out and symbolic links. */
+  /** Every regular file under a directory, skipping what the filter leaves out and symbolic links. Ignore
+   *  files are listed even when ignored themselves: their rules still apply. */
   private filesUnder(repoPath: string, dir: string): string[] {
     const files: string[] = [];
     let entries;
@@ -377,7 +392,7 @@ export class Watcher {
     }
     for (const e of entries) {
       const path = join(dir, e.name);
-      if (e.isSymbolicLink() || this.isIgnored(repoPath, path, e.isDirectory())) continue;
+      if (e.isSymbolicLink() || (e.name !== '.gitignore' && this.isIgnored(repoPath, path, e.isDirectory()))) continue;
       if (e.isDirectory()) files.push(...this.filesUnder(repoPath, path));
       else if (e.isFile()) files.push(path);
     }

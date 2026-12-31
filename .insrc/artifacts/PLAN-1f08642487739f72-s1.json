@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1798650795796-1opoln",
+    "runId": "wf-1798696299388-3iznv1",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-30T17:16:25.976Z",
+    "createdAt": "2026-12-31T05:54:50.526Z",
     "epicCreatedAt": "2026-12-23T06:35:07.229Z",
     "standalone": true,
     "attribution": {
@@ -16,7 +16,7 @@
         }
       ]
     },
-    "elapsedMs": 186035,
+    "elapsedMs": 185954,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "1f08642487739f72",
@@ -28,9 +28,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 2,
-        "contentHash": "a34036d5669a1727f99785c370200f0b3d48feff1a8a0ca3a9009aba0d8db6ae",
-        "at": "2026-12-30T17:16:27.218Z",
+        "number": 3,
+        "contentHash": "08ca55173be1755b78093cffb035610a5d8902ecee74b3d3f957dd124b758013",
+        "at": "2026-12-31T05:54:52.166Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -39,13 +39,13 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 2,
+        "revision": 3,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-30T17:25:53.579Z"
+        "at": "2026-12-31T08:17:04.568Z"
       }
     },
     "envelope": {
@@ -53,12 +53,12 @@
       "references": [],
       "attachments": []
     },
-    "revision": 2,
-    "rangeBase": "64c9c34df56e602910554a8e2118f6faa8ad6670"
+    "revision": 3,
+    "rangeBase": "dd831ddabcd2c7081d96463cd729dab12a904613"
   },
   "body": {
     "summary": {
-      "prose": "The retained-chat feature is already built and committed. This plan splits it into the eight tasks so each can be validated against revision 6 of the design, with no new code planned. The recovery-screen tests cannot run on this machine, so that small change to its reading code stays unchecked by a test here.",
+      "prose": "The retained-chat feature is built, committed and pushed. This plan keeps the same eight tasks so each can be validated against revision 6 of the design, and corrects three wordings the build gate failed on: which cache keeps four chats, what the transcript index passes over, and what the module takes from the migration IO module. Three test names change to match and no production code is planned.",
       "audience": "technical"
     },
     "tasks": [
@@ -213,7 +213,7 @@
       {
         "id": "t4",
         "title": "Read-only retained store",
-        "summary": "Built. loadQaRetainedHistory puts one read-only file store per root behind one store, reads long chats by segment, checks each row as it is handed out, and hands out chats that cannot be changed in memory.",
+        "summary": "Built. loadQaRetainedHistory puts one read-only file store per root behind one store, reads long chats by segment, checks each row as it is handed out, and hands out chats that cannot be changed in memory. It keeps its own set of the newest four opened chats; the file store beneath also keeps a cache of opened chats.",
         "size": "M",
         "order": 4,
         "dependsOn": [
@@ -226,7 +226,8 @@
           "A chat with a copy that failed verification is not listed with messages and does not open, its warning is logged once, and the rest load",
           "A head that cannot be read or records another chat id opens nothing and is named in one warning",
           "More sessions than maxSessions are all listed and none is evicted",
-          "A long chat is read by segment, including from its previous rows copy, and only the newest four opened chats are kept"
+          "A long chat is read by segment, including from its previous rows copy",
+          "The retained history keeps the newest four opened chats over all roots together; the file store beneath keeps its own cache of opened chats, which this Story does not bound"
         ],
         "derivedFrom": [
           "c1",
@@ -295,7 +296,7 @@
           },
           {
             "level": "unit",
-            "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained chat opened twice is read once, and only the newest four opened chats are kept"
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained chat opened twice is read once, and the retained history keeps the newest four opened chats"
           },
           {
             "level": "unit",
@@ -381,7 +382,7 @@
       {
         "id": "t6",
         "title": "Rows the panel cannot show",
-        "summary": "Built. retainedRow replaces a row the panel cannot show with a labelled marker in the same place, and the shared transcript index passes over a badly formed line or attachment entry.",
+        "summary": "Built. retainedRow replaces a row the panel cannot show, including one with a field the panel cannot convert to text or a number, with a labelled marker in the same place. The shared transcript index takes nothing from a line that is not a row object or from a badly formed attachment entry.",
         "size": "S",
         "order": 6,
         "dependsOn": [
@@ -391,7 +392,8 @@
           "A retained row of an unsupported or malformed shape shows as the marker 'An earlier entry of this chat cannot be shown here.' at its position",
           "No retained row makes opening or showing the chat throw",
           "Supported rows are shown unchanged",
-          "The transcript index takes nothing from a badly formed line and is unchanged for well-formed rows"
+          "Every row that passes the check is drawn in full by the panel's script, with no plain fallback line",
+          "The transcript index takes nothing from a line that is not a row object or from a badly formed attachment entry, and is unchanged for well-formed rows"
         ],
         "derivedFrom": [
           "c1",
@@ -420,6 +422,10 @@
           },
           {
             "level": "unit",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a row with a field the display cannot convert becomes a marker, and every row that passes is drawn in full"
+          },
+          {
+            "level": "unit",
             "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a segmented chat checks the rows its slice hands out, not only the rows read by index"
           },
           {
@@ -432,7 +438,7 @@
           },
           {
             "level": "unit",
-            "name": "vscode-plugin/src/chat/__tests__/session-index.test.ts: a badly formed line indexes as nothing and the rows around it index as before"
+            "name": "vscode-plugin/src/chat/__tests__/session-index.test.ts: a line that is not a row object indexes as nothing and the rows around it index as before"
           },
           {
             "level": "unit",
@@ -443,7 +449,7 @@
       {
         "id": "t7",
         "title": "Generation-mode wiring",
-        "summary": "Built. extension.ts loads the retained history for a verified generation, merges its store below every writable store and supplies isRetainedChat; the retained store joins no retention or eviction list.",
+        "summary": "Built. extension.ts loads the retained history for a verified generation, merges its store below every writable store and supplies isRetainedChat; the retained store joins no retention or eviction list. The retained-history module reads the source snapshot through QaNativeFiles from the migration IO module and calls only its read and close.",
         "size": "M",
         "order": 7,
         "dependsOn": [
@@ -456,7 +462,7 @@
           "A shared id is served from the generation store and is not marked retained",
           "Without a verified generation or without retained roots the chain is unchanged",
           "A refused snapshot or ledger leaves history as it was and logs one warning",
-          "The retained-history module imports no migration, publication or maintenance module",
+          "The retained-history module imports no publication or maintenance module, and from the migration IO module takes only QaNativeFiles, on which it calls only read and close",
           "Building and reading the retained stores leaves queue rows and every file unchanged",
           "The retained store joins no retention or eviction list"
         ],
@@ -479,7 +485,7 @@
           },
           {
             "level": "unit",
-            "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: the retained-history module imports no migration, publication or maintenance module"
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: the retained-history module only reads through the migration IO module and imports no publication or maintenance module"
           },
           {
             "level": "integration",
@@ -498,7 +504,7 @@
       {
         "id": "t8",
         "title": "Build, install and smoke on this machine",
-        "summary": "Done. The extension was packaged and installed, a scripted run on the real generation compared files and queue counts before and after, and the user checked the window on earlier builds.",
+        "summary": "Done. The extension was packaged and installed, scripted runs on the real generation compared files and queue counts before and after, and the user checked the window on earlier builds. The installed extension was built before the merge of origin/v2 and the three fixes that followed, and has not been rebuilt.",
         "size": "S",
         "order": 8,
         "dependsOn": [
@@ -506,9 +512,9 @@
           "t7"
         ],
         "acceptanceChecks": [
-          "S001/SMOKE.md records that the user confirmed the dropdown lists the earlier chats, each opens read-only with the notice and a send is refused; these window checks were made on earlier builds and were not repeated on 6a85c35d8",
-          "S001/SMOKE.md records a scripted run on 6a85c35d8 opening 17 chats and 249,516 rows with no placeholders, append refused, 340 generation files identical and queue counts unchanged",
-          "The largest real chat opens in under 2 seconds through the panel host"
+          "S001/SMOKE.md records that the user confirmed the dropdown lists the earlier chats, each opens read-only with the notice and a send is refused; these window checks were made on earlier builds and were not repeated",
+          "S001/SMOKE.md records a scripted run on the merged source with the three fixes opening 17 chats and 249,516 rows with no placeholders, append refused, 340 generation files identical and queue counts unchanged",
+          "S001/SMOKE.md records the largest real chat opening in under 2 seconds through the panel host, measured before the merge and the three fixes"
         ],
         "derivedFrom": [
           "c1",

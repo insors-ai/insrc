@@ -25,7 +25,8 @@ import { DesignReviewConnections } from './design-review/handler.js';
  * is configured.
  */
 
-import { isAbsolute, join } from 'node:path';
+import { closeSync, openSync } from 'node:fs';
+import { isAbsolute, join, relative } from 'node:path';
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { resolveRepoPath } from './resolve-repo.js';
@@ -43,6 +44,8 @@ import type { StepMcpEnvelope } from './forward-step.js';
 import { mcpProgressSink } from './progress-forward.js';
 import type { ProgressEvent } from '../shared/types.js';
 import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, correctionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
+import { ARTIFACTS_DIR } from '../workflow/storage.js';
+import type { WorkflowPendingError, WorkflowPendingResult } from '../workflow/pending.js';
 import { MANAGED_TEMP_INPUT, MANAGED_TEMP_READINESS_INPUT } from '../shared/managed-temp-ipc.js';
 import type { ManagedTempReadiness } from '../shared/managed-temp-ipc.js';
 import { probeManagedTempSupervisor } from '../shared/managed-temp-launch.js';
@@ -1064,7 +1067,16 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'VS Code review pane (which may be a separately-timed read): the user\'s in-chat yes is the ' +
 				'actual approval, so it must be a yes to exactly what `correctionContent` shows. Pass the ' +
 				'matching `headHash` as insrc_workflow_correct\'s own `expectedHeadHash` to bind that later ' +
-				'call back to exactly this preview. Changes nothing and approves nothing. `repo` falls back ' +
+				'call back to exactly this preview. A CLI host declares itself via `invoker` ' +
+				'(`cli-claude` | `cli-codex` | `cli-vibe`) and its `mode` (`desktop` | `remote`); the ' +
+				'answer then also carries an additive `documents[]` -- one record per declared name ' +
+				'with its status and a `presentationHint` the presenting agent MUST follow: `browser` ' +
+				'(open the file in the detected default browser; for Markdown in desktop mode, ' +
+				'suggest a Markdown-viewer browser extension for that browser), `conversation` (show ' +
+				'the complete document in bounded sections in the chat -- the terminal\'s native ' +
+				'markdown is the viewer), or `path-only` (print the full absolute path; no handler ' +
+				'matched). Presentation is host-owned: this tool resolves the hint, it never opens, ' +
+				'renders or approves anything itself. Changes nothing and approves nothing. `repo` falls back ' +
 				'to the session workspace / INSRC_REPO.',
 			annotations: {
 				readOnlyHint:   true,
@@ -1076,6 +1088,12 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 					.min(1)
 					.max(PRESENT_MAX_DOCUMENTS)
 					.describe('One to twenty artifact ids or repo-relative document paths the user is asked to review.'),
+				invoker: z.enum(PRESENT_INVOKERS)
+					.optional()
+					.describe("Who is presenting: 'vscode' | 'jetbrains' (the IDE review pane) or 'cli-claude' | 'cli-codex' | 'cli-vibe'. Declare it to receive the additive `documents[]` per-name records with a presentationHint; omit it (IDE-pane turns) for today's answer. Presentation guidance only — never authorization."),
+				mode: z.enum(PRESENT_MODES)
+					.optional()
+					.describe("The presenting environment: 'desktop' (a GUI browser can open) or 'remote' (an interactive terminal without one, e.g. SSH). Pairs with `invoker` to pick each document's presentationHint (browser / conversation / path-only)."),
 				repo: z.string()
 					.describe('Absolute repo path; falls back to the session workspace / INSRC_REPO.')
 					.optional(),
@@ -1326,7 +1344,52 @@ export const PRESENT_MAX_DOCUMENTS = 20;
 
 export interface InsrcPresentArgs {
 	readonly documents: readonly string[];
+	/** Who is presenting: the IDE review pane, or the named CLI host. Optional —
+	 *  omitted by IDE-pane turns and legacy callers, whose answer keeps today's
+	 *  exact shape (no documents[]). Declarative identity from the calling agent:
+	 *  it selects the presentation hint and is NEVER used for authorization. */
+	readonly invoker?:  PresentInvoker | undefined;
+	/** The presenting environment: a desktop with a GUI browser, or an interactive
+	 *  terminal without one (e.g. SSH). Optional; pairs with invoker to pick the hint. */
+	readonly mode?:     PresentMode | undefined;
 	readonly repo?:     string | undefined;
+}
+
+/** Who may declare a presentation (make-insrc-present-host-independent-cli):
+ *  the two IDE review panes and the three CLI hosts. */
+export const PRESENT_INVOKERS = ['vscode', 'jetbrains', 'cli-claude', 'cli-codex', 'cli-vibe'] as const;
+export type PresentInvoker = typeof PRESENT_INVOKERS[number];
+
+/** The presenting environments a CLI host may declare. */
+export const PRESENT_MODES = ['desktop', 'remote'] as const;
+export type PresentMode = typeof PRESENT_MODES[number];
+
+/** One declared name's resolution outcome, in the additive `documents[]`. */
+export type PresentStatus =
+	| 'resolved'        // matched exactly one pending document; the descriptor is complete
+	| 'ambiguous'       // matched more than one pending document; never guessed
+	| 'unknown'         // not a recognized artifact id or document path
+	| 'not-pending'     // a well-formed name that is not on the pending-approval list
+	| 'missing-file'    // the pending record's document path does not exist on disk
+	| 'unreadable'      // the document file exists but cannot be read
+	| 'daemon-error'    // the pending-list read failed; the reason says why
+	| 'no-handler';     // no CLI host can view this document: the entry is the path, nothing more
+
+/** The per-name record of the additive `documents[]` answer (present only when
+ *  the caller declared an invoker). A `no-handler` entry carries exactly the
+ *  absolute path; failure statuses carry a one-line reason. */
+export interface InsrcPresentDocument {
+	readonly requestedName: string;
+	readonly status: PresentStatus;
+	readonly reason?: string;
+	readonly artifactId?: string;
+	readonly title?: string;
+	readonly kind?: string;
+	readonly repoRelativePath?: string;
+	readonly absolutePath?: string;
+	readonly reviewState?: string;
+	readonly headHash?: string;
+	readonly presentationHint?: 'browser' | 'conversation' | 'path-only';
 }
 
 /** Test seams: the pending-list call and the repo resolver. */
@@ -1360,6 +1423,17 @@ export async function handleInsrcPresent(
 	}
 	const names = [...new Set(docs as string[])];
 
+	// invoker/mode are optional, but a present-but-unlisted value is refused — never
+	// defaulted or guessed (a typo must never silently pick a presentation path).
+	const invoker = args.invoker;
+	if (invoker !== undefined && !(PRESENT_INVOKERS as readonly string[]).includes(invoker)) {
+		return err('insrc_present: `invoker` must be one of ' + PRESENT_INVOKERS.join(' | ') + ' (or omitted).');
+	}
+	const mode = args.mode;
+	if (mode !== undefined && !(PRESENT_MODES as readonly string[]).includes(mode)) {
+		return err("insrc_present: `mode` must be 'desktop' | 'remote' (or omitted).");
+	}
+
 	const repo = await (deps.resolveRepo ?? resolveRepoPath)(args.repo);
 	if (repo === undefined || repo.length === 0) {
 		return err('insrc_present: no repo (pass `repo`, or run in a registered repo) — the pending list cannot be read.');
@@ -1367,8 +1441,26 @@ export async function handleInsrcPresent(
 	const refusal = repoSchemaRefusal(repo);
 	if (refusal !== undefined) return err(`insrc_present: ${refusal}`);
 	try {
-		const pending = await pendingWorkflow({ repo }, deps);
-		if ('error' in pending) return err(`insrc_present: ${pending.error}`);
+		// A thrown read (e.g. an unreachable daemon) reaches the SAME answer shape as a
+		// structured { error }: today's text for a no-invoker caller, per-name
+		// daemon-error records for a declaring one — never a bare catch-all text.
+		const pending = await pendingWorkflow({ repo }, deps)
+			.catch((e: unknown): WorkflowPendingResult | WorkflowPendingError => ({ error: e instanceof Error ? e.message : String(e) }));
+		if ('error' in pending) {
+			// The legacy isError text answer is kept for a caller that declared no invoker; a
+			// declaring caller additionally receives the per-name daemon-error records (CR2).
+			if (invoker === undefined) return err(`insrc_present: ${pending.error}`);
+			return {
+				content: [{
+					type: 'text',
+					text: JSON.stringify({
+						presented: [], notPending: names,
+						documents: names.map((n): InsrcPresentDocument => ({ requestedName: n, status: 'daemon-error', reason: pending.error })),
+					}),
+				}],
+				isError: true,
+			};
+		}
 		// Every pending record is presentable: document-backed ones (a non-empty mdPath) by
 		// path, and document-less ones (an empty mdPath, e.g. an AMD amendment) by artifact
 		// id — the review pane opens those through the daemon's evidence read
@@ -1411,11 +1503,16 @@ export async function handleInsrcPresent(
 		// already resolved is presented through THAT answer and never re-matched against the primary list.
 		const presented = names.filter((n) => correctedNames.has(n) || openable.filter((a) => namesPending(n, a)).length === 1);
 		const notPending = names.filter((n) => !presented.includes(n));
+		// The additive per-name records: only a caller that declared an invoker receives
+		// them, so an IDE-pane turn or legacy caller keeps today's exact answer (CR10).
+		const documents = invoker === undefined ? undefined
+			: names.map((name) => presentDocumentFor(name, { repo, openable, corrected, invoker, mode }));
 		return {
 			content: [{
 				type: 'text',
 				text: JSON.stringify({
 					presented, notPending,
+					...(documents !== undefined ? { documents } : {}),
 					...(Object.keys(correctionDigests).length > 0 ? { correctionDigests, correctionContent } : {}),
 				}),
 			}],
@@ -1423,6 +1520,121 @@ export async function handleInsrcPresent(
 	} catch (e) {
 		return err(`insrc_present: ${e instanceof Error ? e.message : String(e)}`);
 	}
+}
+
+/** The hint rule, applied uniformly by EVERY branch: an IDE invoker (vscode /
+ *  jetbrains) never carries a hint — the review pane owns presentation; a CLI
+ *  invoker gets the branch's own hint. */
+function hintFor(invoker: PresentInvoker, hint: 'browser' | 'conversation' | 'path-only'): 'browser' | 'conversation' | 'path-only' | undefined {
+	return invoker === 'vscode' || invoker === 'jetbrains' ? undefined : hint;
+}
+
+/** A declared name in a form the tool accepts — an artifact id (`LLD-<hash>-s5`,
+ *  `AMD-<hash>-9`) or a document path. Anything else is `unknown` rather than a
+ *  guessed `not-pending`: the handler never scans the artifact store (the daemon
+ *  owns artifact state), so the name's own form is the only honest distinction. */
+const ARTIFACT_ID_FORM = /^[A-Za-z][A-Za-z0-9]*-[0-9a-z]{3,}(-[0-9a-z]+)*$/i;
+const DOCUMENT_PATH_FORM = /\.(md|html)$/i;
+
+/** Compute one declared name's per-name record (the additive `documents[]`).
+ *  Pure over the pending payload, the correction answer and a read probe of the
+ *  resolved path; a multi-document match is never guessed at, and a document no
+ *  CLI host can view answers exactly its absolute path. */
+function presentDocumentFor(
+	name: string,
+	ctx: {
+		repo:      string;
+		openable:  readonly { artifactId: string; kind: string; title: string; mdPath: string; state?: string; headHash?: string }[];
+		corrected: readonly { requestedName: string; artifactId: string; headHash: string; description?: string; body?: Readonly<Record<string, unknown>> }[];
+		invoker:   PresentInvoker;
+		mode:      PresentMode | undefined;
+	},
+): InsrcPresentDocument {
+	const correction = ctx.corrected.find((p) => p.requestedName === name);
+	if (correction !== undefined) {
+		// Resolved through the correction fallback: the digest's own read is the version the
+		// caller presents; its rendered document is deliberately never opened (mdPath ''), so
+		// the entry answers the lifecycle record's path. Kind comes from the canonical id's
+		// own prefix and the title from the correction content — the payload carries both.
+		const bodyTitle = correction.body?.['title'];
+		const correctionHint = hintFor(ctx.invoker, 'path-only');
+		return {
+			requestedName: name,
+			status: 'resolved',
+			artifactId: correction.artifactId,
+			kind: correction.artifactId.slice(0, correction.artifactId.indexOf('-')),
+			title: typeof bodyTitle === 'string' && bodyTitle.length > 0 ? bodyTitle : correction.description ?? '',
+			reviewState: 'pending',
+			headHash: correction.headHash,
+			absolutePath: join(ctx.repo, ARTIFACTS_DIR, `${correction.artifactId}.json`),
+			...(correctionHint !== undefined ? { presentationHint: correctionHint } : {}),
+			reason: 'resolved through the correction fallback: the rendered document is stale relative to the canonical head',
+		};
+	}
+
+	const matches = ctx.openable.filter((a) => namesPending(name, a));
+	if (matches.length > 1) {
+		return { requestedName: name, status: 'ambiguous', reason: `the name matches ${matches.length} pending documents — declare a longer, unambiguous path` };
+	}
+	const doc = matches[0];
+	if (doc === undefined) {
+		return ARTIFACT_ID_FORM.test(name) || DOCUMENT_PATH_FORM.test(name)
+			? { requestedName: name, status: 'not-pending', reason: 'not on the pending-approval list — misspelt or already decided' }
+			: { requestedName: name, status: 'unknown', reason: 'not a recognized artifact id or document path' };
+	}
+
+	const base = {
+		requestedName: name,
+		artifactId: doc.artifactId,
+		title: doc.title,
+		kind: doc.kind,
+		reviewState: doc.state ?? 'pending',
+		// The payload's headHash is carried even when '' (a document-less record): it is
+		// the t1-scan's own value and the version binding's honest state. Only an older
+		// daemon that omits the field entirely leaves it out.
+		...(typeof doc.headHash === 'string' ? { headHash: doc.headHash } : {}),
+	};
+
+	if (doc.mdPath === '') {
+		// A document-less record (e.g. an AMD amendment): the review pane opens it through
+		// the evidence read; a CLI host gets the lifecycle record's path (ISSUE-6dbf14435972af7a).
+		const amdHint = hintFor(ctx.invoker, 'path-only');
+		return { ...base, status: 'resolved', absolutePath: join(ctx.repo, ARTIFACTS_DIR, `${doc.artifactId}.json`), ...(amdHint !== undefined ? { presentationHint: amdHint } : {}) };
+	}
+
+	const absolutePath = isAbsolute(doc.mdPath) ? doc.mdPath : join(ctx.repo, doc.mdPath);
+	const repoRelativePath = relative(ctx.repo, absolutePath);
+	try {
+		// A read probe distinguishes missing from unreadable without loading the document.
+		const fd = openSync(absolutePath, 'r');
+		closeSync(fd);
+	} catch (e) {
+		const code = (e as NodeJS.ErrnoException).code;
+		return {
+			...base,
+			status: code === 'ENOENT' ? 'missing-file' : 'unreadable',
+			reason: code === 'ENOENT'
+				? "the pending record's document path does not exist on disk"
+				: `the document file cannot be read (${code ?? 'unknown error'})`,
+			repoRelativePath, absolutePath,
+			...(hintFor(ctx.invoker, 'path-only') !== undefined ? { presentationHint: hintFor(ctx.invoker, 'path-only') as 'path-only' } : {}),
+		};
+	}
+
+	if (!repoRelativePath.endsWith('.md')) {
+		// A document no terminal presents natively (e.g. an HTML companion): a DESKTOP CLI
+		// session still opens it in the default browser (the browser is the handler), an IDE
+		// pane opens it as it does today; every other caller answers exactly the path.
+		if (ctx.mode === 'desktop') {
+			const browserHint = hintFor(ctx.invoker, 'browser');
+			return { ...base, status: 'resolved', repoRelativePath, absolutePath, ...(browserHint !== undefined ? { presentationHint: browserHint } : {}) };
+		}
+		const noHandlerHint = hintFor(ctx.invoker, 'path-only');
+		return { requestedName: name, status: 'no-handler', absolutePath, ...(noHandlerHint !== undefined ? { presentationHint: noHandlerHint } : {}) };
+	}
+
+	const presentationHint = hintFor(ctx.invoker, ctx.mode === 'desktop' ? 'browser' : 'conversation');   // remote, or a CLI invoker without a mode: the conservative default
+	return { ...base, status: 'resolved', repoRelativePath, absolutePath, ...(presentationHint !== undefined ? { presentationHint } : {}) };
 }
 
 // ---------------------------------------------------------------------------

@@ -115,7 +115,7 @@ a multi-turn tool). Call `insrc_guide({ workflow })` for a workflow's procedure.
 | `insrc_security_review_step` | Run a dedicated two-round, dependency-advisory-aware security review over given targets; pauses with `confirm_wait` on a stale index. |
 | `insrc_workflow_approve` | Approve a pending artifact by `artifactPath` (or `epicHash` to batch) — only on the user's explicit yes. |
 | `insrc_workflow_correct` | Repair ONE lifecycle-managed artifact's stale `revision.contentHash` via the governed `'correct'` operation — only after `insrc_present` has opened it and the user gave an explicit in-chat yes naming this correction. Returns the artifact to `draft` (any stale approval/review no longer covers unverified content) rather than preserving it. |
-| `insrc_present` | Declare the documents (artifact ids or repo-relative paths) you are asking the user to review, so the chat opens them — call it before asking for approval. |
+| `insrc_present` | Declare the documents (artifact ids or repo-relative paths) you are asking the user to review, so the chat opens them — call it before asking for approval. A CLI agent declares its `invoker` (`cli-claude` / `cli-codex` / `cli-vibe`) and `mode` (`desktop` / `remote`) and presents each entry per its `presentationHint`. |
 | `insrc_temp_resolve` | Resolve the managed temp root and hash of a registered checkout. |
 | `insrc_temp_readiness` | Check managed temp support and checkout admission without creating files. |
 | `insrc_temp_allocate` | Allocate a classified managed temp entry and renewable lease for the checkout. |
@@ -182,7 +182,8 @@ the gate is the same every time: first DECLARE what you are about to show by
 calling `insrc_present({ documents: [...] })` with each document's artifact id
 (for example `LLD-<hash>-s1`) or repo-relative path, and require every name
 to come back `presented`; then PRESENT a concise summary (give the document's
-path in your message too) and ASK the user. Only then, on the user's explicit
+path in your message too) and ASK the user. A CLI agent must declare its
+`invoker` and `mode` in the same call. Only then, on the user's explicit
 in-chat yes **for that artifact** (the message names its id/path, or answers
 "yes" to the summary you just presented), call
 `insrc_workflow_approve({ artifactPath })`. A blanket "approve all" authorizes
@@ -203,6 +204,25 @@ a `notPending` name and call again, and require every declared name to be
 `presented` before you ask for approval. If `insrc_present` itself is
 unavailable or errors, do not approve anything that turn — report the tool
 failure and ask the user instead.
+
+In a CLI session (`invoker` `cli-claude` / `cli-codex` / `cli-vibe`), the tool
+returns one `presentationHint` per document and the presenting agent follows
+it:
+
+- `browser` — the document is an HTML artifact: give the user the file's full
+  absolute path and open it in the detected default browser. Markdown
+  artifacts also route here in `desktop` mode: open them in the browser and
+  suggest a Markdown-viewer browser extension for the detected browser type —
+  never build or inline a renderer.
+- `conversation` — present the complete document inside the conversation in
+  bounded sections; the host terminal's native markdown rendering is the
+  viewer. Use this for Markdown in `remote` (SSH) mode, where no browser is
+  assumed.
+- `path-only` — no handler matched (no `invoker`, or a document with no
+  retrievable file): print the full absolute path and nothing else.
+
+Resolving a presentation hint is never approval — the artifact is approved
+only through `insrc_workflow_approve` on the user's explicit in-chat yes.
 
 ### Keep the user informed during long work
 

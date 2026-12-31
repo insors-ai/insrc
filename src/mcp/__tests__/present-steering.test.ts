@@ -6,13 +6,13 @@
  */
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { readWorkflowGuide } from '../../daemon/guide-sections.js';
-import { readSteeringBlock, stripGuideSections } from '../../daemon/steering-inject.js';
+import { daemonAcceptsAnalyzeRequest, gateRequestGuidance, readSteeringBlock, stripGuideSections } from '../../daemon/steering-inject.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 /** One line, single spaces: the texts are hard-wrapped, the claims are not. */
@@ -49,4 +49,81 @@ test('the steering block, the steering template and the guide tell the controlle
 	// The steering template only points at the block: it carries no approval text to contradict it.
 	const template = flat(readFileSync(join(HERE, '../steering-template.md'), 'utf8'));
 	assert.ok(!/pendingApproval|artifactPath/.test(template), 'the template holds no approval text of its own');
+});
+
+test('the steering block tells a CLI agent to declare its invoker and mode, and to follow each presentationHint (make-insrc-present-host-independent-cli)', () => {
+	const block = flat(readSteeringBlock());
+
+	// The catalog row: a CLI agent declares invoker + mode and presents per the returned hint.
+	assert.match(
+		block,
+		/A CLI agent declares its `invoker` \(`cli-claude` \/ `cli-codex` \/ `cli-vibe`\) and `mode` \(`desktop` \/ `remote`\) and presents each entry per its `presentationHint`/,
+	);
+
+	// The approval discipline: the declaration travels in the same insrc_present call.
+	const discipline = block.slice(block.indexOf('### Approval discipline'));
+	assert.match(discipline, /A CLI agent must declare its `invoker` and `mode` in the same call/);
+
+	// The presentation rules: each of the three hints carries its own rule, with the
+	// mode associations (desktop browser vs remote SSH conversation).
+	const rules = block.slice(block.indexOf('In a CLI session'));
+	assert.ok(rules.indexOf('presentationHint') > 0, 'the CLI presentation rules are present');
+	assert.match(rules, /`browser` — the document is an HTML artifact/);
+	assert.match(rules, /open it in the detected default browser/);
+	assert.match(rules, /Markdown artifacts also route here in `desktop` mode/);
+	assert.match(rules, /suggest a Markdown-viewer browser extension for the detected browser type/);
+	assert.match(rules, /never build or inline a renderer/);
+	assert.match(rules, /`conversation` — present the complete document inside the conversation in bounded sections/);
+	assert.match(rules, /the host terminal's native markdown rendering is the viewer/);
+	assert.match(rules, /Use this for Markdown in `remote` \(SSH\) mode/);
+	assert.match(rules, /`path-only` — no handler matched/);
+	assert.match(rules, /print the full absolute path and nothing else/);
+
+	// Resolving a hint is never approval — the gate stays insrc_workflow_approve.
+	const neverApproval = rules.indexOf('Resolving a presentation hint is never approval');
+	assert.ok(neverApproval > 0, 'the never-approval rule is stated');
+	assert.match(rules, /only through `insrc_workflow_approve` on the user's explicit in-chat yes/);
+
+	// The injected skeleton keeps the CLI rules too (they live outside the guide sections).
+	const skeleton = flat(stripGuideSections(readSteeringBlock()));
+	assert.match(skeleton, /In a CLI session \(`invoker` `cli-claude` \/ `cli-codex` \/ `cli-vibe`\)/);
+	assert.match(skeleton, /Resolving a presentation hint is never approval/);
+});
+
+test('every mirrored steering copy carries the same CLI presentation rules (AGENTS.md and both IDE plugin assets)', () => {
+	const canonical = readSteeringBlock().trim();
+
+	// AGENTS.md: the injected skeleton, derived from the canonical block by the
+	// daemon's own transform — the whole marked region must match it exactly.
+	const agents = readFileSync(join(HERE, '../../../AGENTS.md'), 'utf8');
+	const s = agents.indexOf('<!-- insrc:steering:start -->');
+	const e = agents.indexOf('<!-- insrc:steering:end -->');
+	assert.ok(s > -1 && e > s, 'AGENTS.md carries the steering markers');
+	const injected = stripGuideSections(gateRequestGuidance(canonical, daemonAcceptsAnalyzeRequest())).trim();
+	assert.equal(agents.slice(s, e).trim(), '<!-- insrc:steering:start -->\n' + injected, 'the AGENTS.md steering region is the injected skeleton of the canonical block');
+	const agentsRegion = flat(agents.slice(s, e));
+	for (const rule of [
+		'A CLI agent must declare its `invoker` and `mode` in the same call',
+		'`browser` — the document is an HTML artifact',
+		'open it in the detected default browser',
+		'suggest a Markdown-viewer browser extension for the detected browser type',
+		'`conversation` — present the complete document inside the conversation in bounded sections',
+		'`path-only` — no handler matched',
+		'Resolving a presentation hint is never approval',
+	]) {
+		assert.ok(agentsRegion.includes(rule), `AGENTS.md carries: ${rule}`);
+	}
+
+	// The plugin asset copies are full copies of the canonical block (regenerated
+	// by scripts/sync-client-runtime-assets.mjs / the gradle bundle task, so they
+	// may be absent on a fresh clone — but a copy that exists must be current).
+	const mirrors = [
+		'../../../vscode-plugin/assets/steering-block.md',
+		'../../../jetbrains-plugin/build/resources/main/insrc/steering-block.md',
+	];
+	for (const rel of mirrors) {
+		const path = join(HERE, rel);
+		if (!existsSync(path)) continue; // a not-yet-generated build asset, not a stale mirror
+		assert.equal(readFileSync(path, 'utf8').trim(), canonical, `${rel} is the canonical steering block`);
+	}
 });

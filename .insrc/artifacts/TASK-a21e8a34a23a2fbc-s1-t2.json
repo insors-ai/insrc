@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-5616b41e-84ac-4d2f-8a4a-14c3954a9699",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:36:58.136Z",
+    "epicCreatedAt": "2026-12-11T13:06:42.291Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a21e8a34a23a2fbc",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Move every transcript reader to the log",
+      "parent": {
+        "entityId": "STORY-a21e8a34a23a2fbc-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-a21e8a34a23a2fbc-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-a21e8a34a23a2fbc-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "6ce986889f37759d98c71360753fbe038502309e93f25c310ede8faf564fd445",
+        "at": "2026-12-11T15:36:58.137Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:36:58.137Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Move every transcript reader to the log",
+    "summary": "Replace direct uses of the transcript array in the panel, stores, turn lifecycle and Q&A routing with log calls, with no change in behaviour.",
+    "size": "L",
+    "order": 2,
+    "acceptanceChecks": [
+      "No production reader outside the store reaches the full array directly.",
+      "The existing chat tests give the same results as before."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "restore, load-older, Q&A history, attachment lookup and the pinned reply give the same results as with the full array"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

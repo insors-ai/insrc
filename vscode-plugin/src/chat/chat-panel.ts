@@ -53,6 +53,7 @@ import { createSaveGate, rowBytes } from './save-gate.js';
 import { expandRow, rowExpandWebviewSource } from './row-expand.js';
 import { SEGMENT_BYTES, SEGMENT_ROWS } from './transcript-segments.js';
 import { activateRows, asLog, boundLog, logOver, releaseRows, sentAttachment } from './session-index.js';
+import { handoverFailure, handoverMessage, handoverSource, HANDOVER_DEFAULT_MB, HANDOVER_TITLE_PREFIX, type HandoverSource } from './handover-source.js';
 import type { TranscriptLog } from './session-index.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
 import { createMemorySessionLocks, defaultIsAlive, defaultProcessStartTime, type SessionLocks } from './session-lock.js';
@@ -270,12 +271,18 @@ export interface ChatPanelHostDeps {
    * read-only here. Absent -> every chat is writable.
    */
   readonly chatLocks?: ChatLocks | undefined;
+  /** Whether `sessionId` is an earlier chat kept read-only by the chat-storage upgrade. Absent: none is. */
+  readonly isRetainedChat?: ((sessionId: string) => boolean) | undefined;
   /** How often a read-only chat is re-read, and its lock tried. Default 2000 ms. */
   readonly viewerTimerMs?: number | undefined;
   /** How often a failed, needed save is retried (Story E20261211a21e8a34:S001 t7). */
   readonly saveRetryMs?: number | undefined;
   /** Live read of how long a turn waits for the session's previous process before stopping it. */
   readonly turnLockTimeoutMs?: (() => number) | undefined;
+  /** Live read of insrc.chat.handoverMaxMB, already within its range. */
+  readonly handoverMaxMB?: (() => number) | undefined;
+  /** `conversation.handover` on the daemon, under a five-minute deadline. */
+  readonly handover?: ((params: { repo: string; transcript: string }) => Promise<{ context: string; usedChars: number; model: string }>) | undefined;
   /** This extension host's pid, recorded as the owner of a turn's saved cursor. Default process.pid. */
   readonly hostPid?: number | undefined;
   /** ISSUE-056392991699e275: this host's pid-bound identity (formatOwnerIdentity), recorded beside
@@ -412,14 +419,18 @@ export function attr(v: string): string {
 /** ISSUE-f90ce6f9ae6ea9c2: why a shown chat cannot be changed in this window. */
 export const OPEN_ELSEWHERE_NOTICE = 'This chat is open in another window. You can read it here but not send messages.';
 export const UNLOCKABLE_NOTICE = 'This chat could not be locked for this window, so it is read-only. See the insrc log.';
+/** An earlier chat kept by the chat-storage upgrade: a transcript that is never written or continued. */
+export const RETAINED_NOTICE = 'This chat was kept from before the chat-storage upgrade. You can read it here but not send messages.';
 /** The webview messages a read-only chat still answers: none of them changes it. Everything else is refused. */
 const READ_ONLY_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
-  'migration-query', 'migration-copy', 'migration-command', 'migration-action', 'migration-retained',
+  'migration-query', 'migration-copy', 'migration-command', 'migration-action', 'migration-retained', 'handover-start',
   'ready', 'open-run-picker', 'new-chat', 'open-chat', 'load-older', 'expand-row', 'open-attachment', 'open-link', 'open-code-ref',
   'qa-transfer-query', 'qa-preserve-text', 'scratch-open-menu', 'scratch-new', 'scratch-browse', 'scratch-open', 'scratch-delete', 'send-to-chat',
 ]);
 /** Story E20261211a21e8a34:S001 t7: why a chat that is waiting for a save takes nothing new. */
 export const SAVE_BLOCKED_NOTICE = 'This chat could not be saved. It is paused and will continue by itself once saving works again.';
+/** Why a handover made no chat when the store did not take the new one. */
+const NOT_SAVED_NOTE = 'the new chat could not be saved';
 /** The webview messages refused while the shown chat is waiting for a save: each would add rows. */
 const SAVE_BLOCKED_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
   'submit-turn', 'edit-decision', 'permission-decision', 'selection-decision', 'outbox-resend', 'outbox-retry-now',
@@ -1461,10 +1472,19 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   /** The chat this window holds because it shows it, and why the shown chat is read-only here. */
   let shownLock: string | undefined;
   let readOnly: string | undefined;
+  const retainedShown = new Set<string>();
   /** Gives up the chat shown before and takes `id`; false when `id` is read-only here. */
   const takeShown = (id: string): boolean => {
     const locks = deps.chatLocks;
-    if (locks === undefined) return true;
+    // A chat shown as retained stays read-only: when its copy is damaged the store stops claiming it, and it must not become writable on a reload.
+    if (deps.isRetainedChat?.(id) === true) retainedShown.add(id);
+    if (retainedShown.has(id)) { // checked first: its lock is free, so it would open writable
+      if (shownLock !== undefined) locks?.drop(shownLock, 'shown');
+      shownLock = undefined;
+      readOnly = RETAINED_NOTICE;
+      return false;
+    }
+    if (locks === undefined) { readOnly = undefined; return true; }
     if (shownLock !== undefined && shownLock !== id) { locks.drop(shownLock, 'shown'); shownLock = undefined; }
     if (locks.hold(id, 'shown')) { shownLock = id; readOnly = undefined; return true; }
     shownLock = undefined;
@@ -1505,7 +1525,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   };
   /** Starts or stops the timer to match the chat just shown. */
   const watchShown = (s: ChatSession): void => {
-    if (readOnly === undefined) return stopViewing();
+    if (readOnly === undefined || readOnly === RETAINED_NOTICE) return stopViewing(); // a retained chat is a fixed snapshot
     viewed = viewOf(s);
     if (viewerTimer !== undefined) return;
     viewerTimer = setInterval(viewTick, deps.viewerTimerMs ?? 2_000);
@@ -1514,6 +1534,87 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   const refuseReadOnly = (msg: WebviewToHost): void => {
     log.warn(`[chat] ${msg.type} refused: chat ${session?.id ?? '?'} is read-only here`);
     if (msg.type === 'submit-turn' && typeof msg.text === 'string') post({ type: 'insert-into-input', text: msg.text });
+  };
+
+  /** The handover the shown locked chat asked for: running, or ended with the failure it shows. */
+  let handover: { readonly sessionId: string; failed?: string } | undefined;
+  const postHandover = (): void => {
+    if (handover === undefined) return;
+    const { sessionId, failed } = handover;
+    post(failed === undefined ? { type: 'handover-state', sessionId, state: 'working' } : { type: 'handover-state', sessionId, state: 'failed', text: failed });
+  };
+  /** 'Start new chat' in a locked chat: a handover of its newest part opens in a new chat. The locked chat is only read. */
+  const startHandover = async (): Promise<void> => {
+    const source = session;
+    if (source === undefined || readOnly === undefined || (handover?.sessionId === source.id && handover.failed === undefined)) return;
+    const run: { readonly sessionId: string; failed?: string } = { sessionId: source.id };
+    handover = run;
+    postHandover();
+    const wanted = (): boolean => !disposed && handover === run && session?.id === source.id && readOnly !== undefined;
+    const fail = (why: string): void => {
+      if (!wanted()) return;
+      run.failed = `Could not start a new chat: ${why}.`;
+      postHandover();
+    };
+    const provider = deps.providers.available.includes(source.provider) ? source.provider : deps.providers.available[0];
+    if (provider === undefined) return fail('no agent CLI (claude or codex) is installed');
+    if (deps.handover === undefined) return fail('this window cannot reach the daemon');
+    const damaged = "this chat's kept copy cannot be read";
+    let old: ChatSession;
+    let read: HandoverSource;
+    try {
+      const stored = deps.store.get(source.id);
+      if (stored === undefined) return fail(damaged);
+      old = stored;
+      // A chat that names a model or effort cannot send until the model list is loaded (startTurn), so a chat
+      // that would carry one over is not made before then. The saved chat says which it has: another window
+      // may have changed them since this one showed it.
+      if (provider === old.provider && (old.model || old.effort) && !runCatalogReady) return fail('the list of models has not loaded yet; try again in a moment');
+      read = handoverSource(logOver(old.transcript), (deps.handoverMaxMB?.() ?? HANDOVER_DEFAULT_MB) * 1024 * 1024);
+      // Reading may have found a copy changed: the store then no longer gives the chat.
+      if (deps.store.get(source.id) === undefined) return fail(damaged);
+    } catch (err) {
+      log.warn(`[chat] handover: chat ${source.id} could not be read: ${err instanceof Error ? err.message : String(err)}`);
+      return fail(damaged);
+    }
+    if (read.text === '') return fail('there is nothing in this chat to hand over');
+    let out: { context: string; usedChars: number };
+    try {
+      out = await deps.handover({ repo: deps.cwd(), transcript: read.text });
+    } catch (err) {
+      log.warn(`[chat] handover of chat ${source.id} failed: ${err instanceof Error ? err.message : String(err)}`);
+      return fail(handoverFailure(err));
+    }
+    if (!wanted()) return;
+    // A model and its effort name one provider's models: another provider takes neither.
+    const next = deps.store.draft(provider, provider === old.provider ? old : undefined);
+    if (!canAcceptImportedText(next)) return fail('saved-chat storage is unavailable');
+    next.title = `${HANDOVER_TITLE_PREFIX}${old.title}`;
+    // The draft starts with a mode of its own: a chat that stores none passes none on.
+    if (old.mode !== undefined) next.mode = old.mode;
+    else delete next.mode;
+    const message = handoverMessage(out.context, read.partial || out.usedChars < read.text.length);
+    // The queue takes the message before the new chat is saved or shown, and without a queue the chat
+    // is saved before it is shown: a refusal or a failed save leaves no chat, and the locked one stays
+    // on screen with its button.
+    const refused = worker === undefined
+      ? (savedNow(next) ? undefined : NOT_SAVED_NOTE)
+      : submitTyped(worker, next, message, [], 'if-taken');
+    if (refused !== undefined) return fail(refused.replace(/\.$/, ''));
+    handover = undefined;
+    showDraft(next);
+    if (worker === undefined) sendTyped(next, message, []);
+    postHistory();
+  };
+  /** Puts a new, unsaved chat on screen in place of the one shown. */
+  const showDraft = (draft: ChatSession): void => {
+    if (session !== undefined) releaseRows(session.transcript); // the chat leaving the screen keeps only its current buffer
+    session = draft;
+    markOnScreen(session);
+    permissionMode = modeOf(session);
+    postRestored(session);
+    postPending(session.id);
+    postHistory(); // refresh the dropdown (the draft is not yet listed until it has a message)
   };
 
   const postRestored = (s: ChatSession): void => {
@@ -1535,6 +1636,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // restores independently of pagination; lastRowIndex marks the rows the pin covers.
     post({ type: 'session-restored', sessionId: s.id, ...(readOnly !== undefined ? { readOnly } : {}), ...(gate.blocked(s.id) ? { saveBlocked: true } : {}), viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: rowsLog.totalRows, pin: latestAssistantPin(rowsLog) });
     publishMigration();
+    // A handover belongs to the chat it was asked from: showing another drops it, showing that one again shows its state.
+    if (handover !== undefined && handover.sessionId !== s.id) handover = undefined;
+    postHandover();
     if (deps.qaMemoryBinding && mayExecuteImported(s.id)) {
       try {
         const binding=deps.qaMemoryBinding({sessionId:s.id,viewGeneration});
@@ -1595,6 +1699,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
   const reconcileSessionConfig = (s: ChatSession, proposed: RunConfig = s): RunConfig => {
     if (!runCatalogReady) return {};
     const next = reconcileRunConfig(s.provider, proposed, runCatalog);
+    if (readOnly !== undefined && s.id === session?.id) return next; // a chat locked here is never changed
     if (s.model !== next.model || s.effort !== next.effort) {
       s.model = next.model;
       s.effort = next.effort;
@@ -2798,6 +2903,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `.insrc-expanded pre{white-space:pre-wrap;margin:2px 0;}.insrc-expanded__note{color:var(--warn);}` +
       `.ro-note{padding:6px 12px;border-top:1px solid var(--border-lit);background:var(--bg-inset);color:var(--warn);font-size:11.5px;flex:0 0 auto;}` +
       `.ro-note[hidden]{display:none;}` +
+      `.ro-handover:not([hidden]){display:flex;gap:8px;align-items:center;flex-wrap:wrap;}` +
+      `.ro-handover button{font:inherit;border:none;border-radius:4px;padding:4px 10px;cursor:pointer;background:var(--btn-bg);color:var(--btn-fg);}` +
+      `.ro-handover button:hover{background:var(--btn-hover);}.ro-handover button:disabled{opacity:.5;cursor:default;}` +
       `[inert],button:disabled,select:disabled,textarea:disabled,input:disabled{opacity:.5;cursor:default;}` +
       `.inputbar{display:flex;gap:9px;align-items:flex-end;padding:11px 12px;border-top:1px solid var(--border-lit);background:var(--bg-inset);flex:0 0 auto;}` +
       // S002 (ux-polish): the leading '>' prompt IS the clickable send/stop control — ❯ (terminal-green
@@ -3328,9 +3436,13 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // ISSUE-f90ce6f9ae6ea9c2: a read-only chat. Scrolling, links, attachments, diffs and new chat stay usable;
       // the host refuses a changing message whatever the page shows.
       `var readOnly=false;` +
+      // 'Start new chat' of a locked chat: the button, and what it is doing or why it did not work.
+      `function setHandover(busy,text){var b=document.getElementById('insrc-handover-btn');if(b)b.disabled=busy;var t=document.getElementById('insrc-handover-status');if(t)t.textContent=text;}` +
+      `var hob=document.getElementById('insrc-handover-btn');if(hob)hob.addEventListener('click',function(){setHandover(true,'');vs.postMessage({v:1,payload:{type:'handover-start'}});});` +
       `var saveBlocked=false;function setSaveBlocked(b){saveBlocked=!!b;var el=document.getElementById('insrc-savewarn');if(el)el.hidden=!saveBlocked;}` +
       `function setReadOnly(reason){readOnly=!!reason;var el=function(id){return document.getElementById(id);};` +
       `var note=el('insrc-readonly');if(note){note.textContent=reason||'';note.hidden=!readOnly;}` +
+      `var ho=el('insrc-handover');if(ho){ho.hidden=!readOnly;setHandover(false,'');}` +
       `['input','mode','runbtn','effortbtn','attach'].forEach(function(n){var c=el('insrc-'+n);if(c)c.disabled=readOnly;});` +
       `['inputbar','outbox','attachments','runpop','effortpop'].forEach(function(n){var c=el('insrc-'+n);if(c)c.inert=readOnly;});` +
       // A model or effort popup opened before the chat became read-only is closed as well as locked.
@@ -3441,6 +3553,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // S001 ac1/lc1: the live user-row echo — reconciled to ONE row via its stable key.
       `else if(m.type==='turn-running'){if(m.sessionId===cur){pendingTurn=m.pendingTurnId||null;if(!activeProgress){setRunning(true);setProgress('working\\u2026',pendingTurn?null:undefined);}}}` +
       `else if(m.type==='turn-progress'){if(m.progress&&m.progress.turnId===m.target.turnId){pendingTurn=null;projectProgress(m.progress);}else if(!m.progress&&((activeProgress&&activeProgress.turnId===m.target.turnId)||pendingTurn===m.target.turnId)){setRunning(false);setIdle();}}` +
+      `else if(m.type==='handover-state'){if(m.sessionId===cur&&readOnly)setHandover(m.state==='working',m.state==='working'?'Preparing a handover from this chat\u2026':(m.text||''));}` +
       `else if(m.type==='user-row'){pager.track(m.rowIndex,function(){reg.appendKeyed(reg.toViewModel({role:'user',text:m.text,attachments:m.attachments,at:m.at}),m.key);});}` +
       (attachOn ? `else if(m.type==='attachments-pending'){renderPending(m);}` : '') +
       (queueOn ? `else if(m.type==='outbox'){renderOutbox(m.view);}` : '') +
@@ -3581,6 +3694,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // ISSUE-f90ce6f9ae6ea9c2: why the shown chat cannot be changed here (hidden while it can).
       (migrationEnabled ? `<div id="insrc-migration"></div>` : '') +
       `<div id="insrc-readonly" class="ro-note" role="status" hidden></div>` +
+      `<div id="insrc-handover" class="ro-note ro-handover" hidden><button id="insrc-handover-btn" type="button">Start new chat</button><span id="insrc-handover-status" role="status"></span></div>` +
       `<div id="insrc-savewarn" class="ro-note" role="alert" hidden>${attr(SAVE_BLOCKED_NOTICE)}</div>` +
       `<div class="inputbar" id="insrc-inputbar">` +
       // S002 (ux-polish): the leading '>' prompt IS the send/stop control (glyph + class set by
@@ -3750,7 +3864,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // S005: name the chat from its FIRST user prompt (clipped) so the history dropdown
       // rows are distinguishable; a whitespace-only prompt is already rejected above, so
       // the clip is non-empty. Later turns keep the established title.
-      if (logOver(s.transcript).index.userRows === 1) {
+      if (logOver(s.transcript).index.userRows === 1 && !s.title.startsWith(HANDOVER_TITLE_PREFIX)) {
         // A first message with no text is named from its first attachment.
         const derived = (typed !== '' ? typed : (files[0]?.name ?? '')).replace(/\s+/g, ' ').trim().slice(0, 60);
         if (derived !== '') s.title = derived;
@@ -4104,7 +4218,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     if(!migrationEnabled||!session||!channel)return;
     const projection=worker?.migrationProjection?.(session.id,viewGeneration,retainedAfter);
     const admitted=deps.importAdmission&&inspectQaGenerationImportAdmission(deps.importAdmission,session.id);
-    post({type:'migration-state',sessionId:session.id,viewGeneration,...(projection?{projection}:{message:admitted?.allowed?'This chat uses verified generation storage. Imported work remains in its source chat.':deps.migrationMaintenance?.notice??'Upgrade verification is unavailable. Keep drafts and use the approved offline helper to resume the same migration.'})});
+    // A verified upgrade shows its controls in a chat that can be typed in, and only its sentence in a locked one. A failed verification is a problem to act on, so its warning and buttons show in every chat.
+    const verified=!!(projection||admitted?.allowed);
+    post({type:'migration-state',sessionId:session.id,viewGeneration,...(verified?{part:readOnly===undefined?'controls' as const:'status' as const}:{}),...(projection?{projection}:{message:verified?'This chat uses verified generation storage. Imported work remains in its source chat.':deps.migrationMaintenance?.notice??'Upgrade verification is unavailable. Keep drafts and use the approved offline helper to resume the same migration.'})});
   }
   function migrationNote(text:string):void {if(session)post({type:'migration-note',sessionId:session.id,viewGeneration,text});}
   function handleMessage(message: unknown): void {
@@ -4126,6 +4242,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     if (session && IMPORTED_CONTEXT_ACTIONS.has(msg.type) && !mayRestoreImported(session.id)) { postInfo(`import-context-${session.id}`, 'This conversation needs migration recovery before it can be controlled.'); return; }
     switch (msg.type) {
       case 'migration-query': publishMigration(msg.retainedAfter); return;
+      case 'handover-start': void startHandover(); return;
       case 'migration-command': {
         void (async()=>{try{const command=await deps.migrationMaintenance?.command();if(!command||!deps.recoveryText){migrationNote('The offline command becomes available after final helper qualification and human BUILD approval. Saved data is unchanged.');return;}await deps.recoveryText?.copy(command);migrationNote('Approved offline command copied. Close editor and agent sessions, including this chat, before running it.');}catch{migrationNote('The approved offline command could not be verified. Keep all recovery evidence.');}})();return;
       }
@@ -4334,13 +4451,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
           if (session !== undefined) postRunConfig(session);
           return;
         }
-        if (session !== undefined) releaseRows(session.transcript); // the chat leaving the screen keeps only its current buffer
-        session = deps.store.draft(msg.provider, reconcileRunConfig(msg.provider, proposed, runCatalog));
-        markOnScreen(session);
-        permissionMode = modeOf(session);
-        postRestored(session);
-        postPending(session.id);
-        postHistory(); // refresh the dropdown (the draft is not yet listed until it has a message)
+        showDraft(deps.store.draft(msg.provider, reconcileRunConfig(msg.provider, proposed, runCatalog)));
         return;
       }
       case 'set-run-config': {
@@ -4882,15 +4993,39 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
    * Epic E20261014613abdb3 Story S001: a message the user sent goes into the repository's queue; it
    * never touches the running turn. A refused message (the queue is full or busy) is said in the chat.
    */
-  const enqueueTyped = (w: ChatQueueWorker, s: ChatSession, text: string, files: readonly AttachmentRef[]): void => {
-    const had = queuedHolds.has(s.id);
-    if (!holdQueued(s.id)) return postInfo(`queue-refused-${Date.now()}`, OPEN_ELSEWHERE_NOTICE);
-    trySave(s); // a draft chat is kept, so its queued message still finds it
-    const res = w.submit({ sessionId: s.id, text, origin: 'typed', attachments: files });
-    if (!res.ok) {
-      if (!had) dropQueued(s.id);
-      postInfo(`queue-refused-${Date.now()}`, res.note);
+  /** Saves a chat now; false, with the reason logged, when the store does not take it. */
+  const savedNow = (s: ChatSession): boolean => {
+    try {
+      deps.store.save(s);
+      return true;
+    } catch (err) {
+      log.warn(`[chat] session ${s.id} not saved: ${err instanceof Error ? err.message : String(err)}`);
+      return false;
     }
+  };
+  /**
+   * Hands a typed message to the queue: nothing when it took it, else the sentence why not. A draft chat is saved so its
+   * queued message finds it: before the offer, or with `save` 'if-taken' only after it, so a refusal saves no chat.
+   * The queue dispatches later, on a timer, so either is soon enough. With 'if-taken' a save that fails is a refusal
+   * too, and the message is withdrawn.
+   */
+  const submitTyped = (w: ChatQueueWorker, s: ChatSession, text: string, files: readonly AttachmentRef[], save: 'first' | 'if-taken' = 'first'): string | undefined => {
+    const had = queuedHolds.has(s.id);
+    if (!holdQueued(s.id)) return OPEN_ELSEWHERE_NOTICE;
+    if (save === 'first') trySave(s);
+    const res = w.submit({ sessionId: s.id, text, origin: 'typed', attachments: files });
+    let refused = res.ok ? undefined : res.note;
+    if (res.ok && save === 'if-taken' && !savedNow(s)) {
+      // If it cannot be withdrawn it stays in the queue, finds no chat there and fails without running.
+      w.act(res.message.seq, 'cancel');
+      refused = NOT_SAVED_NOTE;
+    }
+    if (refused !== undefined && !had) dropQueued(s.id);
+    return refused;
+  };
+  const enqueueTyped = (w: ChatQueueWorker, s: ChatSession, text: string, files: readonly AttachmentRef[]): void => {
+    const refused = submitTyped(w, s, text, files);
+    if (refused !== undefined) postInfo(`queue-refused-${Date.now()}`, refused);
   };
 
   /**
@@ -4949,6 +5084,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       markViewGone();
       if (session !== undefined) releaseRows(session.transcript);
       dropShown();
+      handover = undefined; // the tab is gone: a result on its way is dropped
       disposed = true;
       channel = undefined;
       if (activeTimer !== undefined) {

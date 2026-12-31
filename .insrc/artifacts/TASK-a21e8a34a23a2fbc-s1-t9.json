@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-f674cd69-ff72-4b07-8d92-2729dd323133",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:36:58.153Z",
+    "epicCreatedAt": "2026-12-11T13:06:42.291Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a21e8a34a23a2fbc",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Keep and show previews of saved diffs and commands",
+      "parent": {
+        "entityId": "STORY-a21e8a34a23a2fbc-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-a21e8a34a23a2fbc-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-a21e8a34a23a2fbc-s1-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "c1b449f219fbebba6def8a90fc4174ce9a3da3f758fd5b1e153c27c2b9d3225e",
+        "at": "2026-12-11T15:36:58.153Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:36:58.155Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Keep and show previews of saved diffs and commands",
+    "summary": "Reduce saved diff and command rows to previews and show them in the chat view with the expand control, switching both on together so no detail is out of reach.",
+    "size": "M",
+    "order": 9,
+    "acceptanceChecks": [
+      "Previews follow the stated limits.",
+      "A row not yet saved is not reduced.",
+      "Every previewed row expands to the full saved row.",
+      "No history file content changes when rows are reduced."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "diff previews follow the 8 changed lines or 128 KB limit"
+      },
+      {
+        "level": "unit",
+        "name": "command previews follow the 128 character command and 3 line 384 character output limits"
+      }
+    ],
+    "planTaskId": "t9"
+  },
+  "citations": []
+}

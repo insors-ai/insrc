@@ -50,7 +50,7 @@ export interface RepoCallOptions {
 const refuse = (code: RepoRefusalCode, message: string): RepoCallCheck => ({ ok: false, code, message });
 
 /** The path as the registry compares it: real when it exists, else lexically resolved, with no trailing separator. */
-function canonical(p: string): string {
+export function canonical(p: string): string {
 	const abs = resolve(p);
 	try { return realpathSync(abs); } catch { return abs; }
 }

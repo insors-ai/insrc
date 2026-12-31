@@ -59,6 +59,7 @@ import type { PanelHandle } from './panels/types.js';
 import { runSetModelTier, type DecisionResult, type ModelCheckResult } from './models/model-tier-picker.js';
 import { runDaemonFreshnessCheck } from './freshness/daemon-freshness.js';
 import { createChatPanelHost, CHAT_PANEL_TITLE, CHAT_VIEW_TYPE, DEFAULT_TURN_LOCK_TIMEOUT_MS, type ChatPanelChannel } from './chat/chat-panel.js';
+import { clampHandoverMB } from './chat/handover-source.js';
 import { createScratchStore } from './chat/scratch-store.js';
 import { createScratchListClient, createScratchListFence } from './chat/scratch-list-client.js';
 import { createScratchHost, SCRATCH_INTENT_TYPES, type ScratchChatSeam } from './chat/scratch-host.js';
@@ -83,6 +84,8 @@ import { captureOwnerIdentity, chatIsOffered, createQueueFactory, defaultIdentit
 import { captureQaGenerationScope } from './chat/qa-generation-paths.js';
 import { selectQaHostGeneration, readQaVerifiedGeneration, resolveQaPublishedAttachment } from './chat/qa-generation-selection.js';
 import type { QaHostSelection } from './chat/qa-generation-selection.js';
+import { isQaRetainedChat, loadQaRetainedHistory } from './chat/qa-retained-history.js';
+import type { QaRetainedHistory } from './chat/qa-retained-history.js';
 import { createQaGenerationImportAdmission } from './chat/qa-import-guards.js';
 import { createQaStorageRegistration } from './chat/qa-storage-inventory.js';
 import type { SqliteDatabase } from './chat/chat-queue-store.js';
@@ -871,8 +874,19 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       void chatOutput.remove(id).catch((e: unknown) => panelLog.warn(`chat output of ${id} not removed: ${String(e)}`));
       void chatAttachments.removeSession(id).catch((e: unknown) => panelLog.warn(`chat attachments of ${id} not removed: ${String(e)}`));
     };
-    // Write target first (wins duplicates), then the private fallback, then legacy global.
-    const chatStore = createMergedChatSessionStore(noteIds(writeStore), createMergedChatSessionStore(noteIds(fallbackChatStore), legacyChatStore));
+    // Earlier chats the cutover kept: read-only, from the generation's verified custody copies, below
+    // every store that can be written. No retained store joins the retention or eviction lists:
+    // nothing in it is ever written or removed.
+    let retainedHistory: QaRetainedHistory | undefined;
+    if (chatGeneration && generationPaths) {
+      try {
+        retainedHistory = await loadQaRetainedHistory({ location: { queuePath: generationPaths.queuePath, chatHome: generationPaths.chatHome }, repoKey: readQaVerifiedGeneration(chatGeneration).identity.repoKey, logger: panelLog, ownedElsewhere: (id) => [localChatStore, fallbackChatStore, legacyChatStore].some(s => s.hasHead(id)) });
+      } catch (e) { panelLog.warn(`Earlier chats are not shown: ${e instanceof Error ? e.message : String(e)}`); }
+    }
+    // Write target first (wins duplicates), then the private fallback, then legacy global, then retained.
+    const currentChats = createMergedChatSessionStore(noteIds(writeStore), createMergedChatSessionStore(noteIds(fallbackChatStore), legacyChatStore));
+    const chatStore = retainedHistory ? createMergedChatSessionStore(currentChats, retainedHistory.store) : currentChats;
+    const isRetainedChat = (id: string): boolean => isQaRetainedChat(retainedHistory, [localChatStore, fallbackChatStore, legacyChatStore], id);
     chatQaCapability = chatStore.qa;
     const qaRelease = await openQaInstalledPolicy({ extensionRoot: context.extensionPath,
       extensionMode: context.extensionMode, vscodeVersion: vscode.version, generation: chatGeneration,
@@ -1192,9 +1206,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       presenter: reviewPresenter,
       ...(chatQueue !== undefined ? { queue: chatQueue } : {}),
       chatLocks,
+      isRetainedChat,
       sessionLocks: generationSessionLocks,
       turnLockTimeoutMs: () =>
         Math.max(1000, vscode.workspace.getConfiguration().get<number>('insrc.chat.turnLockTimeoutMs') ?? DEFAULT_TURN_LOCK_TIMEOUT_MS),
+      handoverMaxMB: () => clampHandoverMB(vscode.workspace.getConfiguration().get('insrc.chat.handoverMaxMB')),
+      handover: (params) => rpc<{ context: string; usedChars: number; model: string }>('conversation.handover', params, undefined, { timeoutMs: 300_000, closeAware: true }),
     });
     // Browse is the only scratchpad webview panel factory. Documents use the
     // native custom editor registered above; the host retains the six intents.

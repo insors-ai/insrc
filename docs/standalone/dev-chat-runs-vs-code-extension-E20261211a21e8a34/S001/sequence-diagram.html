@@ -85,32 +85,35 @@ margin:0;box-sizing:border-box;min-height:100vh;padding-top:56px;background:var(
 <table class="ref">
 <tr><th>Work item</th><td>STORY-a21e8a34a23a2fbc-s1</td></tr>
 <tr><th>Source doc</th><td><a href="./LLD.md">LLD-a21e8a34a23a2fbc-s1</a></td></tr>
-<tr><th>Date</th><td>2026-12-11 19:50</td></tr>
+<tr><th>Date</th><td>2026-12-21 16:20</td></tr>
 <tr><th>User</th><td>Subho Ghosh</td></tr>
 </table>
 </header>
-<section class="blk narr"><h2>Narrative</h2><p class="context">Standalone story S001 · Rewrite the LLD for ISSUE a21e8a34a23a2fbc to the user&#39;s redesign of the dev chat memory framework, replacing the earlier pending draft (details file beside the rows), which the user did not accept. User&#39;s spec: per session a ring of 5 buffers; each buffer at most 100 rows or 50 MB; the current buffer is never overwritten, and when it hits the limit it is sealed as a segment and a new current buffer starts; all diffs and commands load lazily from the history file (no separate details file, no extra disk copy); a diff shows a summary plus the first 8 changed lines; a command shows the command line cut to 128 chars plus 2 lines of output; only one expansion at a time per session (expanding another frees the previous one and collapses its widget); the one expansion buffer per session is not counted in the 50 MB and is capped at 128 MB; a diff over 16 MB opens in the VS Code diff view instead of the chat view. Saving must be checkpoint based, not row-count based: rows before the saved checkpoint need not be in memory. Assumed and told to the user: the 100 limit counts history rows; the 5 include the current buffer; a file&#39;s whole change over 16 MB opens from git where the old version is still available; the 400-line per-section save limit is left for a separate fix. — The chat stops holding a session&#39;s whole history in memory.</p><p>Saving appends after the checkpoint; expanding reads one row from the same file.</p></section>
+<section class="blk narr"><h2>Narrative</h2><p class="context">Standalone story S001 · Bounded dev chat history memory — The chat stops holding a session&#39;s whole history in memory.</p><p>Opening a session, saving before a buffer is sealed, waiting while the save fails, and expanding one row.</p></section>
 <section class="blk"><h2>View</h2><div class="vp-wrap">
 <div class="iv-bar"><span>Drag to pan · scroll to zoom · double-click to zoom in</span><span class="sp"></span><button id="zout" title="Zoom out" aria-label="zoom out">−</button><span class="zl" id="zl">100%</span><button id="zin" title="Zoom in" aria-label="zoom in">+</button><button id="zfit" title="Fit to view (overview)" aria-label="fit to view">Fit</button><button id="z100" title="Actual size" aria-label="actual size">1:1</button><button id="iv-export" title="Export SVG" aria-label="export svg">⇩</button><button id="iv-srcbtn" title="Show diagram source" aria-label="show diagram source">src</button></div>
 <div class="iv-err" id="iv-err" role="alert"></div>
 <div class="vp iv-vp" id="vp"><div class="stage iv-stage insrc-viewer-diagram" id="stage"><pre class="mermaid">sequenceDiagram
   autonumber
   participant view as Chat view
-  participant host as Chat panel
-  participant store as Session store
+  participant host as Chat panel host
+  participant store as File session store
   participant file as History file
-  host-&gt;&gt;store: save
+  host-&gt;&gt;store: open session
+  store-&gt;&gt;file: stream once, build indexes
+  store-&gt;&gt;host: current buffer and previous segment
+  host-&gt;&gt;store: save before sealing
   store-&gt;&gt;file: append rows after checkpoint
-  store-&gt;&gt;store: advance checkpoint, reduce rows to previews
-  Note over store: recursion
+  store-&gt;&gt;host: saved or not saved
+  host-&gt;&gt;view: waiting for a save
   view-&gt;&gt;host: expand-row
-  host-&gt;&gt;file: read one row
-  host--&gt;&gt;view: row-expanded</pre></div></div>
+  host-&gt;&gt;store: read one row
+  host-&gt;&gt;view: row-expanded</pre></div></div>
 
 <pre class="iv-src" id="iv-src"></pre>
 </div></section>
-<section class="blk desc"><h2>Description</h2><h3>Participants</h3><p class="lead">4 participants, 6 messages, in call order.</p><table class="dt"><thead><tr><th>Participant</th><th>Id</th><th>Description</th></tr></thead><tbody><tr><td>Chat view</td><td>view</td><td>The webview.</td></tr><tr><td>Chat panel</td><td>host</td><td>Extension host code.</td></tr><tr><td>Session store</td><td>store</td><td>Owns the transcript log and checkpoint.</td></tr><tr><td>History file</td><td>file</td><td>One row per line.</td></tr></tbody></table><h3>Messages</h3><table class="dt"><thead><tr><th>Step</th><th>From → To</th><th>Message</th><th>Kind</th><th>Description</th></tr></thead><tbody><tr><td>1</td><td>Chat panel → Session store</td><td>save</td><td><span class="tag call">call</span></td><td>At most every half second during a turn.</td></tr><tr><td>2</td><td>Session store → History file</td><td>append rows after checkpoint</td><td><span class="tag call">call</span></td><td>No earlier row is needed.</td></tr><tr><td>3</td><td>Session store → Session store</td><td>advance checkpoint, reduce rows to previews</td><td><span class="tag call">recurse</span></td><td>Only after the write succeeds.</td></tr><tr><td>4</td><td>Chat view → Chat panel</td><td>expand-row</td><td><span class="tag call">call</span></td><td>The view first removes any open expansion.</td></tr><tr><td>5</td><td>Chat panel → History file</td><td>read one row</td><td><span class="tag call">call</span></td><td>By byte position, checked by hash.</td></tr><tr><td>6</td><td>Chat panel → Chat view</td><td>row-expanded</td><td><span class="tag ret">return</span></td><td>At most 128 MB; the host keeps nothing.</td></tr></tbody></table></section>
-<footer class="ft"><span>Generated by insrc · companion of LLD-a21e8a34a23a2fbc-s1</span><span>2026-12-11 19:50</span></footer>
+<section class="blk desc"><h2>Description</h2><h3>Participants</h3><p class="lead">4 participants, 10 messages, in call order.</p><table class="dt"><thead><tr><th>Participant</th><th>Id</th><th>Description</th></tr></thead><tbody><tr><td>Chat view</td><td>view</td><td>The webview.</td></tr><tr><td>Chat panel host</td><td>host</td><td>The extension side of the chat.</td></tr><tr><td>File session store</td><td>store</td><td>Reads and appends the history file.</td></tr><tr><td>History file</td><td>file</td><td>One row per line, unchanged format.</td></tr></tbody></table><h3>Messages</h3><table class="dt"><thead><tr><th>Step</th><th>From → To</th><th>Message</th><th>Kind</th><th>Description</th></tr></thead><tbody><tr><td>1</td><td>Chat panel host → File session store</td><td>open session</td><td><span class="tag call">call</span></td><td>The host asks for the newest rows.</td></tr><tr><td>2</td><td>File session store → History file</td><td>stream once, build indexes</td><td><span class="tag call">call</span></td><td>Read in chunks.</td></tr><tr><td>3</td><td>File session store → Chat panel host</td><td>current buffer and previous segment</td><td><span class="tag call">call</span></td><td>Previews for diffs and commands.</td></tr><tr><td>4</td><td>Chat panel host → File session store</td><td>save before sealing</td><td><span class="tag call">call</span></td><td>The current buffer is full.</td></tr><tr><td>5</td><td>File session store → History file</td><td>append rows after checkpoint</td><td><span class="tag call">call</span></td><td>Whole rows only; the checkpoint then moves.</td></tr><tr><td>6</td><td>File session store → Chat panel host</td><td>saved or not saved</td><td><span class="tag call">call</span></td><td>The host seals the buffer only when saved.</td></tr><tr><td>7</td><td>Chat panel host → Chat view</td><td>waiting for a save</td><td><span class="tag call">call</span></td><td>On failure the warning is shown, nothing more is read, and the save is retried.</td></tr><tr><td>8</td><td>Chat view → Chat panel host</td><td>expand-row</td><td><span class="tag call">call</span></td><td>The user expands a diff or command.</td></tr><tr><td>9</td><td>Chat panel host → File session store</td><td>read one row</td><td><span class="tag call">call</span></td><td>By its byte position.</td></tr><tr><td>10</td><td>Chat panel host → Chat view</td><td>row-expanded</td><td><span class="tag call">call</span></td><td>The view collapses the previous expansion first.</td></tr></tbody></table></section>
+<footer class="ft"><span>Generated by insrc · companion of LLD-a21e8a34a23a2fbc-s1</span><span>2026-12-21 16:20</span></footer>
 </div>
 <script>(function(JM,Ag){typeof exports=="object"&&typeof module<"u"?module.exports=Ag():typeof define=="function"&&define.amd?define(Ag):(JM=typeof globalThis<"u"?globalThis:JM||self,JM.mermaid=Ag())})(this,function(){var FWe,RWe;"use strict";function JM(i){for(var s=[],u=1;u<arguments.length;u++)s[u-1]=arguments[u];var d=Array.from(typeof i=="string"?[i]:i);d[d.length-1]=d[d.length-1].replace(/\r?\n([\t ]*)$/,"");var p=d.reduce(function(y,T){var _=T.match(/\n([\t ]+|(?!\s).)/g);return _?y.concat(_.map(function(A){var P,R;return(R=(P=A.match(/[\t ]/g))===null||P===void 0?void 0:P.length)!==null&&R!==void 0?R:0})):y},[]);if(p.length){var v=new RegExp(`
 [	 ]{`+Math.min.apply(Math,p)+"}","g");d=d.map(function(y){return y.replace(v,`

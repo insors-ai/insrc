@@ -110,6 +110,12 @@ test('OllamaProvider: complete() raises a connection refused and a socket hang u
 	assert.equal((caught as ModelCallFailedError).detail, 'socket hang up');
 });
 
+test('OllamaProvider: complete() with internalRetry false asks the model once on a transient failure', async () => {
+	const hangup = failingClient(() => new Error('socket hang up'), 'iteration');
+	await assert.rejects(providerWith(hangup).complete([{ role: 'user', content: 'hi' }], { noTools: true, internalRetry: false }));
+	assert.equal(hangup.thrown.length, 1);
+});
+
 test('retry helper: a ModelCallFailedError on the last attempt is re-thrown as a ModelCallFailedError with the attempt prefix', async () => {
 	const last = new ModelCallFailedError('socket hang up');
 	let calls = 0;

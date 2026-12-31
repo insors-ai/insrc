@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-51cf353d-9d93-4ffb-ad10-5d066854e97a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:36:58.156Z",
+    "epicCreatedAt": "2026-12-11T13:06:42.291Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a21e8a34a23a2fbc",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Open very large diffs in the diff view",
+      "parent": {
+        "entityId": "STORY-a21e8a34a23a2fbc-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-a21e8a34a23a2fbc-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-a21e8a34a23a2fbc-s1-t9",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "f8c939ce5d4efa0dd48d04231cdf7d937316c65fdb0ff9813e7dced5edbc733c",
+        "at": "2026-12-11T15:36:58.156Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:36:58.158Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Open very large diffs in the diff view",
+    "summary": "Record oldBlob, newBlob and fileDiffBytes on new diff rows and open a file diff over 16 MB in VS Code's diff view from git.",
+    "size": "M",
+    "order": 10,
+    "acceptanceChecks": [
+      "On a real repository both recorded ids can be read after the turn.",
+      "A diff over 16 MB opens the diff view and nothing is expanded in the chat.",
+      "When git no longer has a version, a message is shown and the preview stays.",
+      "Rows saved before this change still expand their saved lines."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "a diff of a file with a patch over 16 MB opens the diff view"
+      }
+    ],
+    "planTaskId": "t10"
+  },
+  "citations": []
+}

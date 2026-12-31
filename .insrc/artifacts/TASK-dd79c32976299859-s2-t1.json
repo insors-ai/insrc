@@ -25,7 +25,6 @@
           "fragment": "revision 1"
         }
       ],
-      "attachments": [],
       "binding": {
         "reference": {
           "entityId": "insors-ai/insrc#556",
@@ -34,10 +33,11 @@
         },
         "createdAtRevision": 1,
         "posted": []
-      }
+      },
+      "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "14e96921579e371754b9a03edce019124c8072e27771ee76d9ff649102efb2fe",

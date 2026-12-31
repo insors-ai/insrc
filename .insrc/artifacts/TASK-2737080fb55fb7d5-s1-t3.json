@@ -1,0 +1,119 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-6b187ffe-448e-455b-804b-72880bc19bf6",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T06:10:23.397Z",
+    "epicCreatedAt": "2026-12-29T05:36:41.484Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2737080fb55fb7d5",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Offer Start new chat in a locked chat and hand over to a new one",
+      "parent": {
+        "entityId": "STORY-2737080fb55fb7d5-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2737080fb55fb7d5-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 5"
+        },
+        {
+          "entityId": "TASK-2737080fb55fb7d5-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-2737080fb55fb7d5-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 4,
+        "contentHash": "cc38e9487a809b828954ec78922bd7946c211cd56413711e0825b3015cad2cf4",
+        "at": "2026-12-30T13:36:54.799Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T06:10:23.403Z"
+      }
+    },
+    "revision": 4
+  },
+  "body": {
+    "title": "Offer Start new chat in a locked chat and hand over to a new one",
+    "summary": "Add the handover-start and handover-state messages, the button and its working and failed lines in a locked chat, and the handoff: build the source, call the daemon with a five-minute deadline, then open a new chat with the old chat's provider (or the first installed one) and mode, with the old chat's model and effort when the provider is the same, title it, and send the handover note and context as an ordinary message. Accept handover-start in a read-only chat and nothing else new. Built.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "The button shows exactly when the chat is read-only",
+      "The new chat has the old provider and mode, the title 'Handover: <old title>' and a first message of the note and context, stating when only the newest part was read",
+      "With the old provider the new chat has the old chat's model and effort; with another provider, or when the old chat stores none, it has neither",
+      "A model the CLI no longer lists is dropped with its effort, and an effort the model does not offer is dropped, before the message is sent",
+      "While the model list is not loaded, a press on a chat whose saved model or effort the new chat would take (the saved copy decides, and opening it may load its rows) builds no handover text, calls no model, sends nothing, makes no chat and says the list has not loaded; a press on any other chat goes ahead",
+      "Through the session-lease queue the handover message runs once and the new chat is saved",
+      "The old chat is unchanged",
+      "A failure makes no chat and offers the button again; a second press while working does nothing; switching chats, closing the tab or the chat becoming writable drops the result",
+      "A refused queue message or a failed save leaves no new chat",
+      "A daemon that is down or too old, an unregistered repo, a model failure or deadline, a damaged retained copy, no installed CLI and a chat with nothing to hand over each show their own sentence"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Panel: a locked chat offers the button and an ordinary chat does not"
+      },
+      {
+        "level": "integration",
+        "name": "Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged"
+      },
+      {
+        "level": "integration",
+        "name": "Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists"
+      },
+      {
+        "level": "integration",
+        "name": "Panel: a press while the model list is not loaded makes no chat and no model call when the new chat would take a saved model or effort, and goes ahead when it would not"
+      },
+      {
+        "level": "integration",
+        "name": "Panel: a handover through the session-lease queue runs the message once and saves the new chat"
+      },
+      {
+        "level": "integration",
+        "name": "Panel: a chat that becomes writable while the context is being made gets no new chat"
+      },
+      {
+        "level": "integration",
+        "name": "Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result"
+      },
+      {
+        "level": "smoke",
+        "name": "Window: the button on an earlier chat opens a new chat that replies with a short confirmation and takes no action"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

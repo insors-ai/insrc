@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-451a4f23-5408-425e-b903-dbf9ae9611cc",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T06:44:24.508Z",
+    "epicCreatedAt": "2026-12-07T06:14:53.332Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "276a059d4e2e93fa",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Register tools, tracker rules and drivers on every tool-running thread",
+      "parent": {
+        "entityId": "STORY-276a059d4e2e93fa-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-276a059d4e2e93fa-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "b572d0aef4cb4b83d03f656c6e3e62946c963fbf81c343aa6f87847d3f8692f1",
+        "at": "2026-12-07T06:44:24.508Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T06:44:24.509Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Register tools, tracker rules and drivers on every tool-running thread",
+    "summary": "First record the baseline time to start a session worker. Then add src/daemon/tools/register-daemon-tools.ts (built-in tools, data drivers, tracker refresh rules); the main thread and the session/shared-state worker entry call it before serving. Add a test-only worker method that reports tool ids, rule ids and driver kinds. Classify any new module state the guard finds.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "The baseline session worker start time is recorded before the worker entry changes",
+      "tools.call of a read tool succeeds on a session, unattributed and shared-state worker",
+      "Workers report the same tool ids, rule ids and driver kinds as the main-thread registration",
+      "A file database tool answers on a session worker",
+      "A git push from a worker runs the tracker refresh rule",
+      "The start-up function is imported only by the main thread entry and the session worker entry, checked by a test that reads the imports"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "tools.call of git_status and file_read succeeds on a session worker and on the unattributed worker"
+      },
+      {
+        "level": "integration",
+        "name": "A session worker and the shared-state worker report the same tool ids, rules and driver kinds as the main-thread registration"
+      },
+      {
+        "level": "integration",
+        "name": "A file-based database tool answers on a session worker"
+      },
+      {
+        "level": "integration",
+        "name": "A successful git_push from a worker runs the tracker refresh rule"
+      },
+      {
+        "level": "unit",
+        "name": "The start-up function is imported only by the main thread entry and the session worker entry"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

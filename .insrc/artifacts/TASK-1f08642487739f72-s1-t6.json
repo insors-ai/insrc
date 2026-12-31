@@ -1,0 +1,116 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-faa5df79-fb19-444d-9276-fe80149f5b64",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T10:51:54.937Z",
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1f08642487739f72",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Rows the panel cannot show",
+      "parent": {
+        "entityId": "STORY-1f08642487739f72-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1f08642487739f72-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-1f08642487739f72-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "7ce0e86df61c30616ef808378b397a9af04a87f388f5981cde280710b0f74a7c",
+        "at": "2026-12-30T17:25:55.016Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T10:51:54.939Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Rows the panel cannot show",
+    "summary": "Built. retainedRow replaces a row the panel cannot show with a labelled marker in the same place, and the shared transcript index passes over a badly formed line or attachment entry.",
+    "size": "S",
+    "order": 6,
+    "acceptanceChecks": [
+      "A retained row of an unsupported or malformed shape shows as the marker 'An earlier entry of this chat cannot be shown here.' at its position",
+      "No retained row makes opening or showing the chat throw",
+      "Supported rows are shown unchanged",
+      "The transcript index takes nothing from a badly formed line and is unchanged for well-formed rows"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained row of an unsupported kind becomes a labelled marker in its place and supported rows are unchanged"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: a retained row of an unsupported kind shows as a labelled marker and the chat still opens"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a row whose role is not a string becomes a marker instead of throwing"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a selection-outcome row whose choices are not all strings becomes a marker"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a user row with malformed attachments becomes a marker and one with well-formed attachments is shown as it is"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a segmented chat checks the rows its slice hands out, not only the rows read by index"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a long retained chat with badly formed rows opens and shows each as a marker"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a long retained chat with badly formed rows, opened by salvage, opens and shows each as a marker"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/session-index.test.ts: a badly formed line indexes as nothing and the rows around it index as before"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/session-index.test.ts: index answers equal a scan of the array"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

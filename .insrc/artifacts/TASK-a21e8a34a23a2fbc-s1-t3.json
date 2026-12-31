@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-0a9484a5-e5d2-43dc-9d32-af7f04ea520f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:36:58.138Z",
+    "epicCreatedAt": "2026-12-11T13:06:42.291Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a21e8a34a23a2fbc",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Read the history file in chunks",
+      "parent": {
+        "entityId": "STORY-a21e8a34a23a2fbc-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-a21e8a34a23a2fbc-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "5d2b14b858456611dae4355feff5910b1d1505d18bc4fcce40a573c36930c0a1",
+        "at": "2026-12-11T15:36:58.138Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:36:58.139Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Read the history file in chunks",
+    "summary": "Add chunked and positioned reads and a ranged copy to the file system seam; parseRows reports each row's position; readRows keeps its repair behaviour.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "No read builds the whole file as one string.",
+      "Torn and damaged lines are handled as before."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "an existing history file opens unchanged and every row can be read back equal"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { createServer, createConnection, type Server, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { rmSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 
 import { handleInsrcPresent, handleInsrcWorkflowAckDrift, PRESENT_MAX_DOCUMENTS } from '../server.js';
 import { handleWorkflowPending } from '../../workflow/pending.js';
@@ -272,6 +272,306 @@ test('insrc_present: a name BOTH on the ordinary pending list AND genuinely hash
 			correctionContent: { 'LLD-abc-s5': { description: '', body: {}, citations: [] } },
 		});
 	} finally { await daemon.close(); }
+});
+
+// ---------------------------------------------------------------------------
+// make-insrc-present-host-independent-cli (t2): the invoker/mode inputs, the
+// additive documents[] records and the presentationHint mapping. The shared
+// legacy vectors above run WITHOUT an invoker and keep asserting the exact
+// pre-change answer; these tests are the declaring-caller contract.
+// ---------------------------------------------------------------------------
+
+/** A real temp repo with a pending document on disk (the fake daemon answers it). */
+async function withPendingDocRepo(
+	artifactsOf: (repo: string) => unknown[],
+	run: (repo: string, daemon: Awaited<ReturnType<typeof fakeDaemon>>) => Promise<void>,
+): Promise<void> {
+	const repo = mkdtempSync(join(tmpdir(), 'insrc-present-doc-'));
+	writeRepoSchema(repo, { version: 2 });
+	const daemon = await fakeDaemon({ artifacts: artifactsOf(repo) });
+	try {
+		await run(repo, daemon);
+	} finally {
+		await daemon.close();
+		rmSync(repo, { recursive: true, force: true });
+	}
+}
+
+/** A pending LLD artifact whose document exists on disk, carrying a documentHash. */
+function docArtifact(repo: string, content = '# doc\n'): Record<string, unknown> {
+	const md = join(repo, 'docs/standalone/x/S005/LLD.md');
+	mkdirSync(join(md, '..'), { recursive: true });
+	writeFileSync(md, content);
+	return { artifactId: 'LLD-abc-s5', kind: 'LLD', title: 'lld', mdPath: md, openQuestionCount: 0, state: 'pending', documentHash: 'a'.repeat(64) };
+}
+
+const jsonOf = async (args: Parameters<typeof handleInsrcPresent>[0], deps: Parameters<typeof handleInsrcPresent>[1]) => {
+	const out = await handleInsrcPresent(args, deps);
+	assert.ok(!out.isError, text(out));
+	return JSON.parse(text(out)) as Record<string, unknown>;
+};
+
+test('invoker/mode: every listed value is accepted, an unlisted value is refused with the accepted list, and omission answers exactly the pre-change shape', async () => {
+	const repo = mkdtempSync(join(tmpdir(), 'insrc-present-val-'));
+	const daemon = await fakeDaemon(PENDING);
+	try {
+		const deps = { connect: daemon.connect, resolveRepo: repoIs('/repo') };
+		const before = daemon.seen.length;
+		const badInvoker = await handleInsrcPresent({ documents: ['LLD-abc-s5'], invoker: 'cli-gemini' as never }, deps);
+		assert.equal(badInvoker.isError, true);
+		assert.match(text(badInvoker), /invoker.*vscode \| jetbrains \| cli-claude \| cli-codex \| cli-vibe/);
+		const badMode = await handleInsrcPresent({ documents: ['LLD-abc-s5'], invoker: 'cli-vibe', mode: 'headless' as never }, deps);
+		assert.equal(badMode.isError, true);
+		assert.match(text(badMode), /mode.*'desktop' \| 'remote'/);
+		assert.equal(daemon.seen.length, before, 'a refused invoker/mode never reaches the daemon');
+		// Every listed value passes validation (the answer shape below differs only by invoker).
+		for (const invoker of ['vscode', 'jetbrains', 'cli-claude', 'cli-codex', 'cli-vibe'] as const) {
+			const out = await handleInsrcPresent({ documents: ['LLD-abc-s5'], invoker }, deps);
+			assert.ok(!out.isError, `${invoker}: ${text(out)}`);
+		}
+		for (const mode of ['desktop', 'remote'] as const) {
+			const out = await handleInsrcPresent({ documents: ['LLD-abc-s5'], invoker: 'cli-vibe', mode }, deps);
+			assert.ok(!out.isError, `${mode}: ${text(out)}`);
+		}
+		// A caller that declares nothing keeps today's answer bit-for-bit (no documents key).
+		assert.deepEqual(await jsonOf({ documents: ['LLD-abc-s5'] }, deps), { presented: ['LLD-abc-s5'], notPending: [] });
+		// A declared mode without an invoker changes nothing either.
+		assert.deepEqual(await jsonOf({ documents: ['LLD-abc-s5'], mode: 'desktop' }, deps), { presented: ['LLD-abc-s5'], notPending: [] });
+	} finally {
+		await daemon.close();
+		rmSync(repo, { recursive: true, force: true });
+	}
+});
+
+test('documents[]: hint mapping table — cli+desktop -> browser, cli+remote -> conversation, cli without mode -> conversation, IDE invoker -> no hint', async () => {
+	await withPendingDocRepo((repo) => [docArtifact(repo)], async (repo, daemon) => {
+		const deps = { connect: daemon.connect, resolveRepo: repoIs(repo) };
+		const hintOf = async (args: { invoker?: string; mode?: string }) => {
+			const out = await jsonOf({ documents: ['LLD-abc-s5'], ...args } as never, deps);
+			const docs = out['documents'] as Array<Record<string, unknown>>;
+			return docs[0]!['presentationHint'];
+		};
+		assert.equal(await hintOf({ invoker: 'cli-vibe', mode: 'desktop' }), 'browser');
+		assert.equal(await hintOf({ invoker: 'cli-claude', mode: 'desktop' }), 'browser');
+		assert.equal(await hintOf({ invoker: 'cli-codex', mode: 'remote' }), 'conversation');
+		assert.equal(await hintOf({ invoker: 'cli-vibe', mode: 'remote' }), 'conversation');
+		assert.equal(await hintOf({ invoker: 'cli-vibe' }), 'conversation', 'a CLI invoker without a mode gets the conservative conversation hint');
+		assert.equal(await hintOf({ invoker: 'vscode' }), undefined, 'an IDE invoker entry omits the hint');
+		assert.equal(await hintOf({ invoker: 'jetbrains' }), undefined);
+	});
+});
+
+test('documents[]: a resolved document carries the complete descriptor — status, canonical identity, kind, both paths, review state and the payload documentHash', async () => {
+	await withPendingDocRepo((repo) => [docArtifact(repo, '# the doc\n')], async (repo, daemon) => {
+		const out = await jsonOf({ documents: ['LLD-abc-s5'], invoker: 'cli-vibe', mode: 'desktop' }, { connect: daemon.connect, resolveRepo: repoIs(repo) });
+		assert.deepEqual(out['documents'], [{
+			requestedName: 'LLD-abc-s5',
+			status: 'resolved',
+			artifactId: 'LLD-abc-s5',
+			title: 'lld',
+			kind: 'LLD',
+			reviewState: 'pending',
+			documentHash: 'a'.repeat(64),
+			repoRelativePath: join('docs', 'standalone', 'x', 'S005', 'LLD.md'),
+			absolutePath: join(repo, 'docs', 'standalone', 'x', 'S005', 'LLD.md'),
+			presentationHint: 'browser',
+		}]);
+	});
+});
+
+test('documents[]: one entry per declared name, in request order after deduplication', async () => {
+	await withPendingDocRepo((repo) => [docArtifact(repo)], async (repo, daemon) => {
+		const out = await jsonOf(
+			{ documents: ['LLD-abc-s5', 'LLD-abc-s5', 'LLD-nope-S001', 'not a name!'], invoker: 'cli-vibe', mode: 'remote' },
+			{ connect: daemon.connect, resolveRepo: repoIs(repo) },
+		);
+		const docs = out['documents'] as Array<Record<string, unknown>>;
+		assert.deepEqual(docs.map((d) => d['requestedName']), ['LLD-abc-s5', 'LLD-nope-S001', 'not a name!']);
+		assert.deepEqual(out['presented'], ['LLD-abc-s5']);
+	});
+});
+
+test('documents[] statuses: not-pending (artifact-id form), unknown (unrecognized form), ambiguous (multi-match), missing-file, unreadable, and the document-less record', async () => {
+	const repo = mkdtempSync(join(tmpdir(), 'insrc-present-status-'));
+	writeRepoSchema(repo, { version: 2 });
+	const md = join(repo, 'docs/S005/LLD.md');
+	mkdirSync(join(md, '..'), { recursive: true });
+	writeFileSync(md, '# ok\n');
+	const unreadable = join(repo, 'docs/S006/LLD.md');
+	mkdirSync(join(unreadable, '..'), { recursive: true });
+	writeFileSync(unreadable, '# locked\n');
+	chmodSync(unreadable, 0o000);
+	const artifacts = [
+		{ artifactId: 'LLD-abc-s5', kind: 'LLD', title: 'a', mdPath: md, openQuestionCount: 0, state: 'pending', documentHash: 'b'.repeat(64) },
+		{ artifactId: 'LLD-def-s5', kind: 'LLD', title: 'gone', mdPath: join(repo, 'docs/S007/LLD.md'), openQuestionCount: 0, state: 'pending', documentHash: 'absent' },
+		{ artifactId: 'LLD-locked-s5', kind: 'LLD', title: 'locked', mdPath: unreadable, openQuestionCount: 0, state: 'pending', documentHash: 'c'.repeat(64) },
+		{ artifactId: 'AMD-abc-s5-9', kind: 'AMD', title: 'amendment', mdPath: '', openQuestionCount: 0, state: 'pending', documentHash: '' },
+		{ artifactId: 'PLAN-aaa-s1', kind: 'PLAN', title: 'p1', mdPath: join(repo, 'docs/epics/a/S001/PLAN.md'), openQuestionCount: 0, state: 'pending', documentHash: 'd'.repeat(64) },
+		{ artifactId: 'PLAN-bbb-s1', kind: 'PLAN', title: 'p2', mdPath: join(repo, 'docs/epics/b/S001/PLAN.md'), openQuestionCount: 0, state: 'pending', documentHash: 'e'.repeat(64) },
+	];
+	const daemon = await fakeDaemon({ artifacts });
+	try {
+		const deps = { connect: daemon.connect, resolveRepo: repoIs(repo) };
+		const out = await jsonOf({
+			documents: ['LLD-abc-s5', 'LLD-def-s5', 'LLD-locked-s5', 'AMD-abc-s5-9', 'LLD-nope-S001', 'not a name!', join('docs', 'S005', 'LLD.md')],
+			invoker: 'cli-claude', mode: 'desktop',
+		}, deps);
+		const docs = out['documents'] as Array<Record<string, unknown>>;
+		const byName = new Map(docs.map((d) => [d['requestedName'], d]));
+		assert.equal(byName.size, 7);
+		// resolved via id AND via the repo-relative path form — both hint browser.
+		assert.equal(byName.get('LLD-abc-s5')!['status'], 'resolved');
+		assert.equal(byName.get(join('docs', 'S005', 'LLD.md'))!['status'], 'resolved');
+		// missing file (the payload's own 'absent' hash agrees).
+		assert.equal(byName.get('LLD-def-s5')!['status'], 'missing-file');
+		assert.match(String(byName.get('LLD-def-s5')!['reason']), /does not exist on disk/);
+		assert.equal(byName.get('LLD-def-s5')!['presentationHint'], 'path-only');
+		// unreadable file.
+		assert.equal(byName.get('LLD-locked-s5')!['status'], 'unreadable');
+		assert.match(String(byName.get('LLD-locked-s5')!['reason']), /cannot be read/);
+		// a document-less record: kind AMD, no repoRelativePath, the lifecycle record path, path-only.
+		const amd = byName.get('AMD-abc-s5-9')!;
+		assert.equal(amd['status'], 'resolved');
+		assert.equal(amd['kind'], 'AMD');
+		assert.equal(amd['repoRelativePath'], undefined);
+		assert.equal(amd['absolutePath'], join(repo, '.insrc', 'artifacts', 'AMD-abc-s5-9.json'));
+		assert.equal(amd['presentationHint'], 'path-only');
+		assert.equal(amd['documentHash'], '', "a document-less record carries the scan's own empty documentHash");
+		// a well-formed name that is not pending vs an unrecognized form.
+		assert.equal(byName.get('LLD-nope-S001')!['status'], 'not-pending');
+		assert.match(String(byName.get('LLD-nope-S001')!['reason']), /not on the pending-approval list/);
+		assert.equal(byName.get('not a name!')!['status'], 'unknown');
+		assert.match(String(byName.get('not a name!')!['reason']), /not a recognized artifact id or document path/);
+	} finally {
+		await daemon.close();
+		chmodSync(unreadable, 0o600);
+		rmSync(repo, { recursive: true, force: true });
+	}
+});
+
+test('documents[]: an ambiguous multi-match carries a reason and no guess, and a resolved HTML companion answers no-handler with exactly the absolute path', async () => {
+	const repo = mkdtempSync(join(tmpdir(), 'insrc-present-nohandler-'));
+	writeRepoSchema(repo, { version: 2 });
+	const html = join(repo, 'docs/S004/sequence-diagram.html');
+	mkdirSync(join(html, '..'), { recursive: true });
+	writeFileSync(html, '<html></html>');
+	const artifacts = [
+		{ artifactId: 'PLAN-aaa-s1', kind: 'PLAN', title: 'p1', mdPath: join(repo, 'docs/epics/a/S001/PLAN.md'), openQuestionCount: 0, state: 'pending', documentHash: 'f'.repeat(64) },
+		{ artifactId: 'PLAN-bbb-s1', kind: 'PLAN', title: 'p2', mdPath: join(repo, 'docs/epics/b/S001/PLAN.md'), openQuestionCount: 0, state: 'pending', documentHash: '0'.repeat(64) },
+		{ artifactId: 'EXT-abc-s4', kind: 'EXT', title: 'ext', mdPath: html, openQuestionCount: 0, state: 'pending', documentHash: '1'.repeat(64) },
+	];
+	const daemon = await fakeDaemon({ artifacts });
+	try {
+		const deps = { connect: daemon.connect, resolveRepo: repoIs(repo) };
+		const out = await jsonOf({ documents: ['PLAN.md', 'EXT-abc-s4'], invoker: 'cli-vibe', mode: 'desktop' }, deps);
+		const docs = out['documents'] as Array<Record<string, unknown>>;
+		const byName = new Map(docs.map((d) => [d['requestedName'], d]));
+		// 'PLAN.md' matches two pending documents: ambiguous, never guessed.
+		const amb = byName.get('PLAN.md')!;
+		assert.equal(amb['status'], 'ambiguous');
+		assert.match(String(amb['reason']), /matches 2 pending documents/);
+		assert.equal(amb['presentationHint'], undefined);
+		// A resolved HTML document on a DESKTOP CLI session opens in the default browser.
+		assert.equal(byName.get('EXT-abc-s4')!['status'], 'resolved');
+		assert.equal(byName.get('EXT-abc-s4')!['presentationHint'], 'browser');
+		// The same HTML document on a REMOTE CLI session has no handler: exactly the absolute path.
+		const remote = await jsonOf({ documents: ['EXT-abc-s4'], invoker: 'cli-codex', mode: 'remote' }, deps);
+		const remoteDocs = remote['documents'] as Array<Record<string, unknown>>;
+		assert.deepEqual(remoteDocs, [{ requestedName: 'EXT-abc-s4', status: 'no-handler', absolutePath: html, presentationHint: 'path-only' }]);
+	} finally {
+		await daemon.close();
+		rmSync(repo, { recursive: true, force: true });
+	}
+});
+
+test('documents[]: a daemon error with a declared invoker is an isError JSON answer carrying per-name daemon-error records (the no-invoker error text is unchanged)', async () => {
+	const failing = await fakeDaemon({ error: 'workflow.pending: `repo` is required' });
+	try {
+		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5'], invoker: 'cli-vibe', mode: 'remote' }, { connect: failing.connect, resolveRepo: repoIs('/repo') });
+		assert.equal(out.isError, true);
+		assert.deepEqual(JSON.parse(text(out)), {
+			presented: [], notPending: ['LLD-abc-s5'],
+			documents: [{ requestedName: 'LLD-abc-s5', status: 'daemon-error', reason: 'workflow.pending: `repo` is required' }],
+		});
+	} finally { await failing.close(); }
+	// An unreachable (thrown) daemon with a declared invoker answers the SAME per-name
+	// daemon-error records, never a bare catch-all text; the no-invoker text is unchanged.
+	const unreachable = await handleInsrcPresent({ documents: ['LLD-abc-s5'], invoker: 'cli-codex', mode: 'desktop' }, {
+		connect: () => createConnection(join(tmpdir(), 'insrc-present-no-such.sock')),
+		resolveRepo: repoIs('/repo'),
+	});
+	assert.equal(unreachable.isError, true);
+	const parsed = JSON.parse(text(unreachable)) as Record<string, unknown>;
+	const docs = parsed['documents'] as Array<Record<string, unknown>>;
+	assert.equal(docs.length, 1);
+	assert.equal(docs[0]!['requestedName'], 'LLD-abc-s5');
+	assert.equal(docs[0]!['status'], 'daemon-error');
+	assert.match(String(docs[0]!['reason']), /daemon is not running/);
+});
+
+// make-insrc-present-host-independent-cli (t3): the documents[] view of the
+// correction interplay, and the older-daemon fallthrough with a declared invoker.
+
+test('documents[]: a correction-fallback name is resolved through the correction answer (its digest, path-only) and never re-matched against the pending list', async () => {
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': { artifacts: [] },
+		'workflow.correctionPresentable': {
+			presentable: [{
+				requestedName: 'TASK-abc-s1-t1', artifactId: 'TASK-abc-s1-t1', mdPath: '', headHash: 'deadbeef',
+				description: 'redrafted task', body: { title: 'redrafted' }, citations: [],
+			}],
+		},
+	});
+	try {
+		const out = await jsonOf({ documents: ['TASK-abc-s1-t1'], invoker: 'cli-vibe', mode: 'remote' }, { connect: daemon.connect, resolveRepo: repoIs('/repo') });
+		assert.deepEqual(out['documents'], [{
+			requestedName: 'TASK-abc-s1-t1',
+			status: 'resolved',
+			artifactId: 'TASK-abc-s1-t1',
+			kind: 'TASK',
+			title: 'redrafted',
+			reviewState: 'pending',
+			headHash: 'deadbeef',
+			absolutePath: join('/repo', '.insrc', 'artifacts', 'TASK-abc-s1-t1.json'),
+			presentationHint: 'path-only',
+			reason: 'resolved through the correction fallback: the rendered document is stale relative to the canonical head',
+		}]);
+		// The same correction resolved by an IDE invoker carries NO hint (the pane owns presentation).
+		const ide = await jsonOf({ documents: ['TASK-abc-s1-t1'], invoker: 'jetbrains' }, { connect: daemon.connect, resolveRepo: repoIs('/repo') });
+		const ideDocs = ide['documents'] as Array<Record<string, unknown>>;
+		assert.equal(ideDocs[0]!['status'], 'resolved');
+		assert.equal(ideDocs[0]!['presentationHint'], undefined);
+	} finally { await daemon.close(); }
+});
+
+test('documents[]: an older daemon without workflow.correctionPresentable falls back to the ordinary pending match — every entry still resolves (round 5 finding 3 preserved)', async () => {
+	const repo = mkdtempSync(join(tmpdir(), 'insrc-present-old-daemon-'));
+	writeRepoSchema(repo, { version: 2 });
+	const md = join(repo, 'docs/S005/LLD.md');
+	mkdirSync(join(md, '..'), { recursive: true });
+	writeFileSync(md, '# doc\n');
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': { artifacts: [{ artifactId: 'LLD-abc-s5', kind: 'LLD', title: 'lld', mdPath: md, openQuestionCount: 0, state: 'pending', documentHash: 'a'.repeat(64) }] },
+		'workflow.correctionPresentable': { error: 'unknown method' },
+	});
+	try {
+		const out = await jsonOf({ documents: ['LLD-abc-s5'], invoker: 'cli-claude', mode: 'desktop' }, { connect: daemon.connect, resolveRepo: repoIs(repo) });
+		assert.deepEqual(out['documents'], [{
+			requestedName: 'LLD-abc-s5',
+			artifactId: 'LLD-abc-s5',
+			title: 'lld',
+			kind: 'LLD',
+			reviewState: 'pending',
+			documentHash: 'a'.repeat(64),
+			status: 'resolved',
+			repoRelativePath: join('docs', 'S005', 'LLD.md'),
+			absolutePath: md,
+			presentationHint: 'browser',
+		}]);
+	} finally {
+		await daemon.close();
+		rmSync(repo, { recursive: true, force: true });
+	}
 });
 
 test('insrc_present: headDigests present for pending and deferred entries, absent when the daemon sends no headHash', async () => {

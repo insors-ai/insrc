@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-3bee9f70-966d-430c-af88-7e79155c2484",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:36:58.134Z",
+    "epicCreatedAt": "2026-12-11T13:06:42.291Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a21e8a34a23a2fbc",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Transcript log and session index over the full array",
+      "parent": {
+        "entityId": "STORY-a21e8a34a23a2fbc-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-a21e8a34a23a2fbc-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "fc119f32cf1e284c2b656ab15db55699f52acc102c9e0a92a24b97fda750f485",
+        "at": "2026-12-11T15:36:58.134Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:36:58.136Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Transcript log and session index over the full array",
+    "summary": "Add the TranscriptLog interface and the SessionIndex (diff latest versions, pinned reply, Q&A flag, user-row count, attachment ids) backed by today's full array.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "The index answers match a scan of the array for existing test histories.",
+      "latestDiffVersions takes the log and finds the latest version through the index."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "index answers equal a scan of the array"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

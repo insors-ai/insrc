@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d24e9588-33e8-460e-928f-379f21773701",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T06:44:24.512Z",
+    "epicCreatedAt": "2026-12-07T06:14:53.332Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "276a059d4e2e93fa",
+    "storyId": "s1",
+    "envelope": {
+      "description": "One approval exchange for the whole daemon",
+      "parent": {
+        "entityId": "STORY-276a059d4e2e93fa-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-276a059d4e2e93fa-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-276a059d4e2e93fa-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-276a059d4e2e93fa-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "6fb05ebaf609732fdaae84a54479d4c7db95b509b9a0d3105d22be620b6c8fd0",
+        "at": "2026-12-07T11:49:55.867Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T06:44:24.514Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "One approval exchange for the whole daemon",
+    "summary": "In one commit: serve the hub operations from ThreadServices and reclaim on worker exit; install the proxy in startDaemonWorker; make the local subscribe and answer handlers refuse on a thread with a proxy; serve approval.subscribe and approval.answer on the main thread. Update the router test that assumed the old routing.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "With two client identities on real workers, a destructive call from one is answered by the other, and approve and decline both take effect",
+      "No subscriber means 'no-client' and nothing changes",
+      "Cancelling the call or terminating its worker sends a cancel frame",
+      "A late subscriber gets the pending request; a second answer is refused",
+      "Subscribing starts no session worker",
+      "With daemon threads off nothing changes: the existing approval and tool test files, which run without workers, are unmodified and have no failure they did not have before this fix"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "Client A subscribes, client B deletes a tag: A is asked, approve deletes it, decline leaves it"
+      },
+      {
+        "level": "integration",
+        "name": "With no subscriber B is denied as 'no-client' and the tag remains"
+      },
+      {
+        "level": "integration",
+        "name": "Closing B's call, and terminating B's worker, each send A a cancel frame"
+      },
+      {
+        "level": "integration",
+        "name": "A client subscribing while B waits gets the request replayed; a second answer is not accepted"
+      },
+      {
+        "level": "integration",
+        "name": "Subscribing starts no session worker"
+      },
+      {
+        "level": "unit",
+        "name": "approval.subscribe and approval.answer are main-thread methods"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

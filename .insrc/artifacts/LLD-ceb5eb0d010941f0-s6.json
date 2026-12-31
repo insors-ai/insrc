@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "design.story",
-    "runId": "wf-1797874468628-m0y2ci",
+    "runId": "wf-1798000786388-mmpj8d",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-21T17:40:28.635Z",
+    "createdAt": "2026-12-23T04:46:17.087Z",
     "attribution": {
       "outputs": [
         {
@@ -14,7 +14,7 @@
         }
       ]
     },
-    "elapsedMs": 354131,
+    "elapsedMs": 387425,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicCreatedAt": "2026-12-05T09:25:53.131Z",
@@ -43,9 +43,9 @@
     "lifecycle": {
       "status": "draft",
       "revision": {
-        "number": 9,
-        "contentHash": "9c0d0565a85456c03f0002fabda47ca9f7678a1ed106da44d0f3d233acb199ff",
-        "at": "2026-12-21T17:40:30.972Z",
+        "number": 10,
+        "contentHash": "bad9cc2931fa079b3cd85b7c0af91af2faccbcbb1a2eadb528f03c8e91ee6887",
+        "at": "2026-12-23T04:46:18.317Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -57,7 +57,7 @@
     "envelope": {
       "attachments": []
     },
-    "revision": 9
+    "revision": 10
   },
   "body": {
     "summary": {
@@ -1742,25 +1742,30 @@
         "id": "a1",
         "name": "The daemon builds the grouped screen; one added read method lists the cleanup; run state is part of the screen",
         "oneLineSummary": "Keep the four methods, add one that lists what a cleanup would remove, and let get answer grouped rows, waiting and running runs and set-up failures.",
-        "approach": "The daemon groups the files, runs Generate again on the one queue and leaves the review-only settings out while the flag is off. VS Code opens the screen as an editor panel.",
+        "approach": "The daemon groups pending and approved files by the default pattern line that covers each, so both clients draw the same rows. A fifth method, cleanupPlan, lists the approvals of deleted files and the saved patterns of versions not in use; the confirmed list goes back through apply as a clean-up change. Generate again runs on the one queue, and get reports each language's run and set-up status while clients read it again during a run. The review-only settings are left out while the flag is off. VS Code opens the screen as an editor panel.",
         "pros": [
-          "The rules are written once, in the daemon."
+          "The grouping and cleanup rules are written once, in the daemon.",
+          "Every write still goes through apply and the one writer.",
+          "File-system checks for deleted files happen only when a cleanup is asked for."
         ],
         "cons": [
-          "One more daemon method than today."
+          "One more daemon method than today.",
+          "Clients must read the screen again to see a run finish."
         ],
         "costEstimate": "M"
       },
       {
         "id": "a2",
         "name": "Everything in get, with no added method",
-        "oneLineSummary": "Each read of the screen also computes what a cleanup would remove.",
-        "approach": "As the first shape, but get computes the cleanup list every time and checks every recorded path on disk.",
+        "oneLineSummary": "Each read of the screen also computes what a cleanup would remove, so the button only confirms a list already held.",
+        "approach": "As the first shape, but get computes the cleanup list every time, checking every recorded path on disk, and the clients show it when the button is pressed.",
         "pros": [
           "No added method."
         ],
         "cons": [
-          "The list confirmed may be old, and decision 55 names a separate method."
+          "Every read, including each refresh during a run, checks every recorded file on disk.",
+          "The list confirmed may be as old as the last read.",
+          "Decision 55 names the cleanup as its own daemon method."
         ],
         "costEstimate": "S",
         "reasonRejected": "The cleanup list shown may be out of date, every read checks every recorded file on disk, and decision 55 names the cleanup as its own daemon method."
@@ -1768,13 +1773,15 @@
       {
         "id": "a3",
         "name": "A job interface for regeneration and a one-call cleanup",
-        "oneLineSummary": "Regenerate returns a job id, and cleanup is one method with a dry-run switch that also writes.",
-        "approach": "A separate status method answers for a job, and cleanup writes outside apply.",
+        "oneLineSummary": "Regenerate returns a job id read through a status method, and cleanup is one method with a dry-run switch that also writes.",
+        "approach": "regenerate returns a job id; a separate status method answers for a job. cleanup with dryRun lists what it would remove and without it removes, writing outside apply.",
         "pros": [
-          "A client can follow one run without reading the screen."
+          "A client can follow one run without reading the whole screen."
         ],
         "cons": [
-          "A second path that writes the settings record."
+          "Two more methods and an id to keep for something one screen read already answers.",
+          "A second path that writes the settings record.",
+          "A client that lost the id cannot find a run it started."
         ],
         "costEstimate": "M",
         "reasonRejected": "Its cleanup writes the settings record outside the one change path, breaking sc4's single writer, and a client that loses the job id cannot show a running regeneration."

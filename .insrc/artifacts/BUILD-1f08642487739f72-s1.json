@@ -1,0 +1,277 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 36,
+        "contentHash": "bb8fa5ed387fac3a243c29abd009abd431e636c611179ae40977db6887d6c72b",
+        "at": "2026-12-30T17:48:00.058Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 26,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-30T16:46:35.159Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-1ef1056d-71e5-4608-bf55-3b4811c90908",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T11:02:19.685Z",
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1f08642487739f72",
+    "storyId": "s1",
+    "revision": 36,
+    "updatedAt": "2026-12-30T17:47:08.752Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "show-migrated-chat-sessions-vs-code"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      },
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": false
+      },
+      {
+        "id": "t4",
+        "passed": false
+      },
+      {
+        "id": "t5",
+        "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": false
+      },
+      {
+        "id": "t7",
+        "passed": false
+      },
+      {
+        "id": "t8",
+        "passed": true
+      }
+    ],
+    "summary": "Task t8, done: the extension was packaged and installed after 6a85c35d8; a scripted run on the real generation is recorded in S001/SMOKE.md; the window checks were made by the user on earlier builds and were not repeated on this one.",
+    "testRecord": {
+      "md": "docs/standalone/show-migrated-chat-sessions-vs-code-E202612231f086424/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-retained-fixture.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/chat-panel.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-custody-ledger.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-generation-stage.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-retained-history.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/extension.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/show-migrated-chat-sessions-vs-code-E202612231f086424/S001/SMOKE.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/session-index.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/session-index.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/EPIC-1f08642487739f72.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/EPIC-1f08642487739f72.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-1f08642487739f72.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/ISSUE-1f08642487739f72.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-1f08642487739f72-s1-t1.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-1f08642487739f72-s1-t2.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-1f08642487739f72-s1-t3.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-1f08642487739f72-s1-t4.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-1f08642487739f72-s1-t5.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-1f08642487739f72-s1-t6.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-1f08642487739f72-s1-t7.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASK-1f08642487739f72-s1-t8.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-1f08642487739f72-s1.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-1f08642487739f72-s1.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/show-migrated-chat-sessions-vs-code-E202612231f086424/ISSUE.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T17:47:08.752Z"
+      }
+    ],
+    "commit": "96b86221f"
+  },
+  "citations": []
+}

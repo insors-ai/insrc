@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-973e256d-ff27-428e-8e83-4796f751db4e",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:36:58.145Z",
+    "epicCreatedAt": "2026-12-11T13:06:42.291Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a21e8a34a23a2fbc",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Merge the project and fallback stores without whole arrays",
+      "parent": {
+        "entityId": "STORY-a21e8a34a23a2fbc-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-a21e8a34a23a2fbc-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-a21e8a34a23a2fbc-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "b462386fe4184bf3cb9e39dac7dfc123ada0de7dfe85f17f475a7c0cbcd5e3ef",
+        "at": "2026-12-11T15:36:58.145Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:36:58.146Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Merge the project and fallback stores without whole arrays",
+    "summary": "createVerifiedStore copies a missing side byte for byte and otherwise compares row hashes in a stream.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "Merged rows equal today's array merge, including order and repeats."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "merging the project and fallback stores gives the same rows as today's array merge"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

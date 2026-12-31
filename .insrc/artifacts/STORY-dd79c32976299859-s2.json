@@ -18,6 +18,24 @@
         "relation": "derived-from"
       },
       "references": [],
+      "binding": {
+        "reference": {
+          "entityId": "insors-ai/insrc#555",
+          "type": "github:issue",
+          "relation": "tracked-by"
+        },
+        "createdAtRevision": 1,
+        "posted": [
+          {
+            "kind": "task-list",
+            "at": "2026-12-07T05:00:05.570Z"
+          },
+          {
+            "kind": "design",
+            "at": "2026-12-07T05:00:07.610Z"
+          }
+        ]
+      },
       "attachments": [
         {
           "target": {
@@ -51,29 +69,33 @@
           "revision": 3,
           "at": "2026-12-07T05:34:46.349Z",
           "externalId": "7472882942"
-        }
-      ],
-      "binding": {
-        "reference": {
-          "entityId": "insors-ai/insrc#555",
-          "type": "github:issue",
-          "relation": "tracked-by"
         },
-        "createdAtRevision": 1,
-        "posted": [
-          {
-            "kind": "task-list",
-            "at": "2026-12-07T05:00:05.570Z"
+        {
+          "target": {
+            "entityId": "BUILD-dd79c32976299859-s2",
+            "type": "BUILD",
+            "relation": "documents",
+            "fragment": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/BUILD.md"
           },
-          {
-            "kind": "design",
-            "at": "2026-12-07T05:00:07.610Z"
-          }
-        ]
-      }
+          "revision": 21,
+          "at": "2026-12-07T12:37:16.175Z",
+          "externalId": "7482240981"
+        },
+        {
+          "target": {
+            "entityId": "TESTS-dd79c32976299859-s2",
+            "type": "TESTS",
+            "relation": "documents",
+            "fragment": "docs/epics/present-structured-q-chat-E20261206dd79c329/S002/TESTS.md"
+          },
+          "revision": 21,
+          "at": "2026-12-07T12:37:18.052Z",
+          "externalId": "7482241791"
+        }
+      ]
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "7f67311f00c6101c952763f219208b46e606b381c765f6354708dffd623980a3",

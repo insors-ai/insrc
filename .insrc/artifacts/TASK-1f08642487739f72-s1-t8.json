@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-3ba4be8d-eea1-4e20-82c3-bdb434fa0e7a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T10:51:54.946Z",
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1f08642487739f72",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Build, install and smoke on this machine",
+      "parent": {
+        "entityId": "STORY-1f08642487739f72-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1f08642487739f72-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-1f08642487739f72-s1-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-1f08642487739f72-s1-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "d0490735149ffb8a9f18142aad30694cf24ccb492ba6756add55653772619ae1",
+        "at": "2026-12-30T17:25:55.029Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T10:51:54.948Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Build, install and smoke on this machine",
+    "summary": "Done. The extension was packaged and installed, a scripted run on the real generation compared files and queue counts before and after, and the user checked the window on earlier builds.",
+    "size": "S",
+    "order": 8,
+    "acceptanceChecks": [
+      "S001/SMOKE.md records that the user confirmed the dropdown lists the earlier chats, each opens read-only with the notice and a send is refused; these window checks were made on earlier builds and were not repeated on 6a85c35d8",
+      "S001/SMOKE.md records a scripted run on 6a85c35d8 opening 17 chats and 249,516 rows with no placeholders, append refused, 340 generation files identical and queue counts unchanged",
+      "The largest real chat opens in under 2 seconds through the panel host"
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "Real generation: all 17 retained chats open, 249,516 rows, no placeholders, append refused and no generation file changed"
+      },
+      {
+        "level": "smoke",
+        "name": "Window: the dropdown lists the earlier chats"
+      },
+      {
+        "level": "smoke",
+        "name": "Window: each opens read-only with the notice"
+      },
+      {
+        "level": "smoke",
+        "name": "Window: sending is refused"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

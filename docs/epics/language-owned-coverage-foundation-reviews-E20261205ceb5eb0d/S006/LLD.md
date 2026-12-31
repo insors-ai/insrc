@@ -777,21 +777,21 @@ Five entries: get, cleanupPlan and previewNotSource read-only; apply and regener
 
 Keep the four methods, add one that lists what a cleanup would remove, and let get answer grouped rows, waiting and running runs and set-up failures.
 
-The daemon groups the files, runs Generate again on the one queue and leaves the review-only settings out while the flag is off. VS Code opens the screen as an editor panel.
+The daemon groups pending and approved files by the default pattern line that covers each, so both clients draw the same rows. A fifth method, cleanupPlan, lists the approvals of deleted files and the saved patterns of versions not in use; the confirmed list goes back through apply as a clean-up change. Generate again runs on the one queue, and get reports each language's run and set-up status while clients read it again during a run. The review-only settings are left out while the flag is off. VS Code opens the screen as an editor panel.
 
 ### 9.2 a2: Everything in get, with no added method
 
-Each read of the screen also computes what a cleanup would remove.
+Each read of the screen also computes what a cleanup would remove, so the button only confirms a list already held.
 
-As the first shape, but get computes the cleanup list every time and checks every recorded path on disk.
+As the first shape, but get computes the cleanup list every time, checking every recorded path on disk, and the clients show it when the button is pressed.
 
 **Rejected because:** The cleanup list shown may be out of date, every read checks every recorded file on disk, and decision 55 names the cleanup as its own daemon method.
 
 ### 9.3 a3: A job interface for regeneration and a one-call cleanup
 
-Regenerate returns a job id, and cleanup is one method with a dry-run switch that also writes.
+Regenerate returns a job id read through a status method, and cleanup is one method with a dry-run switch that also writes.
 
-A separate status method answers for a job, and cleanup writes outside apply.
+regenerate returns a job id; a separate status method answers for a job. cleanup with dryRun lists what it would remove and without it removes, writing outside apply.
 
 **Rejected because:** Its cleanup writes the settings record outside the one change path, breaking sc4's single writer, and a client that loses the job id cannot show a running regeneration.
 

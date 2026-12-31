@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-1b890cf5-ae54-4a5c-801d-8ef38874ca1f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T06:44:24.518Z",
+    "epicCreatedAt": "2026-12-07T06:14:53.332Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "276a059d4e2e93fa",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Check a real daemon end to end",
+      "parent": {
+        "entityId": "STORY-276a059d4e2e93fa-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-276a059d4e2e93fa-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-276a059d4e2e93fa-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "394510a62d97f40247d22100952c24a8439cbbf1c161e34907ac8333fd0f343d",
+        "at": "2026-12-07T06:44:24.518Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T06:44:24.520Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Check a real daemon end to end",
+    "summary": "Start the built daemon in a throwaway HOME, call a read tool and a destructive tool over its socket from two clients, and record the time to start a session worker to compare with t1's baseline. Run the full test sweep. The installed daemon is checked only after the user updates it.",
+    "size": "S",
+    "order": 5,
+    "acceptanceChecks": [
+      "The isolated daemon answers a read tool and prompts the other client for a destructive one",
+      "Session worker start time is recorded and compared with the baseline",
+      "The full test sweep result is recorded"
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "On a built daemon in a temporary HOME, tools.call of git_status answers success"
+      },
+      {
+        "level": "smoke",
+        "name": "On that daemon, a delete of a throwaway tag from one client prompts a second subscribed client"
+      },
+      {
+        "level": "smoke",
+        "name": "Time to start a session worker, recorded before and after"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

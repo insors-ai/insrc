@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-f8794552-5825-499f-886e-89bd351b4baa",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T10:51:54.920Z",
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1f08642487739f72",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Shared hash-checked ledger read",
+      "parent": {
+        "entityId": "STORY-1f08642487739f72-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1f08642487739f72-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "ec4e9f69d9bb68d415df55f896ee75b39e5cffff2de013a7b2e2c66b9f22b86f",
+        "at": "2026-12-30T17:25:54.987Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T10:51:54.922Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Shared hash-checked ledger read",
+    "summary": "Built. qa-custody-ledger.ts holds readQaVerifiedLedger, which reads every custody ledger row in pages of 256 and refuses a ledger whose hash differs from the staged receipt. The migration panel's two recovery reads in qa-generation-stage.ts call it in place of their own inline check, and the retained history uses it.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "A ledger whose hash differs from the staged receipt makes the loader refuse and return nothing",
+      "A ledger of more than 256 read-only rows is read completely, in pages of 256",
+      "listQaStagedRecovery and readQaStagedRecoveryContent verify the ledger through readQaVerifiedLedger and are otherwise unchanged",
+      "The four tests in qa-generation-stage.test.ts need an unshare namespace this machine blocks: they are not runnable here and are not required to pass, and the recovery-read change is recorded as unchecked by a test on this machine",
+      "extension.ts awaits the retained-history loader before the chat panel is created"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a ledger whose hash differs from the staged receipt makes the loader refuse and return nothing"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a ledger of 300 read-only rows is read completely"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

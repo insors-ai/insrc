@@ -1,0 +1,134 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-723a6eb3-0a9a-480f-b3f0-d5aefa77c12c",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T10:51:54.926Z",
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1f08642487739f72",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Read-only ledger-backed session files",
+      "parent": {
+        "entityId": "STORY-1f08642487739f72-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1f08642487739f72-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-1f08642487739f72-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-1f08642487739f72-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "a17b5a5e3960793dfc9ece58834b33c71c11b1f23fb8acd0e2b06b370e00bd77",
+        "at": "2026-12-30T17:25:54.998Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T10:51:54.927Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Read-only ledger-backed session files",
+    "summary": "Built. createQaRetainedFs in qa-retained-history.ts serves one root's custody copies read-only, verifying each copy by a streamed hash, size, link count, owner and file identity, and checking the identity again on later access.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "Every mutator, including copyRange, is refused and leaves the custody folder and ledger byte-identical",
+      "head.json, rows.ndjson and rows.previous.ndjson names resolve to their ledger row and an unknown name is not found",
+      "A copy whose bytes, size, link count or owner do not match is unreadable while other sessions still read",
+      "A copy that changes or is removed after verification is damaged on the next access, with one warning naming its chat",
+      "Every copy is verified before the history is handed out, so a damaged copy is never listed"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: every mutator including copyRange throws and leaves the custody folder and ledger byte-identical"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: head, rows and rows.previous names resolve to the ledger row and an unknown name is not found"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a custody copy whose bytes or size differ from its row is refused while other sessions still read"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a custody copy changed without changing its size is still refused"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a copy with a second hard link is refused"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a copy owned by another user is refused, and says so"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a copy that gains a hard link or changes its mode while it is being hashed is refused"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: copies are verified on a platform with no process.getuid"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a copy that changes after verification is damaged on stat, list and damaged, with one warning naming its chat"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a copy that changes under a read is damaged and the read says so once"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a rows file over 16 MB is verified once, read by range and refused once it changes"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a chat held in memory no longer opens once its custody copy is deleted or replaced"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a damaged copy is never listed, even before anything calls verifyAll"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

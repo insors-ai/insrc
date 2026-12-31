@@ -6,7 +6,7 @@
       "terminalImmutable": true,
       "correctionIsSeparate": true,
       "filesystemType": 61267,
-      "browser": "Google Chrome 158.0.8127.107"
+      "browser": "Google Chrome 159.0.8154.112"
     },
     {
       "kind": "rejected",
@@ -14,7 +14,7 @@
       "terminalImmutable": true,
       "correctionIsSeparate": true,
       "filesystemType": 61267,
-      "browser": "Google Chrome 158.0.8127.107"
+      "browser": "Google Chrome 159.0.8154.112"
     },
     {
       "kind": "cancelled",
@@ -22,7 +22,7 @@
       "terminalImmutable": true,
       "correctionIsSeparate": true,
       "filesystemType": 61267,
-      "browser": "Google Chrome 158.0.8127.107"
+      "browser": "Google Chrome 159.0.8154.112"
     }
   ],
   "futureStatePreserved": true,

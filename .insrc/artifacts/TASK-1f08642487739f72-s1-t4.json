@@ -1,0 +1,175 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-2cf11927-7d43-4207-87c3-447632889663",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T10:51:54.929Z",
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1f08642487739f72",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Read-only retained store",
+      "parent": {
+        "entityId": "STORY-1f08642487739f72-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1f08642487739f72-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-1f08642487739f72-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "c68b170160fc849ac21caeb7c0fb6f413daf133f64b8bbf92791b33b08521795",
+        "at": "2026-12-30T17:25:55.004Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T10:51:54.931Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Read-only retained store",
+    "summary": "Built. loadQaRetainedHistory puts one read-only file store per root behind one store, reads long chats by segment, checks each row as it is handed out, and hands out chats that cannot be changed in memory.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "save, append, setStatus and eviction are refused with WriteRefusedError",
+      "An opened chat's transcript and rows refuse changes, and each open gets its own copy of the chat's other fields",
+      "A torn or short rows file is not repaired and the chat opens with the rows that parse",
+      "A chat with a copy that failed verification is not listed with messages and does not open, its warning is logged once, and the rest load",
+      "A head that cannot be read or records another chat id opens nothing and is named in one warning",
+      "More sessions than maxSessions are all listed and none is evicted",
+      "A long chat is read by segment, including from its previous rows copy, and only the newest four opened chats are kept"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a file store over this fs refuses save, append and setStatus with WriteRefusedError and a torn rows file is not repaired"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a save that would evict an old chat is refused before anything is removed, over a store with a small cap"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: append and setStatus on a chat opened by salvage are refused, not silently dropped"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: an opened retained chat cannot be changed in its rows, and a change to its fields is not seen by the next open"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: an opened retained chat, read by segment, cannot be changed in its rows, and a change to its fields is not seen by the next open"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a chat whose rows file holds fewer rows than its head records opens with the rows that parse"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a chat whose rows file is missing opens empty, is left out of the feed, and nothing is created"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a chat with only a previous rows copy opens with those rows"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a damaged head leaves the chat without messages and unopenable, whatever the rows hold"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a damaged previous rows copy leaves the chat out of the feed even when the current copy is intact"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a damaged current rows copy leaves the chat out of the feed even when an older rows copy exists, and the log names the chat"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a chat whose copy in the first-listed root is damaged does not open from a later root"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a chat held by two roots opens from the root the snapshot lists first"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained chat is never active, even when its head was left as working"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: the newest four opened chats are kept over all roots together, not four for each root"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained chat opened twice is read once, and only the newest four opened chats are kept"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: more sessions than maxSessions are all listed and none is evicted"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a chat whose head records another chat id does not open, with rows or through salvage"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a chat whose head cannot be read does not open, and one warning names it"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: showing, paging and expanding a long retained chat reads only the rows asked for"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: showing, paging and expanding a long retained chat opened by salvage reads only the rows asked for"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a long retained chat read from its previous rows copy is read by segment"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a long retained chat read from its previous rows copy, which its head committed over a newer current one, is read by segment"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a long retained chat is shown lazily: opening reads no more than the file store needs, and older rows are read when asked for"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

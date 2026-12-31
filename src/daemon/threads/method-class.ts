@@ -145,6 +145,7 @@ const TABLE: readonly (readonly [string, MethodClass, boolean])[] = [
 	['config.search', 'session', false],
 	['config.write', 'session', false],
 	['conversation.compact', 'session', false],
+	['conversation.handover', 'session', false],
 	['conversation.saveSession', 'session', false],
 	['conversation.saveTurn', 'session', false],
 	['conversation.stats', 'session', false],

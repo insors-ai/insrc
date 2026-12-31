@@ -109,7 +109,8 @@ export interface PendingDecisionTarget extends SessionActionTarget {
 }
 
 export type HostToWebview =
-  | {readonly type:'migration-state';readonly sessionId:string;readonly viewGeneration:number;readonly projection?:QaMigrationProjection|undefined;readonly message?:string|undefined}
+  | {readonly type:'migration-state';readonly sessionId:string;readonly viewGeneration:number;readonly projection?:QaMigrationProjection|undefined;readonly message?:string|undefined;readonly part?:'controls'|'status'|undefined}
+  | {readonly type:'handover-state';readonly sessionId:string;readonly state:'working'|'failed';readonly text?:string|undefined}
   | {readonly type:'migration-result';readonly target:QaMigrationTarget;readonly actionId:string;readonly result:QaMigrationResult}
   | {readonly type:'migration-note';readonly sessionId:string;readonly viewGeneration:number;readonly text:string}
 
@@ -431,6 +432,8 @@ export type WebviewToHost =
   | { readonly type: 'scratch-delete'; readonly id: string }
   // Story E202611134642d49a:S001 t2: open the browse-all table panel (viewType insrc.scratchpads).
   | { readonly type: 'scratch-browse' }
+  // Story 2737080fb55fb7d5/s1: start a new chat from the locked chat on screen.
+  | { readonly type: 'handover-start' }
   // Story E202611134642d49a:S001 t2: the scratchpad document view's floating button on a
   // selection — answered by the host with 'insert-into-input' on the chat webview.
   | { readonly type: 'send-to-chat'; readonly text: string };
@@ -446,7 +449,7 @@ export interface PendingAttachmentView {
 
 /** The discriminant values of each direction (exported so consumers/tests can assert exhaustiveness). */
 export const HOST_TO_WEBVIEW_TYPES = [
-  'migration-state', 'migration-result', 'migration-note',
+  'handover-state', 'migration-state', 'migration-result', 'migration-note',
   'qa-preserve-text-state',
   'qa-transfer-operations',
   'qa-recovery-state',
@@ -483,6 +486,7 @@ export const HOST_TO_WEBVIEW_TYPES = [
 
 export const WEBVIEW_TO_HOST_TYPES = [
   'migration-action', 'migration-query', 'migration-copy', 'migration-command', 'migration-retained',
+  'handover-start',
   'qa-transfer-query',
   'qa-preserve-text',
   'qa-recover',

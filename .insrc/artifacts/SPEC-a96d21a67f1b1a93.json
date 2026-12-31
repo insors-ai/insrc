@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "workflow": "brainstorm",
+    "runId": "wf-1796966570166-rfxx03",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T06:08:46.998Z",
+    "epicCreatedAt": "2026-12-11T06:08:46.998Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "unknown",
+          "model": "unknown"
+        }
+      ]
+    },
+    "elapsedMs": 2756832,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "specHash": "a96d21a67f1b1a93",
+    "epicSlug": "present-review-documents-cli-sessions",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "e12127ad0a265fa27ee769d17d0e31d0cecb5fda7c613270b2f0f01742fc33cb",
+        "at": "2026-12-11T06:08:47.007Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T06:09:37.750Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "title": "Present review documents in CLI sessions",
+    "category": "requirements",
+    "intent": "Define how Claude Code, Codex and Vibe CLI sessions present tracked review documents, extending the host-independent document presentation change request (/home/subho/.insrc/daemon/plans/host-independent-document-presentation-change-request.md). The host owns presentation. Desktop sessions open HTML artifacts in the default browser and open Markdown documents in the detected default browser, suggesting a suitable Markdown-viewer browser extension for that browser type (no in-repo Markdown-to-HTML renderer is built). An interactive terminal session without a usable browser (e.g. SSH) displays the complete Markdown document in the conversation in bounded sections, where the host terminal UI's native markdown rendering is the viewer; Claude Code (2.1.336), Codex CLI (0.174.0) and Vibe all render markdown in-transcript and none ships a dedicated document viewer. Presentation is Markdown-only: all tracked artifacts are authored in Markdown, and when no document handler is found for a document (HTML artifacts in a CLI session, or a browser-unavailable session), insrc_present simply returns the document's full absolute file path and nothing more, leaving what to do with it to the user. Presentation provides full-document access and preserves explicit human approval in the conversation: showing a document is never consent.",
+    "scopeBoundary": "Stops at presenting pending review documents in interactive CLI sessions (Claude Code, Codex, Vibe). Non-interactive or programmatic sessions are unsupported by design. No HTML rendering in the terminal, no HTML-to-markdown conversion, no text-mode browsers, no terminal pagers (less/more), no per-review presentation choice offered to the user, and no diagram-rendering claims for unrendered HTML companions (the change request's CR9 truthfulness rule applies). Does not alter the existing approval discipline, the IDE review-pane flow, or the governed approval gates.",
+    "nonGoals": [
+      "No mandatory handoff to the insrc TUI.",
+      "No changes to human approval requirements.",
+      "No general-purpose artifact browser.",
+      "Show in the conversation",
+      "Open a local Markdown viewer",
+      "Open a terminal pager",
+      "Let the user choose each time"
+    ],
+    "decisions": [
+      {
+        "chosen": "Render in the browser",
+        "ruledOut": [
+          "Show in the conversation",
+          "Open a local Markdown viewer"
+        ],
+        "reason": "The existing request already separates resolution, viewer activation, and approval, and requires bounded full-document access for headless sessions. This decision selects the default Markdown experience when a desktop viewer is available."
+      },
+      {
+        "chosen": "Display Markdown in the conversation",
+        "ruledOut": [
+          "Open a terminal pager",
+          "Let the user choose each time"
+        ],
+        "reason": "Browser rendering is settled for desktop Markdown viewing; the required headless fallback still needs a concrete default that provides the full document."
+      }
+    ],
+    "openItems": []
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "step-output",
+      "ref": "s1",
+      "quotedText": "The host owns presentation: desktop sessions open HTML in the default browser and render Markdown for browser viewing. When browser viewing is unavailable, the host displays the complete Markdown document in the conversation."
+    },
+    {
+      "id": "c2",
+      "kind": "doc",
+      "ref": "/home/subho/.insrc/daemon/plans/host-independent-document-presentation-change-request.md",
+      "quotedText": "Make insrc_present a host-independent declaration and document-resolution tool. IDEs can continue opening their review panes; Claude Code and Codex CLI sessions must be able to present the same documents through paths, a local viewer, or readable conversation content and obtain approval in the same conversation."
+    },
+    {
+      "id": "c3",
+      "kind": "stakeholder",
+      "ref": "user, brainstorm elicitation, this session",
+      "quotedText": "ok, let's go with markdown only. if document handler not found, inser_present should just print the full file path"
+    }
+  ]
+}

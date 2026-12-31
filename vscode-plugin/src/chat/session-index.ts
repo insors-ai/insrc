@@ -38,7 +38,8 @@ export function sentAttachment(log: TranscriptLog, attachmentId: string): Attach
   const at = log.index.attachmentRow(attachmentId);
   if (at === undefined) return undefined;
   const row = log.row(at);
-  return row?.role === 'user' ? row.attachments?.find((a) => a.id === attachmentId) : undefined;
+  // A file's list may hold anything beside the entry asked for.
+  return row?.role === 'user' ? row.attachments?.find((a) => a?.id === attachmentId) : undefined;
 }
 
 /** A session index rows can be added to, in order, once each. */
@@ -81,6 +82,8 @@ class Index implements IndexBuilder {
 
   /** Rows are added in order, once each. The pinned-reply rule is latestAssistantPin's. */
   add(row: TranscriptEntry, at: number): void {
+    // A damaged file can hold a line that is JSON but no row (null): it indexes as nothing, and ends a response.
+    if (row === null || typeof row !== 'object') { this.legacyRun = []; return; }
     const response = row.role === 'assistant' && row.info !== true ? row : undefined;
     if (response === undefined || response.turnId !== undefined) this.legacyRun = [];
     if (response !== undefined) {
@@ -96,7 +99,9 @@ class Index implements IndexBuilder {
     }
     if (row.role === 'user') {
       this.userRows++;
-      for (const a of row.attachments ?? []) if (!this.attachments.has(a.id)) this.attachments.set(a.id, at);
+      // A file's row may record anything here: only a list's entries with a string id are attachments.
+      const sent: readonly { readonly id?: unknown }[] = Array.isArray(row.attachments) ? row.attachments : [];
+      for (const a of sent) if (typeof a?.id === 'string' && !this.attachments.has(a.id)) this.attachments.set(a.id, at);
     }
     if (row.role === 'qa') this.hasQa = true;
     if (row.role === 'diff') {

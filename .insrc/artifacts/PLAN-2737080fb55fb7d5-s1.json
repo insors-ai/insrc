@@ -1,0 +1,353 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1798636879383-zrrm4k",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-30T13:22:43.954Z",
+    "epicCreatedAt": "2026-12-29T05:36:41.484Z",
+    "standalone": true,
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-6"
+        }
+      ]
+    },
+    "elapsedMs": 81125,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2737080fb55fb7d5",
+    "epicSlug": "start-new-chat-from-locked-chat",
+    "storyId": "s1",
+    "lldRunId": "wf-1798636499758-s0pafy",
+    "lldEffectiveHash": "c3c881a77bc3646d1298c35e3801bd2a23ac1f9bf31177362c797604fbac4710",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 5,
+        "contentHash": "a209dd9778688fe2293d0ab1f8878d84552a13d83eb07112a07990ba9c08d79e",
+        "at": "2026-12-30T13:22:45.044Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 5,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-30T13:36:53.400Z"
+      }
+    },
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "revision": 5,
+    "rangeBase": "3a59f912ca8106abdaca9733a9fd1f49546bf2c2"
+  },
+  "body": {
+    "summary": {
+      "prose": "The daemon condenses a chat with the cheap model, the plugin offers the button on a locked chat and hands over to a new one, and the upgrade panel is put right. All four tasks are built; this revision rewords t3's model list check to match what was built.",
+      "audience": "technical"
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Add the chat.handover role and the conversation.handover daemon method",
+        "summary": "Add the cheap-tier peripheral role to the role taxonomy and refresh the plugin manifest's per-role setting. Add conversation.handover: check the parameters and that the repo is registered, resolve the role for the repo, trim the oldest input to the model's limit, make one tool-less completion with the transcript marked as data, cap the answer and store nothing. List the method in the method-class table and the repo-call audit.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "The method returns context, usedChars and model from one completion of the handover role",
+          "Missing repo or transcript, an unregistered repo, a model failure and an empty answer each return an error",
+          "Input over the model's limit loses its oldest part and usedChars says how much was used; context is at most 16,000 characters",
+          "The role, method-class and repo-call tests pass and the manifest check is clean",
+          "Nothing is written to any store"
+        ],
+        "derivedFrom": [
+          "c1"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "conversation.handover: one completion through the handover role, oldest input dropped at the model limit, output capped, missing parameters and empty answers refused, nothing stored"
+          },
+          {
+            "level": "unit",
+            "name": "conversation.handover is listed in the method-class table and the repo-call audit"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Build the handover source from a locked chat, with the size setting",
+        "summary": "Add a module in the extension that reads rows from the newest backwards until the size limit and renders them in time order. Declare insrc.chat.handoverMaxMB (machine scope, default 1, 0.1 to 4, clamped) and pass it to the chat panel from extension.ts. Built; what remains is making the byte limit a whole number.",
+        "size": "S",
+        "order": 2,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "User and assistant text in full, a tool result as its command and at most 2,000 characters of output, marker rows left out, in time order",
+          "A newest row over the limit contributes its end; a chat with no such rows yields nothing",
+          "With a size that is a fraction of a byte, the text never exceeds the limit and never starts part way through a character",
+          "Only the rows needed are read",
+          "A configured value outside the range is clamped"
+        ],
+        "derivedFrom": [
+          "c1"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Handover source: newest rows up to the size limit in time order, tool output shortened, markers left out, an oversize newest row keeps its end, an empty chat yields nothing"
+          },
+          {
+            "level": "unit",
+            "name": "Handover source: only the rows needed are read from a long chat"
+          },
+          {
+            "level": "unit",
+            "name": "Setting: values outside the range are clamped"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Offer Start new chat in a locked chat and hand over to a new one",
+        "summary": "Add the handover-start and handover-state messages, the button and its working and failed lines in a locked chat, and the handoff: build the source, call the daemon with a five-minute deadline, then open a new chat with the old chat's provider (or the first installed one) and mode, with the old chat's model and effort when the provider is the same, title it, and send the handover note and context as an ordinary message. Accept handover-start in a read-only chat and nothing else new. Built.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t1",
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "The button shows exactly when the chat is read-only",
+          "The new chat has the old provider and mode, the title 'Handover: <old title>' and a first message of the note and context, stating when only the newest part was read",
+          "With the old provider the new chat has the old chat's model and effort; with another provider, or when the old chat stores none, it has neither",
+          "A model the CLI no longer lists is dropped with its effort, and an effort the model does not offer is dropped, before the message is sent",
+          "While the model list is not loaded, a press on a chat whose saved model or effort the new chat would take (the saved copy decides, and opening it may load its rows) builds no handover text, calls no model, sends nothing, makes no chat and says the list has not loaded; a press on any other chat goes ahead",
+          "Through the session-lease queue the handover message runs once and the new chat is saved",
+          "The old chat is unchanged",
+          "A failure makes no chat and offers the button again; a second press while working does nothing; switching chats, closing the tab or the chat becoming writable drops the result",
+          "A refused queue message or a failed save leaves no new chat",
+          "A daemon that is down or too old, an unregistered repo, a model failure or deadline, a damaged retained copy, no installed CLI and a chat with nothing to hand over each show their own sentence"
+        ],
+        "derivedFrom": [
+          "c1"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "Panel: a locked chat offers the button and an ordinary chat does not"
+          },
+          {
+            "level": "integration",
+            "name": "Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged"
+          },
+          {
+            "level": "integration",
+            "name": "Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists"
+          },
+          {
+            "level": "integration",
+            "name": "Panel: a press while the model list is not loaded makes no chat and no model call when the new chat would take a saved model or effort, and goes ahead when it would not"
+          },
+          {
+            "level": "integration",
+            "name": "Panel: a handover through the session-lease queue runs the message once and saves the new chat"
+          },
+          {
+            "level": "integration",
+            "name": "Panel: a chat that becomes writable while the context is being made gets no new chat"
+          },
+          {
+            "level": "integration",
+            "name": "Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result"
+          },
+          {
+            "level": "smoke",
+            "name": "Window: the button on an earlier chat opens a new chat that replies with a short confirmation and takes no action"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Show the upgrade panel's controls in writable chats and only its sentence in locked ones",
+        "summary": "Replace the migration-state message's hidden field with an optional part ('controls' or 'status') in the protocol, the panel's publishMigration and the webview drawing.",
+        "size": "S",
+        "order": 4,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "A verified writable chat shows no status sentence: with a projection it shows the action row, groups and retained list, and without one the action row only, as there is nothing to list",
+          "A verified locked chat shows the sentence only and controls drawn earlier are removed",
+          "An unverified upgrade shows its warning and buttons as before in every chat",
+          "A locked chat still refuses resume, skip and resend"
+        ],
+        "derivedFrom": [
+          "c1"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "Upgrade panel: 'controls' shows the action row, groups and retained list without the sentence, with or without a projection"
+          },
+          {
+            "level": "unit",
+            "name": "Upgrade panel: 'status' shows the sentence only and removes controls drawn earlier"
+          },
+          {
+            "level": "unit",
+            "name": "Upgrade panel: without a part the warning and buttons show as before"
+          },
+          {
+            "level": "integration",
+            "name": "Panel: a verified upgrade sends 'controls' to a writable chat and 'status' to a locked one, and no part when unverified"
+          },
+          {
+            "level": "integration",
+            "name": "Panel: a locked chat still refuses resume, skip and resend"
+          },
+          {
+            "level": "smoke",
+            "name": "Window: a chat that can be typed in shows the controls without the sentence, and a locked chat shows the sentence without controls"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "Handover source: newest rows up to the size limit in time order, tool output shortened, markers left out, an oversize newest row keeps its end, an empty chat yields nothing",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Handover source: only the rows needed are read from a long chat",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "Setting: values outside the range are clamped",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "conversation.handover: one completion through the handover role, oldest input dropped at the model limit, output capped, missing parameters and empty answers refused, nothing stored",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "conversation.handover is listed in the method-class table and the repo-call audit",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "Upgrade panel: 'controls' shows the action row, groups and retained list without the sentence, with or without a projection",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Upgrade panel: 'status' shows the sentence only and removes controls drawn earlier",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Upgrade panel: without a part the warning and buttons show as before",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Panel: a locked chat offers the button and an ordinary chat does not",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Panel: a press while the model list is not loaded makes no chat and no model call when the new chat would take a saved model or effort, and goes ahead when it would not",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Panel: a handover through the session-lease queue runs the message once and saves the new chat",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Panel: a chat that becomes writable while the context is being made gets no new chat",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Panel: a verified upgrade sends 'controls' to a writable chat and 'status' to a locked one, and no part when unverified",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Panel: a locked chat still refuses resume, skip and resend",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "Window: the button on an earlier chat opens a new chat that replies with a short confirmation and takes no action",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "Window: a chat that can be typed in shows the controls without the sentence, and a locked chat shows the sentence without controls",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "LLD s1 approved handoff: contract, data model, error and edge cases, test strategy and migration"
+    }
+  ]
+}

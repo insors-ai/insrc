@@ -1,0 +1,88 @@
+{
+  "at": "2026-12-20T08:11:31.312Z",
+  "approved": false,
+  "target": {
+    "id": "ISSUE-467db7a3ef5e87a1",
+    "status": "draft",
+    "revision": {
+      "number": 2,
+      "contentHash": "cdcaad16d3db9f2ffb4e1affcc941ec2b3bcc9e7028b6e21c898124ac8cf9c4d",
+      "at": "2026-12-20T08:11:31.304Z",
+      "by": {
+        "id": "agent:codex",
+        "kind": "agent",
+        "properties": {
+          "authorization": "User explicitly authorized local LifecycleService consolidation and duplicate withdrawal in chat on 2026-12-20."
+        }
+      }
+    },
+    "entry": {
+      "id": "2f4c4dd80a844497824b80b346568423",
+      "actor": {
+        "id": "agent:codex",
+        "kind": "agent",
+        "properties": {
+          "authorization": "User explicitly authorized local LifecycleService consolidation and duplicate withdrawal in chat on 2026-12-20."
+        }
+      },
+      "timestamp": "2026-12-20T08:11:31.304Z",
+      "operation": "update",
+      "revision": {
+        "number": 2,
+        "contentHash": "cdcaad16d3db9f2ffb4e1affcc941ec2b3bcc9e7028b6e21c898124ac8cf9c4d"
+      },
+      "outcome": {
+        "result": "consolidated",
+        "summary": "User-authorized consolidation of ISSUE-8642adc9c61331d3 into existing ISSUE-467db7a3ef5e87a1; retain original history and add LLD-anchored rollout evidence."
+      },
+      "references": [
+        {
+          "entityId": "ISSUE-8642adc9c61331d3",
+          "type": "ISSUE",
+          "relation": "supersedes"
+        },
+        {
+          "entityId": "LLD-04c4bdff636fc8b9-s1",
+          "type": "LLD",
+          "relation": "cites"
+        }
+      ],
+      "addresses": "all"
+    }
+  },
+  "duplicate": {
+    "id": "ISSUE-8642adc9c61331d3",
+    "status": "withdrawn",
+    "entry": {
+      "id": "658ea723bf1a4b1594115768ad7f1c15",
+      "actor": {
+        "id": "agent:codex",
+        "kind": "agent",
+        "properties": {
+          "authorization": "User explicitly authorized local LifecycleService consolidation and duplicate withdrawal in chat on 2026-12-20."
+        }
+      },
+      "timestamp": "2026-12-20T08:11:31.310Z",
+      "operation": "withdraw",
+      "revision": {
+        "number": 1,
+        "contentHash": "c443e35fed3c96e7ccbc9b6e180e512024d1437b69c53c85d5bb448c05528646"
+      },
+      "status": {
+        "from": "draft",
+        "to": "withdrawn"
+      },
+      "outcome": {
+        "result": "withdrawn",
+        "summary": "Duplicate consolidated into ISSUE-467db7a3ef5e87a1 by user instruction on 2026-12-20; includes LLD-anchored rollout evidence. No implementation started."
+      }
+    }
+  },
+  "checks": {
+    "originalProseRetained": true,
+    "canonicalPayloadMatchesProposal": true,
+    "markdownMatchesCanonicalRenderer": true,
+    "duplicateContentPreserved": true,
+    "bothIntegrityChecksPassed": true
+  }
+}

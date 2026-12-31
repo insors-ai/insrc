@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-b2f7ab59-68da-42c1-9755-d9ba0f2ea713",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T10:51:54.941Z",
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1f08642487739f72",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Generation-mode wiring",
+      "parent": {
+        "entityId": "STORY-1f08642487739f72-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1f08642487739f72-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-1f08642487739f72-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-1f08642487739f72-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-1f08642487739f72-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "4836d673d91ee5cf4a51d267a0a52c149d2eff9f83ad17163c2f64ed8362282c",
+        "at": "2026-12-30T17:25:55.022Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T10:51:54.943Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Generation-mode wiring",
+    "summary": "Built. extension.ts loads the retained history for a verified generation, merges its store below every writable store and supplies isRetainedChat; the retained store joins no retention or eviction list.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "The merged chain with an empty generation store lists, opens and counts the retained sessions",
+      "A shared id is served from the generation store and is not marked retained",
+      "Without a verified generation or without retained roots the chain is unchanged",
+      "A refused snapshot or ledger leaves history as it was and logs one warning",
+      "The retained-history module imports no migration, publication or maintenance module",
+      "Building and reading the retained stores leaves queue rows and every file unchanged",
+      "The retained store joins no retention or eviction list"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a merged chain with an empty generation store lists, opens and counts the retained sessions in the history feed"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained chat never opens in place of a generation chat of the same id, even when the generation one cannot be read"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: isRetainedChat is true only when the retained store has the head and no generation store does"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: the retained-history module imports no migration, publication or maintenance module"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: building and reading the retained stores leaves queue rows and every file byte-identical"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained chat carrying Q&A state is still read through the checks, with one root or two and as the app composes it"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: the retained store holds no Q&A authority, so a retained chat never wins over a generation chat of the same id"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

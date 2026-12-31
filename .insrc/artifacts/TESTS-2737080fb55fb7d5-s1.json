@@ -1,0 +1,1151 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 21,
+        "contentHash": "fc36651ec4b14022c298d57b3d0489581c95772af261c437f62e41590f77a5ca",
+        "at": "2026-12-30T14:30:34.870Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "2737080fb55fb7d5",
+    "storyId": "s1",
+    "createdAt": "2026-12-29T06:17:21.625Z",
+    "updatedAt": "2026-12-30T14:30:34.711Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-29T05:36:41.484Z",
+    "epicSlug": "start-new-chat-from-locked-chat",
+    "revision": 21
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "61183ca2b",
+        "ranAt": "2026-12-29T10:19:35.371Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "conversation.handover: one completion through the handover role, oldest input dropped at the model limit, output capped, missing parameters and empty answers refused, nothing stored",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/conversation-handover.test.ts",
+                "title": "conversation.handover: returns the context from one tool-less completion of the handover role",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/conversation-handover.test.ts",
+                "title": "conversation.handover: drops the oldest input at the model limit",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/conversation-handover.test.ts",
+                "title": "conversation.handover: caps the context at 16,000 characters",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/conversation-handover.test.ts",
+                "title": "conversation.handover: refuses missing parameters, an unregistered repo, a model failure and an empty answer",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/conversation-handover.test.ts",
+                "title": "conversation.handover: writes nothing",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-no-tools.test.ts",
+                "title": "claude complete: noTools switches the CLI's tools off",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-no-tools.test.ts",
+                "title": "codex complete: noTools switches the CLI's tools off",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-no-tools.test.ts",
+                "title": "claude complete: a failed noTools call keeps none of its output",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-no-tools.test.ts",
+                "title": "codex complete: a failed noTools call keeps none of its output",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-no-tools.test.ts",
+                "title": "claude complete: internalRetry false runs the CLI once on a transient failure",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-no-tools.test.ts",
+                "title": "codex complete: internalRetry false runs the CLI once on a transient failure",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-no-tools.test.ts",
+                "title": "vibe complete: internalRetry false runs the CLI once on a transient failure",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-no-tools.test.ts",
+                "title": "claude complete: an error reported with a normal exit is a failure for a noTools call, not its answer",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-no-tools.test.ts",
+                "title": "vibe complete: a run that did not finish is a failure for a noTools call, not its answer",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/cli-no-tools.test.ts",
+                "title": "vibe complete: noTools turns session logging off for that process only",
+                "result": "pass"
+              },
+              {
+                "file": "src/agent/providers/__tests__/ollama-model-call-failure.test.ts",
+                "title": "OllamaProvider: complete() with internalRetry false asks the model once on a transient failure",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "conversation.handover is listed in the method-class table and the repo-call audit",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/conversation-handover.test.ts",
+                "title": "conversation.handover is listed in the method-class table and the repo-call audit",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/threads/__tests__/method-class.test.ts",
+                "title": "coverage: the method set equals the keys of the constructed rpcHandlers and streamHandlers after all merges, failing on a missing or a stale entry",
+                "result": "pass"
+              },
+              {
+                "file": "src/config/__tests__/role-taxonomy.test.ts",
+                "title": "every role id is unique",
+                "result": "pass"
+              },
+              {
+                "file": "src/config/__tests__/role-taxonomy.test.ts",
+                "title": "every descriptor carries a valid tier + criticality",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/config/__tests__/sync-manifest-catalog.test.ts",
+                "title": "sync-manifest-catalog.test.ts: the committed manifest is in sync, and the script is idempotent on a stale copy",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/agent/providers/__tests__/cli-no-tools.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 832,
+            "titles": [
+              {
+                "title": "claude complete: noTools switches the CLI's tools off",
+                "result": "pass"
+              },
+              {
+                "title": "codex complete: noTools switches the CLI's tools off",
+                "result": "pass"
+              },
+              {
+                "title": "claude complete: a failed noTools call keeps none of its output",
+                "result": "pass"
+              },
+              {
+                "title": "codex complete: a failed noTools call keeps none of its output",
+                "result": "pass"
+              },
+              {
+                "title": "claude complete: internalRetry false runs the CLI once on a transient failure",
+                "result": "pass"
+              },
+              {
+                "title": "codex complete: internalRetry false runs the CLI once on a transient failure",
+                "result": "pass"
+              },
+              {
+                "title": "vibe complete: internalRetry false runs the CLI once on a transient failure",
+                "result": "pass"
+              },
+              {
+                "title": "claude complete: an error reported with a normal exit is a failure for a noTools call, not its answer",
+                "result": "pass"
+              },
+              {
+                "title": "vibe complete: noTools turns session logging off for that process only",
+                "result": "pass"
+              },
+              {
+                "title": "vibe complete: a run that did not finish is a failure for a noTools call, not its answer",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/agent/providers/__tests__/ollama-model-call-failure.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5396,
+            "titles": [
+              {
+                "title": "OllamaProvider: stream creation and stream iteration failures are raised as ModelCallFailedError with the client error as cause",
+                "result": "pass"
+              },
+              {
+                "title": "OllamaProvider: completeStructured failures on the call and during iteration are raised as ModelCallFailedError",
+                "result": "pass"
+              },
+              {
+                "title": "OllamaProvider: complete() raises a connection refused and a socket hang up (after its retry) as ModelCallFailedError",
+                "result": "pass"
+              },
+              {
+                "title": "OllamaProvider: complete() with internalRetry false asks the model once on a transient failure",
+                "result": "pass"
+              },
+              {
+                "title": "retry helper: a ModelCallFailedError on the last attempt is re-thrown as a ModelCallFailedError with the attempt prefix",
+                "result": "pass"
+              },
+              {
+                "title": "retry helper: a shape failure on the last attempt stays a plain Error even after an earlier failed call",
+                "result": "pass"
+              },
+              {
+                "title": "OllamaProvider: a cancelled call (AbortError) reaches the caller as it was raised, on the call and during iteration, and is not taken for a failed model call",
+                "result": "pass"
+              },
+              {
+                "title": "retry helper: a cancelled attempt (AbortError) ends the helper at once and is re-thrown as it was raised, not retried and not reported as a failure of shape",
+                "result": "pass"
+              },
+              {
+                "title": "OllamaProvider (ISSUE-fb584b48): a request the server rejected for its content (ResponseError 4xx) reaches the caller as it was raised, with its status, not as a failed model call; a 404 (model not found), a 408 or 429 (not reached in time) and a 5xx stay failed model calls",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/config/__tests__/role-taxonomy.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 233,
+            "titles": [
+              {
+                "title": "rankOf orders cheap < mid < core and is total over the three tiers",
+                "result": "pass"
+              },
+              {
+                "title": "covers the analyze-pipeline reasoning sites (the ~11-caller scope finding)",
+                "result": "pass"
+              },
+              {
+                "title": "covers the critical workflow reasoning roles",
+                "result": "pass"
+              },
+              {
+                "title": "every critical role defaults to the core tier (floor-protected)",
+                "result": "pass"
+              },
+              {
+                "title": "peripheral defaults: synthesize → mid, tracker/summaries/probes → cheap",
+                "result": "pass"
+              },
+              {
+                "title": "an unknown role id resolves to undefined (downstream gap-fallback, never throws)",
+                "result": "pass"
+              },
+              {
+                "title": "every role id is unique",
+                "result": "pass"
+              },
+              {
+                "title": "every descriptor carries a valid tier + criticality",
+                "result": "pass"
+              },
+              {
+                "title": "the 'security.review' entry is criticality:'critical' with defaultTier:'core'",
+                "result": "pass"
+              },
+              {
+                "title": "roleDescriptor('security.review') returns the registered descriptor",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/conversation-handover.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1006,
+            "titles": [
+              {
+                "title": "conversation.handover: returns the context from one tool-less completion of the handover role",
+                "result": "pass"
+              },
+              {
+                "title": "conversation.handover: drops the oldest input at the model limit",
+                "result": "pass"
+              },
+              {
+                "title": "conversation.handover: caps the context at 16,000 characters",
+                "result": "pass"
+              },
+              {
+                "title": "conversation.handover: refuses missing parameters, an unregistered repo, a model failure and an empty answer",
+                "result": "pass"
+              },
+              {
+                "title": "conversation.handover: writes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "conversation.handover is listed in the method-class table and the repo-call audit",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/threads/__tests__/method-class.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1282,
+            "titles": [
+              {
+                "title": "classOf/entries: the eleven admin and fourteen indexing methods have their class, every other entry is session, entries unique",
+                "result": "pass"
+              },
+              {
+                "title": "tools.call is classed session and stream, and equals the handler table",
+                "result": "pass"
+              },
+              {
+                "title": "coverage: the method set equals the keys of the constructed rpcHandlers and streamHandlers after all merges, failing on a missing or a stale entry",
+                "result": "pass"
+              },
+              {
+                "title": "method sets: every shared-state and FIFO-exempt member is a session-class method",
+                "result": "pass"
+              },
+              {
+                "title": "method sets: supported shared-state families and retired main-daemon refusals have explicit ownership",
+                "result": "pass"
+              },
+              {
+                "title": "in-daemon route: targetOf sends admin/indexing to their workers, shared-state methods to the shared-state target (inline on it), others inline",
+                "result": "pass"
+              },
+              {
+                "title": "the method-class module loads on a worker without importing a handler module",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S4-RPC/GATE: source and freshly compiled removal methods agree with handlers and main ownership",
+                "result": "pass"
+              },
+              {
+                "title": "retired review router precedence rejects through actual local handlers before any worker lookup",
+                "result": "pass"
+              },
+              {
+                "title": "qualificationState is unary ordinary session work without admin shared or FIFO routing",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/config/__tests__/sync-manifest-catalog.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1458,
+            "titles": [
+              {
+                "title": "sync-manifest-catalog.test.ts: the committed manifest is in sync, and the script is idempotent on a stale copy",
+                "result": "pass"
+              },
+              {
+                "title": "sync-manifest-catalog.test.ts: a stale copy missing the security section and the final role, carrying a retired role and a corrupted role schema, is reported by --check without writing, repaired by one sync, and byte-identical on the next, with explicit surviving and appended key order",
+                "result": "pass"
+              },
+              {
+                "title": "sync-manifest-catalog.test.ts: a misplaced or duplicated per-role key is removed from its wrong section and regenerated in the canonical section, while unrelated local keys survive",
+                "result": "pass"
+              },
+              {
+                "title": "sync-manifest-catalog.test.ts: duplicate per-role sections consolidate losslessly (first section metadata kept, distinct local properties merged first-wins) and a colliding local key is refused with a diagnostic",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "9f568da47",
+        "ranAt": "2026-12-30T07:09:24.250Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Handover source: newest rows up to the size limit in time order, tool output shortened, markers left out, an oversize newest row keeps its end, an empty chat yields nothing",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/handover-source.test.ts",
+                "title": "Handover source: newest rows up to the size limit in time order, tool output shortened, markers left out, an oversize newest row keeps its end, an empty chat yields nothing",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Handover source: only the rows needed are read from a long chat",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/handover-source.test.ts",
+                "title": "Handover source: only the rows needed are read from a long chat",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Setting: values outside the range are clamped",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/handover-source.test.ts",
+                "title": "Setting: values outside the range are clamped",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/handover-source.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 530,
+            "titles": [
+              {
+                "title": "Handover source: newest rows up to the size limit in time order, tool output shortened, markers left out, an oversize newest row keeps its end, an empty chat yields nothing",
+                "result": "pass"
+              },
+              {
+                "title": "Handover source: only the rows needed are read from a long chat",
+                "result": "pass"
+              },
+              {
+                "title": "Setting: values outside the range are clamped",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "3beb98a64",
+        "ranAt": "2026-12-30T14:30:34.711Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Panel: a locked chat offers the button and an ordinary chat does not",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-lock-view.test.ts",
+                "title": "Panel: the Start new chat button shows with a read-only chat only, says what it is doing and posts handover-start",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "Panel: a locked chat with nothing to hand over says so, and a writable chat ignores the message",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Panel: a press while the model list is not loaded makes no chat and no model call when the new chat would take a saved model or effort, and goes ahead when it would not",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "Panel: a press while the model list is not loaded makes no chat and no model call when the new chat would take a saved model or effort, and goes ahead when it would not",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Panel: a handover through the session-lease queue runs the message once and saves the new chat",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "Panel: a handover through the session-lease queue runs the message once and saves the new chat",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Panel: a chat that becomes writable while the context is being made gets no new chat",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "Panel: a chat that becomes writable while the context is being made gets no new chat",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Window: the button on an earlier chat opens a new chat that replies with a short confirmation and takes no action",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/start-new-chat-from-locked-chat-E202612292737080f/S001/SMOKE.md: the user ticked that the new chat replied with a short confirmation and did nothing else (seen on the build before the t2 and t3 fixes of bfa3c4172 and 9f568da47)"
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-lock-view.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1021,
+            "titles": [
+              {
+                "title": "the shell script runs: a windowed restore shows one page at the bottom with the bar, a page request round-trips and keeps the reader's place, a live row does not move a reader who scrolled up, and an old-style restore still works",
+                "result": "pass"
+              },
+              {
+                "title": "the shell script bounds the view of a long active session: rows past the limit are trimmed at the bottom and come back on request",
+                "result": "pass"
+              },
+              {
+                "title": "shell script: the attach button posts pick-attachments, an image paste posts attach-image with its base64 and is prevented, a text paste is untouched, chips render from attachments-pending with a remove control, and a blank box with chips submits",
+                "result": "pass"
+              },
+              {
+                "title": "shell: the attach button is icon-only with an aria-label, sits first in the status bar, and the content security policy is unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "webview-host.test.ts + chat-shell.test.ts: existing CSP/nonce tests preserved when the shell is extracted to panels/shell.ts (shell output byte-identical, all existing assertions pass unmodified)",
+                "result": "pass"
+              },
+              {
+                "title": "shell script: a chip click on a sent message posts open-attachment, and the error sentence is shown and cleared",
+                "result": "pass"
+              },
+              {
+                "title": "transcript-row: a diff row without replaces appends a widget stamped with its row index; one with replaces redraws the widget of that sid and keeps it open; a withdrawn one hides it; one for an unknown or trimmed sid changes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "transcript-row: a marker row appends the same line a restored marker row draws",
+                "result": "pass"
+              },
+              {
+                "title": "diff widget: a diff row in a session-restored window and in a transcript-page is appended as a widget",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the outbox band is present only with the queue, and the queue hint replaces the input placeholder only with it; an outbox message draws its rows and summary and each action posts its seq; with the queue a submit does not mark the turn running",
+                "result": "pass"
+              },
+              {
+                "title": "a retrying row shows 'attempt n of 3', a countdown, a retry-now button and a cancel button, and retry-now posts outbox-retry-now with its seq",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the queued panel sits above the chat input — the outbox band (with details#insrc-obpanel inside) precedes .inputbar in the shell",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: setProgress/setIdle share one update path — per-phase icon glyph in an aria-hidden .plabel, status text via role=status, elapsed aria-hidden, unknown-label fallback",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the outbox queued list is a details/summary panel — collapsed on first display, expansion preserved across same-session refreshes, summary shows count + next-message snippet per the mixed-state policy",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the progress bar shows the current prompt and the outbox next is queued-only",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: outbox rows render a state icon + visible preview identifier, with per-row-labeled actions and focus moved to the summary (or input) when a rebuild removes the focused row",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: snippet policy — leading blank lines skipped, attachment-only and empty fallbacks, long-line truncation",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the progress widget is never hidden: idle at the start, working after turn-running, idle after done, error, Stop and session-restored",
+                "result": "pass"
+              },
+              {
+                "title": "session restore uses stored phase and elapsed time without another provider event",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell binds Stop to a pending run before the provider spawns",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: an informational line's done does not end a running turn, and the turn's own done and error still do",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): #insrc-active chip sits LEFT of the .right history chip; active-list populates dot-coded menu rows; activating one posts open-chat { chatId }",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): TRUE end-to-end round trip — activating an active-menu row posts open-chat, the real host receives it, and answers session-restored for that chat",
+                "result": "pass"
+              },
+              {
+                "title": "history run-config restores provider model and effort across sessions and legacy defaults in the executable shell",
+                "result": "pass"
+              },
+              {
+                "title": "new-session model and effort controls open and apply selections in the executable shell",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a rendered menu row and both triggers inline the REAL provider SVG (not a source string), and the empty active trigger reads \"no active work\"",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a row writes the selection optimistically (both triggers re-render to the chosen chat before any host reply) and posts open-chat/new-chat",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-0d3939248a956860: opening the history menu on a fresh (draft) chat focuses the TOP row WITHOUT scrolling to it; arrow keys still scroll",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): activating a persisted history row posts open-chat (not new-chat) even when that chat is absent from the active list",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored settles BOTH triggers on the restored chat (and clears one absent from a list)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): a history-list-only response (a rejected open-chat) recovers BOTH triggers to the confirmed session",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): active-list reconcile re-settles the active trigger to the confirmed session (dropped from active -> cleared)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the menu keyboard moves the roving tabindex (ArrowDown/ArrowUp/Home/End) and Escape closes",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): an unknown provider falls back to an empty .pico (no broken SVG or image)",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): session-restored-before-list ordering settles BOTH triggers once the lists arrive",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1): the 'vibe' provider branch inlines the Vibe SVG too, not just Claude/Codex",
+                "result": "pass"
+              },
+              {
+                "title": "E202611031bd72813:S001 t4 (now Story 546198e11c24c1e3/s1; Story e0821209d94791d0/s1): with a run-config provider set, the #insrc-newchat button posts new-chat carrying that provider",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter submits and prevents the line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter while a turn is running still submits",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Enter on an empty box sends nothing and adds no line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Enter inserts a line at the caret and does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Enter replaces a selection with one line",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Cmd+Enter inserts a line and does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Ctrl+Shift+Enter is a new line, never a send",
+                "result": "pass"
+              },
+              {
+                "title": "composer: Shift+Enter does not submit and leaves the browser's line break",
+                "result": "pass"
+              },
+              {
+                "title": "composer: an Enter confirming an IME composition does not submit",
+                "result": "pass"
+              },
+              {
+                "title": "composer: the placeholders state the new keys",
+                "result": "pass"
+              },
+              {
+                "title": "shell: the jump button sits outside the transcript and a click returns focus to the prompt",
+                "result": "pass"
+              },
+              {
+                "title": "picker opens in the real webview script and recovers catalog over the host handshake without reloading an active turn",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: submitted prompts are captured and ArrowUp/ArrowDown in the empty box navigate them newest-first, clamped, ending empty (continuous Up-Up-Down-Down)",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: recall entry requires an empty box; edits exit recall via the input event; modifier-only and modified arrows never touch recall; programmatic insert-into-input exits recall",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: an accepted session-restored resets history and clears a recalling composer, but preserves an authored draft; a stale restore changes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1: Ctrl+Enter exits recall after inserting its newline, and an attachment-only (blank-box) submit posts but is not captured in history",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1 source: the rendered shell is one nonce’d script containing the promptHist/histPos state machine — doSubmit capture, unmodified-arrow recall branch, input listener, session-restored reset",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pinned band sits between #insrc-termwrap and #insrc-progress and renders the pinned response through one stable collapsed wrapper (toggle count 1 for short and long answers)",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pin tracks one host-authorized response identity — pinLive initialised only on an authorized new turnId, deltas join across tool events, queued submit never truncates, done commits, all-tool/error keeps the previous response, unauthorized/replayed deltas skipped",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: session-restored pins the host-supplied turnId group (stamped notices excluded), seeds pinLive with lastRowIndex on restore-mid-turn, and transcript pages never replace it",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: status/tool/replay events with unchanged pin text keep the rendered pin subtree (selection preserved); a real delta still grafts into the same wrapper",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the stable wrapper survives the short/long threshold with expansion, focus and inner scroll preserved; focus falls back to the band or #insrc-termwrap; expansion resets on session switch",
+                "result": "pass"
+              },
+              {
+                "title": "chat shell: the pinned band takes layout space (flex:0 0 auto) and the transcript still scrolls",
+                "result": "pass"
+              },
+              {
+                "title": "37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t6: live tool row shows a running chip whose elapsed time advances each second",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t6: paired result replaces the running chip with the final duration and stops ticking",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t6: turn end stops a still-running row and replayed rows never show a chip",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t6: an informational notice during a turn does not end a live running row",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t7: tool-progress corrects a row's elapsed time and shows the description; unknown callId draws nothing",
+                "result": "pass"
+              },
+              {
+                "title": "ISSUE-516707441b5dc636 t7: background task chip on a paired row ticks until completed progress and stops at turn end",
+                "result": "pass"
+              },
+              {
+                "title": "the webview shows the notice and disables chat-changing controls while read-only and restores them",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: the Start new chat button shows with a read-only chat only, says what it is doing and posts handover-start",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3079,
+            "titles": [
+              {
+                "title": "a retained chat is read-only with the retained notice and no lock, with chatLocks",
+                "result": "pass"
+              },
+              {
+                "title": "a retained chat is read-only with the retained notice and no lock, without chatLocks",
+                "result": "pass"
+              },
+              {
+                "title": "every changing message is refused in a retained chat, including a chat with a native session, and nothing changes",
+                "result": "pass"
+              },
+              {
+                "title": "no viewer timer runs for a retained chat, so it is not re-rendered or made writable",
+                "result": "pass"
+              },
+              {
+                "title": "a chat that is not retained, and a chat after a retained one, keep their ordinary behaviour",
+                "result": "pass"
+              },
+              {
+                "title": "a retained row of an unsupported kind shows as a labelled marker and the chat still opens",
+                "result": "pass"
+              },
+              {
+                "title": "a retained chat stays read-only when its copy is damaged and the window reloads",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a verified upgrade sends 'controls' to a writable chat and 'status' to a locked one, and no part when unverified",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a locked chat still refuses resume, skip and resend",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: showing a locked chat whose saved model is no longer listed changes none of its files",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a press while the model list is not loaded makes no chat and no model call when the new chat would take a saved model or effort, and goes ahead when it would not",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a handover through the session-lease queue runs the message once and saves the new chat",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a chat that becomes writable while the context is being made gets no new chat",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a handover message that could not be withdrawn finds no chat in the real queue and fails without running",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a locked chat with nothing to hand over says so, and a writable chat ignores the message",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "beb32a5af",
+        "ranAt": "2026-12-29T11:59:53.256Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Upgrade panel: 'controls' shows the action row, groups and retained list without the sentence, with or without a projection",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-migration-ui.test.ts",
+                "title": "Upgrade panel: 'controls' shows the action row, groups and retained list without the sentence, with or without a projection",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Upgrade panel: 'status' shows the sentence only and removes controls drawn earlier",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-migration-ui.test.ts",
+                "title": "Upgrade panel: 'status' shows the sentence only and removes controls drawn earlier",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Upgrade panel: without a part the warning and buttons show as before",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-migration-ui.test.ts",
+                "title": "Upgrade panel: without a part the warning and buttons show as before",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Panel: a verified upgrade sends 'controls' to a writable chat and 'status' to a locked one, and no part when unverified",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "Panel: a verified upgrade sends 'controls' to a writable chat and 'status' to a locked one, and no part when unverified",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Panel: a locked chat still refuses resume, skip and resend",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+                "title": "Panel: a locked chat still refuses resume, skip and resend",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Window: a chat that can be typed in shows the controls without the sentence, and a locked chat shows the sentence without controls",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/start-new-chat-from-locked-chat-E202612292737080f/S001/SMOKE.md: the user ticked both checks"
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2445,
+            "titles": [
+              {
+                "title": "a retained chat is read-only with the retained notice and no lock, with chatLocks",
+                "result": "pass"
+              },
+              {
+                "title": "a retained chat is read-only with the retained notice and no lock, without chatLocks",
+                "result": "pass"
+              },
+              {
+                "title": "every changing message is refused in a retained chat, including a chat with a native session, and nothing changes",
+                "result": "pass"
+              },
+              {
+                "title": "no viewer timer runs for a retained chat, so it is not re-rendered or made writable",
+                "result": "pass"
+              },
+              {
+                "title": "a chat that is not retained, and a chat after a retained one, keep their ordinary behaviour",
+                "result": "pass"
+              },
+              {
+                "title": "a retained row of an unsupported kind shows as a labelled marker and the chat still opens",
+                "result": "pass"
+              },
+              {
+                "title": "a retained chat stays read-only when its copy is damaged and the window reloads",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a verified upgrade sends 'controls' to a writable chat and 'status' to a locked one, and no part when unverified",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a locked chat still refuses resume, skip and resend",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: pressing it opens a new chat with the old chat's provider and mode, sends the note and context as an ordinary message, titles it and leaves the old chat unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: the new chat takes the old chat's model and effort, and neither with another CLI, when the chat stores none, or for a model the CLI no longer lists",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: showing a locked chat whose saved model is no longer listed changes none of its files",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a failure makes no chat and offers the button again; a second press while working does nothing; switching chats drops the result",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a handover message that could not be withdrawn finds no chat in the real queue and fails without running",
+                "result": "pass"
+              },
+              {
+                "title": "Panel: a locked chat with nothing to hand over says so, and a writable chat ignores the message",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-migration-ui.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 598,
+            "titles": [
+              {
+                "title": "migration controls keep explicit selections and scoped confirmations without touching the composer",
+                "result": "pass"
+              },
+              {
+                "title": "Upgrade panel: 'controls' shows the action row, groups and retained list without the sentence, with or without a projection",
+                "result": "pass"
+              },
+              {
+                "title": "Upgrade panel: 'status' shows the sentence only and removes controls drawn earlier",
+                "result": "pass"
+              },
+              {
+                "title": "Upgrade panel: without a part the warning and buttons show as before",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

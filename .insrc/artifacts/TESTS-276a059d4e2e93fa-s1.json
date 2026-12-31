@@ -1,0 +1,432 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 15,
+        "contentHash": "01e86ea0a830e72bda4d44612fd89b2f087e4753c21d3f737266b21c8e207b92",
+        "at": "2026-12-08T05:11:18.250Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "276a059d4e2e93fa",
+    "storyId": "s1",
+    "createdAt": "2026-12-07T06:56:46.657Z",
+    "updatedAt": "2026-12-08T05:11:18.092Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-07T06:14:53.332Z",
+    "epicSlug": "make-tools-their-approvals-work-daemon",
+    "revision": 15
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "6c487ec8e",
+        "ranAt": "2026-12-08T05:07:38.296Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "tools.call of git_status and file_read succeeds on a session worker and on the unattributed worker",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/worker-tools.test.ts",
+                "title": "tools.call of git_status and file_read succeeds on a session worker and on the unattributed worker",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "A session worker and the shared-state worker report the same tool ids, rules and driver kinds as the main-thread registration",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/worker-tools.test.ts",
+                "title": "A session worker and the shared-state worker report the same tool ids, rules and driver kinds as the main-thread registration",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "A file-based database tool answers on a session worker",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/worker-tools.test.ts",
+                "title": "A file-based database tool answers on a session worker",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "A successful git_push from a worker runs the tracker refresh rule",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/worker-tools.test.ts",
+                "title": "A successful git_push from a worker runs the tracker refresh rule",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "The start-up function is imported only by the main thread entry and the session worker entry",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/worker-tools.test.ts",
+                "title": "The start-up function is imported only by the main thread entry and the session worker entry",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/threads/__tests__/worker-tools.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5779,
+            "titles": [
+              {
+                "title": "tools.call of git_status and file_read succeeds on a session worker and on the unattributed worker",
+                "result": "pass"
+              },
+              {
+                "title": "A session worker and the shared-state worker report the same tool ids, rules and driver kinds as the main-thread registration",
+                "result": "pass"
+              },
+              {
+                "title": "A file-based database tool answers on a session worker",
+                "result": "pass"
+              },
+              {
+                "title": "A successful git_push from a worker runs the tracker refresh rule",
+                "result": "pass"
+              },
+              {
+                "title": "The start-up function is imported only by the main thread entry and the session worker entry",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "826f4d0af",
+        "ranAt": "2026-12-08T05:11:18.092Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "The proxy resolves the broker's outcome and never rejects",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/approval-hub.test.ts",
+                "title": "The proxy resolves the broker's outcome and never rejects",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "A closed channel resolves 'no-client'",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/approval-hub.test.ts",
+                "title": "A closed channel resolves 'no-client'",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Abort before the reply sends cancel, and a cancel ahead of its ask still cancels",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/approval-hub.test.ts",
+                "title": "Abort before the reply sends cancel, and a cancel ahead of its ask still cancels",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Reclaiming a channel cancels only that channel's requests",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/approval-hub.test.ts",
+                "title": "Reclaiming a channel cancels only that channel's requests",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/threads/__tests__/approval-hub.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 513,
+            "titles": [
+              {
+                "title": "The proxy resolves the broker's outcome and never rejects",
+                "result": "pass"
+              },
+              {
+                "title": "A closed channel resolves 'no-client'",
+                "result": "pass"
+              },
+              {
+                "title": "Abort before the reply sends cancel, and a cancel ahead of its ask still cancels",
+                "result": "pass"
+              },
+              {
+                "title": "Reclaiming a channel cancels only that channel's requests",
+                "result": "pass"
+              },
+              {
+                "title": "A cancel that crosses its reply is not kept, and no early cancel is forgotten",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "014344b70",
+        "ranAt": "2026-12-07T11:59:39.477Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Client A subscribes, client B deletes a tag: A is asked, approve deletes it, decline leaves it",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/worker-approvals.test.ts",
+                "title": "Client A subscribes, client B deletes a tag: A is asked, approve deletes it, decline leaves it",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "With no subscriber B is denied as 'no-client' and the tag remains",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/worker-approvals.test.ts",
+                "title": "With no subscriber B is denied as 'no-client' and the tag remains",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Closing B's call, and terminating B's worker, each send A a cancel frame",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/worker-approvals.test.ts",
+                "title": "Closing B's call, and terminating B's worker, each send A a cancel frame",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "A client subscribing while B waits gets the request replayed; a second answer is not accepted",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/worker-approvals.test.ts",
+                "title": "A client subscribing while B waits gets the request replayed; a second answer is not accepted",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Subscribing starts no session worker",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/worker-approvals.test.ts",
+                "title": "Subscribing starts no session worker",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "approval.subscribe and approval.answer are main-thread methods",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/worker-approvals.test.ts",
+                "title": "approval.subscribe and approval.answer are main-thread methods",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/threads/__tests__/worker-approvals.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 4721,
+            "titles": [
+              {
+                "title": "Subscribing starts no session worker",
+                "result": "pass"
+              },
+              {
+                "title": "approval.subscribe and approval.answer are main-thread methods",
+                "result": "pass"
+              },
+              {
+                "title": "Client A subscribes, client B deletes a tag: A is asked, approve deletes it, decline leaves it",
+                "result": "pass"
+              },
+              {
+                "title": "With no subscriber B is denied as 'no-client' and the tag remains",
+                "result": "pass"
+              },
+              {
+                "title": "Closing B's call, and terminating B's worker, each send A a cancel frame",
+                "result": "pass"
+              },
+              {
+                "title": "A client subscribing while B waits gets the request replayed; a second answer is not accepted",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "b18a87c3a",
+        "ranAt": "2026-12-08T05:05:35.936Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "The module-state inventory reports nothing new, with no PROVISIONAL entry under src/daemon/approval.ts or src/daemon/tools",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/threads/__tests__/module-state-inventory-tools.test.ts",
+                "title": "The module-state inventory reports nothing new, with no PROVISIONAL entry under src/daemon/approval.ts or src/daemon/tools",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/threads/__tests__/module-state-inventory-tools.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3975,
+            "titles": [
+              {
+                "title": "The module-state inventory reports nothing new, with no PROVISIONAL entry under src/daemon/approval.ts or src/daemon/tools",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "e224c3b9d",
+        "ranAt": "2026-12-07T14:01:18.071Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "On a built daemon in a temporary HOME, tools.call of git_status answers success",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t5-smoke.txt, produced by smoke-daemon.mjs beside it"
+            }
+          },
+          {
+            "name": "On that daemon, a delete of a throwaway tag from one client prompts a second subscribed client",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t5-smoke.txt, produced by smoke-daemon.mjs beside it"
+            }
+          },
+          {
+            "name": "Time to start a session worker, recorded before and after",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t5-end-to-end.md (after) and worker-start-time.md (before): 444-447 ms before, 835-851 ms after"
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      }
+    ]
+  },
+  "citations": []
+}

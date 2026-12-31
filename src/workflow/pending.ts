@@ -59,6 +59,7 @@ export interface PendingArtifact {
 	readonly kind:              PendingKind;
 	readonly title:             string;
 	readonly mdPath:            string;    // rendered .md path under docs/ (best-effort; '' when unresolvable)
+	readonly documentHash:      string;    // journal.ts's headHashOf of the exact mdPath bytes at scan time ('' exactly when mdPath is ''; 'absent' when the file cannot be read)
 	readonly workItemId?:       string;    // the artifact id of the Epic or Story (SPEC / ISSUE id for a run with no Epic) when derivable
 	readonly openQuestionCount: number;
 	readonly state:             'pending'; // neither approved nor rejected in the lifecycle
@@ -177,16 +178,18 @@ function toDescriptor(repoPath: string, file: string, kind: PendingKind, art: Ar
 	const openQuestions = body['openQuestions'];
 	const openQuestionCount = Array.isArray(openQuestions) ? openQuestions.length : 0;
 
+	const mdPath = kind === 'BUILD' ? buildRecordMdPath(repoPath, artifactId, meta)
+		: kind === 'AMD' ? ''   // an amendment is a JSON record with no document; the pane opens it by id (ISSUE-6dbf14435972af7a)
+		: deriveMdPath(repoPath, kind, meta);
 	const descriptor: {
-		artifactId: string; kind: PendingKind; title: string; mdPath: string;
+		artifactId: string; kind: PendingKind; title: string; mdPath: string; documentHash: string;
 		workItemId?: string; openQuestionCount: number; state: 'pending';
 	} = {
 		artifactId,
 		kind,
 		title:  deriveTitle(kind, meta, body, workItemId, artifactId),
-		mdPath: kind === 'BUILD' ? buildRecordMdPath(repoPath, artifactId, meta)
-			: kind === 'AMD' ? ''   // an amendment is a JSON record with no document; the pane opens it by id (ISSUE-6dbf14435972af7a)
-			: deriveMdPath(repoPath, kind, meta),
+		mdPath,
+		documentHash: documentHashOfMdPath(mdPath),
 		openQuestionCount,
 		state:  'pending',
 	};
@@ -196,6 +199,21 @@ function toDescriptor(repoPath: string, file: string, kind: PendingKind, art: Ar
 
 /** How much of a BUILD.md is read to find its artifact marker. */
 const MARKER_HEAD_CHARS = 512;
+
+/** The raw file hash (journal.ts's headHashOf) of the exact mdPath content at
+ *  scan time, so a presentation descriptor binds the version it read. ''
+ *  exactly when mdPath is '' — a nonempty path whose file cannot be read hashes
+ *  to 'absent' (the journal's own spelling for a head that did not exist),
+ *  never a failed scan and never a silent '' that would be indistinguishable
+ *  from a document-less record. */
+function documentHashOfMdPath(mdPath: string): string {
+	if (mdPath === '') return '';
+	try {
+		return headHashOf(readFileSync(mdPath, 'utf8'));
+	} catch {
+		return headHashOf(undefined);
+	}
+}
 
 /**
  * A BUILD record's .md path: the derived path only when that file exists and

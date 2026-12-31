@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-042a2fdf-9261-4592-96a7-78f4f0ae6d1a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:36:58.150Z",
+    "epicCreatedAt": "2026-12-11T13:06:42.291Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a21e8a34a23a2fbc",
+    "storyId": "s1",
+    "envelope": {
+      "description": "One expansion at a time",
+      "parent": {
+        "entityId": "STORY-a21e8a34a23a2fbc-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-a21e8a34a23a2fbc-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-a21e8a34a23a2fbc-s1-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "9cf143b2d8a9d5147620107b8d55ad88951e465c69fc40f32cb86164f5d52fc4",
+        "at": "2026-12-11T15:36:58.150Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:36:58.152Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "One expansion at a time",
+    "summary": "Add expand-row and row-expanded messages; read one row by position, cut command output at 16 MB with a note, and collapse the previous expansion. Nothing is shown as a preview yet.",
+    "size": "M",
+    "order": 8,
+    "acceptanceChecks": [
+      "Opening a second expansion removes the first.",
+      "The host keeps no copy of the expanded row.",
+      "No expansion exceeds 128 MB.",
+      "A row that can no longer be found is answered as not available."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "opening a second expansion removes the first"
+      },
+      {
+        "level": "integration",
+        "name": "expanded command output over 16 MB is cut with a note"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

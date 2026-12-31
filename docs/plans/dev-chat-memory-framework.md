@@ -144,3 +144,26 @@ section per turn, and a line length cap). Not filed.
 2. Add the latest-version index (gap 1) and the pin index (gap 2) to the draft.
 3. Drop the crash fix from the draft's rollout, since it ships separately.
 4. Review and approve `LLD-a21e8a34a23a2fbc-s1`, then plan, build, validate.
+
+## Confirmed on resuming (2026-12-11)
+
+- The 100 limit counts rows. "50MB should take care of usage."
+- "Rows need to be flushed as atomic blocks not lines." Read as: a row is the unit
+  for writing, sealing a buffer and dropping from memory; it is never split or left
+  partly written. To confirm with the user.
+- Not answered, so unchanged: expansion up to 128 MB in the chat view (editor tab
+  for output over 16 MB was suggested, not accepted).
+- Confirmed: the 5 buffers include the current one.
+- Decided: very large command output is truncated to 16 MB at most when shown
+  (replaces the 128 MB line above for command output). Read as display only; the
+  history file keeps the whole output.
+- Decided: command line preview cut to 128 chars; output preview limited to
+  3 * 128 chars. Read as 3 lines of up to 128 each, replacing "2 lines" (to confirm).
+- Open: length limit for the 8 diff preview lines (suggested 128 each; not answered).
+- Decided: diff preview is the first 8 changed lines or 128 KB, whichever comes first
+  (no per-line 128-char cut). Closes the open item above.
+- Corrected: command output preview is up to 3 lines and at most 384 (3 * 128)
+  characters in total, not 128 per line. The user declined a design rewrite for now;
+  wait for them to ask.
+- 2026-12-11: the user said "rest is fine, go ahead". `LLD-a21e8a34a23a2fbc-s1`
+  was rewritten with the decisions above and was approved on 2026-12-11; the build plan (PLAN-a21e8a34a23a2fbc-s1) followed.

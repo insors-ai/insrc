@@ -28,6 +28,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { deriveMdPath, listPendingArtifacts, handleWorkflowPending } from '../pending.js';
+import { headHashOf } from '../artifact-core/journal.js';
 import { ARTIFACTS_DIR } from '../storage.js';
 import { approvedMeta, draftMeta, lifecycleMeta, rejectedMeta, reviewedMeta } from './lifecycle-fixtures.js';
 
@@ -433,6 +434,56 @@ test('deriveMdPath resolves a SPEC artifact under docs/standalone/ with no stand
 		assert.notEqual(md, '', 'a SPEC with specHash + epicCreatedAt resolves a path');
 		assert.match(md, /docs[\\/]standalone[\\/]/, 'resolves under docs/standalone/, not docs/epics/');
 		assert.doesNotMatch(md, /docs[\\/]epics[\\/]/);
+	} finally {
+		cleanup(repo);
+	}
+});
+
+// ---------------------------------------------------------------------------
+// documentHash (Story make-insrc-present-host-independent-cli, t1): the pending
+// payload binds the exact document version it scanned, so a presentation
+// descriptor can disclose a change before approval (CR1/CR8).
+// ---------------------------------------------------------------------------
+
+/** Write an LLD.md where a pending s1 record's fields derive it. */
+function writeLldMd(repo: string, content: string): void {
+	const md = deriveMdPath(repo, 'LLD', { epicHash: HASH, epicCreatedAt: CREATED, storyId: 's1' });
+	assert.notEqual(md, '', 'the fixture record derives a path');
+	mkdirSync(join(md, '..'), { recursive: true });
+	writeFileSync(md, content);
+}
+
+test("PendingArtifact.documentHash equals headHashOf of the scanned mdPath bytes; it is '' exactly when mdPath is '' and 'absent' when its file cannot be read", () => {
+	const content = '# LLD\n\nReviewed content, exactly as scanned.\n';
+	const repo = fixtureRepo({
+		'LLD-238917216d8fd532-s1.json': pendingLld(),          // mdPath derives; the file is written below
+		'LLD-238917216d8fd532-s2.json': {                      // mdPath derives; the file is NOT written -> 'absent'
+			meta: { epicHash: HASH, epicCreatedAt: CREATED, storyId: 's2' }, body: { title: 'No document on disk' },
+		},
+		'AMD-238917216d8fd532-9.json': { status: 'pending', rationale: 'flat amendment' },  // mdPath '' -> documentHash ''
+	});
+	try {
+		writeLldMd(repo, content);
+		const byId = new Map(listPendingArtifacts(repo).map(a => [a.artifactId, a]));
+		assert.equal(byId.get('LLD-238917216d8fd532-s1')?.documentHash, headHashOf(content));
+		assert.equal(byId.get('LLD-238917216d8fd532-s2')?.documentHash, 'absent', "a derived path whose file cannot be read hashes to 'absent', not ''");
+		assert.equal(byId.get('AMD-238917216d8fd532-9')?.documentHash, '', "a document-less record (mdPath '') hashes to ''");
+	} finally {
+		cleanup(repo);
+	}
+});
+
+test('handleWorkflowPending: a pending artifact with its document on disk carries documentHash matching the stored bytes', () => {
+	const content = '# LLD\n\nThe stored document bytes the integration scan reads.\n';
+	const repo = fixtureRepo({ 'LLD-238917216d8fd532-s1.json': pendingLld() });
+	try {
+		writeLldMd(repo, content);
+		const res = handleWorkflowPending({ repo }, undefined);
+		assert.ok(!('error' in res), 'the fixture store scans cleanly');
+		const [d] = res.artifacts;
+		assert.ok(d);
+		assert.equal(d.artifactId, 'LLD-238917216d8fd532-s1');
+		assert.equal(d.documentHash, headHashOf(content), 'the payload binds the exact bytes on disk at scan time');
 	} finally {
 		cleanup(repo);
 	}

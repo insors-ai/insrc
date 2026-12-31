@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-33ede3f8-aec1-44da-8697-e20dfcfd1d48",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T10:51:54.923Z",
+    "epicCreatedAt": "2026-12-23T06:35:07.229Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "1f08642487739f72",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Root selection from the verified source snapshot",
+      "parent": {
+        "entityId": "STORY-1f08642487739f72-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-1f08642487739f72-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-1f08642487739f72-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "06cbf5151d953e2668a8fc083aa2e6c1d0365c5d77fe7d8eeda8ab0acdd50e2c",
+        "at": "2026-12-30T17:25:54.993Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-23T10:51:54.925Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Root selection from the verified source snapshot",
+    "summary": "Built. readQaRetainedRoots checks source-snapshot.json against the staged receipt, selects the chat-sessions, workspace and profile roots of the active repo key, and returns their read-only ledger rows in snapshot order.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "A snapshot whose hash differs from the receipt makes the loader refuse and return nothing",
+      "extension.ts logs one warning when the loader refuses and leaves history as it was",
+      "Only chat-sessions, workspace and profile roots whose repoKeys include the active repo key are selected",
+      "Roots are returned in snapshot order, so the first listed root owns a shared id",
+      "A repo with no retained roots has no retained history",
+      "Two roots holding 15 and 2 sessions list 17"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a snapshot whose hash differs from the receipt yields no roots"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: only chat-sessions, workspace and profile roots for the active repo key are selected"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: roots are returned in snapshot order, so the first listed root wins a shared id"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a repo with no retained roots has no retained history"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a merged chain with an empty generation store lists, opens and counts the retained sessions in the history feed"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

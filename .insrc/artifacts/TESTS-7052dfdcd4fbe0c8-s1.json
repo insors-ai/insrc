@@ -1,0 +1,121 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 1,
+        "contentHash": "0fd4cf1a0f8c7fd1f36108fd66d26bdc0656e35857dff650d551feef3045efdb",
+        "at": "2026-12-28T15:29:32.632Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "7052dfdcd4fbe0c8",
+    "storyId": "s1",
+    "createdAt": "2026-12-28T15:29:32.353Z",
+    "updatedAt": "2026-12-28T15:29:32.353Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-28T14:32:46.083Z",
+    "epicSlug": "saved-chat-upgrade-status-panel-shows",
+    "revision": 1
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "8a43bcdfb",
+        "ranAt": "2026-12-28T15:29:32.353Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts"
+            ]
+          },
+          {
+            "name": "vscode-plugin/src/chat/__tests__/qa-migration-ui.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "vscode-plugin/src/chat/__tests__/qa-migration-ui.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 999,
+            "titles": [
+              {
+                "title": "a retained chat is read-only with the retained notice and no lock, with chatLocks",
+                "result": "pass"
+              },
+              {
+                "title": "a retained chat is read-only with the retained notice and no lock, without chatLocks",
+                "result": "pass"
+              },
+              {
+                "title": "every changing message is refused in a retained chat, including a chat with a native session, and nothing changes",
+                "result": "pass"
+              },
+              {
+                "title": "no viewer timer runs for a retained chat, so it is not re-rendered or made writable",
+                "result": "pass"
+              },
+              {
+                "title": "a chat that is not retained, and a chat after a retained one, keep their ordinary behaviour",
+                "result": "pass"
+              },
+              {
+                "title": "a retained row of an unsupported kind shows as a labelled marker and the chat still opens",
+                "result": "pass"
+              },
+              {
+                "title": "a retained chat stays read-only when its copy is damaged and the window reloads",
+                "result": "pass"
+              },
+              {
+                "title": "the verified upgrade status is sent for a locked chat only; the unverified warning is sent for every chat",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/qa-migration-ui.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 619,
+            "titles": [
+              {
+                "title": "migration controls keep explicit selections and scoped confirmations without touching the composer",
+                "result": "pass"
+              },
+              {
+                "title": "a hidden migration status hides the panel, and the next shown one brings it back without the old selection",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

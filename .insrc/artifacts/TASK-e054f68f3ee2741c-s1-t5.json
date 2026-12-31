@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-fbb22fe5-476d-44a3-bba4-0b84c768a48f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-31T05:07:37.225Z",
+    "epicCreatedAt": "2026-12-31T04:59:44.698Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e054f68f3ee2741c",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Live check in the VS Code chat panel",
+      "parent": {
+        "entityId": "STORY-e054f68f3ee2741c-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e054f68f3ee2741c-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e054f68f3ee2741c-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "2ce027ec33228344f5ada00132d1121ca01c8f7a38903974cabd9f327eb5dd49",
+        "at": "2026-12-31T05:07:37.230Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-31T05:07:37.231Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Live check in the VS Code chat panel",
+    "summary": "Package and reinstall the VS Code extension; the user reloads the window and runs a Vibe turn that runs `sleep 20` through the bash tool. Record what the panel showed.",
+    "size": "S",
+    "order": 5,
+    "acceptanceChecks": [
+      "The Vibe tool row appears while the tool runs, with its command and a ticking timer, and closes with its output; evidence recorded under the ISSUE's evidence folder."
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "live Vibe sleep 20 shows a running, ticking row that closes with its output"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

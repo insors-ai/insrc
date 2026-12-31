@@ -204,6 +204,23 @@ test('reader ends quietly on unknown format, missing folder and read error', asy
   assert.equal(noJournal.ended, true);
   assert.equal(noJournal.warnings.length, 1);
   assert.match(noJournal.warnings[0]!, /no \.jsonl file/);
+  // the journal folder disappears after a line was read
+  const gone = memFs({ [join(SESSION_DIR, 'CURRENT')]: CURRENT_OK, [join(JOURNAL, '0000000000000001.jsonl')]: `${COMPLETION_INTENT}\n` });
+  const removed = run(gone);
+  await tick(30);
+  gone.files.delete(join(JOURNAL, '0000000000000001.jsonl'));
+  await removed.done;
+  assert.equal(removed.ended, true);
+  assert.equal(removed.warnings.length, 1);
+  assert.match(removed.warnings[0]!, /journal folder removed/);
+  // a CURRENT read that never completes is bounded by the startup wait
+  const hung = memFs();
+  hung.readFile = () => new Promise<Buffer>(() => {});
+  const stuck = run(hung, { waitMs: 30 });
+  await stuck.done;
+  assert.equal(stuck.ended, true);
+  assert.equal(stuck.warnings.length, 1);
+  assert.match(stuck.warnings[0]!, /CURRENT read did not complete/);
 });
 
 test('reader stops on abort', async () => {

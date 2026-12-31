@@ -71,15 +71,22 @@ const DEFAULT_FS: VibeJournalFs = {
 
 const ABORTED = Symbol('aborted');
 
-/** Resolves with the operation's result, or with ABORTED as soon as the signal aborts. */
-function unlessAborted<T>(op: Promise<T>, signal: AbortSignal): Promise<T | typeof ABORTED> {
+const TIMED_OUT = Symbol('timed-out');
+
+/**
+ * Resolves with the operation's result, with ABORTED as soon as the signal aborts, or with
+ * TIMED_OUT once `deadline` (epoch ms) passes, when one is given.
+ */
+function unlessAborted<T>(op: Promise<T>, signal: AbortSignal, deadline?: number): Promise<T | typeof ABORTED | typeof TIMED_OUT> {
   if (signal.aborted) { op.catch(() => {}); return Promise.resolve(ABORTED); }
   return new Promise((resolve, reject) => {
-    const onAbort = (): void => { op.catch(() => {}); resolve(ABORTED); };
+    const timer = deadline === undefined ? undefined : setTimeout(() => { cleanup(); op.catch(() => {}); resolve(TIMED_OUT); }, Math.max(0, deadline - Date.now()));
+    const onAbort = (): void => { cleanup(); op.catch(() => {}); resolve(ABORTED); };
+    const cleanup = (): void => { if (timer !== undefined) clearTimeout(timer); signal.removeEventListener('abort', onAbort); };
     signal.addEventListener('abort', onAbort, { once: true });
     op.then(
-      (v) => { signal.removeEventListener('abort', onAbort); resolve(v); },
-      (e: unknown) => { signal.removeEventListener('abort', onAbort); reject(e); },
+      (v) => { cleanup(); resolve(v); },
+      (e: unknown) => { cleanup(); reject(e); },
     );
   });
 }
@@ -118,8 +125,10 @@ export async function* readVibeJournalToolStarts(opts: ReadVibeJournalOptions): 
   for (;;) {
     if (signal.aborted) return;
     try {
-      const got = await unlessAborted(fs.readFile(join(sessionDir, 'CURRENT')), signal);
+      // the startup wait bounds this read too: a stalled CURRENT read gives up at the deadline
+      const got = await unlessAborted(fs.readFile(join(sessionDir, 'CURRENT')), signal, deadline);
       if (got === ABORTED) return;
+      if (got === TIMED_OUT) return warn('CURRENT read did not complete');
       current = got;
       break;
     } catch (err) {
@@ -146,9 +155,12 @@ export async function* readVibeJournalToolStarts(opts: ReadVibeJournalOptions): 
     try {
       const got = await unlessAborted(fs.readdir(journalDir), signal);
       if (got === ABORTED) return;
+      if (got === TIMED_OUT) return; // no deadline given: unreachable
       names = got.filter((n) => n.endsWith('.jsonl')).sort();
     } catch (err) {
       if (errCode(err) !== 'ENOENT') return warn(`journal folder unreadable: ${errCode(err)}`);
+      // the journal folder went away after it had been read: the session is gone
+      if (offsets.size > 0) return warn('journal folder removed');
       names = [];
     }
     // A session folder whose journal never gets a .jsonl file within the wait is unusable.
@@ -160,6 +172,7 @@ export async function* readVibeJournalToolStarts(opts: ReadVibeJournalOptions): 
       try {
         const got = await unlessAborted(fs.readFrom(join(journalDir, name), from), signal);
         if (got === ABORTED) return;
+        if (got === TIMED_OUT) return; // no deadline given: unreachable
         buf = got;
       } catch (err) {
         return warn(`journal file ${name} unreadable: ${errCode(err)}`);

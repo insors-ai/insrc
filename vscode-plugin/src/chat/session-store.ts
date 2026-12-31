@@ -279,6 +279,8 @@ export interface ObserverCheckpoint {
   readonly editPaths?: Readonly<Record<string, string>> | undefined;
   /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
   readonly startedCalls?: readonly string[] | undefined;
+  readonly vibeTurnId?: string | undefined;
+  readonly vibeDoneCalls?: readonly string[] | undefined;
   readonly taskCalls?: Readonly<Record<string, string>> | undefined;
   /** Optional bounded parser transport; never a Q&A draft/head. */
   readonly qa?: QaAdapterCheckpoint | undefined;
@@ -314,6 +316,8 @@ export interface LiveTurn {
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
     /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
     readonly startedCalls?: readonly string[] | undefined;
+    readonly vibeTurnId?: string | undefined;
+    readonly vibeDoneCalls?: readonly string[] | undefined;
     readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     /** Optional bounded parser transport; never a Q&A draft/head. */
     readonly qa?: QaAdapterCheckpoint | undefined;

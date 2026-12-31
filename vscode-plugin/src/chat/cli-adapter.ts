@@ -156,6 +156,8 @@ export interface ResumeRequest {
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
     /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
     readonly startedCalls?: readonly string[] | undefined;
+    readonly vibeTurnId?: string | undefined;
+    readonly vibeDoneCalls?: readonly string[] | undefined;
     readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;
@@ -181,6 +183,8 @@ export interface ResumeOptions {
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
     /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
     readonly startedCalls?: readonly string[] | undefined;
+    readonly vibeTurnId?: string | undefined;
+    readonly vibeDoneCalls?: readonly string[] | undefined;
     readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;
@@ -217,6 +221,8 @@ export interface RunOptions {
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
     /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
     readonly startedCalls?: readonly string[] | undefined;
+    readonly vibeTurnId?: string | undefined;
+    readonly vibeDoneCalls?: readonly string[] | undefined;
     readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;
@@ -441,6 +447,11 @@ export interface TurnState {
    * matching `item.completed` adds only the result (a re-attached decoder gets them from decoderState).
    */
   startedCalls?: string[];
+  /** ISSUE-6062cafbcac5d979: Vibe's own turn id (stdout rows' turnId), which scopes the journal reader. */
+  vibeTurnId?: string;
+  /** ISSUE-6062cafbcac5d979: Vibe call ids whose effect line has been decoded this turn, so a
+   *  late journal start for one of them never opens a row again (rides the checkpoint). */
+  vibeDoneCalls?: string[];
   /** ISSUE-516707441b5dc636: Claude background task_id -> the tool_use id whose row shows it (task_updated carries no tool_use_id). */
   taskCalls?: Record<string, string>;
   /**
@@ -1374,6 +1385,10 @@ export const vibeMapper: ProviderMapper = {
     if (typeof obj['sessionId'] === 'string' && state.sessionId === undefined) {
       state.sessionId = obj['sessionId'] as string;
     }
+    // ISSUE-6062cafbcac5d979: Vibe's own turn id scopes the session-journal reader
+    if (typeof obj['turnId'] === 'string' && obj['turnId'] !== '' && state.vibeTurnId === undefined) {
+      state.vibeTurnId = obj['turnId'] as string;
+    }
     const type = typeof obj['type'] === 'string' ? (obj['type'] as string) : '';
     if (type === 'insrc-vibe-thinking') return [{ kind: 'status', turnId, phase: 'thinking' }];
     if (type === 'insrc-vibe-result') {
@@ -1402,12 +1417,19 @@ export const vibeMapper: ProviderMapper = {
       const toolName = detail?.['toolName'];
       if (typeof toolCallId !== 'string' || toolCallId === '' || typeof toolName !== 'string') return [];
       const input = isRecord(detail?.['input']) ? (detail['input'] as Record<string, unknown>) : {};
-      const call = vibeToolCallEvent(turnId, toolName, toolCallId, input, state);
-      const command = call.command;
-      const out: TurnEvent[] = [call];
       const effectState = isRecord(obj['state']) ? (obj['state'] as Record<string, unknown>) : undefined;
       const status = effectState?.['status'];
-      if (status === 'completed' || status === 'failed' || status === 'cancelled' || status === 'skipped') {
+      const terminal = status === 'completed' || status === 'failed' || status === 'cancelled' || status === 'skipped';
+      // ISSUE-6062cafbcac5d979: a call already opened from Vibe's session journal is not declared
+      // again; its terminal effect only closes it (a non-terminal one leaves it open).
+      const started = state.startedCalls?.includes(toolCallId) === true;
+      if (started && !terminal) return [];
+      if (started) takeStarted(state, toolCallId);
+      const call = started ? undefined : vibeToolCallEvent(turnId, toolName, toolCallId, input, state);
+      const command = call !== undefined ? call.command : (typeof input['command'] === 'string' ? (input['command'] as string) : state.toolCommands?.[toolCallId]);
+      const out: TurnEvent[] = call ? [call] : [];
+      if (terminal) {
+        if (!(state.vibeDoneCalls ??= []).includes(toolCallId)) state.vibeDoneCalls.push(toolCallId);
         out.push({
           kind: 'tool-result',
           turnId,
@@ -2128,6 +2150,8 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     if (req.decoderState?.editPaths !== undefined) state.editPaths = { ...req.decoderState.editPaths };
     // ISSUE-516707441b5dc636: and the started-row / task correlations, so a re-attach never draws a duplicate row
     if (req.decoderState?.startedCalls !== undefined) state.startedCalls = [...req.decoderState.startedCalls];
+    if (req.decoderState?.vibeTurnId !== undefined) state.vibeTurnId = req.decoderState.vibeTurnId;
+    if (req.decoderState?.vibeDoneCalls !== undefined) state.vibeDoneCalls = [...req.decoderState.vibeDoneCalls];
     if (req.decoderState?.taskCalls !== undefined) state.taskCalls = { ...req.decoderState.taskCalls };
     const doneEvent = (ok: boolean, message?: string, replayUnsafe?: true): TurnEvent => ({
       kind: 'done',
@@ -2299,6 +2323,8 @@ function decoderSnapshot(state: TurnState, position?: TurnCursor): {
   readonly editPaths?: Readonly<Record<string, string>> | undefined;
   /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
   readonly startedCalls?: readonly string[] | undefined;
+  readonly vibeTurnId?: string | undefined;
+  readonly vibeDoneCalls?: readonly string[] | undefined;
   readonly taskCalls?: Readonly<Record<string, string>> | undefined;
   readonly qa?: QaAdapterCheckpoint | undefined;
   readonly qaMode?: 1 | 'blocked' | undefined;
@@ -2310,7 +2336,7 @@ function decoderSnapshot(state: TurnState, position?: TurnCursor): {
     selectionBuffer: state.selectionBuffer ?? '',
     ...(state.sessionId !== undefined ? { sessionId: state.sessionId } : {}),
     ...(state.toolCommands !== undefined ? { toolCommands: { ...state.toolCommands } } : {}),
-    ...(state.editPaths !== undefined ? { editPaths: { ...state.editPaths } } : {}), ...(state.startedCalls !== undefined ? { startedCalls: [...state.startedCalls] } : {}), ...(state.taskCalls !== undefined ? { taskCalls: { ...state.taskCalls } } : {}),
+    ...(state.editPaths !== undefined ? { editPaths: { ...state.editPaths } } : {}), ...(state.startedCalls !== undefined ? { startedCalls: [...state.startedCalls] } : {}), ...(state.vibeTurnId !== undefined ? { vibeTurnId: state.vibeTurnId } : {}), ...(state.vibeDoneCalls !== undefined ? { vibeDoneCalls: [...state.vibeDoneCalls] } : {}), ...(state.taskCalls !== undefined ? { taskCalls: { ...state.taskCalls } } : {}),
   };
 }
 

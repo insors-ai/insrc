@@ -1,0 +1,671 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1798692915939-todw44",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-31T04:59:44.698Z",
+    "epicCreatedAt": "2026-12-31T04:59:44.698Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 267534,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e054f68f3ee2741c",
+    "epicSlug": "lld-approved-bugfix-issue-6062cafbcac5d979-show",
+    "storyId": "s1",
+    "hldBaseRunId": "wf-1798692915939-todw44",
+    "hldEffectiveHash": "e054f68f3ee2741ca3d91ee3d1cc4a2dc4900fa9c6e68528d166580b8fbd331c",
+    "hldAmendmentsApplied": [],
+    "storyTitle": "LLD for approved bugfix ISSUE-6062cafbcac5d979: show a live, ticking tool row for Vibe tool calls in the chat panel. Evidence (docs/standalone/show-running-row-vibe-tool-calls-E202612306062cafb/evidence/vibe-tool-start-sources.md, vibe 3.2.9): the headless `--output streaming` stdout is silent while a tool runs; vibe-acp announces tool_call in_progress ~20 s early but needs permission answers and would replace the VS Code direct-spawn path (vscode-plugin/src/chat/cli-adapter.ts, export.json evidence, stdout segment replay); Vibe's session journal (~/.vibe/logs/session/unified/<sessionId>/journal/*.jsonl, store format mistral.vibe.unified-session-store/v1 minor 10) records `action_intent` kind tool ~20 s before the stdout effect with the same id. Compare these sources, choose one, keep Claude/Codex, Vibe review/structured output and session replay unchanged, and reuse the running-row protocol ISSUE-516707441b5dc636 added.",
+    "standalone": true,
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "7607f973d701a04f4d655f090209b7e2c3cd151b85f40a6529fa1f8124a017d5",
+        "at": "2026-12-31T04:59:45.166Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-31T05:04:36.180Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "eead02733cbfb66819350b4c5fbb618284115019"
+  },
+  "body": {
+    "summary": {
+      "prose": "While Mistral Vibe runs a tool in the VS Code chat panel, the panel will show that tool's row as running, with its name, command and a ticking timer, and close it with the result, as it already does for Claude and Codex. Vibe's headless stream says nothing until a tool has finished, so the extension also reads Vibe's own session journal for the current turn, where Vibe records each tool call before running it. If the journal is missing or in a format the extension does not recognise, Vibe turns look exactly as they do today.",
+      "audience": "product"
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Standalone feature — no parent HLD. Design directly against the repo, grounded on the s1 analyze passes. There are no HLD shared contracts to honour.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s1",
+        "owns": [],
+        "depends": [],
+        "internal": "LLD for approved bugfix ISSUE-6062cafbcac5d979: show a live, ticking tool row for Vibe tool calls in the chat panel. Evidence (docs/standalone/show-running-row-vibe-tool-calls-E202612306062cafb/evidence/vibe-tool-start-sources.md, vibe 3.2.9): the headless `--output streaming` stdout is silent while a tool runs; vibe-acp announces tool_call in_progress ~20 s early but needs permission answers and would replace the VS Code direct-spawn path (vscode-plugin/src/chat/cli-adapter.ts, export.json evidence, stdout segment replay); Vibe's session journal (~/.vibe/logs/session/unified/<sessionId>/journal/*.jsonl, store format mistral.vibe.unified-session-store/v1 minor 10) records `action_intent` kind tool ~20 s before the stdout effect with the same id. Compare these sources, choose one, keep Claude/Codex, Vibe review/structured output and session replay unchanged, and reuse the running-row protocol ISSUE-516707441b5dc636 added."
+      },
+      "adjacentBoundaries": [],
+      "rolloutPhase": "standalone",
+      "nonFunctional": {}
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "readVibeJournalToolStarts",
+          "signature": "function readVibeJournalToolStarts(opts: { vibeHome: string; sessionId: string; vibeTurnId: string; pollMs?: number | undefined; signal: AbortSignal; fs?: VibeJournalFs | undefined }): AsyncIterable<VibeToolStart>",
+          "parameters": [
+            {
+              "name": "opts.vibeHome",
+              "type": "string",
+              "purpose": "Vibe's home folder: $VIBE_HOME when set, else ~/.vibe.",
+              "optional": false
+            },
+            {
+              "name": "opts.sessionId",
+              "type": "string",
+              "purpose": "The Vibe session id from the first stdout row (state.sessionId).",
+              "optional": false
+            },
+            {
+              "name": "opts.vibeTurnId",
+              "type": "string",
+              "purpose": "Vibe's own turn id (the stdout rows' turnId); only intents with request.turn_id equal to it are yielded.",
+              "optional": false
+            },
+            {
+              "name": "opts.pollMs",
+              "type": "number",
+              "purpose": "Poll interval; default 250 ms.",
+              "optional": true
+            },
+            {
+              "name": "opts.signal",
+              "type": "AbortSignal",
+              "purpose": "Stops the reader when the turn ends, the generator returns, or the loop is torn down.",
+              "optional": false
+            },
+            {
+              "name": "opts.fs",
+              "type": "VibeJournalFs",
+              "purpose": "Test seam for readFile / readdir / stat.",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "AsyncIterable<VibeToolStart>",
+            "meaning": "One VibeToolStart per action_intent of kind tool for this turn, in journal order, each call id at most once. Ends quietly (no throw) when aborted, or when the journal is unusable: missing session folder after a bounded wait, CURRENT store_format not 'mistral.vibe.unified-session-store/v1', or a read error."
+          },
+          "errors": [
+            {
+              "type": "none thrown",
+              "condition": "Every failure ends the iterable and logs one warn line naming the reason (format, missing, read error); the turn falls back to today's behaviour."
+            }
+          ],
+          "preconditions": [
+            "Called only on the Vibe direct-spawn route, after state.sessionId and the Vibe turn id are known."
+          ],
+          "postconditions": [
+            "Never writes to the Vibe home folder.",
+            "Parses only complete lines (ending in a newline); a partly written last line is re-read on the next poll.",
+            "Skips lines that are not JSON or lack the expected fields, without ending."
+          ]
+        },
+        {
+          "name": "vibeMapper.mapLine",
+          "signature": "mapLine(line: string, turnId: string, state: TurnState): TurnEvent[]",
+          "parameters": [
+            {
+              "name": "line",
+              "type": "string",
+              "purpose": "One stdout line from the Vibe CLI.",
+              "optional": false
+            },
+            {
+              "name": "turnId",
+              "type": "string",
+              "purpose": "The chat's turn id.",
+              "optional": false
+            },
+            {
+              "name": "state",
+              "type": "TurnState",
+              "purpose": "Decoder state; gains a recorded Vibe turn id and reads startedCalls.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "TurnEvent[]",
+            "meaning": "Unchanged except for the effect branch: when takeStarted(state, toolCallId) is true the effect yields only its tool-result (or nothing when the effect is not terminal); otherwise tool-call then tool-result as today. It also records state.vibeTurnId from the first row carrying turnId."
+          },
+          "errors": [
+            {
+              "type": "SyntaxError",
+              "condition": "Unparseable line (unchanged; caller skips and logs)."
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "A replayed stdout file decoded with fresh state yields exactly today's events."
+          ]
+        },
+        {
+          "name": "takeStarted",
+          "signature": "function takeStarted(state: TurnState, callId: string): boolean",
+          "parameters": [
+            {
+              "name": "state",
+              "type": "TurnState",
+              "purpose": "Decoder state holding startedCalls.",
+              "optional": false
+            },
+            {
+              "name": "callId",
+              "type": "string",
+              "purpose": "The call id to check and forget.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "boolean",
+            "meaning": "Unchanged; now also used by the Vibe effect branch."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": []
+        },
+        {
+          "name": "vibeToolCallEvent",
+          "signature": "function vibeToolCallEvent(turnId: string, toolName: string, callId: string, input: Record<string, unknown>, state: TurnState): ToolCallEvent",
+          "parameters": [
+            {
+              "name": "turnId",
+              "type": "string",
+              "purpose": "The chat's turn id.",
+              "optional": false
+            },
+            {
+              "name": "toolName",
+              "type": "string",
+              "purpose": "detail.toolName (effect) or call.name (journal).",
+              "optional": false
+            },
+            {
+              "name": "callId",
+              "type": "string",
+              "purpose": "toolCallId (effect) or call_id (journal).",
+              "optional": false
+            },
+            {
+              "name": "input",
+              "type": "Record<string, unknown>",
+              "purpose": "detail.input (effect) or call.arguments (journal).",
+              "optional": false
+            },
+            {
+              "name": "state",
+              "type": "TurnState",
+              "purpose": "Records toolCommands[callId] when a command is present.",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "ToolCallEvent",
+            "meaning": "The tool-call event the effect branch builds today (tool, mcp, present, command, callId), extracted so the journal path builds an identical event."
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "The effect branch's output for an unstarted call is byte-identical to today's."
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "VibeToolStart",
+        "change": "new",
+        "details": "{ callId: string (journal call_id, equals the stdout effect's toolCallId); toolName: string (call.name); input: Record<string, unknown> (call.arguments) }. Live-only; never persisted.",
+        "callSites": [
+          "vscode-plugin/src/chat/cli-adapter.ts:1726-1800"
+        ]
+      },
+      {
+        "entity": "TurnState",
+        "change": "field-add",
+        "details": "vibeTurnId?: string — Vibe's own turn id, captured by vibeMapper.mapLine from the first stdout row carrying turnId; used only to scope the journal reader. startedCalls (existing, from ISSUE-516707441b5dc636) now also holds Vibe call ids started from the journal, and already rides the decoder checkpoint, so reattach and restore keep it.",
+        "callSites": [
+          "vscode-plugin/src/chat/cli-adapter.ts:443",
+          "vscode-plugin/src/chat/cli-adapter.ts:2113",
+          "vscode-plugin/src/chat/cli-adapter.ts:2284-2296",
+          "vscode-plugin/src/chat/turn-lifecycle.ts:349-365",
+          "vscode-plugin/src/chat/chat-panel.ts:1136-1225"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "Vibe's store format changed (a future Vibe version)",
+          "detection": "The reader reads <vibeHome>/logs/session/unified/<sessionId>/CURRENT and its store_format is not 'mistral.vibe.unified-session-store/v1', or CURRENT is not JSON.",
+          "response": "The reader ends without yielding; one warn log names the format seen.",
+          "userImpact": "That turn's tool rows appear only when each tool finishes, exactly as today.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The session folder or journal never appears",
+          "detection": "The session folder is still absent after a bounded wait (5 s from the reader's start), or the journal folder has no .jsonl file.",
+          "response": "The reader ends; one warn log.",
+          "userImpact": "Today's behaviour for that turn.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A journal file cannot be read (permissions, removed mid-turn)",
+          "detection": "readFile / readdir rejects with an error other than ENOENT on an already-seen file.",
+          "response": "The reader ends; one warn log with the error code.",
+          "userImpact": "Rows already drawn stay running until the stdout effect closes them; later tools appear at completion as today.",
+          "recoverable": true
+        },
+        {
+          "scenario": "The reader throws unexpectedly inside the race",
+          "detection": "The reader's next() rejects.",
+          "response": "The loop drops the reader and keeps awaiting stdout only; the turn is never failed by the reader.",
+          "userImpact": "Today's behaviour for the rest of the turn.",
+          "recoverable": true
+        },
+        {
+          "scenario": "A journal start's tool never gets an effect line (Vibe killed, turn stopped)",
+          "detection": "The turn ends (terminal event or process exit) with the callId still in startedCalls.",
+          "response": "Nothing new: the existing turn-end handling from ISSUE-516707441b5dc636 settles open rows as 'no result'.",
+          "userImpact": "The row ends as '○ no result', like a Claude or Codex call cut off mid-run.",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "The stdout effect line arrives before the reader has seen the matching intent (very short tool, poll not yet run).",
+          "expected": "takeStarted is false, so the effect yields tool-call then tool-result as today; when the reader later sees that intent it finds the callId was already completed (tracked in a per-turn set of ids the decoder has seen in effect lines) and yields nothing."
+        },
+        {
+          "input": "A resumed Vibe session whose journal holds earlier turns' tool intents.",
+          "expected": "Only intents whose request.turn_id equals this turn's Vibe turn id are yielded."
+        },
+        {
+          "input": "A journal line cut off mid-write by the poll.",
+          "expected": "Not parsed until its newline arrives; never yields a partial start."
+        },
+        {
+          "input": "Several journal .jsonl files (Vibe rolls to a new sequence file within a turn).",
+          "expected": "All files are read in name order, each from its own saved offset."
+        },
+        {
+          "input": "An MCP tool (mcp_<server>.<tool>) or insrc_present call started from the journal.",
+          "expected": "vibeToolCallEvent builds the same mcp and present fields from call.arguments as the effect would from detail.input."
+        },
+        {
+          "input": "Window reload / reattach while a journal-started tool is still running.",
+          "expected": "startedCalls from the checkpoint is restored; the reattach observer starts a reader for the same turn, which skips ids already in startedCalls, and the later effect yields only the result."
+        },
+        {
+          "input": "Replay of a finished Vibe turn from its stdout segment file.",
+          "expected": "Decoded with fresh state, no reader: each effect yields tool-call + tool-result, identical to today's rows."
+        },
+        {
+          "input": "VIBE_HOME set in the environment the chat uses to spawn vibe.",
+          "expected": "The reader uses that folder instead of ~/.vibe."
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "A non-started Vibe effect line decodes to exactly today's tool-call + tool-result events (fields and order), so replay and existing transcripts are unchanged.",
+          "source": "c1"
+        },
+        {
+          "text": "Claude and Codex decoding, including Codex's startedCalls handling, is unchanged; the reader and the race run only on the Vibe direct-spawn route.",
+          "source": "c2"
+        },
+        {
+          "text": "vibeDispatchState transitions, export.json outcome classification and segment close (endTurn) are driven only by stdout and proc.exit, never by the journal reader.",
+          "source": "c3"
+        },
+        {
+          "text": "tool-call opens and tool-result closes a row by callId; a call is declared (tool-call) once per turn.",
+          "source": "c4"
+        },
+        {
+          "text": "src/shared/vibe-adapter.ts and the daemon's CliProvider Vibe paths are not changed.",
+          "source": "c6"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with assert (run via tsx), matching vscode-plugin/src/chat/__tests__",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "The journal reader: format check, turn scoping, partial lines, multiple files, offsets, ends quietly on every failure.",
+          "subjects": [
+            "readVibeJournalToolStarts"
+          ],
+          "fixturesNeeded": [
+            "In-memory VibeJournalFs with a CURRENT file and journal .jsonl lines copied from the 3.2.9 capture (action_intent tool / completion / hook, action_result)",
+            "A CURRENT with an unknown store_format"
+          ]
+        },
+        {
+          "level": "unit",
+          "purpose": "Decoder: started effect yields only tool-result; unstarted effect is byte-identical to today; vibeToolCallEvent builds the same event from journal or effect input; vibeTurnId captured.",
+          "subjects": [
+            "vibeMapper.mapLine",
+            "vibeToolCallEvent",
+            "takeStarted"
+          ],
+          "fixturesNeeded": [
+            "Recorded stdout effect lines (bash, MCP mcp_insrc.insrc_present) from vibe 3.2.9"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "run() on the Vibe route with a scripted spawn and fake journal: the tool-call is yielded while stdout is silent, then only the tool-result; a reader failure leaves today's events; Claude/Codex runs start no reader.",
+          "subjects": [
+            "run() Vibe direct-spawn loop in vscode-plugin/src/chat/cli-adapter.ts"
+          ],
+          "fixturesNeeded": [
+            "Scripted spawn emitting the first row, a pause, then the effect line",
+            "Fake journal fs that adds the intent during the pause"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Checkpoint and reattach: startedCalls survives a decoder checkpoint and the reattached observer yields only the result.",
+          "subjects": [
+            "vscode-plugin/src/chat/chat-panel.ts reattach observer",
+            "vscode-plugin/src/chat/turn-lifecycle.ts decoder checkpoint"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Live: a real Vibe turn running `sleep 20` shows a running, ticking row in the VS Code chat panel that closes with its result.",
+          "subjects": [
+            "VS Code chat panel with vibe 3.2.9"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "run() yields the journal-started tool-call before the stdout effect and then only its tool-result (integration)",
+            "smoke: live Vibe sleep 20 shows a running, ticking row that closes with its output"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "an unstarted Vibe effect line decodes to the same events as before (unit, golden comparison)",
+            "replay of a finished Vibe turn's stdout file yields the same rows as before (integration)",
+            "Claude and Codex runs start no journal reader (integration)"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "unknown store_format, missing session folder, read error and a throwing reader each leave today's events for the turn (unit + integration)"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "startedCalls survives the decoder checkpoint and a reattached observer yields only the tool-result (integration)",
+            "only this turn's intents are yielded for a resumed session (unit)"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "A Vibe tool row is drawn and closed at once from the completed stdout effect line (c1); the run() loop wakes only on stdout (c3); startedCalls is used only by Codex (c2).",
+      "stateAfter": "On the Vibe route, the journal reader yields this turn's tool starts while stdout is silent; each opens a running row and the effect line closes it. Unrecognised or missing journals leave today's behaviour.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Extract the effect branch's tool-call construction into vibeToolCallEvent without changing its output.",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add the journal reader module and its tests (no caller yet).",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Capture vibeTurnId in the decoder and make the effect branch consult takeStarted.",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Race the reader against stdout in run() and in the reattach observer, Vibe route only.",
+          "rollbackable": true
+        },
+        {
+          "order": 5,
+          "action": "Rebuild and reinstall the VS Code extension; check live with a Vibe sleep turn.",
+          "rollbackable": true
+        }
+      ],
+      "backwardCompat": "No public API or stored format changes. Existing transcripts and stdout segment files replay as before; a decoder checkpoint written by an older extension simply has no Vibe ids in startedCalls, so its effects decode as today. vibeTurnId is optional in TurnState.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Session-journal tool starts merged into the live decode loop",
+        "oneLineSummary": "Keep the headless direct spawn; a small reader tails Vibe's session journal for this turn's tool intents and emits the row's tool-call early, reusing the Codex startedCalls mechanism.",
+        "approach": "A new module vscode-plugin/src/chat/vibe-journal.ts reads ~/.vibe/logs/session/unified/<sessionId>/journal/*.jsonl (VIBE_HOME honoured) once the first stdout row has given the session id and Vibe's turn id. It first checks CURRENT's store_format is mistral.vibe.unified-session-store/v1; any other value, a missing directory or an unreadable file disables it for the turn (today's behaviour) with one log line. It polls every 250 ms, parses only complete new lines, and yields one tool start per action_intent of kind tool whose request.turn_id is this turn: { callId: call_id, name: call.name, arguments: call.arguments }. In run(), for the Vibe route only, the loop races stdout.next() with the reader's next start; a start whose callId is not already in state.startedCalls is pushed there and yielded as the same tool-call event the effect line would produce (shared builder). vibeMapper.mapLine's effect branch then uses takeStarted: a started call yields only its tool-result. startedCalls already rides the decoder checkpoint, so reattach keeps it; the reattach observer starts the same reader. Replay of a finished turn decodes stdout alone and produces the same rows (tool-call + tool-result per effect).",
+        "pros": [
+          "Additive: the spawn, export.json evidence, dispatch states, replay and segment files are untouched.",
+          "Reuses the existing startedCalls / takeStarted mechanism and the running-row protocol unchanged.",
+          "The journal intent carries the same call id, tool name and command as the effect line, so the row's label and id never change when the result arrives.",
+          "Durable source: a reattached window can re-read the journal for calls still running."
+        ],
+        "cons": [
+          "Depends on an internal, undocumented Vibe store format; a future Vibe could change it, so it must fail closed to today's behaviour.",
+          "Polling adds a small file read every 250 ms during a Vibe turn.",
+          "Rows for MCP or insrc_present calls must be built from journal arguments rather than the effect's detail.input; both carry the same fields today, but a mismatch would only show on the started row."
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Switch the Vibe chat route to ACP mode",
+        "oneLineSummary": "Run vibe-acp as the chat process and map its documented session/update tool_call and tool_call_update notifications to tool-call / tool-result events.",
+        "approach": "Replace the direct headless spawn with a long-lived vibe-acp JSON-RPC child per chat session: initialize, session/new or session/load, session/prompt per turn. Map session/update tool_call (status in_progress) to tool-call and tool_call_update (completed/failed) to tool-result, agent_message_chunk to text, and answer session/request_permission from the chat's approval mode (or surface it through the existing approval-request event). Detach/reattach, segment-file replay, export.json outcome evidence and vibeDispatchState would all need re-deriving from ACP traffic instead of headless stdout and export.json.",
+        "pros": [
+          "Documented protocol with explicit in_progress / completed tool states.",
+          "Opens a path to in-chat permission prompts and richer Vibe features later."
+        ],
+        "cons": [
+          "Replaces the whole Vibe direct-spawn route: replay, detach/reattach, outcome classification and resume all change, far beyond a bugfix.",
+          "Permission answering is a new trust surface the headless --auto-approve / --approval-policy flags handle today.",
+          "High regression risk for Vibe chat, which ISSUE scope requires to stay unchanged apart from the running row."
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Cleanest source, but it rewrites the Vibe chat route and its permission handling, violating the ISSUE's unchanged-replay scope; better as its own feature."
+      },
+      {
+        "id": "a3",
+        "name": "Inferred running indicator from stdout silence",
+        "oneLineSummary": "When the stdout stream is silent after a reasoning row for more than a few seconds, show a row labelled 'Vibe is probably running a tool' until the next line arrives.",
+        "approach": "In the Vibe decode loop, after a reasoning row, start a timer; if no stdout line arrives within ~3 s, yield a live-only status event the webview renders as an inferred, unnamed running indicator, cleared by the next stdout line. No tool name, command or call id is known.",
+        "pros": [
+          "No dependence on Vibe internals or a new process mode.",
+          "Smallest code change."
+        ],
+        "cons": [
+          "Wrong for slow model responses (it would claim a tool is running when the model is thinking).",
+          "Shows no tool name, command or per-call timer, so it does not meet the ISSUE's 'like Claude and Codex' intent.",
+          "Needs a new event kind and webview rendering for an unnamed row."
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Cheap but inaccurate; the ISSUE allows it only if no reliable source exists, and a1 shows one does."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [],
+    "sequenceDefinition": {
+      "narrative": "How a Vibe tool row opens from the journal while stdout is silent, then closes from the stdout effect line.",
+      "participants": [
+        {
+          "id": "vibe",
+          "label": "vibe CLI",
+          "description": "Headless `vibe -p --output streaming` child process."
+        },
+        {
+          "id": "journal",
+          "label": "Vibe session journal",
+          "description": "~/.vibe/logs/session/unified/<sessionId>/journal/*.jsonl written by Vibe."
+        },
+        {
+          "id": "loop",
+          "label": "run() decode loop",
+          "description": "The Vibe direct-spawn loop in vscode-plugin/src/chat/cli-adapter.ts."
+        },
+        {
+          "id": "reader",
+          "label": "readVibeJournalToolStarts",
+          "description": "Polls the journal for this turn's tool intents."
+        },
+        {
+          "id": "panel",
+          "label": "chat panel",
+          "description": "Receives TurnEvents and draws running rows."
+        }
+      ],
+      "messages": [
+        {
+          "from": "vibe",
+          "to": "loop",
+          "label": "first stdout row (sessionId, turnId)",
+          "description": "The decoder records state.sessionId and state.vibeTurnId."
+        },
+        {
+          "from": "loop",
+          "to": "reader",
+          "label": "start(vibeHome, sessionId, vibeTurnId)",
+          "description": "Only on the Vibe route; checks CURRENT's store_format first."
+        },
+        {
+          "from": "vibe",
+          "to": "journal",
+          "label": "action_intent kind tool",
+          "description": "Written before the tool runs."
+        },
+        {
+          "from": "reader",
+          "to": "loop",
+          "label": "VibeToolStart{callId, toolName, input}",
+          "description": "Wins the race against stdout.next()."
+        },
+        {
+          "from": "loop",
+          "to": "panel",
+          "label": "tool-call (callId pushed to startedCalls)",
+          "description": "Row drawn as running with its timer."
+        },
+        {
+          "from": "vibe",
+          "to": "loop",
+          "label": "effect line (completed)",
+          "description": "Arrives when the tool finishes."
+        },
+        {
+          "from": "loop",
+          "to": "panel",
+          "label": "tool-result only (takeStarted true)",
+          "description": "Row closes with its output; no duplicate tool-call."
+        }
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/standalone/lld-approved-bugfix-issue-6062cafbcac5d979-show-E20261231e054f68f/S001/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/cli-adapter.ts:1315-1400",
+      "quotedText": "vibeMapper.mapLine effect branch: tool-call then tool-result from one completed effect line"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/cli-adapter.ts:838-843",
+      "quotedText": "takeStarted: whether a codex item's start already drew its row"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/cli-adapter.ts:1726-1800",
+      "quotedText": "for (;;) { const next = await stdout.next(); ... mapSourceLine(...) }"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "vscode-plugin/src/chat/stream-events.ts:200-225",
+      "quotedText": "tool-progress: live-only, keyed by the call id of the row it belongs to"
+    },
+    {
+      "id": "c5",
+      "kind": "doc",
+      "ref": "docs/standalone/show-running-row-vibe-tool-calls-E202612306062cafb/evidence/vibe-tool-start-sources.md",
+      "quotedText": "journal action_intent tool at 3.61 s vs stdout effect at 23.57 s; same call id, tool name and command"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/shared/vibe-adapter.ts:910-960",
+      "quotedText": "buildArgv: the daemon/shared Vibe adapter, not changed by this Story"
+    },
+    {
+      "id": "c7",
+      "kind": "convention",
+      "ref": "vscode-plugin/src/chat/__tests__",
+      "quotedText": "node:test via tsx; scripted spawn seam"
+    }
+  ]
+}

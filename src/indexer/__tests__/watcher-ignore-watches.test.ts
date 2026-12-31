@@ -15,7 +15,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -447,3 +447,89 @@ test('the watches of a repository where nothing moved are placed once', { skip }
 	await settle();
 	assert.deepEqual(watcher.roots, [repo]);
 }));
+
+test('a folder that brings its own ignore files as a repository is first being watched is judged by them', { skip }, () => placing(async (repo, watcher) => {
+	const filter = createFileFilter(repo);
+	const seen: FileEvent[] = [];
+	watcher.onEvents(events => seen.push(...events));
+	watcher.before = () => { watcher.before = undefined; fillWithOwnRules(join(repo, 'lib')); };
+	await watcher.addRepo(repo, filter);
+	await assertOwnRulesApplied({ repo, watcher, seen, done: async () => {} }, join(repo, 'lib'));
+}));
+
+for (const file of ['.gitignore', '.git/info/exclude']) {
+	test(`a folder that ${file} comes to exclude as a repository is first being watched gets no watch`, { skip }, () => placing(async (repo, watcher) => {
+		mkdirSync(join(repo, 'gen', 'deep'), { recursive: true });
+		const filter = createFileFilter(repo);
+		watcher.before = () => { watcher.before = undefined; writeFileSync(join(repo, file), 'gen/\n', 'utf8'); };
+		await watcher.addRepo(repo, filter);
+		await assertLosesItsWatch(join(repo, 'gen'));
+	}));
+}
+
+test('a folder that stops being excluded as a repository is first being watched gets a watch', { skip }, () => placing(async (repo, watcher) => {
+	writeFileSync(join(repo, '.gitignore'), 'gen/\n', 'utf8');
+	mkdirSync(join(repo, 'gen', 'deep'), { recursive: true });
+	const filter = createFileFilter(repo);
+	const seen: FileEvent[] = [];
+	watcher.onEvents(events => seen.push(...events));
+	watcher.before = () => { watcher.before = undefined; writeFileSync(join(repo, '.gitignore'), '# none\n', 'utf8'); };
+	await watcher.addRepo(repo, filter);
+	await settle();
+	await waitFor(() => watched(join(repo, 'gen', 'deep')));
+	assert.equal(watched(join(repo, 'gen', 'deep')), true);
+	writeFileSync(join(repo, 'gen', 'deep', 'later.ts'), 'x', 'utf8');
+	await waitFor(() => reported(seen, join(repo, 'gen', 'deep', 'later.ts')));
+	assert.ok(reported(seen, join(repo, 'gen', 'deep', 'later.ts')));
+}));
+
+/** A folder with a kept file two levels down and an ignored folder beside it. */
+function fillWithDependencies(dir: string): void {
+	mkdirSync(join(dir, 'node_modules', 'dep'), { recursive: true });
+	mkdirSync(join(dir, 'keep', 'sub'), { recursive: true });
+	writeFileSync(join(dir, 'keep', 'sub', 'kept.ts'), 'x', 'utf8');
+}
+
+async function assertStillWatched(w: Awaited<ReturnType<typeof watching>>, dir: string): Promise<void> {
+	await settle();
+	const kept = join(dir, 'keep', 'sub', 'kept.ts');
+	w.seen.length = 0;
+	appendFileSync(kept, 'y', 'utf8');
+	await waitFor(() => reported(w.seen, kept));
+	assert.ok(reported(w.seen, kept), 'a later edit is reported');
+	assert.equal(watched(join(dir, 'node_modules')), false);
+}
+
+test('a folder removed and made again at the same path is still watched', { skip }, async () => {
+	const w = await watching('node_modules/\n');
+	try {
+		const dir = join(w.repo, 'start');
+		for (const round of ['first', 'again']) {
+			fillWithDependencies(dir);
+			await assertStillWatched(w, dir);
+			if (round === 'first') {
+				rmSync(dir, { recursive: true });
+				await settle();
+			}
+		}
+	} finally {
+		await w.done();
+	}
+});
+
+test('a folder renamed and renamed back is still watched', { skip }, async () => {
+	for (let round = 0; round < 5; round++) {
+		const w = await watching('node_modules/\n');
+		try {
+			const [start, other] = [join(w.repo, 'start'), join(w.repo, 'renamed')];
+			fillWithDependencies(start);
+			await assertStillWatched(w, start);
+			renameSync(start, other);
+			await assertStillWatched(w, other);
+			renameSync(other, start);
+			await assertStillWatched(w, start);
+		} finally {
+			await w.done();
+		}
+	}
+});

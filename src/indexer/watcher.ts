@@ -3,7 +3,7 @@ import { existsSync, lstatSync, readdirSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 
 import { getLogger } from '../shared/logger.js';
-import { changedIgnoreFile, excludesDirectory, nativelyIgnoredPaths, notePrunedDirs, refreshFileFilter, type FileFilter } from './file-filter.js';
+import { changedIgnoreFile, excludesDirectory, nativelyIgnoredPaths, notePrunedDirs, unreadIgnoreFile, refreshFileFilter, type FileFilter } from './file-filter.js';
 
 export type FileEventType = 'create' | 'update' | 'delete';
 export interface FileEvent { type: FileEventType; path: string }
@@ -143,13 +143,22 @@ export class Watcher {
   }
 
   /**
-   * A directory the rules leave out that appeared while watches were being placed has one and sent no event:
-   * look again under `dir`, and remake the watches without it. Nothing is remade when nothing appeared.
+   * What happened while watches were being placed sent no event, so look again under `dir`: a directory the
+   * rules leave out may have been watched, and (for the whole repository) the rules themselves may have
+   * changed. The watches are remade only if so.
    */
   private dropMissedWatches(repoPath: string, dir: string = repoPath): Promise<void> {
     const filter = this.subscriptions.get(repoPath)?.filter;
     if (filter === undefined) return Promise.resolve();
-    notePrunedDirs(filter, this.ignoredDirectoriesUnder(repoPath, dir));
+    const ignoreFiles: string[] = [];
+    let leftOut = this.ignoredDirectoriesUnder(repoPath, dir, ignoreFiles);
+    if (dir === repoPath) {
+      // With none unread, the report still finds a changed exclude or global ignore file.
+      const unread = unreadIgnoreFile(filter, ignoreFiles);
+      const events: FileEvent[] = unread === undefined ? [] : [{ type: existsSync(unread) ? 'update' : 'delete', path: unread }];
+      if (this.report(repoPath, filter, events)) leftOut = this.ignoredDirectoriesUnder(repoPath, dir);
+    }
+    notePrunedDirs(filter, leftOut);
     return this.syncIgnores(repoPath);
   }
 
@@ -272,15 +281,18 @@ export class Watcher {
     return rel !== '.insrc' && !rel.split(sep).includes('.git') && this.isIgnored(repoPath, dir, true);
   }
 
-  /** The directories under `dir` the ignore rules leave out, the topmost of each branch. */
-  private ignoredDirectoriesUnder(repoPath: string, dir: string): string[] {
+  /** The directories under `dir` the ignore rules leave out, the topmost of each branch. The ignore files
+   *  passed on the way are added to `ignoreFiles`. */
+  private ignoredDirectoriesUnder(repoPath: string, dir: string, ignoreFiles: string[] = []): string[] {
     let entries;
     try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return []; }
     // Not inside the repository's .insrc: its contents are left out by patterns, whatever is there.
     const insrc = join(repoPath, '.insrc');
-    return entries.filter(e => e.isDirectory() && e.name !== '.git' && join(dir, e.name) !== insrc).flatMap(e => {
+    return entries.flatMap(e => {
       const path = join(dir, e.name);
-      return this.isLeftOutByRules(repoPath, path) ? [path] : this.ignoredDirectoriesUnder(repoPath, path);
+      if (e.name === '.gitignore' && e.isFile()) ignoreFiles.push(path);
+      if (!e.isDirectory() || e.name === '.git' || path === insrc) return [];
+      return this.isLeftOutByRules(repoPath, path) ? [path] : this.ignoredDirectoriesUnder(repoPath, path, ignoreFiles);
     });
   }
 
@@ -315,14 +327,17 @@ export class Watcher {
   /**
    * Queue a repository's files, however they were found -- named by an event or
    * read from disk -- as its filter judges them: an ignore file among them is
-   * applied first, to the watches too.
+   * applied first, to the watches too. True when the rules were reloaded.
    */
-  private report(repoPath: string, filter: FileFilter | undefined, events: FileEvent[]): void {
+  private report(repoPath: string, filter: FileFilter | undefined, events: FileEvent[]): boolean {
+    let reloaded = false;
     this.pendingEvents.push(...(filter === undefined ? events : filterBatch(filter, events, () => {
+      reloaded = true;
       for (const handler of this.refreshHandlers) handler(repoPath);
       void this.syncIgnores(repoPath);
     })));
     this.scheduleDrain();
+    return reloaded;
   }
 
   private trackRelease(release: Promise<void>): void {
@@ -349,12 +364,19 @@ export class Watcher {
       if (this.dirSubscriptions.has(dir) || this.isIgnored(repoPath, dir, true)) return;
       if (!lstatSync(dir).isDirectory()) return;          // lstat: a symbolic link is not a directory here
       const watched = this.subscriptions.get(repoPath);
-      const leftOut = watched?.filter === undefined ? [] : this.ignoredDirectoriesUnder(repoPath, dir);
-      if (watched?.filter !== undefined && leftOut.length > 0) {
-        // A fresh subscription that names them watches the new tree itself.
-        notePrunedDirs(watched.filter, leftOut);
-        await this.syncIgnores(repoPath);
-      } else if (watched !== undefined && this.hasWatchableSubdirectory(repoPath, dir)) {
+      // Watches remade without what is left out here cover the new tree. They are remade only when the list
+      // changes, which it does not for a folder back at a path already listed: that one needs its own watch.
+      let remade = false;
+      if (watched?.filter !== undefined) {
+        const leftOut = this.ignoredDirectoriesUnder(repoPath, dir);
+        if (leftOut.length > 0) {
+          const listed = watched.ignored;
+          notePrunedDirs(watched.filter, leftOut);
+          await this.syncIgnores(repoPath);
+          remade = watched.ignored !== listed;
+        }
+      }
+      if (!remade && watched !== undefined && this.hasWatchableSubdirectory(repoPath, dir)) {
         const entry: DirEntry = { repo: repoPath, sub: null, settled: Promise.resolve() };
         this.dirSubscriptions.set(dir, entry);
         entry.settled = (async () => {

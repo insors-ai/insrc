@@ -235,6 +235,8 @@ interface RuleWalkResult {
 	/** Directories the walk did not enter: the rules exclude them and git
 	 *  tracks nothing under them. */
 	readonly prunedDirs: Set<string>;
+	/** The content digest of each `.gitignore` the walk read. */
+	readonly ignoreFileDigests: Map<string, string>;
 }
 
 /** One combined walk: collects nested `.gitignore` rules top-down (not
@@ -248,6 +250,7 @@ function walk(repoPath: string, ruleRoot: string, ig: Ignore, tracked: TrackedSe
 	const dirsWithIncludedDescendant = new Set<string>();
 	const nestedRepos = new Set<string>();
 	const prunedDirs = new Set<string>();
+	const ignoreFileDigests = new Map<string, string>();
 
 	const markIncluded = (absFile: string): void => {
 		files.push(absFile);
@@ -263,7 +266,11 @@ function walk(repoPath: string, ruleRoot: string, ig: Ignore, tracked: TrackedSe
 	const visit = (dir: string): void => {
 		const relDir = relative(ruleRoot, dir);
 		const giPath = join(dir, '.gitignore');
-		if (existsSync(giPath)) addPrefixed(ig, readRuleLines(giPath), relDir);
+		if (existsSync(giPath)) {
+			// Digest first: a write between the two reads then shows as a change.
+			ignoreFileDigests.set(giPath, fileDigest(giPath));
+			addPrefixed(ig, readRuleLines(giPath), relDir);
+		}
 
 		let entries;
 		try { entries = readdirSync(dir, { withFileTypes: true }); }
@@ -289,7 +296,7 @@ function walk(repoPath: string, ruleRoot: string, ig: Ignore, tracked: TrackedSe
 	};
 	visit(repoPath);
 
-	return { ig, files, dirsWithIncludedDescendant, nestedRepos, prunedDirs };
+	return { ig, files, dirsWithIncludedDescendant, nestedRepos, prunedDirs, ignoreFileDigests };
 }
 
 function isFileTarget(absLink: string): boolean {
@@ -309,6 +316,8 @@ interface FileFilterState {
 	readonly nestedRepos: ReadonlySet<string>;
 	/** The walk's pruned directories, and those the watcher saw appear later (`notePrunedDirs`). */
 	readonly prunedDirs: Set<string>;
+	/** The content digest of each `.gitignore` the walk read. */
+	readonly ignoreFileDigests: ReadonlyMap<string, string>;
 	files: string[];
 	dirsWithIncludedDescendant: Set<string>;
 	/** The content digest ('' when absent) of each rule file the walk does
@@ -357,12 +366,12 @@ function buildState(absRepo: string): FileFilterState {
 	}
 	for (const gi of above) addPrefixed(ig, readRuleLines(gi), relative(ruleRoot, dirname(gi)));
 
-	const { files, dirsWithIncludedDescendant, nestedRepos, prunedDirs } = walk(absRepo, ruleRoot, ig, tracked);
+	const { files, dirsWithIncludedDescendant, nestedRepos, prunedDirs, ignoreFileDigests } = walk(absRepo, ruleRoot, ig, tracked);
 	// Rule files a watcher event may never name (the exclude file lies under
 	// .git, the others outside the repository): a change is found by content.
 	const outside = [...(exclude !== undefined ? [exclude] : []), ...(global !== undefined ? [global] : []), ...above];
 	return {
-		ig, tracked, ruleRoot, nestedRepos, prunedDirs, files, dirsWithIncludedDescendant,
+		ig, tracked, ruleRoot, nestedRepos, prunedDirs, ignoreFileDigests, files, dirsWithIncludedDescendant,
 		outsideRuleDigests: new Map(outside.map(f => [f, fileDigest(f)])),
 	};
 }
@@ -498,6 +507,17 @@ export function changedIgnoreFile(filter: FileFilter, changedPaths: readonly str
 		if (digest !== fileDigest(f)) return f;
 	}
 	return undefined;
+}
+
+/**
+ * A `.gitignore` that differs from what the filter was built from, or
+ * undefined: one the filter read that has since changed or gone, else one of
+ * `found` that it never read. For changes that no event announced.
+ */
+export function unreadIgnoreFile(filter: FileFilter, found: readonly string[]): string | undefined {
+	const read = stateByFilter.get(filter)?.ignoreFileDigests;
+	if (read === undefined) return undefined;
+	return [...read.keys(), ...found].find(f => fileDigest(f) !== (read.get(f) ?? ''));
 }
 
 export interface FilterChange {

@@ -417,7 +417,7 @@ const NOOP_LOGGER: AdapterLogger = { warn: () => {}, error: () => {} };
 // ---- provider mappers (private) ---------------------------------------------
 
 /** Mutable per-turn state a mapper may thread across lines (e.g. the captured native session id). */
-interface TurnState {
+export interface TurnState {
   qa?: { decoder: QaEnvelopeDecoder; items: Map<string, { seen: number; completed: boolean }>; blocked: boolean };
   /** Expected native request identity, reconstructed from the durable host turn id. */
   requestUuid?: string;
@@ -1312,6 +1312,33 @@ function effectResultOutput(state: Record<string, unknown> | undefined): string 
   return '';
 }
 
+/**
+ * ISSUE-6062cafbcac5d979: the tool-call a Vibe tool start decodes to. Built from a stdout
+ * effect's detail.input or from the session journal's call.arguments (same fields), so a
+ * row opened early from the journal is identical to the one the effect line would open.
+ */
+export function vibeToolCallEvent(
+  turnId: string,
+  toolName: string,
+  callId: string,
+  input: Record<string, unknown>,
+  state: TurnState,
+): Extract<TurnEvent, { kind: 'tool-call' }> {
+  const command = typeof input['command'] === 'string' ? (input['command'] as string) : undefined;
+  if (command !== undefined) (state.toolCommands ??= {})[callId] = command;
+  const mcp = parseVibeMcpTool(toolName);
+  const present = mcp !== undefined && /(?:^|_)insrc_present$/.test(mcp.name) ? declaredDocuments(input['documents']) : undefined;
+  return {
+    kind: 'tool-call',
+    turnId,
+    tool: toolName,
+    ...(mcp ? { mcp } : {}),
+    ...(present !== undefined ? { present } : {}),
+    ...(command !== undefined ? { command } : {}),
+    callId,
+  };
+}
+
 export const vibeMapper: ProviderMapper = {
   id: 'vibe',
   // `vibe -p --resume <session_id>` continues a saved session in headless mode.
@@ -1375,19 +1402,9 @@ export const vibeMapper: ProviderMapper = {
       const toolName = detail?.['toolName'];
       if (typeof toolCallId !== 'string' || toolCallId === '' || typeof toolName !== 'string') return [];
       const input = isRecord(detail?.['input']) ? (detail['input'] as Record<string, unknown>) : {};
-      const command = typeof input['command'] === 'string' ? (input['command'] as string) : undefined;
-      if (command !== undefined) (state.toolCommands ??= {})[toolCallId] = command;
-      const mcp = parseVibeMcpTool(toolName);
-      const present = mcp !== undefined && /(?:^|_)insrc_present$/.test(mcp.name) ? declaredDocuments(input['documents']) : undefined;
-      const out: TurnEvent[] = [{
-        kind: 'tool-call',
-        turnId,
-        tool: toolName,
-        ...(mcp ? { mcp } : {}),
-        ...(present !== undefined ? { present } : {}),
-        ...(command !== undefined ? { command } : {}),
-        callId: toolCallId,
-      }];
+      const call = vibeToolCallEvent(turnId, toolName, toolCallId, input, state);
+      const command = call.command;
+      const out: TurnEvent[] = [call];
       const effectState = isRecord(obj['state']) ? (obj['state'] as Record<string, unknown>) : undefined;
       const status = effectState?.['status'];
       if (status === 'completed' || status === 'failed' || status === 'cancelled' || status === 'skipped') {

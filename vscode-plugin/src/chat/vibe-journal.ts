@@ -52,21 +52,33 @@ export interface ReadVibeJournalOptions {
   log: VibeJournalLogger;
 }
 
+/**
+ * The bytes of `path` from `offset` to the size seen when it was opened. Loops over short
+ * reads (at most `maxChunk` bytes each; the platform's own limit otherwise), so an intent is
+ * never returned without a result that was already written after it.
+ */
+export async function readFileFrom(path: string, offset: number, maxChunk = Number.MAX_SAFE_INTEGER): Promise<Buffer> {
+  const fh = await open(path, 'r');
+  try {
+    const { size } = await fh.stat();
+    if (size <= offset) return Buffer.alloc(0);
+    const buf = Buffer.alloc(size - offset);
+    let got = 0;
+    while (got < buf.length) {
+      const { bytesRead } = await fh.read(buf, got, Math.min(maxChunk, buf.length - got), offset + got);
+      if (bytesRead === 0) break; // truncated under us: return what is there
+      got += bytesRead;
+    }
+    return buf.subarray(0, got);
+  } finally {
+    await fh.close();
+  }
+}
+
 const DEFAULT_FS: VibeJournalFs = {
   readFile: (p) => readFile(p),
   readdir: (p) => readdir(p),
-  async readFrom(p, offset) {
-    const fh = await open(p, 'r');
-    try {
-      const { size } = await fh.stat();
-      if (size <= offset) return Buffer.alloc(0);
-      const buf = Buffer.alloc(size - offset);
-      const { bytesRead } = await fh.read(buf, 0, buf.length, offset);
-      return buf.subarray(0, bytesRead);
-    } finally {
-      await fh.close();
-    }
-  },
+  readFrom: (p, offset) => readFileFrom(p, offset),
 };
 
 const ABORTED = Symbol('aborted');
@@ -145,7 +157,10 @@ export async function* readVibeJournalToolStarts(opts: ReadVibeJournalOptions): 
   } catch {
     return warn('CURRENT is not JSON');
   }
-  if (format !== VIBE_STORE_FORMAT) return warn(`unknown store format ${JSON.stringify(format)}`);
+  if (format !== VIBE_STORE_FORMAT) {
+    const seen = typeof format === 'string' ? JSON.stringify(format.slice(0, 120)) : typeof format;
+    return warn(`unknown store format ${seen}`);
+  }
 
   // 2. Poll the journal files, each from its own byte offset; parse complete lines only.
   const offsets = new Map<string, number>();

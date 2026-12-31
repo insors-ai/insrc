@@ -11,7 +11,7 @@ import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFile
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readVibeJournalToolStarts, VIBE_STORE_FORMAT, type VibeJournalFs, type VibeToolStart } from '../vibe-journal.js';
+import { readFileFrom, readVibeJournalToolStarts, VIBE_STORE_FORMAT, type VibeJournalFs, type VibeToolStart } from '../vibe-journal.js';
 
 const FIXTURE = readFileSync(fileURLToPath(new URL('./fixtures/vibe-3.2.9-journal.jsonl', import.meta.url)), 'utf8')
   .split('\n').filter((l) => l.trim() !== '');
@@ -107,6 +107,30 @@ test("reader yields only this turn's intents", async () => {
 });
 
 test('reader skips an intent whose result is already in the journal', async () => {
+  // on a real file with reads forced short, the intent and its result are both collected
+  // before anything is yielded
+  const home = mkdtempSync(join(tmpdir(), 'vibe-journal-short-'));
+  try {
+    const dir = join(home, 'logs', 'session', 'unified', SESSION, 'journal');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(home, 'logs', 'session', 'unified', SESSION, 'CURRENT'), CURRENT_OK);
+    writeFileSync(join(dir, '0000000000000001.jsonl'), `${FIXTURE.join('\n')}\n`);
+    const fsp = await import('node:fs/promises');
+    const shortFs: VibeJournalFs = {
+      readFile: (p) => fsp.readFile(p),
+      readdir: (p) => fsp.readdir(p),
+      // the production offset reader, forced to read at most 97 bytes at a time
+      readFrom: (p, offset) => readFileFrom(p, offset, 97),
+    };
+    const short = run(shortFs);
+    await tick(40);
+    short.ac.abort();
+    await short.done;
+    assert.deepEqual(short.starts, []);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+
   const fs = memFs({ [join(SESSION_DIR, 'CURRENT')]: CURRENT_OK, [join(JOURNAL, '0000000000000001.jsonl')]: `${FIXTURE.join('\n')}\n` });
   const r = run(fs);
   await tick(40);
@@ -179,6 +203,13 @@ test('reader ends quietly on unknown format, missing folder and read error', asy
   assert.equal(bad.ended, true);
   assert.equal(bad.warnings.length, 1);
   assert.match(bad.warnings[0]!, /unknown store format "mistral\.vibe\.unified-session-store\/v2"/);
+  // a store_format that is not a string (here deeply nested) still ends with one warning, no throw
+  const nestedText = `{"store_format":${'['.repeat(20_000)}"x"${']'.repeat(20_000)}}`;
+  const nested = run(memFs({ [join(SESSION_DIR, 'CURRENT')]: nestedText }));
+  await nested.done;
+  assert.equal(nested.ended, true);
+  assert.equal(nested.warnings.length, 1);
+  assert.match(nested.warnings[0]!, /unknown store format object/);
   // CURRENT not JSON
   const garbled = run(memFs({ [join(SESSION_DIR, 'CURRENT')]: 'not json' }));
   await garbled.done;

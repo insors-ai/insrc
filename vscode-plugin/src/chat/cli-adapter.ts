@@ -1850,6 +1850,9 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     const stdout = proc.lines()[Symbol.asyncIterator]();
     // ISSUE-6062cafbcac5d979: on the Vibe route the turn's lines are raced against its session journal
     const vibeSource = isVibeDirectSpawn ? raceVibeJournal(stdout, state, deps, log, false) : undefined;
+    // the position after the last line decoded: a journal start's checkpoint must not use
+    // proc.cursor, which a pending read may already have moved past an undecoded line
+    let decodedAt: TurnCursor | undefined;
     try {
       const spawnErr = await proc.spawnError;
       if (spawnErr !== undefined) {
@@ -1903,9 +1906,12 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
             const call = vibeJournalCallEvent(item.value.start, turnId, state);
             if (call !== undefined) {
               yield call;
-              // decoder state then position (unchanged), so the live checkpoint saves startedCalls now
-              opts?.onDecoderState?.(decoderSnapshot(state, proc.cursor));
-              if (proc.cursor !== undefined) opts?.onProgress?.(proc.cursor);
+              // decoder state then the position of the last decoded line, so the live checkpoint
+              // saves startedCalls now without skipping a line still being read
+              // (a started call is only ever seen after a decoded line names the session, so with
+              // a session output decodedAt is set here; on the pipe there is no position at all)
+              opts?.onDecoderState?.(decoderSnapshot(state, decodedAt));
+              if (decodedAt !== undefined) opts?.onProgress?.(decodedAt);
             }
             continue;
           }
@@ -1978,6 +1984,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
         // Every event of this line has been handed over: report the position after it, and the
         // decoder progress (selectionSeq / split-marker buffer) with it.
         const at = proc.cursor;
+        decodedAt = at;
         // decoder state FIRST, then the offset (same consistent-save ordering as resume)
         opts?.onDecoderState?.(decoderSnapshot(state, at));
         if (at !== undefined) opts?.onProgress?.(at);

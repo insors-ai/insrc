@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createProviderRegistry, type AdapterDeps, type ProviderId, type SpawnedProcess, type TurnRequest } from '../cli-adapter.js';
-import { createSessionOutput, parseMarker } from '../session-output.js';
+import { createSessionOutput, parseMarker, type SegmentCursor } from '../session-output.js';
 import type { ReadVibeJournalOptions, VibeToolStart } from '../vibe-journal.js';
 import type { TurnEvent } from '../stream-events.js';
 import { CLAUDE_TEXT_TURN, CODEX_TEXT_TURN, makeFakeSpawner } from './fixtures.js';
@@ -49,7 +49,7 @@ function fakeJournal(mode: 'feed' | 'reject' | 'end' | 'throw' | 'next-throws' =
 }
 
 /** A Vibe process whose stdout pauses after `before` until the test releases it. */
-function pausedVibe(before: readonly string[], after: readonly string[], opts: { failAfter?: boolean } = {}) {
+function pausedVibe(before: readonly string[], after: readonly string[], opts: { failAfter?: boolean; cursor?: { c: SegmentCursor | undefined } } = {}) {
   let release!: () => void;
   const gate = new Promise<void>((r) => { release = r; });
   let settle!: (v: { code: number | null; signal: string | null }) => void;
@@ -69,6 +69,8 @@ function pausedVibe(before: readonly string[], after: readonly string[], opts: {
     write: () => true,
     endInput: () => {},
   };
+  // a test-controlled read position (proc.cursor), as a session-output reader reports it
+  if (opts.cursor !== undefined) Object.defineProperty(proc, 'cursor', { get: () => opts.cursor!.c });
   return { spawn: (() => proc) as AdapterDeps['spawn'], release };
 }
 
@@ -144,22 +146,65 @@ async function resumeVibe(lines: readonly string[], read: AdapterDeps['readVibeJ
 }
 
 test('reattached Vibe turn yields only results and re-opens no completed call', async () => {
+  // reattach: the turn is still running (its process is alive), so the read follows the file
   const journal = fakeJournal();
-  const done = { ...START, callId: 'done-before-reload' };
-  const fresh = { ...START, callId: 'opened-after-reload', input: { command: 'make x' } };
-  // the journal reports the started call, one that finished before the reload, and a new one
-  journal.push(START);
-  journal.push(done);
-  journal.push(fresh);
-  const events = await resumeVibe([REASONING, EFFECT], journal.read, {
-    sessionId: effect.sessionId, vibeTurnId: effect.turnId, startedCalls: [effect.toolCallId], vibeDoneCalls: ['done-before-reload'],
-  });
-  const r = rows(events);
-  assert.ok(r.includes(`tool-result:${effect.toolCallId}`));
-  assert.equal(r.includes(`tool-call:${effect.toolCallId}`), false, 'a call started before the reload is not opened again');
-  assert.equal(r.includes('tool-call:done-before-reload'), false, 'a call completed before the reload is not re-opened');
-  assert.equal(journal.opened.length, 1);
-  assert.equal(journal.opened[0]!.signal.aborted, true, 'the reattach reader is aborted when the read ends');
+  const root = mkdtempSync(join(tmpdir(), 'vibe-race-'));
+  try {
+    const output = createSessionOutput({ root, pollMs: 2 });
+    const segment = await output.beginTurn('session', 'turn');
+    appendFileSync(segment.outPath, [REASONING, EFFECT].join('\n') + '\n');
+    const adapter = createProviderRegistry(vibeDeps(makeFakeSpawner({ lines: [] }).spawn, journal.read, { sessionOutput: output, isAlive: () => true, livenessPollMs: 2 })).get('vibe');
+    const events: TurnEvent[] = [];
+    const it = adapter.resume!({ cursor: segment.cursor, pid: 4242, startedAt: null, decoderState: {
+      selectionSeq: 0, sessionId: effect.sessionId, vibeTurnId: effect.turnId, startedCalls: [effect.toolCallId], vibeDoneCalls: ['done-before-reload'],
+    } }, {})[Symbol.asyncIterator]();
+    // the decoded file first: the started call closes with only its result
+    for (let r = await it.next(); r.done !== true; r = await it.next()) {
+      events.push(r.value);
+      if (r.value.kind === 'tool-result') break;
+    }
+    // then the journal reports the started call, one finished before the reload, and a new one
+    const pending = it.next();
+    journal.push(START);
+    journal.push({ ...START, callId: 'done-before-reload' });
+    journal.push({ ...START, callId: 'opened-after-reload', input: { command: 'make x' } });
+    const opened = (await pending).value as Extract<TurnEvent, { kind: 'tool-call' }>;
+    events.push(opened);
+    assert.equal(opened.kind, 'tool-call');
+    assert.equal(opened.callId, 'opened-after-reload', 'only the new call opens a row');
+    assert.equal(opened.command, 'make x');
+    const r = rows(events);
+    assert.deepEqual(r, [`tool-result:${effect.toolCallId}`, 'tool-call:opened-after-reload']);
+    await it.return!(undefined);
+    assert.equal(journal.opened.length, 1);
+    assert.equal(journal.opened[0]!.signal.aborted, true);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+  // live: a journal start is checkpointed at the last DECODED line, never at a read position a
+  // pending read has already moved past the effect line, so a reload cannot skip that effect
+  {
+    const live = fakeJournal();
+    const C1: SegmentCursor = { sessionId: 's', turnId: 't', generation: 1, offset: 100 };
+    const C2: SegmentCursor = { sessionId: 's', turnId: 't', generation: 1, offset: 900 };
+    const box: { c: SegmentCursor | undefined } = { c: C1 };
+    const vibe = pausedVibe([REASONING], [EFFECT], { cursor: box });
+    const progress: SegmentCursor[] = [];
+    const snaps: Array<{ startedCalls?: readonly string[] | undefined }> = [];
+    const it = createProviderRegistry(vibeDeps(vibe.spawn, live.read)).get('vibe').run(REQ('vibe'), { onProgress: (c) => progress.push(c), onDecoderState: (d) => snaps.push(structuredClone(d)) })[Symbol.asyncIterator]();
+    await it.next(); // the reasoning row, decoded at C1
+    const pending = it.next();
+    await tick();
+    box.c = C2; // the pending read has taken the effect line but it is not decoded yet
+    live.push(START);
+    assert.equal(((await pending).value as TurnEvent).kind, 'tool-call');
+    const after = it.next();
+    await tick();
+    assert.deepEqual(snaps.at(-1)?.startedCalls, [effect.toolCallId]);
+    assert.deepEqual(progress.at(-1), C1, 'the started row is checkpointed at the last decoded line');
+    vibe.release();
+    for (let r = await after; r.done !== true; r = await it.next()) void r;
+  }
 });
 
 /** One full live turn with the given journal reader, written to a real session output:

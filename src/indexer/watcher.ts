@@ -1,6 +1,6 @@
 import * as parcelWatcher from '@parcel/watcher';
 import { existsSync, lstatSync, readdirSync } from 'node:fs';
-import { dirname, join, relative, sep } from 'node:path';
+import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 
 import { getLogger } from '../shared/logger.js';
 import { changedIgnoreFile, excludesDirectory, nativelyIgnoredPaths, notePrunedDirs, refreshFileFilter, type FileFilter } from './file-filter.js';
@@ -52,6 +52,25 @@ export function filterBatch(filter: FileFilter, events: readonly FileEvent[], on
     for (const path of change.entered) if (!carried.has(path)) out.push({ type: 'create', path });
   }
   return out;
+}
+
+/** Characters that make the watcher library read an ignore entry as a pattern instead of a path. */
+const PATTERN_CHARS = /[\\*?[\]{}()!+@|]/;
+
+/**
+ * The ignore entries for a subscription of `root`, as the library understands them. A directory whose path
+ * holds pattern characters (`src/[id]/node_modules`, or any directory of a repository that does) becomes an
+ * escaped pattern relative to `root`; a pattern is matched against that relative path. Relative entries are
+ * patterns of the owner's root, so a subscription of a directory below it (`atOwnerRoot` false) takes none.
+ */
+function nativeIgnores(root: string, ignored: readonly string[], atOwnerRoot: boolean): string[] {
+  return ignored.flatMap(entry => {
+    if (!isAbsolute(entry)) return atOwnerRoot ? [entry] : [];
+    if (!PATTERN_CHARS.test(entry)) return [entry];
+    const rel = relative(root, entry);
+    if (rel === '' || rel === '..' || rel.startsWith(`..${sep}`)) return [];   // not below this root
+    return [`${rel.split(sep).map(name => name.replace(/[\\*?[\]{}()!+@|^$.]/g, '\\$&')).join('/')}/**`];
+  });
 }
 
 /**
@@ -254,7 +273,7 @@ export class Watcher {
       // What the filter leaves out with no rule change in between never
       // reaches JS (no watches under node_modules/ either); everything else
       // is judged by the filter itself.
-      { ignore: [...ignored] },
+      { ignore: nativeIgnores(root, ignored, root === owner) },
     );
   }
 

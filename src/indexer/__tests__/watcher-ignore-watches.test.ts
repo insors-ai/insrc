@@ -54,8 +54,8 @@ async function waitFor(check: () => boolean, timeoutMs = 4000): Promise<void> {
 const settle = (): Promise<void> => new Promise(r => setTimeout(r, 700));
 
 /** A git repository with the given root .gitignore, its watcher and the events it reports. */
-async function watching(gitignore: string, dirs: string[] = []): Promise<{ repo: string; watcher: Watcher; seen: FileEvent[]; done: () => Promise<void> }> {
-	const repo = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-ignore-')));
+async function watching(gitignore: string, dirs: string[] = [], prefix = 'insrc-watch-ignore-'): Promise<{ repo: string; watcher: Watcher; seen: FileEvent[]; done: () => Promise<void> }> {
+	const repo = realpathSync(mkdtempSync(join(tmpdir(), prefix)));
 	execFileSync('git', ['init', '-q'], { cwd: repo });
 	writeFileSync(join(repo, '.gitignore'), gitignore, 'utf8');
 	mkdirSync(join(repo, 'src'));
@@ -252,5 +252,44 @@ test('the indexer asks for the config folders of every repository, with or witho
 	} finally {
 		rmSync(repo, { recursive: true, force: true });
 		rmSync(added, { recursive: true, force: true });
+	}
+});
+
+/** Folder names holding characters the watcher library would read as a pattern, not as a name. */
+const PATTERN_NAMES = ['[id]', '[...slug]', '{a}', '(x|y)', '@(y)', '!z', 'st*r', 'q?', '$id.[x]', 'c^d+(e)', 'back\\[s]'];
+
+test('an ignored directory gets no watch when its path holds pattern characters, the repository path included', { skip }, async () => {
+	const ignored = PATTERN_NAMES.map(n => join('src', n, 'node_modules'));
+	const w = await watching('node_modules/\n', ['node_modules/dep', ...ignored.map(d => join(d, 'dep'))], 'insrc-watch-[x]-{y}-');
+	try {
+		for (const d of ['node_modules', ...ignored]) {
+			assert.equal(watched(join(w.repo, d)), false, `${d} is not watched`);
+			assert.equal(watched(join(w.repo, d, '..')), true, `the parent of ${d} is watched`);
+		}
+
+		const later = join(w.repo, 'src', '[later]', 'node_modules');
+		mkdirSync(join(later, 'dep'), { recursive: true });
+		await settle();
+		await waitFor(() => !watched(later));
+		assert.equal(watched(later), false, 'one created after watching began');
+		writeFileSync(join(w.repo, 'src', '[later]', 'page.ts'), 'x', 'utf8');
+		await waitFor(() => reported(w.seen, join(w.repo, 'src', '[later]', 'page.ts')));
+		assert.ok(reported(w.seen, join(w.repo, 'src', '[later]', 'page.ts')), 'its sibling is still watched');
+	} finally {
+		await w.done();
+	}
+});
+
+test('a .insrc nested inside a directory added later is watched like any other', { skip }, async () => {
+	const w = await watching('# none\n');
+	try {
+		const nested = join(w.repo, 'pkg', '.insrc');
+		mkdirSync(join(nested, 'sub'), { recursive: true });
+		await settle();
+		writeFileSync(join(nested, 'a.ts'), 'x', 'utf8');
+		await waitFor(() => reported(w.seen, join(nested, 'a.ts')));
+		assert.ok(reported(w.seen, join(nested, 'a.ts')), 'a file in it is reported');
+	} finally {
+		await w.done();
 	}
 });

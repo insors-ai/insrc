@@ -1,9 +1,9 @@
 {
   "meta": {
     "workflow": "plan",
-    "runId": "wf-1798709975035-7qdma1",
+    "runId": "wf-1798722376203-1mf7ju",
     "repoPath": "/home/subho/work/dev/insors/insrc",
-    "createdAt": "2026-12-31T09:42:34.243Z",
+    "createdAt": "2026-12-31T13:08:54.552Z",
     "epicCreatedAt": "2026-12-23T06:35:07.229Z",
     "standalone": true,
     "attribution": {
@@ -16,7 +16,7 @@
         }
       ]
     },
-    "elapsedMs": 173674,
+    "elapsedMs": 157113,
     "repoIndexedAt": null,
     "schemaVersion": 1,
     "epicHash": "1f08642487739f72",
@@ -28,9 +28,9 @@
     "lifecycle": {
       "status": "approved",
       "revision": {
-        "number": 4,
-        "contentHash": "99a9c7e065021bbbc0aca85a75ea617099b49b8099a778bc93f0ad2e946a65d9",
-        "at": "2026-12-31T09:42:35.959Z",
+        "number": 5,
+        "contentHash": "e9913f3e60c0ae49031ce9ba50f46a91d2a9505c45b4b13755509cf6cf6b38e3",
+        "at": "2026-12-31T13:08:54.953Z",
         "by": {
           "id": "insrc:system",
           "kind": "system",
@@ -39,13 +39,13 @@
       },
       "signoffs": [],
       "approval": {
-        "revision": 4,
+        "revision": 5,
         "by": {
           "id": "insrc:approval",
           "kind": "system",
           "properties": {}
         },
-        "at": "2026-12-31T09:44:57.683Z"
+        "at": "2026-12-31T13:13:20.740Z"
       }
     },
     "envelope": {
@@ -53,12 +53,12 @@
       "references": [],
       "attachments": []
     },
-    "revision": 4,
-    "rangeBase": "f3b6e44583d75be7ce575b7516bc4e337fdd623e"
+    "revision": 5,
+    "rangeBase": "54891d4c470e692d2159969f41babdf726875fe4"
   },
   "body": {
     "summary": {
-      "prose": "The retained-chat feature is built and committed. This plan keeps the same eight tasks and tests, and narrows the wording of the task on rows the panel cannot show so that it states what the built checks do. No code change is planned.",
+      "prose": "The retained-chat feature is built and committed. This plan keeps the same eight tasks and tests, and adds one sentence to the first check of the task on rows the panel cannot show, saying that a yes/no field may hold true or false. No code change is planned.",
       "audience": "technical"
     },
     "tasks": [
@@ -389,7 +389,7 @@
           "t5"
         ],
         "acceptanceChecks": [
-          "A retained row shows as the marker 'An earlier entry of this chat cannot be shown here.' at its position when it is of an unknown kind, is nested more than 64 levels deep, is a question-history row that fails its reference check, or has a value of the wrong type or an unknown value in a field its kind is checked for. The message text, tool output, tool name, permission decision, selection choices, diff path and diff lines must be present; the other checked fields, including an attachment's name, kind, size and path, may be left out or empty (null), except the attachment list, which may be left out but not null. A field the kind does not declare is not checked",
+          "A retained row shows as the marker 'An earlier entry of this chat cannot be shown here.' at its position when it is of an unknown kind, is nested more than 64 levels deep, is a question-history row that fails its reference check, or has a value of the wrong type or an unknown value in a field its kind is checked for. The message text, tool output, tool name, permission decision, selection choices, diff path and diff lines must be present; the other checked fields, including an attachment's name, kind, size and path, may be left out or empty (null), except the attachment list, which may be left out but not null. A yes/no field may hold true or false, and false is not an unknown value, also where the app itself only ever writes true. A field the kind does not declare is not checked",
           "No retained row makes opening or showing the chat throw",
           "Supported rows are shown unchanged",
           "A message, tool-result, permission, selection or diff row as the app writes it is drawn in full by the panel's script and does not drop to the plain fallback line. Question-history rows are not covered by this check",

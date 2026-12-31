@@ -11,7 +11,7 @@
     "epicHash": "1f08642487739f72",
     "storyId": "s1",
     "envelope": {
-      "description": "Snapshot roots from the verified source snapshot",
+      "description": "Root selection from the verified source snapshot",
       "parent": {
         "entityId": "STORY-1f08642487739f72-s1",
         "type": "STORY",
@@ -22,7 +22,7 @@
           "entityId": "PLAN-1f08642487739f72-s1",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 2"
         },
         {
           "entityId": "TASK-1f08642487739f72-s1-t1",
@@ -33,11 +33,11 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "19c98c605589c268637dd2cb6f05f00b969b02420f60d64dde2a69f9791a81de",
-        "at": "2026-12-23T10:51:54.924Z",
+        "number": 2,
+        "contentHash": "06cbf5151d953e2668a8fc083aa2e6c1d0365c5d77fe7d8eeda8ab0acdd50e2c",
+        "at": "2026-12-30T17:25:54.993Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -55,35 +55,41 @@
         "at": "2026-12-23T10:51:54.925Z"
       }
     },
-    "revision": 1
+    "revision": 2
   },
   "body": {
-    "title": "Snapshot roots from the verified source snapshot",
-    "summary": "Read migration/source-snapshot.json from the staged generation, check its sha256 against sourceSnapshotHash in the staged receipt before using it (the pattern at qa-migration-recovery.ts:56), and select the roots whose kind is chat-sessions, workspace or profile and whose repoKeys include the active repo key. Return the root ids with their ledger rows grouped by root.",
+    "title": "Root selection from the verified source snapshot",
+    "summary": "Built. readQaRetainedRoots checks source-snapshot.json against the staged receipt, selects the chat-sessions, workspace and profile roots of the active repo key, and returns their read-only ledger rows in snapshot order.",
     "size": "M",
     "order": 2,
     "acceptanceChecks": [
-      "A snapshot whose hash differs from the receipt yields no roots and a single warning",
-      "Only chat-sessions, workspace and profile roots for the active repo key are returned",
-      "On this machine's shape, 295 items group under the two roots (a99824cd and 452c6636) with 17 sessions and no overlap",
-      "A repo with no retained roots returns an empty selection"
+      "A snapshot whose hash differs from the receipt makes the loader refuse and return nothing",
+      "extension.ts logs one warning when the loader refuses and leaves history as it was",
+      "Only chat-sessions, workspace and profile roots whose repoKeys include the active repo key are selected",
+      "Roots are returned in snapshot order, so the first listed root owns a shared id",
+      "A repo with no retained roots has no retained history",
+      "Two roots holding 15 and 2 sessions list 17"
     ],
     "tests": [
       {
         "level": "unit",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-roots.test.ts: a snapshot whose hash differs from the receipt yields no roots and one warning"
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a snapshot whose hash differs from the receipt yields no roots"
       },
       {
         "level": "unit",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-roots.test.ts: only chat-sessions, workspace and profile roots for the active repo key are selected"
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: only chat-sessions, workspace and profile roots for the active repo key are selected"
       },
       {
         "level": "unit",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-roots.test.ts: a 15 plus 2 session fixture groups under two roots with no overlap"
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: roots are returned in snapshot order, so the first listed root wins a shared id"
       },
       {
         "level": "unit",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-roots.test.ts: a repo with no retained roots returns an empty selection"
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a repo with no retained roots has no retained history"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a merged chain with an empty generation store lists, opens and counts the retained sessions in the history feed"
       }
     ],
     "planTaskId": "t2"

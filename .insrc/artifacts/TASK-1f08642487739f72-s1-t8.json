@@ -22,7 +22,7 @@
           "entityId": "PLAN-1f08642487739f72-s1",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 2"
         },
         {
           "entityId": "TASK-1f08642487739f72-s1-t6",
@@ -38,11 +38,11 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "b1cfb3709be8337996883a046491aae1ed1520d3cb21dfdd47a80b0fa1ebbbde",
-        "at": "2026-12-23T10:51:54.946Z",
+        "number": 2,
+        "contentHash": "d0490735149ffb8a9f18142aad30694cf24ccb492ba6756add55653772619ae1",
+        "at": "2026-12-30T17:25:55.029Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -60,35 +60,34 @@
         "at": "2026-12-23T10:51:54.948Z"
       }
     },
-    "revision": 1
+    "revision": 2
   },
   "body": {
     "title": "Build, install and smoke on this machine",
-    "summary": "Run the unit and integration tests, build the extension and install it, and run a script that hashes the custody folder and generation folders and counts the queue rows before and after. The build does the install and the scripted comparison; the VS Code reload and the opening of the 17 chats happen in the user's real window and are confirmed by the user, and the BUILD records what was confirmed.",
+    "summary": "Done. The extension was packaged and installed, a scripted run on the real generation compared files and queue counts before and after, and the user checked the window on earlier builds.",
     "size": "S",
     "order": 8,
     "acceptanceChecks": [
-      "The history dropdown lists the 17 earlier chats, as confirmed by the user",
-      "Every one of the 17 opens with the retained notice and none fails, as confirmed by the user",
-      "A send in a retained chat is refused and nothing is dispatched, as confirmed by the user",
-      "The scripted custody and generation hashes and queue row counts are identical before and after"
+      "S001/SMOKE.md records that the user confirmed the dropdown lists the earlier chats, each opens read-only with the notice and a send is refused; these window checks were made on earlier builds and were not repeated on 6a85c35d8",
+      "S001/SMOKE.md records a scripted run on 6a85c35d8 opening 17 chats and 249,516 rows with no placeholders, append refused, 340 generation files identical and queue counts unchanged",
+      "The largest real chat opens in under 2 seconds through the panel host"
     ],
     "tests": [
       {
         "level": "smoke",
-        "name": "Reload VS Code on this machine: the history dropdown lists the 17 earlier chats (user confirms)"
+        "name": "Real generation: all 17 retained chats open, 249,516 rows, no placeholders, append refused and no generation file changed"
       },
       {
         "level": "smoke",
-        "name": "Open every one of the 17: each opens with the retained notice and none fails to open (user confirms)"
+        "name": "Window: the dropdown lists the earlier chats"
       },
       {
         "level": "smoke",
-        "name": "Trying to send in a retained chat is refused and nothing is dispatched (user confirms)"
+        "name": "Window: each opens read-only with the notice"
       },
       {
         "level": "smoke",
-        "name": "Scripted hashes of the custody folder and generation folders and the queue database row counts are identical before and after"
+        "name": "Window: sending is refused"
       }
     ],
     "planTaskId": "t8"

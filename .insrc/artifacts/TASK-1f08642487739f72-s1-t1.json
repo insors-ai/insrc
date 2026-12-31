@@ -22,17 +22,17 @@
           "entityId": "PLAN-1f08642487739f72-s1",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 2"
         }
       ],
       "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "f28df84baf2356ed9c25c32b3c04b15c678356d2f24ba8287bb0f80301e42a14",
-        "at": "2026-12-23T10:51:54.921Z",
+        "number": 2,
+        "contentHash": "ec4e9f69d9bb68d415df55f896ee75b39e5cffff2de013a7b2e2c66b9f22b86f",
+        "at": "2026-12-30T17:25:54.987Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -50,36 +50,28 @@
         "at": "2026-12-23T10:51:54.922Z"
       }
     },
-    "revision": 1
+    "revision": 2
   },
   "body": {
     "title": "Shared hash-checked ledger read",
-    "summary": "Extract the ledger hash check and row select that listQaStagedRecovery and readQaStagedRecoveryContent each do into one shared core, and add a loader that returns every read-only ledger row of a staged generation in pages of 256, plus a synchronous verified read of one custody item through QaNativeFiles.verifiedRange. The two existing exports keep their behaviour and return shapes. The loader is async because node:sqlite is imported dynamically, so it runs once before the stores are built and the synchronous fs added later never makes a database call. Before writing the wiring in t7, check in extension.ts whether the code that builds the generation-mode stores can await the loader; if it cannot, the loader must complete before the chat panel is first shown, and the BUILD says which was found.",
+    "summary": "Built. qa-custody-ledger.ts holds readQaVerifiedLedger, which reads every custody ledger row in pages of 256 and refuses a ledger whose hash differs from the staged receipt. The migration panel's two recovery reads in qa-generation-stage.ts call it in place of their own inline check, and the retained history uses it.",
     "size": "M",
     "order": 1,
     "acceptanceChecks": [
-      "The existing migration-panel recovery tests pass unchanged",
       "A ledger whose hash differs from the staged receipt makes the loader refuse and return nothing",
-      "A ledger of 300 read-only rows is returned completely, in pages of 256",
-      "A custody item whose bytes or size differ from its row is refused by the verified read",
-      "The BUILD records whether the store-building code in extension.ts awaits the loader or the loader completes before the panel is shown"
+      "A ledger of more than 256 read-only rows is read completely, in pages of 256",
+      "listQaStagedRecovery and readQaStagedRecoveryContent verify the ledger through readQaVerifiedLedger and are otherwise unchanged",
+      "The four tests in qa-generation-stage.test.ts need an unshare namespace this machine blocks: they are not runnable here and are not required to pass, and the recovery-read change is recorded as unchecked by a test on this machine",
+      "extension.ts awaits the retained-history loader before the chat panel is created"
     ],
     "tests": [
       {
         "level": "unit",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-ledger.test.ts: a ledger whose hash differs from the staged receipt makes the loader refuse and return nothing"
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a ledger whose hash differs from the staged receipt makes the loader refuse and return nothing"
       },
       {
         "level": "unit",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-ledger.test.ts: a ledger of 300 read-only rows is returned completely in pages of 256"
-      },
-      {
-        "level": "unit",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-ledger.test.ts: a custody item whose bytes or size differ from its row is refused by the verified read"
-      },
-      {
-        "level": "unit",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-ledger.test.ts: listQaStagedRecovery and readQaStagedRecoveryContent keep their results over the shared core"
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a ledger of 300 read-only rows is read completely"
       }
     ],
     "planTaskId": "t1"

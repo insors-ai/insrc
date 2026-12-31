@@ -22,7 +22,7 @@
           "entityId": "PLAN-1f08642487739f72-s1",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 2"
         },
         {
           "entityId": "TASK-1f08642487739f72-s1-t2",
@@ -43,11 +43,11 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "092c003fee1d1ef5943d962b0d420af86a6782c6ec01d7b11058555b9a4818d2",
-        "at": "2026-12-23T10:51:54.941Z",
+        "number": 2,
+        "contentHash": "4836d673d91ee5cf4a51d267a0a52c149d2eff9f83ad17163c2f64ed8362282c",
+        "at": "2026-12-30T17:25:55.022Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -65,49 +65,50 @@
         "at": "2026-12-23T10:51:54.943Z"
       }
     },
-    "revision": 1
+    "revision": 2
   },
   "body": {
     "title": "Generation-mode wiring",
-    "summary": "In extension.ts, after the verified generation is selected, load the retained roots once, build the retained stores, and add them to the store chain at the lowest precedence below the existing stores; supply isRetainedChat to the panel as the retained store having the head and no generation store having it. A loader failure adds nothing and logs one warning. Decide and document whether the retained stores belong in the retention and eviction lists at lines 835 and 862, with a guard against any write or removal.",
+    "summary": "Built. extension.ts loads the retained history for a verified generation, merges its store below every writable store and supplies isRetainedChat; the retained store joins no retention or eviction list.",
     "size": "M",
     "order": 7,
     "acceptanceChecks": [
-      "The merged chain with an empty generation store lists and opens all retained sessions",
+      "The merged chain with an empty generation store lists, opens and counts the retained sessions",
       "A shared id is served from the generation store and is not marked retained",
-      "Legacy mode and a generation with no retained roots leave the chain unchanged",
-      "A refused snapshot or ledger leaves history as it is today and logs one warning",
-      "An import-boundary test shows the new retained-history modules import none of the migration, publication or maintenance modules",
-      "Building and reading the retained stores leaves the queue database row counts and the generation folder hashes unchanged"
+      "Without a verified generation or without retained roots the chain is unchanged",
+      "A refused snapshot or ledger leaves history as it was and logs one warning",
+      "The retained-history module imports no migration, publication or maintenance module",
+      "Building and reading the retained stores leaves queue rows and every file unchanged",
+      "The retained store joins no retention or eviction list"
     ],
     "tests": [
       {
         "level": "integration",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-wiring.test.ts: a merged chain with an empty generation store lists, opens and counts all 17 retained sessions in the history feed"
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a merged chain with an empty generation store lists, opens and counts the retained sessions in the history feed"
       },
       {
         "level": "integration",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-wiring.test.ts: a shared id is served from the generation store and is not marked retained"
-      },
-      {
-        "level": "integration",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-wiring.test.ts: a write routed to a retained session refuses with WriteRefusedError"
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained chat never opens in place of a generation chat of the same id, even when the generation one cannot be read"
       },
       {
         "level": "unit",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-wiring.test.ts: isRetainedChat is true only when the retained store has the head and no generation store does"
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: isRetainedChat is true only when the retained store has the head and no generation store does"
       },
       {
         "level": "unit",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-wiring.test.ts: the retained-history modules import none of the migration, publication or maintenance modules"
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: the retained-history module imports no migration, publication or maintenance module"
       },
       {
         "level": "integration",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-wiring.test.ts: building and reading the retained stores leaves queue row counts and generation folder hashes unchanged"
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: building and reading the retained stores leaves queue rows and every file byte-identical"
       },
       {
         "level": "integration",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-wiring.test.ts: a refused snapshot or ledger and a repo with no retained roots leave the chain unchanged"
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained chat carrying Q&A state is still read through the checks, with one root or two and as the app composes it"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: the retained store holds no Q&A authority, so a retained chat never wins over a generation chat of the same id"
       }
     ],
     "planTaskId": "t7"

@@ -11,7 +11,7 @@
     "epicHash": "1f08642487739f72",
     "storyId": "s1",
     "envelope": {
-      "description": "Placeholder for unrenderable retained rows",
+      "description": "Rows the panel cannot show",
       "parent": {
         "entityId": "STORY-1f08642487739f72-s1",
         "type": "STORY",
@@ -22,7 +22,7 @@
           "entityId": "PLAN-1f08642487739f72-s1",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 2"
         },
         {
           "entityId": "TASK-1f08642487739f72-s1-t5",
@@ -33,11 +33,11 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "a630d6ae811f46ad547f6eea6f8c1587574c8322190ac74ad226876c4ec62215",
-        "at": "2026-12-23T10:51:54.937Z",
+        "number": 2,
+        "contentHash": "7ce0e86df61c30616ef808378b397a9af04a87f388f5981cde280710b0f74a7c",
+        "at": "2026-12-30T17:25:55.016Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -55,31 +55,59 @@
         "at": "2026-12-23T10:51:54.939Z"
       }
     },
-    "revision": 1
+    "revision": 2
   },
   "body": {
-    "title": "Placeholder for unrenderable retained rows",
-    "summary": "Find the path an unknown or malformed retained row takes from the file store through the transcript window and pager into the webview, confirm the webview's existing fallback renderer shows it, and where it would be dropped or throw, make the panel emit a labelled placeholder row (wording to be fixed here, for example Retained row unavailable) at the row's original position. No new webview row type unless the check shows the fallback line is unlabelled.",
+    "title": "Rows the panel cannot show",
+    "summary": "Built. retainedRow replaces a row the panel cannot show with a labelled marker in the same place, and the shared transcript index passes over a badly formed line or attachment entry.",
     "size": "S",
     "order": 6,
     "acceptanceChecks": [
-      "A retained row with an unknown role renders as a visible labelled placeholder at its position",
-      "The render path never throws for a retained row of any role",
-      "Rows of the supported kinds render exactly as before",
-      "The chat still opens and the surrounding rows are intact"
+      "A retained row of an unsupported or malformed shape shows as the marker 'An earlier entry of this chat cannot be shown here.' at its position",
+      "No retained row makes opening or showing the chat throw",
+      "Supported rows are shown unchanged",
+      "The transcript index takes nothing from a badly formed line and is unchanged for well-formed rows"
     ],
     "tests": [
       {
-        "level": "integration",
-        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained-rows.test.ts: a retained row of an unsupported kind renders as a labelled placeholder at its position and the chat still opens"
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained row of an unsupported kind becomes a labelled marker in its place and supported rows are unchanged"
       },
       {
         "level": "integration",
-        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained-rows.test.ts: no retained row role makes the render path throw"
+        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: a retained row of an unsupported kind shows as a labelled marker and the chat still opens"
       },
       {
-        "level": "integration",
-        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained-rows.test.ts: rows of the supported kinds render exactly as before"
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a row whose role is not a string becomes a marker instead of throwing"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a selection-outcome row whose choices are not all strings becomes a marker"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a user row with malformed attachments becomes a marker and one with well-formed attachments is shown as it is"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a segmented chat checks the rows its slice hands out, not only the rows read by index"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a long retained chat with badly formed rows opens and shows each as a marker"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a long retained chat with badly formed rows, opened by salvage, opens and shows each as a marker"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/session-index.test.ts: a badly formed line indexes as nothing and the rows around it index as before"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/session-index.test.ts: index answers equal a scan of the array"
       }
     ],
     "planTaskId": "t6"

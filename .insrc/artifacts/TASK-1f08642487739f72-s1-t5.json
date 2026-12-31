@@ -22,17 +22,17 @@
           "entityId": "PLAN-1f08642487739f72-s1",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 1"
+          "fragment": "revision 2"
         }
       ],
       "attachments": []
     },
     "lifecycle": {
-      "status": "approved",
+      "status": "draft",
       "revision": {
-        "number": 1,
-        "contentHash": "01e639561c2e334b94af9e053f5b58008e7f34e56245fc2dd61518aade29c646",
-        "at": "2026-12-23T10:51:54.932Z",
+        "number": 2,
+        "contentHash": "89606332b34568df6abe58239d8a0381ff8556efbddc907cd221fc12a8acfa01",
+        "at": "2026-12-30T17:25:55.010Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -50,40 +50,47 @@
         "at": "2026-12-23T10:51:54.935Z"
       }
     },
-    "revision": 1
+    "revision": 2
   },
   "body": {
     "title": "Panel permanent read-only mode",
-    "summary": "Add the optional isRetainedChat dep to ChatPanelHostDeps and a RETAINED_NOTICE constant. takeShown checks isRetainedChat first, before the chatLocks early return, sets readOnly to RETAINED_NOTICE, takes no lock and returns false; watchShown starts no viewer timer for a retained chat. Everything else stays as it is, and only READ_ONLY_MESSAGES are answered.",
+    "summary": "Built. The panel takes an isRetainedChat dependency, shows a retained chat with the retained notice, holds no lock, runs no viewer timer and answers only read-only messages.",
     "size": "M",
     "order": 5,
     "acceptanceChecks": [
-      "With isRetainedChat true and chatLocks supplied, takeShown returns false, holds no lock and sets the retained notice",
-      "The same with chatLocks absent",
-      "No viewer timer runs for a retained chat past the timer interval and the chat is never writable",
-      "A send is refused, typed text is handed back and nothing is dispatched",
-      "With isRetainedChat absent or false, lock-based read-only behaviour and its timer are unchanged"
+      "A retained chat is read-only with the retained notice and holds no lock, with chatLocks supplied or absent",
+      "No viewer timer runs for a retained chat and it never becomes writable",
+      "Every changing message is refused, typed text is handed back and nothing is dispatched or continued natively",
+      "A chat that is not retained keeps its lock-based behaviour"
     ],
     "tests": [
       {
         "level": "integration",
-        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: with chatLocks supplied a retained chat holds no lock, shows the retained notice and answers only READ_ONLY_MESSAGES"
+        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: a retained chat is read-only with the retained notice and no lock, with chatLocks"
       },
       {
         "level": "integration",
-        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: with chatLocks absent a retained chat is still read-only"
+        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: a retained chat is read-only with the retained notice and no lock, without chatLocks"
       },
       {
         "level": "integration",
-        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: no viewer timer runs for a retained chat past the timer interval and it never becomes writable"
+        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: every changing message is refused in a retained chat, including a chat with a native session, and nothing changes"
       },
       {
         "level": "integration",
-        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: a send in a retained chat is refused, typed text is handed back and nothing is dispatched or continued natively"
+        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: no viewer timer runs for a retained chat, so it is not re-rendered or made writable"
       },
       {
         "level": "integration",
-        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: with isRetainedChat absent or false lock-based read-only behaviour and its timer are unchanged"
+        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: a chat that is not retained, and a chat after a retained one, keep their ordinary behaviour"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: a retained chat stays read-only when its copy is damaged and the window reloads"
+      },
+      {
+        "level": "integration",
+        "name": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts: a second window shows a held chat read-only and every changing message is refused with both files unchanged"
       }
     ],
     "planTaskId": "t5"

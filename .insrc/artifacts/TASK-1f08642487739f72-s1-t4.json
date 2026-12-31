@@ -22,7 +22,7 @@
           "entityId": "PLAN-1f08642487739f72-s1",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 2"
+          "fragment": "revision 5"
         },
         {
           "entityId": "TASK-1f08642487739f72-s1-t3",
@@ -33,11 +33,11 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
-        "number": 2,
-        "contentHash": "c68b170160fc849ac21caeb7c0fb6f413daf133f64b8bbf92791b33b08521795",
-        "at": "2026-12-30T17:25:55.004Z",
+        "number": 3,
+        "contentHash": "704d7aa59ff139637081eae076174cdd08c4e37309a2240b09442d16c37e722a",
+        "at": "2026-12-31T08:17:06.472Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -55,11 +55,11 @@
         "at": "2026-12-23T10:51:54.931Z"
       }
     },
-    "revision": 2
+    "revision": 3
   },
   "body": {
     "title": "Read-only retained store",
-    "summary": "Built. loadQaRetainedHistory puts one read-only file store per root behind one store, reads long chats by segment, checks each row as it is handed out, and hands out chats that cannot be changed in memory.",
+    "summary": "Built. loadQaRetainedHistory puts one read-only file store per root behind one store, reads long chats by segment, checks each row as it is handed out, and hands out chats that cannot be changed in memory. It keeps its own set of the newest four opened chats; the file store beneath also keeps a cache of opened chats.",
     "size": "M",
     "order": 4,
     "acceptanceChecks": [
@@ -69,7 +69,8 @@
       "A chat with a copy that failed verification is not listed with messages and does not open, its warning is logged once, and the rest load",
       "A head that cannot be read or records another chat id opens nothing and is named in one warning",
       "More sessions than maxSessions are all listed and none is evicted",
-      "A long chat is read by segment, including from its previous rows copy, and only the newest four opened chats are kept"
+      "A long chat is read by segment, including from its previous rows copy",
+      "The retained history keeps the newest four opened chats over all roots together; the file store beneath keeps its own cache of opened chats, which this Story does not bound"
     ],
     "tests": [
       {
@@ -134,7 +135,7 @@
       },
       {
         "level": "unit",
-        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained chat opened twice is read once, and only the newest four opened chats are kept"
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained chat opened twice is read once, and the retained history keeps the newest four opened chats"
       },
       {
         "level": "unit",

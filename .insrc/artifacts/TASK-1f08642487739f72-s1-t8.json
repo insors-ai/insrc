@@ -22,7 +22,7 @@
           "entityId": "PLAN-1f08642487739f72-s1",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 2"
+          "fragment": "revision 5"
         },
         {
           "entityId": "TASK-1f08642487739f72-s1-t6",
@@ -38,11 +38,11 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
-        "number": 2,
-        "contentHash": "d0490735149ffb8a9f18142aad30694cf24ccb492ba6756add55653772619ae1",
-        "at": "2026-12-30T17:25:55.029Z",
+        "number": 3,
+        "contentHash": "e6dd0f7dadcf5ebe8e8b0427cfa39935d23ca99ef5896953e707dc76fd86afa8",
+        "at": "2026-12-31T08:17:06.525Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -60,17 +60,17 @@
         "at": "2026-12-23T10:51:54.948Z"
       }
     },
-    "revision": 2
+    "revision": 3
   },
   "body": {
     "title": "Build, install and smoke on this machine",
-    "summary": "Done. The extension was packaged and installed, a scripted run on the real generation compared files and queue counts before and after, and the user checked the window on earlier builds.",
+    "summary": "Done. The extension was packaged and installed, scripted runs on the real generation compared files and queue counts before and after, and the user checked the window on earlier builds. The installed extension was built before the merge of origin/v2 and the three fixes that followed, and has not been rebuilt.",
     "size": "S",
     "order": 8,
     "acceptanceChecks": [
-      "S001/SMOKE.md records that the user confirmed the dropdown lists the earlier chats, each opens read-only with the notice and a send is refused; these window checks were made on earlier builds and were not repeated on 6a85c35d8",
-      "S001/SMOKE.md records a scripted run on 6a85c35d8 opening 17 chats and 249,516 rows with no placeholders, append refused, 340 generation files identical and queue counts unchanged",
-      "The largest real chat opens in under 2 seconds through the panel host"
+      "S001/SMOKE.md records that the user confirmed the dropdown lists the earlier chats, each opens read-only with the notice and a send is refused; these window checks were made on earlier builds and were not repeated",
+      "S001/SMOKE.md records a scripted run on the merged source with the three fixes opening 17 chats and 249,516 rows with no placeholders, append refused, 340 generation files identical and queue counts unchanged",
+      "S001/SMOKE.md records the largest real chat opening in under 2 seconds through the panel host, measured before the merge and the three fixes"
     ],
     "tests": [
       {

@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 115 pass, 0 fail, 0 skipped, 0 not found; 8 reported by the builder and not run by the gate.
+**Totals:** 118 pass, 0 fail, 0 skipped, 0 not found; 8 reported by the builder and not run by the gate.
 
 ## s1
 
@@ -188,7 +188,7 @@ Reported by the builder, not run by the gate: **pass**. Evidence: Checked by the
 
 ## t1
 
-Run at 2026-12-30T17:27:56.036Z on commit `6f01ab242`. Tests check: **passed**. 2 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-31T13:16:10.866Z on commit `8be99fca5`. Tests check: **passed**. 2 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a ledger whose hash differs from the staged receipt makes the loader refuse and return nothing**
 
@@ -206,11 +206,11 @@ Run at 2026-12-30T17:27:56.036Z on commit `6f01ab242`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` | 0 | 60 | 4.6 s |  |
+| `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` | 0 | 61 | 4.5 s |  |
 
 ## t2
 
-Run at 2026-12-30T17:36:44.584Z on commit `6f01ab242`. Tests check: **passed**. 6 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-31T13:17:16.975Z on commit `8be99fca5`. Tests check: **passed**. 6 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a snapshot whose hash differs from the receipt yields no roots**
 
@@ -247,11 +247,11 @@ Run at 2026-12-30T17:36:44.584Z on commit `6f01ab242`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` | 0 | 60 | 4.5 s |  |
+| `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` | 0 | 61 | 4.5 s |  |
 
 ## t3
 
-Run at 2026-12-30T17:38:16.219Z on commit `6f01ab242`. Tests check: **passed**. 13 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-31T13:18:43.423Z on commit `8be99fca5`. Tests check: **passed**. 13 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: every mutator including copyRange throws and leaves the custody folder and ledger byte-identical**
 
@@ -335,11 +335,11 @@ Run at 2026-12-30T17:38:16.219Z on commit `6f01ab242`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` | 0 | 60 | 4.6 s |  |
+| `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` | 0 | 61 | 4.5 s |  |
 
 ## t4
 
-Run at 2026-12-30T17:40:39.891Z on commit `6f01ab242`. Tests check: **passed**. 24 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-31T13:19:51.518Z on commit `8be99fca5`. Tests check: **passed**. 24 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a file store over this fs refuses save, append and setStatus with WriteRefusedError and a torn rows file is not repaired**
 
@@ -431,11 +431,11 @@ Run at 2026-12-30T17:40:39.891Z on commit `6f01ab242`. Tests check: **passed**. 
 | :--- | :--- | :--- |
 | pass | the newest four opened chats are kept over all roots together, not four for each root | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` |
 
-**unit: vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained chat opened twice is read once, and only the newest four opened chats are kept**
+**unit: vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained chat opened twice is read once, and the retained history keeps the newest four opened chats**
 
 | Result | Test | File |
 | :--- | :--- | :--- |
-| pass | a retained chat opened twice is read once, and only the newest four opened chats are kept | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` |
+| pass | a retained chat opened twice is read once, and the retained history keeps the newest four opened chats | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` |
 
 **unit: vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: more sessions than maxSessions are all listed and none is evicted**
 
@@ -489,11 +489,11 @@ Run at 2026-12-30T17:40:39.891Z on commit `6f01ab242`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` | 0 | 60 | 4.6 s |  |
+| `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` | 0 | 61 | 4.6 s |  |
 
 ## t5
 
-Run at 2026-12-30T17:42:25.934Z on commit `6f01ab242`. Tests check: **passed**. 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-31T13:21:04.486Z on commit `8be99fca5`. Tests check: **passed**. 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts: a retained chat is read-only with the retained notice and no lock, with chatLocks**
 
@@ -541,12 +541,12 @@ Run at 2026-12-30T17:42:25.934Z on commit `6f01ab242`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts` | 0 | 11 | 1.9 s |  |
-| `vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts` | 0 | 18 | 3.1 s |  |
+| `vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts` | 0 | 11 | 1.8 s |  |
+| `vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts` | 0 | 18 | 3 s |  |
 
 ## t6
 
-Run at 2026-12-30T17:44:01.268Z on commit `6f01ab242`. Tests check: **passed**. 10 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-31T13:14:40.761Z on commit `8be99fca5`. Tests check: **passed**. 12 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **unit: vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained row of an unsupported kind becomes a labelled marker in its place and supported rows are unchanged**
 
@@ -578,6 +578,13 @@ Run at 2026-12-30T17:44:01.268Z on commit `6f01ab242`. Tests check: **passed**. 
 | :--- | :--- | :--- |
 | pass | a user row with malformed attachments becomes a marker and one with well-formed attachments is shown as it is | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` |
 
+**unit: vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a row with a field the display cannot convert becomes a marker, and every row that passes is drawn in full**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | a row with a field the display cannot convert becomes a marker, and every row that passes is drawn in full | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` |
+| pass | a tool result with an empty (null) command expands as it is, with no note | `vscode-plugin/src/chat/__tests__/row-expand.test.ts` |
+
 **unit: vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a segmented chat checks the rows its slice hands out, not only the rows read by index**
 
 | Result | Test | File |
@@ -596,11 +603,11 @@ Run at 2026-12-30T17:44:01.268Z on commit `6f01ab242`. Tests check: **passed**. 
 | :--- | :--- | :--- |
 | pass | a long retained chat with badly formed rows, opened by salvage, opens and shows each as a marker | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` |
 
-**unit: vscode-plugin/src/chat/__tests__/session-index.test.ts: a badly formed line indexes as nothing and the rows around it index as before**
+**unit: vscode-plugin/src/chat/__tests__/session-index.test.ts: a line that is not a row object indexes as nothing and the rows around it index as before**
 
 | Result | Test | File |
 | :--- | :--- | :--- |
-| pass | a badly formed line indexes as nothing and the rows around it index as before | `vscode-plugin/src/chat/__tests__/session-index.test.ts` |
+| pass | a line that is not a row object indexes as nothing and the rows around it index as before | `vscode-plugin/src/chat/__tests__/session-index.test.ts` |
 
 **unit: vscode-plugin/src/chat/__tests__/session-index.test.ts: index answers equal a scan of the array**
 
@@ -612,13 +619,14 @@ Run at 2026-12-30T17:44:01.268Z on commit `6f01ab242`. Tests check: **passed**. 
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts` | 0 | 18 | 3.1 s |  |
-| `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` | 0 | 60 | 4.7 s |  |
-| `vscode-plugin/src/chat/__tests__/session-index.test.ts` | 0 | 2 | 0.3 s |  |
+| `vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts` | 0 | 18 | 3 s |  |
+| `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` | 0 | 61 | 4.6 s |  |
+| `vscode-plugin/src/chat/__tests__/row-expand.test.ts` | 0 | 4 | 0.9 s |  |
+| `vscode-plugin/src/chat/__tests__/session-index.test.ts` | 0 | 2 | 0.2 s |  |
 
 ## t7
 
-Run at 2026-12-30T17:45:39.850Z on commit `6f01ab242`. Tests check: **passed**. 7 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+Run at 2026-12-31T13:22:13.080Z on commit `8be99fca5`. Tests check: **passed**. 8 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
 
 **integration: vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a merged chain with an empty generation store lists, opens and counts the retained sessions in the history feed**
 
@@ -638,11 +646,11 @@ Run at 2026-12-30T17:45:39.850Z on commit `6f01ab242`. Tests check: **passed**. 
 | :--- | :--- | :--- |
 | pass | isRetainedChat is true only when the retained store has the head and no generation store does | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` |
 
-**unit: vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: the retained-history module imports no migration, publication or maintenance module**
+**unit: vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: the retained-history module only reads through the migration IO module and imports no publication or maintenance module**
 
 | Result | Test | File |
 | :--- | :--- | :--- |
-| pass | the retained-history module imports no migration, publication or maintenance module | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` |
+| pass | the retained-history module only reads through the migration IO module and imports no publication or maintenance module | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` |
 
 **integration: vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: building and reading the retained stores leaves queue rows and every file byte-identical**
 
@@ -661,22 +669,23 @@ Run at 2026-12-30T17:45:39.850Z on commit `6f01ab242`. Tests check: **passed**. 
 | Result | Test | File |
 | :--- | :--- | :--- |
 | pass | the retained store holds no Q&A authority, so a retained chat never wins over a generation chat of the same id | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` |
+| pass | isRetainedChat is true only when the retained store has the head and no generation store does | `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` |
 
 **Files run**
 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
-| `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` | 0 | 60 | 4.6 s |  |
+| `vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts` | 0 | 61 | 4.6 s |  |
 
 ## t8
 
-Run at 2026-12-30T17:47:08.752Z on commit `6f01ab242`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 4 reported by the builder and not run by the gate.
+Run at 2026-12-31T13:23:24.199Z on commit `8be99fca5`. Tests check: **passed**. 0 pass, 0 fail, 0 skipped, 0 not found; 4 reported by the builder and not run by the gate.
 
 the gate ran no test: every named test of this Task was reported by the builder
 
 **smoke: Real generation: all 17 retained chats open, 249,516 rows, no placeholders, append refused and no generation file changed**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/show-migrated-chat-sessions-vs-code-E202612231f086424/S001/SMOKE.md, 'Run after retained chats were made unchangeable in memory', on source 6a85c35d8: 17 listed and opened, 249,516 rows, 0 placeholders, append refused with WriteRefusedError, 340 generation files identical, queue counts unchanged; through the panel host all 17 shown with 0 warnings.
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/show-migrated-chat-sessions-vs-code-E202612231f086424/S001/SMOKE.md, 'Run after every declared field was checked', 2026-12-31 on the source committed as f3b6e4458: 17 listed and opened, 249,516 rows, 0 placeholders, append refused with WriteRefusedError, 340 generation files identical, queue counts unchanged. The panel-host run was not repeated.
 
 **smoke: Window: the dropdown lists the earlier chats**
 
@@ -688,4 +697,4 @@ Reported by the builder, not run by the gate: **pass**. Evidence: Checked by the
 
 **smoke: Window: sending is refused**
 
-Reported by the builder, not run by the gate: **pass**. Evidence: Checked by the user on earlier builds, not on this one. SMOKE.md: on the build with 766d99ab4 sending in an earlier chat was one of the checks confirmed; on 5c67f9c65 the user ticked that sending a message in a locked chat is refused. On 6a85c35d8 the scripted run shows append refused.
+Reported by the builder, not run by the gate: **pass**. Evidence: Checked by the user on earlier builds, not on this one. SMOKE.md: on the build with 766d99ab4 sending in an earlier chat was one of the checks confirmed; on 5c67f9c65 the user ticked that sending a message in a locked chat is refused. The 2026-12-31 scripted run shows append refused.

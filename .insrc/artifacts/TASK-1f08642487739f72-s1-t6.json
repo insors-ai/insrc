@@ -22,7 +22,7 @@
           "entityId": "PLAN-1f08642487739f72-s1",
           "type": "PLAN",
           "relation": "derived-from",
-          "fragment": "revision 2"
+          "fragment": "revision 5"
         },
         {
           "entityId": "TASK-1f08642487739f72-s1-t5",
@@ -33,11 +33,11 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
-        "number": 2,
-        "contentHash": "7ce0e86df61c30616ef808378b397a9af04a87f388f5981cde280710b0f74a7c",
-        "at": "2026-12-30T17:25:55.016Z",
+        "number": 5,
+        "contentHash": "17e203aaab5e5e48b6ff54a27b69903ffd4aee88ddf7ee79d6a486d21fed26e0",
+        "at": "2026-12-31T13:13:22.991Z",
         "by": {
           "id": "insrc:approval",
           "kind": "system",
@@ -55,18 +55,19 @@
         "at": "2026-12-23T10:51:54.939Z"
       }
     },
-    "revision": 2
+    "revision": 5
   },
   "body": {
     "title": "Rows the panel cannot show",
-    "summary": "Built. retainedRow replaces a row the panel cannot show with a labelled marker in the same place, and the shared transcript index passes over a badly formed line or attachment entry.",
+    "summary": "Built. retainedRow replaces a row of an unknown kind, or with a value of the wrong type or an unknown value in a field it checks, or nested more than 64 levels deep, with a labelled marker in the same place. The shared transcript index takes nothing from a line that is not a row object, or from an attachment entry with no string id or with a name, kind, size or path of the wrong type.",
     "size": "S",
     "order": 6,
     "acceptanceChecks": [
-      "A retained row of an unsupported or malformed shape shows as the marker 'An earlier entry of this chat cannot be shown here.' at its position",
+      "A retained row shows as the marker 'An earlier entry of this chat cannot be shown here.' at its position when it is of an unknown kind, is nested more than 64 levels deep, is a question-history row that fails its reference check, or has a value of the wrong type or an unknown value in a field its kind is checked for. The message text, tool output, tool name, permission decision, selection choices, diff path and diff lines must be present; the other checked fields, including an attachment's name, kind, size and path, may be left out or empty (null), except the attachment list, which may be left out but not null. A yes/no field may hold true or false, and false is not an unknown value, also where the app itself only ever writes true. A field the kind does not declare is not checked",
       "No retained row makes opening or showing the chat throw",
       "Supported rows are shown unchanged",
-      "The transcript index takes nothing from a badly formed line and is unchanged for well-formed rows"
+      "A message, tool-result, permission, selection or diff row as the app writes it is drawn in full by the panel's script and does not drop to the plain fallback line. Question-history rows are not covered by this check",
+      "The transcript index takes nothing from a line that is not a row object, or from an attachment entry with no string id or with a name, kind, size or path of the wrong type (left out or empty is not the wrong type), and is unchanged for well-formed rows"
     ],
     "tests": [
       {
@@ -91,6 +92,10 @@
       },
       {
         "level": "unit",
+        "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a row with a field the display cannot convert becomes a marker, and every row that passes is drawn in full"
+      },
+      {
+        "level": "unit",
         "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a segmented chat checks the rows its slice hands out, not only the rows read by index"
       },
       {
@@ -103,7 +108,7 @@
       },
       {
         "level": "unit",
-        "name": "vscode-plugin/src/chat/__tests__/session-index.test.ts: a badly formed line indexes as nothing and the rows around it index as before"
+        "name": "vscode-plugin/src/chat/__tests__/session-index.test.ts: a line that is not a row object indexes as nothing and the rows around it index as before"
       },
       {
         "level": "unit",

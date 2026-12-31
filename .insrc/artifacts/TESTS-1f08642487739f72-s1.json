@@ -6,11 +6,11 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
-        "number": 36,
-        "contentHash": "30fcb7528ee236acf3848959852ac0989b459628eebe51a90708a4c0e9b56547",
-        "at": "2026-12-30T17:47:08.892Z",
+        "number": 71,
+        "contentHash": "927615003c545a116fabda2c4975035c8d634ff1172325d112a056771ce2d862",
+        "at": "2026-12-31T13:23:24.264Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
@@ -23,11 +23,11 @@
     "epicHash": "1f08642487739f72",
     "storyId": "s1",
     "createdAt": "2026-12-23T11:02:19.685Z",
-    "updatedAt": "2026-12-30T17:47:08.752Z",
+    "updatedAt": "2026-12-31T13:23:24.199Z",
     "standalone": true,
     "epicCreatedAt": "2026-12-23T06:35:07.229Z",
     "epicSlug": "show-migrated-chat-sessions-vs-code",
-    "revision": 36
+    "revision": 71
   },
   "body": {
     "tasks": [
@@ -885,8 +885,8 @@
       },
       {
         "taskId": "t1",
-        "commit": "6f01ab242",
-        "ranAt": "2026-12-30T17:27:56.036Z",
+        "commit": "8be99fca5",
+        "ranAt": "2026-12-31T13:16:10.866Z",
         "testsPassed": true,
         "tests": [
           {
@@ -921,7 +921,7 @@
             "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 4553,
+            "durationMs": 4495,
             "titles": [
               {
                 "title": "a ledger whose hash differs from the staged receipt makes the loader refuse and return nothing",
@@ -972,7 +972,7 @@
                 "result": "pass"
               },
               {
-                "title": "a retained chat opened twice is read once, and only the newest four opened chats are kept",
+                "title": "a retained chat opened twice is read once, and the retained history keeps the newest four opened chats",
                 "result": "pass"
               },
               {
@@ -1092,7 +1092,7 @@
                 "result": "pass"
               },
               {
-                "title": "the retained-history module imports no migration, publication or maintenance module",
+                "title": "the retained-history module only reads through the migration IO module and imports no publication or maintenance module",
                 "result": "pass"
               },
               {
@@ -1162,6 +1162,10 @@
               {
                 "title": "an opened retained chat, read by segment, cannot be changed in its rows, and a change to its fields is not seen by the next open",
                 "result": "pass"
+              },
+              {
+                "title": "a row with a field the display cannot convert becomes a marker, and every row that passes is drawn in full",
+                "result": "pass"
               }
             ],
             "otherFailures": []
@@ -1170,8 +1174,8 @@
       },
       {
         "taskId": "t2",
-        "commit": "6f01ab242",
-        "ranAt": "2026-12-30T17:36:44.584Z",
+        "commit": "8be99fca5",
+        "ranAt": "2026-12-31T13:17:16.975Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1250,7 +1254,7 @@
             "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 4489,
+            "durationMs": 4523,
             "titles": [
               {
                 "title": "a ledger whose hash differs from the staged receipt makes the loader refuse and return nothing",
@@ -1301,7 +1305,7 @@
                 "result": "pass"
               },
               {
-                "title": "a retained chat opened twice is read once, and only the newest four opened chats are kept",
+                "title": "a retained chat opened twice is read once, and the retained history keeps the newest four opened chats",
                 "result": "pass"
               },
               {
@@ -1421,7 +1425,7 @@
                 "result": "pass"
               },
               {
-                "title": "the retained-history module imports no migration, publication or maintenance module",
+                "title": "the retained-history module only reads through the migration IO module and imports no publication or maintenance module",
                 "result": "pass"
               },
               {
@@ -1491,6 +1495,10 @@
               {
                 "title": "an opened retained chat, read by segment, cannot be changed in its rows, and a change to its fields is not seen by the next open",
                 "result": "pass"
+              },
+              {
+                "title": "a row with a field the display cannot convert becomes a marker, and every row that passes is drawn in full",
+                "result": "pass"
               }
             ],
             "otherFailures": []
@@ -1499,8 +1507,8 @@
       },
       {
         "taskId": "t3",
-        "commit": "6f01ab242",
-        "ranAt": "2026-12-30T17:38:16.219Z",
+        "commit": "8be99fca5",
+        "ranAt": "2026-12-31T13:18:43.423Z",
         "testsPassed": true,
         "tests": [
           {
@@ -1678,7 +1686,7 @@
             "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 4586,
+            "durationMs": 4537,
             "titles": [
               {
                 "title": "a ledger whose hash differs from the staged receipt makes the loader refuse and return nothing",
@@ -1729,7 +1737,7 @@
                 "result": "pass"
               },
               {
-                "title": "a retained chat opened twice is read once, and only the newest four opened chats are kept",
+                "title": "a retained chat opened twice is read once, and the retained history keeps the newest four opened chats",
                 "result": "pass"
               },
               {
@@ -1849,7 +1857,7 @@
                 "result": "pass"
               },
               {
-                "title": "the retained-history module imports no migration, publication or maintenance module",
+                "title": "the retained-history module only reads through the migration IO module and imports no publication or maintenance module",
                 "result": "pass"
               },
               {
@@ -1919,6 +1927,10 @@
               {
                 "title": "an opened retained chat, read by segment, cannot be changed in its rows, and a change to its fields is not seen by the next open",
                 "result": "pass"
+              },
+              {
+                "title": "a row with a field the display cannot convert becomes a marker, and every row that passes is drawn in full",
+                "result": "pass"
               }
             ],
             "otherFailures": []
@@ -1927,8 +1939,8 @@
       },
       {
         "taskId": "t4",
-        "commit": "6f01ab242",
-        "ranAt": "2026-12-30T17:40:39.891Z",
+        "commit": "8be99fca5",
+        "ranAt": "2026-12-31T13:19:51.518Z",
         "testsPassed": true,
         "tests": [
           {
@@ -2127,13 +2139,13 @@
             "files": []
           },
           {
-            "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained chat opened twice is read once, and only the newest four opened chats are kept",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a retained chat opened twice is read once, and the retained history keeps the newest four opened chats",
             "level": "unit",
             "source": "mapping",
             "cases": [
               {
                 "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
-                "title": "a retained chat opened twice is read once, and only the newest four opened chats are kept",
+                "title": "a retained chat opened twice is read once, and the retained history keeps the newest four opened chats",
                 "result": "pass"
               }
             ],
@@ -2249,7 +2261,7 @@
             "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 4566,
+            "durationMs": 4572,
             "titles": [
               {
                 "title": "a ledger whose hash differs from the staged receipt makes the loader refuse and return nothing",
@@ -2300,7 +2312,7 @@
                 "result": "pass"
               },
               {
-                "title": "a retained chat opened twice is read once, and only the newest four opened chats are kept",
+                "title": "a retained chat opened twice is read once, and the retained history keeps the newest four opened chats",
                 "result": "pass"
               },
               {
@@ -2420,7 +2432,7 @@
                 "result": "pass"
               },
               {
-                "title": "the retained-history module imports no migration, publication or maintenance module",
+                "title": "the retained-history module only reads through the migration IO module and imports no publication or maintenance module",
                 "result": "pass"
               },
               {
@@ -2490,6 +2502,10 @@
               {
                 "title": "an opened retained chat, read by segment, cannot be changed in its rows, and a change to its fields is not seen by the next open",
                 "result": "pass"
+              },
+              {
+                "title": "a row with a field the display cannot convert becomes a marker, and every row that passes is drawn in full",
+                "result": "pass"
               }
             ],
             "otherFailures": []
@@ -2498,8 +2514,8 @@
       },
       {
         "taskId": "t5",
-        "commit": "6f01ab242",
-        "ranAt": "2026-12-30T17:42:25.934Z",
+        "commit": "8be99fca5",
+        "ranAt": "2026-12-31T13:21:04.486Z",
         "testsPassed": true,
         "tests": [
           {
@@ -2599,7 +2615,7 @@
             "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 1915,
+            "durationMs": 1808,
             "titles": [
               {
                 "title": "a second window shows a held chat read-only and every changing message is refused with both files unchanged",
@@ -2652,7 +2668,7 @@
             "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 3093,
+            "durationMs": 3013,
             "titles": [
               {
                 "title": "a retained chat is read-only with the retained notice and no lock, with chatLocks",
@@ -2733,8 +2749,8 @@
       },
       {
         "taskId": "t6",
-        "commit": "6f01ab242",
-        "ranAt": "2026-12-30T17:44:01.268Z",
+        "commit": "8be99fca5",
+        "ranAt": "2026-12-31T13:14:40.761Z",
         "testsPassed": true,
         "tests": [
           {
@@ -2803,6 +2819,24 @@
             "files": []
           },
           {
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a row with a field the display cannot convert becomes a marker, and every row that passes is drawn in full",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "a row with a field the display cannot convert becomes a marker, and every row that passes is drawn in full",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/row-expand.test.ts",
+                "title": "a tool result with an empty (null) command expands as it is, with no note",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
             "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: a segmented chat checks the rows its slice hands out, not only the rows read by index",
             "level": "unit",
             "source": "mapping",
@@ -2842,13 +2876,13 @@
             "files": []
           },
           {
-            "name": "vscode-plugin/src/chat/__tests__/session-index.test.ts: a badly formed line indexes as nothing and the rows around it index as before",
+            "name": "vscode-plugin/src/chat/__tests__/session-index.test.ts: a line that is not a row object indexes as nothing and the rows around it index as before",
             "level": "unit",
             "source": "mapping",
             "cases": [
               {
                 "file": "vscode-plugin/src/chat/__tests__/session-index.test.ts",
-                "title": "a badly formed line indexes as nothing and the rows around it index as before",
+                "title": "a line that is not a row object indexes as nothing and the rows around it index as before",
                 "result": "pass"
               }
             ],
@@ -2873,7 +2907,7 @@
             "file": "vscode-plugin/src/chat/__tests__/chat-panel-retained.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 3099,
+            "durationMs": 2996,
             "titles": [
               {
                 "title": "a retained chat is read-only with the retained notice and no lock, with chatLocks",
@@ -2954,7 +2988,7 @@
             "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 4727,
+            "durationMs": 4561,
             "titles": [
               {
                 "title": "a ledger whose hash differs from the staged receipt makes the loader refuse and return nothing",
@@ -3005,7 +3039,7 @@
                 "result": "pass"
               },
               {
-                "title": "a retained chat opened twice is read once, and only the newest four opened chats are kept",
+                "title": "a retained chat opened twice is read once, and the retained history keeps the newest four opened chats",
                 "result": "pass"
               },
               {
@@ -3125,7 +3159,7 @@
                 "result": "pass"
               },
               {
-                "title": "the retained-history module imports no migration, publication or maintenance module",
+                "title": "the retained-history module only reads through the migration IO module and imports no publication or maintenance module",
                 "result": "pass"
               },
               {
@@ -3195,6 +3229,35 @@
               {
                 "title": "an opened retained chat, read by segment, cannot be changed in its rows, and a change to its fields is not seen by the next open",
                 "result": "pass"
+              },
+              {
+                "title": "a row with a field the display cannot convert becomes a marker, and every row that passes is drawn in full",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/chat/__tests__/row-expand.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 866,
+            "titles": [
+              {
+                "title": "opening a second expansion removes the first",
+                "result": "pass"
+              },
+              {
+                "title": "expanded command output over 16 MB is cut with a note",
+                "result": "pass"
+              },
+              {
+                "title": "a tool result with an empty (null) command expands as it is, with no note",
+                "result": "pass"
+              },
+              {
+                "title": "a diff expands to its latest version and is cut at the expansion limit",
+                "result": "pass"
               }
             ],
             "otherFailures": []
@@ -3203,14 +3266,14 @@
             "file": "vscode-plugin/src/chat/__tests__/session-index.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 295,
+            "durationMs": 174,
             "titles": [
               {
                 "title": "index answers equal a scan of the array",
                 "result": "pass"
               },
               {
-                "title": "a badly formed line indexes as nothing and the rows around it index as before",
+                "title": "a line that is not a row object indexes as nothing and the rows around it index as before",
                 "result": "pass"
               }
             ],
@@ -3220,8 +3283,8 @@
       },
       {
         "taskId": "t7",
-        "commit": "6f01ab242",
-        "ranAt": "2026-12-30T17:45:39.850Z",
+        "commit": "8be99fca5",
+        "ranAt": "2026-12-31T13:22:13.080Z",
         "testsPassed": true,
         "tests": [
           {
@@ -3264,13 +3327,13 @@
             "files": []
           },
           {
-            "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: the retained-history module imports no migration, publication or maintenance module",
+            "name": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts: the retained-history module only reads through the migration IO module and imports no publication or maintenance module",
             "level": "unit",
             "source": "mapping",
             "cases": [
               {
                 "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
-                "title": "the retained-history module imports no migration, publication or maintenance module",
+                "title": "the retained-history module only reads through the migration IO module and imports no publication or maintenance module",
                 "result": "pass"
               }
             ],
@@ -3311,6 +3374,11 @@
                 "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
                 "title": "the retained store holds no Q&A authority, so a retained chat never wins over a generation chat of the same id",
                 "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
+                "title": "isRetainedChat is true only when the retained store has the head and no generation store does",
+                "result": "pass"
               }
             ],
             "files": []
@@ -3321,7 +3389,7 @@
             "file": "vscode-plugin/src/chat/__tests__/qa-retained-history.test.ts",
             "exitCode": 0,
             "timedOut": false,
-            "durationMs": 4596,
+            "durationMs": 4614,
             "titles": [
               {
                 "title": "a ledger whose hash differs from the staged receipt makes the loader refuse and return nothing",
@@ -3372,7 +3440,7 @@
                 "result": "pass"
               },
               {
-                "title": "a retained chat opened twice is read once, and only the newest four opened chats are kept",
+                "title": "a retained chat opened twice is read once, and the retained history keeps the newest four opened chats",
                 "result": "pass"
               },
               {
@@ -3492,7 +3560,7 @@
                 "result": "pass"
               },
               {
-                "title": "the retained-history module imports no migration, publication or maintenance module",
+                "title": "the retained-history module only reads through the migration IO module and imports no publication or maintenance module",
                 "result": "pass"
               },
               {
@@ -3562,6 +3630,10 @@
               {
                 "title": "an opened retained chat, read by segment, cannot be changed in its rows, and a change to its fields is not seen by the next open",
                 "result": "pass"
+              },
+              {
+                "title": "a row with a field the display cannot convert becomes a marker, and every row that passes is drawn in full",
+                "result": "pass"
               }
             ],
             "otherFailures": []
@@ -3570,8 +3642,8 @@
       },
       {
         "taskId": "t8",
-        "commit": "6f01ab242",
-        "ranAt": "2026-12-30T17:47:08.752Z",
+        "commit": "8be99fca5",
+        "ranAt": "2026-12-31T13:23:24.199Z",
         "testsPassed": true,
         "tests": [
           {
@@ -3582,7 +3654,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "docs/standalone/show-migrated-chat-sessions-vs-code-E202612231f086424/S001/SMOKE.md, 'Run after retained chats were made unchangeable in memory', on source 6a85c35d8: 17 listed and opened, 249,516 rows, 0 placeholders, append refused with WriteRefusedError, 340 generation files identical, queue counts unchanged; through the panel host all 17 shown with 0 warnings."
+              "evidence": "docs/standalone/show-migrated-chat-sessions-vs-code-E202612231f086424/S001/SMOKE.md, 'Run after every declared field was checked', 2026-12-31 on the source committed as f3b6e4458: 17 listed and opened, 249,516 rows, 0 placeholders, append refused with WriteRefusedError, 340 generation files identical, queue counts unchanged. The panel-host run was not repeated."
             }
           },
           {
@@ -3615,7 +3687,7 @@
             "files": [],
             "reported": {
               "result": "pass",
-              "evidence": "Checked by the user on earlier builds, not on this one. SMOKE.md: on the build with 766d99ab4 sending in an earlier chat was one of the checks confirmed; on 5c67f9c65 the user ticked that sending a message in a locked chat is refused. On 6a85c35d8 the scripted run shows append refused."
+              "evidence": "Checked by the user on earlier builds, not on this one. SMOKE.md: on the build with 766d99ab4 sending in an earlier chat was one of the checks confirmed; on 5c67f9c65 the user ticked that sending a message in a locked chat is refused. The 2026-12-31 scripted run shows append refused."
             }
           }
         ],

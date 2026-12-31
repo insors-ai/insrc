@@ -113,8 +113,9 @@ test('vibeTurnId, vibeDoneCalls and startedCalls survive the decoder checkpoint'
 
 test('replay of a finished Vibe stdout file yields the same events as before', async () => {
   const { events } = await replay(RECORDED);
-  // the resumed decoder uses the segment's turn id; otherwise the events are the pinned ones
-  const expected = PINNED.flatMap((l) => JSON.parse(l) as TurnEvent[]).map((e) => ({ ...e, turnId: 'turn' }));
-  const toolEvents = events.filter((e) => e.kind === 'tool-call' || e.kind === 'tool-result');
-  assert.equal(JSON.stringify(toolEvents), JSON.stringify(expected));
+  // the full event sequence, terminal event included, recorded by replaying the same file
+  // through the adapter at 0d644c8ec (before t1 and t3)
+  const before = JSON.parse(readFileSync(here('vibe-3.2.9-effects.replay.expected.json'), 'utf8')) as TurnEvent[];
+  assert.equal(before.length, 9);
+  assert.equal(JSON.stringify(events), JSON.stringify(before));
 });

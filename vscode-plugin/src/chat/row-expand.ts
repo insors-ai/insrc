@@ -64,7 +64,8 @@ function cutRow(transcript: readonly TranscriptEntry[], rowIndex: number, limit:
   const row = readRow(transcript, rowIndex);
   if (row?.role === 'tool-result') {
     const output = cutText(row.output, EXPANDED_OUTPUT_BYTES);
-    const command = row.command === undefined ? undefined : cutText(row.command, EXPANDED_COMMAND_BYTES);
+    // A row read from a file may carry an explicit null where the command is left out.
+    const command = typeof row.command === 'string' ? cutText(row.command, EXPANDED_COMMAND_BYTES) : row.command;
     const cut = output !== row.output || command !== row.command;
     return {
       row: { ...row, output, ...(command === undefined ? {} : { command }) },

@@ -108,6 +108,13 @@ test('expanded command output over 16 MB is cut with a note', () => {
   }
 });
 
+test('a tool result with an empty (null) command expands as it is, with no note', () => {
+  const row = { role: 'tool-result', command: null, output: 'ok', at: 't' } as unknown as TranscriptEntry;
+  const expanded = expandRow([row], 0);
+  assert.deepEqual(expanded.row, row);
+  assert.equal(expanded.note, undefined);
+});
+
 test('a diff expands to its latest version and is cut at the expansion limit', () => {
   const diff = (extra: object, lines: string[]): TranscriptEntry =>
     ({ role: 'diff', path: 'a.ts', oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, added: 1, removed: 0, lines, at: 't', ...extra }) as TranscriptEntry;

@@ -50,6 +50,20 @@ Findings:
 - The session id is known from the first stdout line, before any tool starts, so the journal directory can be located in time.
 - The format is internal to Vibe and can change between versions; a reader must check `store_format`/minor and fall back to today's behaviour.
 
+## Matching a journal intent to the stdout `effect` line
+
+From a second headless run (`sleep 2 && echo ok`):
+
+| field | stdout `effect` line | journal `action_intent` (kind tool) `payload.request` |
+|---|---|---|
+| call id (the decoder's `callId`) | `toolCallId`: `ujboNDU5m` | `call_id` |
+| line / action id | `id`: `effect-<action_id>` | `action_id` |
+| tool name | `detail.toolName`: `file_system.bash` | `call.name`: `file_system.bash` |
+| command | `detail.input.command` | `call.arguments.command` (plus `timeout_seconds`) |
+| turn | `turnId` on every stdout line | `turn_id` |
+
+So a journal intent carries everything the decoder's `tool-call` event uses (tool, callId, command, MCP name, `insrc_present` documents), keyed by the same call id, and can be scoped to the current turn by `turn_id`.
+
 ## Raw ACP capture (first 300 chars per line)
 
 ```

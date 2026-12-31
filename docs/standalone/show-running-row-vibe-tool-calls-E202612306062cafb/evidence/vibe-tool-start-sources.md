@@ -33,6 +33,23 @@ Findings:
 - ACP needs the client to answer permission requests; headless `--auto-approve` / `--approval-policy` has no direct equivalent on the command line, so the client must map the chat's approval mode to permission answers.
 - `initialize` reports `loadSession: true` and session list/delete/fork capabilities.
 
+## Session journal (`~/.vibe/logs/session/unified/<sessionId>/journal/*.jsonl`) during a headless run
+
+Store format from `CURRENT`: `mistral.vibe.unified-session-store/v1`, `store_format_minor` 10 (internal, undocumented). A watcher polled the journal every 0.2 s during the same headless prompt:
+
+| t | source | event |
+|---|---|---|
+| 1.86 | stdout | message-… (first line; carries `sessionId`) |
+| 2.00 | journal | command_reserved; action_intent completion 716473f5 |
+| 3.61 | journal | **action_intent tool 0b72c944** (bash call, before it runs) |
+| 23.57 | stdout | effect-0b72c944-… (completed) |
+| 23.69 | journal | action_result 0b72c944 |
+
+Findings:
+- The journal records the tool intent ~20 s before the stdout `effect`, keyed by the same id (`action_id` = the uuid in `effect-<uuid>`).
+- The session id is known from the first stdout line, before any tool starts, so the journal directory can be located in time.
+- The format is internal to Vibe and can change between versions; a reader must check `store_format`/minor and fall back to today's behaviour.
+
 ## Raw ACP capture (first 300 chars per line)
 
 ```

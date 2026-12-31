@@ -6,7 +6,7 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
         "number": 21,
         "contentHash": "1f0115d872a90d330a9027d1ffa704ea7077a433c5a2c2ad3319af6c5e710c6c",
@@ -17,7 +17,19 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 21,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T12:37:00.518Z",
+        "override": {
+          "reason": "Subho Ghosh explicitly approved S002 BUILD with override in chat after the critical self-review fixes and final validation passed (967/967 tests). Automated code review is disabled while being rewritten. User authorizes proceeding after the disclosed insrc_present notPending failure; artifact summary, fixes, qualification and limitations were presented in chat."
+        }
+      }
     },
     "workflow": "build",
     "runId": "store-d7dff2f2-8175-4539-9800-0767e06476cb",

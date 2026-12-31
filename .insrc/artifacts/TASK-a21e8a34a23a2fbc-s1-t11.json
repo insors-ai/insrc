@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-5cfde5a7-f88f-4b02-bb27-e41e29e1f704",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:36:58.160Z",
+    "epicCreatedAt": "2026-12-11T13:06:42.291Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a21e8a34a23a2fbc",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Prove memory stays bounded and check in VS Code",
+      "parent": {
+        "entityId": "STORY-a21e8a34a23a2fbc-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-a21e8a34a23a2fbc-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-a21e8a34a23a2fbc-s1-t10",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "36998efeddabb7c10c37b38a271e3ddf3139f6225911d55fe7b970a4fb9501a7",
+        "at": "2026-12-11T15:36:58.160Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:36:58.162Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Prove memory stays bounded and check in VS Code",
+    "summary": "Add the heap test on a generated 300 MB history and run the smoke check in the built extension.",
+    "size": "S",
+    "order": 11,
+    "acceptanceChecks": [
+      "Heap stays bounded while loading and scrolling the generated history.",
+      "A large real session opens, scrolls to the start, expands and runs a turn."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "heap stays bounded while loading and scrolling a generated 300 MB history"
+      },
+      {
+        "level": "smoke",
+        "name": "open a large existing session, scroll to the start, expand a diff and a command, run a turn"
+      }
+    ],
+    "planTaskId": "t11"
+  },
+  "citations": []
+}

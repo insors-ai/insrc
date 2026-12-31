@@ -6,7 +6,7 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
         "number": 24,
         "contentHash": "283e3761c878cef9a24cd77fa7f9d55e2692f939c63c76a0f60b761eca0e1812",
@@ -17,7 +17,19 @@
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 24,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-08T14:25:28.337Z",
+        "override": {
+          "reason": "User explicitly authorized approval with override and bypassing presentation for this S003 BUILD. Automated review is disabled while being rewritten; insrc_present returns notPending for the known blocker. Critical self-review finding fixed in 67a3590ae; full frozen-source qualification adc04f0a-eac1-41b4-aa57-bc470c89f5e0 passed 1055/1055 tests across45 files, builds/typechecks and registered task validation. Retain all other integrity, upstream and task gates."
+        }
+      }
     },
     "workflow": "build",
     "runId": "store-e3ef08fb-632c-4da3-bb27-e05c18744ffc",

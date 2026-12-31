@@ -85,7 +85,7 @@ margin:0;box-sizing:border-box;min-height:100vh;padding-top:56px;background:var(
 <table class="ref">
 <tr><th>Work item</th><td>STORY-ceb5eb0d010941f0-s6</td></tr>
 <tr><th>Source doc</th><td><a href="./LLD.md">LLD-ceb5eb0d010941f0-s6</a></td></tr>
-<tr><th>Date</th><td>2026-12-21 23:10</td></tr>
+<tr><th>Date</th><td>2026-12-23 10:16</td></tr>
 <tr><th>User</th><td>Subho Ghosh</td></tr>
 </table>
 </header>
@@ -128,7 +128,7 @@ margin:0;box-sizing:border-box;min-height:100vh;padding-top:56px;background:var(
 <pre class="iv-src" id="iv-src"></pre>
 </div></section>
 <section class="blk desc"><h2>Description</h2><h3>Participants</h3><p class="lead">8 participants, 21 messages, in call order.</p><table class="dt"><thead><tr><th>Participant</th><th>Id</th><th>Description</th></tr></thead><tbody><tr><td>Person</td><td>person</td><td>Uses the screen in VS Code or the terminal.</td></tr><tr><td>Client</td><td>client</td><td>Draws the daemon&#39;s screen model and holds no settings rules.</td></tr><tr><td>repo.list</td><td>daemon</td><td>The daemon&#39;s existing list of registered repositories.</td></tr><tr><td>repo.reviewSettings handlers</td><td>rpc</td><td>The five IPC-only daemon methods.</td></tr><tr><td>ReviewRunQueue</td><td>queue</td><td>The one queue for Generate again and set-up runs.</td></tr><tr><td>ReviewSettingsStore</td><td>store</td><td>The sc4 typed store and its single writer.</td></tr><tr><td>Gatherer</td><td>gatherer</td><td>Gives the repository&#39;s file view.</td></tr><tr><td>PatternSettler</td><td>settler</td><td>Generates and stores patterns.</td></tr></tbody></table><h3>Messages</h3><table class="dt"><thead><tr><th>Step</th><th>From → To</th><th>Message</th><th>Kind</th><th>Description</th></tr></thead><tbody><tr><td>1</td><td>Client → repo.list</td><td>repo.list</td><td><span class="tag call">call</span></td><td>Fills the dropdown.</td></tr><tr><td>2</td><td>Person → Client</td><td>chooses a repository</td><td><span class="tag call">call</span></td><td>Nothing is shown before this unless the opener named one.</td></tr><tr><td>3</td><td>Client → repo.reviewSettings handlers</td><td>get(repo)</td><td><span class="tag call">call</span></td><td>Loads that repository&#39;s screen; no review-only settings while the flag is off.</td></tr><tr><td>4</td><td>Person → Client</td><td>approves a row, confirms the count</td><td><span class="tag call">call</span></td><td>The files are listed on request.</td></tr><tr><td>5</td><td>Client → repo.reviewSettings handlers</td><td>apply(repo, approve-patterns, languageId, files)</td><td><span class="tag call">call</span></td><td>Sends the row&#39;s files that were not undone.</td></tr><tr><td>6</td><td>repo.reviewSettings handlers → ReviewSettingsStore</td><td>apply(approve-patterns)</td><td><span class="tag call">call</span></td><td>Refused whole when a file is neither dropped nor approved.</td></tr><tr><td>7</td><td>repo.reviewSettings handlers → Client</td><td>screen after the change</td><td><span class="tag ret">return</span></td><td>Or the refusal, which makes the client reload.</td></tr><tr><td>8</td><td>Person → Client</td><td>asks to generate again</td><td><span class="tag call">call</span></td><td>For one language.</td></tr><tr><td>9</td><td>Client → repo.reviewSettings handlers</td><td>regenerate(repo, languageId)</td><td><span class="tag call">call</span></td><td>Refused as busy when that language&#39;s run is already waiting or running.</td></tr><tr><td>10</td><td>repo.reviewSettings handlers → ReviewRunQueue</td><td>add(regenerate job)</td><td><span class="tag call">call</span></td><td>Behind whatever was asked earlier, set-up runs included.</td></tr><tr><td>11</td><td>repo.reviewSettings handlers → Client</td><td>screen showing the run as waiting or running</td><td><span class="tag ret">return</span></td><td>Returned without waiting for the run.</td></tr><tr><td>12</td><td>ReviewRunQueue → repo.reviewSettings handlers</td><td>run(signal)</td><td><span class="tag call">call</span></td><td>The job&#39;s turn; the time limit starts now.</td></tr><tr><td>13</td><td>repo.reviewSettings handlers → Gatherer</td><td>scopeFiles(signal)</td><td><span class="tag call">call</span></td><td>The whole repository&#39;s files after the skip rules.</td></tr><tr><td>14</td><td>repo.reviewSettings handlers → PatternSettler</td><td>settle(regenerate, signal)</td><td><span class="tag call">call</span></td><td>The settler writes what it generates, and rejects when the signal aborts.</td></tr><tr><td>15</td><td>repo.reviewSettings handlers → ReviewSettingsStore</td><td>set-bootstrap-result reset</td><td><span class="tag call">call</span></td><td>Only after a finished run of a language with set-up failures.</td></tr><tr><td>16</td><td>Client → repo.reviewSettings handlers</td><td>get(repo), about every five seconds</td><td><span class="tag call">call</span></td><td>Until nothing is waiting or running.</td></tr><tr><td>17</td><td>Person → Client</td><td>presses Clean up</td><td><span class="tag call">call</span></td><td>Manual only.</td></tr><tr><td>18</td><td>Client → repo.reviewSettings handlers</td><td>cleanupPlan(repo)</td><td><span class="tag call">call</span></td><td>Lists deleted files&#39; entries and unused versions.</td></tr><tr><td>19</td><td>Person → Client</td><td>confirms the list</td><td><span class="tag call">call</span></td><td>Nothing is removed without it.</td></tr><tr><td>20</td><td>Client → repo.reviewSettings handlers</td><td>apply(repo, clean-up, list)</td><td><span class="tag call">call</span></td><td>Refused if anything listed has come back.</td></tr><tr><td>21</td><td>repo.reviewSettings handlers → ReviewSettingsStore</td><td>apply(clean-up)</td><td><span class="tag call">call</span></td><td>Removes exactly the confirmed entries.</td></tr></tbody></table></section>
-<footer class="ft"><span>Generated by insrc · companion of LLD-ceb5eb0d010941f0-s6</span><span>2026-12-21 23:10</span></footer>
+<footer class="ft"><span>Generated by insrc · companion of LLD-ceb5eb0d010941f0-s6</span><span>2026-12-23 10:16</span></footer>
 </div>
 <script>(function(JM,Ag){typeof exports=="object"&&typeof module<"u"?module.exports=Ag():typeof define=="function"&&define.amd?define(Ag):(JM=typeof globalThis<"u"?globalThis:JM||self,JM.mermaid=Ag())})(this,function(){var FWe,RWe;"use strict";function JM(i){for(var s=[],u=1;u<arguments.length;u++)s[u-1]=arguments[u];var d=Array.from(typeof i=="string"?[i]:i);d[d.length-1]=d[d.length-1].replace(/\r?\n([\t ]*)$/,"");var p=d.reduce(function(y,T){var _=T.match(/\n([\t ]+|(?!\s).)/g);return _?y.concat(_.map(function(A){var P,R;return(R=(P=A.match(/[\t ]/g))===null||P===void 0?void 0:P.length)!==null&&R!==void 0?R:0})):y},[]);if(p.length){var v=new RegExp(`
 [	 ]{`+Math.min.apply(Math,p)+"}","g");d=d.map(function(y){return y.replace(v,`
@@ -2357,6 +2357,10 @@ window.insrcPz={fit:function(){pz.fit();},reset:function(){pz.reset();},zoomTo:f
   var root=document.querySelector('.insrc-viewer');
   var stage=document.querySelector('.insrc-viewer-diagram');
   var vp=document.getElementById('iv-vp')||document.querySelector('.iv-vp');
+  var original=stage&&stage.querySelector('pre.mermaid');
+  var SOURCE=original?original.textContent:'';
+  var drawing=Promise.resolve();
+  var sourcePane=document.getElementById('iv-src');if(sourcePane)sourcePane.textContent=SOURCE;
   var CONFIGS={"light":{"startOnLoad":false,"securityLevel":"strict","theme":"base","themeVariables":{"darkMode":false,"background":"#FFFFFF","fontFamily":"Poppins, Arial, Helvetica, sans-serif","fontSize":"20px","primaryColor":"#E7F3E4","primaryTextColor":"#102D1A","primaryBorderColor":"#36745B","secondaryColor":"#DEF0E9","secondaryTextColor":"#102D1A","secondaryBorderColor":"#36745B","tertiaryColor":"#C2E484","tertiaryTextColor":"#102D1A","lineColor":"#36745B","textColor":"#102D1A","mainBkg":"#E7F3E4","nodeBorder":"#36745B","clusterBkg":"#DEF0E9","clusterBorder":"#36745B","titleColor":"#102D1A","edgeLabelBackground":"#FFFFFF","actorBkg":"#E7F3E4","actorBorder":"#36745B","actorTextColor":"#102D1A","actorLineColor":"#36745B","signalColor":"#36745B","signalTextColor":"#102D1A","labelBoxBkgColor":"#E7F3E4","labelBoxBorderColor":"#36745B","labelTextColor":"#102D1A","loopTextColor":"#102D1A","noteBkgColor":"#C2E484","noteBorderColor":"#6AB489","noteTextColor":"#102D1A","activationBkgColor":"#DEF0E9","activationBorderColor":"#36745B","attributeBackgroundColorOdd":"#FFFFFF","attributeBackgroundColorEven":"#F2F8EE"},"flowchart":{"nodeSpacing":50,"rankSpacing":70,"curve":"basis","padding":12},"sequence":{"actorMargin":70,"messageMargin":46,"noteMargin":20,"actorFontSize":"20px","messageFontSize":"20px","noteFontSize":"18px"},"er":{"fontSize":20,"entityPadding":22,"attributeFontSize":"18px"},"class":{"fontSize":"20px"}},"dark":{"startOnLoad":false,"securityLevel":"strict","theme":"base","themeVariables":{"darkMode":true,"background":"#102D1A","fontFamily":"Poppins, Arial, Helvetica, sans-serif","fontSize":"20px","primaryColor":"#214D35","primaryTextColor":"#F5FAF2","primaryBorderColor":"#92CD87","secondaryColor":"#28584D","secondaryTextColor":"#F5FAF2","secondaryBorderColor":"#92CD87","tertiaryColor":"#C2E484","tertiaryTextColor":"#102D1A","lineColor":"#92CD87","textColor":"#F5FAF2","mainBkg":"#214D35","nodeBorder":"#92CD87","clusterBkg":"#28584D","clusterBorder":"#92CD87","titleColor":"#F5FAF2","edgeLabelBackground":"#102D1A","actorBkg":"#214D35","actorBorder":"#92CD87","actorTextColor":"#F5FAF2","actorLineColor":"#92CD87","signalColor":"#92CD87","signalTextColor":"#F5FAF2","labelBoxBkgColor":"#214D35","labelBoxBorderColor":"#92CD87","labelTextColor":"#F5FAF2","loopTextColor":"#F5FAF2","noteBkgColor":"#C2E484","noteBorderColor":"#6AB489","noteTextColor":"#102D1A","activationBkgColor":"#28584D","activationBorderColor":"#92CD87","attributeBackgroundColorOdd":"#102D1A","attributeBackgroundColorEven":"#1B3D2C"},"flowchart":{"nodeSpacing":50,"rankSpacing":70,"curve":"basis","padding":12},"sequence":{"actorMargin":70,"messageMargin":46,"noteMargin":20,"actorFontSize":"20px","messageFontSize":"20px","noteFontSize":"18px"},"er":{"fontSize":20,"entityPadding":22,"attributeFontSize":"18px"},"class":{"fontSize":"20px"}}};
   var MIN_SCALE=0.8;
   // pz adapter: the shells install window.insrcPz = {fit,reset,zoomTo,getT,setT}
@@ -2394,7 +2398,7 @@ window.insrcPz={fit:function(){pz.fit();},reset:function(){pz.reset();},zoomTo:f
     var t=document.getElementById('iv-theme');if(t)t.setAttribute('aria-pressed',m==='dark'?'true':'false');
     if(rerender)doRender();
   }
-  function src(){var p=stage&&stage.querySelector('pre.mermaid');return p?p.textContent:'';}
+  function src(){return SOURCE;}
   function setTransform(t){
     if(pz&&pz.setT){pz.setT(t);return;}
     if(!stage)return;
@@ -2417,16 +2421,24 @@ window.insrcPz={fit:function(){pz.fit();},reset:function(){pz.reset();},zoomTo:f
     setTransform({x:tx,y:ty,s:scale});
   }
   function doRender(){
-    var pre=stage&&stage.querySelector('pre.mermaid');
-    if(!pre||!window.mermaid)return;
-    var keep=getTransform();
-    window.mermaid.initialize(CONFIGS[mode]);
-    Promise.resolve(window.mermaid.run({querySelector:'.insrc-viewer-diagram pre.mermaid'})).then(function(){
-      var svg=stage.querySelector('svg');
-      if(svg){var vb=svg.viewBox&&svg.viewBox.baseVal;if(vb&&vb.width){svg.setAttribute('width',vb.width);svg.setAttribute('height',vb.height);svg.style.maxWidth='none';}}
-      frame(false);
-      if(keep&&pz&&pz.setT)pz.setT(keep); // theme switch: restore the reader's position (R9)
-      if(window.insrcMarkCodeRefs)window.insrcMarkCodeRefs();
+    var requestedMode=mode;
+    // Mermaid marks processed elements and replaces their text with SVG. Keep
+    // the authored source, reset that marker, and serialize theme renderings.
+    drawing=drawing.catch(function(){}).then(function(){
+      var pre=stage&&stage.querySelector('pre.mermaid');
+      if(!pre||!window.mermaid)return;
+      var keep=getTransform();
+      pre.removeAttribute('data-processed');pre.textContent=SOURCE;
+      window.mermaid.initialize(CONFIGS[requestedMode]);
+      return Promise.resolve(window.mermaid.run({querySelector:'.insrc-viewer-diagram pre.mermaid'})).then(function(){
+        var svg=stage.querySelector('svg');
+        if(svg){var vb=svg.viewBox&&svg.viewBox.baseVal;if(vb&&vb.width){svg.setAttribute('width',vb.width);svg.setAttribute('height',vb.height);svg.style.maxWidth='none';}}
+        frame(false);
+        if(keep&&pz&&pz.setT)pz.setT(keep); // theme switch: restore the reader's position (R9)
+        if(window.insrcMarkCodeRefs)window.insrcMarkCodeRefs();
+        pre.setAttribute('data-insrc-rendered-theme',requestedMode);
+        var e=document.getElementById('iv-err');if(e)e.textContent='';
+      });
     }).catch(function(err){
       var e=document.getElementById('iv-err');if(e)e.textContent='Diagram could not be drawn: '+err;
       var s=document.getElementById('iv-src');if(s)s.textContent=src();

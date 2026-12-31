@@ -539,3 +539,4 @@ High-level design:
 | Story s9: the record is kept in the repository | The calling agent writes it | No |
 | Story s11 names no dependency on story s12 | Its build gate calls s12's request and run | No |
 | sc13: `run` takes the audit parts as a third argument | They are given to `create` (story s10) | Only an added line (AMD-7, pending) |
+| AMD-20 (sc4 `inUseKeys`): the keys the last settlement of the whole repository saw | A settlement over a copy, such as a review, also adds the keys it saw, and never removes one (103). The change `set-in-use` is the same. | No: a proposal cannot be edited and a rejected id is dead, so AMD-20 is approved as it stands (decided 2026-12-23). S3 states the real behavior; S1, S3 and S6 cite AMD-20. |

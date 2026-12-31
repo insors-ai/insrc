@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-9fab664b-0e94-4d7c-803c-243d42b4e118",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T07:14:40.349Z",
+    "epicCreatedAt": "2026-12-11T06:50:50.233Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "d6f09b5fbc40086c",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Add headHash to the pending-artifact payload",
+      "parent": {
+        "entityId": "STORY-d6f09b5fbc40086c-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-d6f09b5fbc40086c-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "fb498290c7bf2cbe8850968a39a93ea75c82fe78139447111689f4cef8535d59",
+        "at": "2026-12-11T07:14:40.354Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T07:14:40.356Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add headHash to the pending-artifact payload",
+    "summary": "Extend PendingArtifact in src/workflow/pending.ts with headHash: string — journal.ts's headHashOf of the exact mdPath bytes at scan time, '' when mdPath is empty — mirroring the mdPath best-effort contract; extend src/workflow/__tests__/pending.test.ts to pin the hash value against the stored bytes, the '' case, and the unchanged structured-error-vs-empty-list distinction.",
+    "size": "S",
+    "order": 1,
+    "acceptanceChecks": [
+      "PendingArtifact.headHash equals headHashOf of the scanned mdPath bytes and is '' exactly when mdPath is ''",
+      "pending.test.ts covers the hashed case, the empty-mdPath case and the structured-error-vs-empty-list distinction unchanged",
+      "The workflow.pending IPC change is additive; existing pending.test.ts cases pass unchanged"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "pending.test.ts — headHash equals headHashOf of the scanned mdPath bytes; '' for an empty mdPath; structured-error-vs-empty-list distinction unchanged"
+      },
+      {
+        "level": "integration",
+        "name": "pending.test.ts — handleWorkflowPending against the real artifact store fixture: headHash matches the stored document bytes"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

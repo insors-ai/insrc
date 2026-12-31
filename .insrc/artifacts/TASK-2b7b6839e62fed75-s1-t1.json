@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-ac38970b-1e67-4e40-ab3f-351969e4c3c0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-08T12:06:37.179Z",
+    "epicCreatedAt": "2026-12-08T05:01:35.268Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2b7b6839e62fed75",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Protect cached copies across threads in the cache module",
+      "parent": {
+        "entityId": "STORY-2b7b6839e62fed75-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2b7b6839e62fed75-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "85425beaaaf39e8476c189c42bade3fef9b917c77a9cc6497ebe063f069fac93",
+        "at": "2026-12-08T12:06:37.180Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-08T12:06:37.181Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Protect cached copies across threads in the cache module",
+    "summary": "Add withCacheRead, publish copies one thread at a time keeping an already valid copy, and delete in cleanup and clearing only while no thread holds a cache read.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "withCacheRead holds 'converter-cache' shared with a 60 second limit and schedules cleanup after the read settles, whether it succeeded or failed",
+      "Cleanup and clearConnectionCache delete only under 'converter-cache' exclusive requested without waiting; clearConnectionCache answers 'Saved cache generation busy' when it cannot have it",
+      "Cleanup is not started from inside a read, so no nested lock request is made",
+      "Publication runs under 'converter-cache-publish' with a 60 second limit and keeps a destination that is already a valid copy",
+      "Cache identity, folder layout and sidecar format are unchanged and a copy is still published by rename",
+      "A copy read on one worker thread is not deleted by another, and a terminated reader's hold no longer stops cleanup",
+      "The existing saved-cache identity tests pass unchanged"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "A copy being read on one worker survives cleanup forced on another, and is removed once the read ends"
+      },
+      {
+        "level": "integration",
+        "name": "Terminating a worker that is reading releases its hold and cleanup then removes the copy"
+      },
+      {
+        "level": "integration",
+        "name": "Two workers converting the same source at once get the same valid copy"
+      },
+      {
+        "level": "unit",
+        "name": "clearConnectionCache refuses while a read is running"
+      },
+      {
+        "level": "unit",
+        "name": "Cleanup requested from inside a read does not fail and runs after it ends"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

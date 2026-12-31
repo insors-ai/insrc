@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-f9d7440d-e1b7-4c71-a8c3-b619884980d2",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:36:58.147Z",
+    "epicCreatedAt": "2026-12-11T13:06:42.291Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a21e8a34a23a2fbc",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Load by segment and bound the buffers",
+      "parent": {
+        "entityId": "STORY-a21e8a34a23a2fbc-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-a21e8a34a23a2fbc-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-a21e8a34a23a2fbc-s1-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-a21e8a34a23a2fbc-s1-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 2,
+        "contentHash": "016c8422d6ae87b1de9af71e87097d75744e8f53c97a564ee13e5dff7e42b391",
+        "at": "2026-12-21T11:35:11.777Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:36:58.149Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Load by segment and bound the buffers",
+    "summary": "Keep a current buffer and up to four older segments of at most 100 whole rows or 50 MB, load older segments on request, and answer paging, restore, the pinned reply and diff versions from the log and index. Rows are still full. A buffer is sealed only once saved; while a needed save fails the chat takes no new rows, shows a warning and retries.",
+    "size": "L",
+    "order": 7,
+    "acceptanceChecks": [
+      "A row is never split and the current buffer is never dropped.",
+      "At most four older segments are held, also while saves fail.",
+      "A buffer with unsaved rows is never sealed or dropped, so only the current buffer holds unsaved rows.",
+      "A session that is not on screen keeps only its current buffer, also while saves fail.",
+      "Every successful save path, including the Q&A one, marks the saved rows in the log.",
+      "While a needed save fails, no further reply event is read, a new message is refused with its text kept, queued messages do not start, the observer does not move its checkpoint, edits and replay are refused, and a warning is shown outside the transcript.",
+      "The save is retried every five seconds; when it succeeds the warning goes and reading resumes with every row once.",
+      "Stop while blocked stops the process and takes in no more of its output.",
+      "Scrolling to the start of a long history works, and the pinned reply and each diff's latest version are correct when their segment is not loaded."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "a buffer is sealed at 100 rows and at 50 MB, a row is never split, and the current buffer is never dropped"
+      },
+      {
+        "level": "unit",
+        "name": "at most four older segments are held"
+      },
+      {
+        "level": "unit",
+        "name": "the diff-version index shows the latest version even when it is in an unloaded segment"
+      },
+      {
+        "level": "unit",
+        "name": "a buffer with unsaved rows is never sealed, and after failed saves at most four older segments are held and an off-screen chat keeps only its current buffer"
+      },
+      {
+        "level": "integration",
+        "name": "a failed save blocks the chat, holds the next reply event and refuses a new message, and a later successful save resumes with every row once"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

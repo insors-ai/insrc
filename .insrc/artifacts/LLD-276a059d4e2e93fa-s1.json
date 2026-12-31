@@ -29,7 +29,7 @@
     "sizeClass": "bugfix",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 1,
         "contentHash": "aed6223f1a20c0e6aa3c100014fd4ff137cc18f764d3c13a466723183323d0d6",

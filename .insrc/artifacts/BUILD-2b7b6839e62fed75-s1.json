@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 4,
+        "contentHash": "26cd3aff227448fa464f66a951e60329b7c465b47662a9aad328440f4ab917ee",
+        "at": "2026-12-08T14:27:45.522Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 4,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T05:14:19.341Z",
+        "override": {
+          "reason": "Automated code review is unavailable (being rewritten). Self-check evidence: both tasks passed the daemon gate (typecheck, 8 new tests, 12 existing saved-cache and converted-driver cases); full sweep of 1,528 files on 90fb57742 showed no new failures. Approved by the user in chat."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-4beb59dc-2e94-4d69-9535-1bb1eb08e989",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-08T12:09:45.525Z",
+    "epicCreatedAt": "2026-12-08T05:01:35.268Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2b7b6839e62fed75",
+    "storyId": "s1",
+    "revision": 4,
+    "updatedAt": "2026-12-08T14:26:27.991Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "converted-file-cache-cleanup-can-delete"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      }
+    ],
+    "summary": "Converted-file cache cleanup can no longer delete a copy another session is reading: every read of a cached copy now holds a cross-thread lock, and cleanup deletes only when nothing holds it. A full sweep of 1,528 test files on commit 90fb57742 showed no new failures. Two older module-state inventory failures remain, recorded in ISSUE-54faf7734c753938; none names the converter cache or the file driver.",
+    "testRecord": {
+      "md": "docs/standalone/converted-file-cache-cleanup-can-delete-E202612082b7b6839/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/daemon/db/__tests__/converter-cache-threads.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T14:26:27.991Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/db/__tests__/fixtures/cache-lock-worker.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T14:26:27.991Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/db/converter-cache.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T14:26:27.991Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/db/__tests__/fixtures/session-source-inventory.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T14:26:27.991Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/db/drivers/duckdb-file.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T14:26:27.991Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/fixtures/module-state-inventory.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T14:26:27.991Z"
+      }
+    ],
+    "commit": "3a6085c47"
+  },
+  "citations": []
+}

@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a18b8fb0-7c60-4539-9189-177769e1f754",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T07:14:40.357Z",
+    "epicCreatedAt": "2026-12-11T06:50:50.233Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "d6f09b5fbc40086c",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Extend the insrc_present dispatch: invoker/mode inputs, documents[] descriptors, presentation hints",
+      "parent": {
+        "entityId": "STORY-d6f09b5fbc40086c-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-d6f09b5fbc40086c-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-d6f09b5fbc40086c-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "704955cfd086ac5af8965078ee74a28e723d46f27caf8c99f5cf4ef2eda66a39",
+        "at": "2026-12-11T07:14:40.362Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T07:14:40.363Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Extend the insrc_present dispatch: invoker/mode inputs, documents[] descriptors, presentation hints",
+    "summary": "In src/mcp/server.ts: add invoker/mode to InsrcPresentArgs (optional; present-but-unlisted values refused with the accepted list in the error, never defaulted); assemble the additive documents[] — one entry per declared name after dedup in request order with status resolved/ambiguous/unknown/not-pending/missing-file/unreadable/daemon-error/no-handler and reasons; for resolved names the descriptor (canonical artifactId, title, kind, repoRelativePath, joined absolutePath, reviewState, headHash) and the presentationHint computed from kind x invoker x mode (cli+desktop -> browser, cli+remote -> conversation, no-handler -> path-only, IDE or omitted -> none, cli without mode -> conversation); correction-fallback interplay preserved (round 5 finding 3 ordering); legacy presented/notPending bit-identical.",
+    "size": "L",
+    "order": 2,
+    "acceptanceChecks": [
+      "Every listed invoker/mode value accepted; every unlisted value refused with the accepted list; omission answers exactly the pre-change shape",
+      "The hint-mapping table holds: cli-*+desktop -> browser, cli-*+remote -> conversation, no-handler -> path-only, IDE invoker -> no hint, cli invoker without mode -> conversation",
+      "Each declared name yields exactly one documents[] entry in request order after dedup, with status and, for resolved names, the complete descriptor incl. headHash from t1",
+      "A document-less pending artifact (mdPath '') answers resolved with kind AMD, no repoRelativePath, the .insrc/artifacts record path as absolutePath, and presentationHint path-only",
+      "presented/notPending membership is bit-identical to the pre-change answers across the shared fixture set"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "present-dispatch.test.ts — invoker/mode acceptance and refusal; hint-mapping table; per-name documents[] entry in request order after dedup; all statuses with reasons; descriptor fields incl. headHash"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-075dab5e-b702-4389-8277-8c349448638a",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T06:44:24.515Z",
+    "epicCreatedAt": "2026-12-07T06:14:53.332Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "276a059d4e2e93fa",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Review the module-state entries for approval and tool state",
+      "parent": {
+        "entityId": "STORY-276a059d4e2e93fa-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-276a059d4e2e93fa-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-276a059d4e2e93fa-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "83c22708dde63052c43e4b00885e53ce66e7b299a1b67de81e19c80b170b9d08",
+        "at": "2026-12-07T11:49:55.871Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T06:44:24.517Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Review the module-state entries for approval and tool state",
+    "summary": "Replace every PROVISIONAL entry for src/daemon/approval.ts and src/daemon/tools with a reviewed classification and reason, correcting code if a review shows a per-thread copy is wrong.",
+    "size": "S",
+    "order": 4,
+    "acceptanceChecks": [
+      "The module-state inventory test reports nothing it did not report before this fix",
+      "No PROVISIONAL entry remains under src/daemon/approval.ts or src/daemon/tools"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "The module-state inventory reports nothing new, with no PROVISIONAL entry under src/daemon/approval.ts or src/daemon/tools"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

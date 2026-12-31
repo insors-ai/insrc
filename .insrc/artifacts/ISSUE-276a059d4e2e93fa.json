@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1796624040358-sgt7g0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T06:14:53.332Z",
+    "epicCreatedAt": "2026-12-07T06:14:53.332Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 52973,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "276a059d4e2e93fa",
+    "epicSlug": "make-tools-their-approvals-work-daemon",
+    "standalone": true,
+    "magnitude": "sized",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "f9c3724c8d9ad4f88b294b22f485dc2b5bd12e20a98b73e76c86d071f4aee8b0",
+        "at": "2026-12-07T06:14:53.340Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T06:23:04.996Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "276a059d4e2e93fa",
+      "slug": "EPIC-276a059d4e2e93fa"
+    },
+    "tracker": {
+      "adapter": "github",
+      "epicStatus": "open",
+      "storyStatus": {
+        "s1": "open"
+      },
+      "lastSyncedAt": "2026-12-21T11:36:12.676Z"
+    }
+  },
+  "body": {
+    "title": "Make tools and their approvals work on the daemon's worker threads",
+    "reproduction": "Daemon with worker threads on (the default, daemon.threads.enabled).\n\nFault 1, reproduced on a running daemon built from commit 83e6e5fb7: send tools.call over the daemon socket for any built-in tool. git_tag (list), git_status and file_read each answered \"No tool registered for '<id>'\". Expected: the tool runs. A destructive call (git_tag delete of a tag that does not exist) answered the same, so no approval request was raised at all.\n\nFault 2, found by reading the code and not yet reproduced because fault 1 stops every call before approval: open approval.subscribe as one client (the terminal UI or the VS Code extension), then make a tool call that needs approval as another client (an agent). Expected: the subscriber receives the request. By the code: the request is asked of the caller's own worker, which has no subscriber, and is denied as 'no-client'.",
+    "rootCause": "Each worker thread has its own copy of every module's state.\n\nFault 1: the built-in tools are registered once, on the main thread, after boot (registerBuiltinTools in src/daemon/index.ts). tools.call and the other session-class methods are served by session worker threads, and src/daemon/threads/session-worker.ts registers the analyze templates and runtimes for itself but not the tools, so the executor's getTool finds nothing there. The shared-state worker is the same entry point.\n\nFault 2: the approval broker is created when src/daemon/approval.ts loads, so each worker has its own. approval.subscribe, approval.answer and tools.call are session-class methods that are not in a shared-state family, and each client (label and process id) gets its own session worker. A request therefore sees only the subscribers of its own client. The module-state inventory still marks this broker PROVISIONAL, not reviewed for cross-thread effect; GitHub issue 99, which asked for that review, is closed. The router's test shares one broker between its stand-in workers, so it does not show the fault.\n\nBy the code and not run, also affected: the security review's content identity, which runs git_rev_parse through the executor, and the read-only tool surface of a daemon analyze run, which refuses an empty registry. The workflow tracker's calls avoid fault 1 by registering the one tool they use when it is missing.\n\nRelated, same cause: the tracker refresh rules that run after a git pull or push are also registered on the main thread only.",
+    "fixIntent": "Every daemon thread that serves requests can run the built-in tools, with the same approval classes, repository checks and post-call rules as the main thread, so a pull or push from a worker still refreshes the tracker status. The daemon has one approval exchange: a request raised on any thread reaches every subscribed client, the first answer from any of them is applied to that request, and cancellation, time-out and replay to a new subscriber behave as they do today. With no client subscribed the call is still denied. Tests run with real worker threads and two client identities, so a per-thread copy cannot pass them, and the provisional classification of the approval and tool state is replaced by a reviewed one. Nothing about which calls need approval changes."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/daemon/index.ts:454",
+      "quotedText": "registerBuiltinTools();"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/threads/session-worker.ts:69",
+      "quotedText": "registerBuiltinTemplates();"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/threads/method-class.ts:327",
+      "quotedText": "['tools.call', 'session', true],"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/daemon/tools/executor.ts:90",
+      "quotedText": "const tool = getTool(toolId);"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/daemon/approval.ts:43",
+      "quotedText": "export const approvalBroker = new ApprovalBroker();"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/daemon/threads/session-pool.ts:7",
+      "quotedText": "Session pool (Epic 86197ac6, Story s3, contract sc6): one worker per client session"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/workflow/security-review/content-identity.ts:105",
+      "quotedText": "const head = await executeTool('git_rev_parse', { cwd: repoPath, rev: 'HEAD' }, makeToolDeps(repoPath));"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/analyze/context/driver.ts:1006",
+      "quotedText": "tools:    getReadOnlyTools(),"
+    },
+    {
+      "id": "c9",
+      "kind": "code",
+      "ref": "src/daemon/index.ts:459",
+      "quotedText": "registerTrackerRefreshHooks({ registeredRepos: async () => new Set((await listRepos(db)).map(r => r.path)) });"
+    },
+    {
+      "id": "c10",
+      "kind": "doc",
+      "ref": "src/daemon/threads/__tests__/fixtures/module-state-inventory.json:324",
+      "quotedText": "src/daemon/approval.ts#approvalBroker"
+    }
+  ]
+}

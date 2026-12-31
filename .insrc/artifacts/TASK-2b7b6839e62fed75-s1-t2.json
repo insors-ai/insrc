@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-b9e9d064-625e-4417-b9d7-50c248d89a5d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-08T12:06:37.183Z",
+    "epicCreatedAt": "2026-12-08T05:01:35.268Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "2b7b6839e62fed75",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Run every converted-file read of the driver inside a cache read",
+      "parent": {
+        "entityId": "STORY-2b7b6839e62fed75-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-2b7b6839e62fed75-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-2b7b6839e62fed75-s1-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "639a2e529eb4ebb1a735edd8bd6d1567a29f9f39d7dd87be90062ac656441a88",
+        "at": "2026-12-08T14:25:11.127Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-08T12:06:37.184Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Run every converted-file read of the driver inside a cache read",
+    "summary": "Resolve the copy and run the statement inside one withCacheRead in every converted-file operation, release leases when the read ends, and update the module-state inventory note.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "describe, sample, sampleShape, aggregate, distinct and each statement for histogram, correlationMatrix, outliers and temporalTrend resolve the copy and run inside one withCacheRead",
+      "No lease is held after an operation settles, and the driver no longer keeps leases until close",
+      "No cache read is nested inside another",
+      "Memory-only connections and file kinds that are not converted take no lock",
+      "The inventory note no longer records the removed limit, and the module-state inventory reports nothing for the converter cache or the file driver"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "A converted-file query on a real driver in one worker returns every row while another worker forces cleanup"
+      },
+      {
+        "level": "unit",
+        "name": "Every converted-file operation of the driver reads inside a cache read and holds no lease afterwards"
+      },
+      {
+        "level": "unit",
+        "name": "The existing saved-cache and converted-driver tests pass unchanged"
+      },
+      {
+        "level": "unit",
+        "name": "The module-state inventory reports nothing for the converter cache or the file driver"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

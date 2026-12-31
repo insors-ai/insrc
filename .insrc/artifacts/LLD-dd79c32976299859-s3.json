@@ -27,7 +27,7 @@
     "storyTitle": "Restore unfinished answers and preserve submitted decisions",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "approved",
+      "status": "completed",
       "revision": {
         "number": 2,
         "contentHash": "d2875857b8ae4a9f94ee31a46809111db0af53bb39a5632549e38703fa48c0f5",

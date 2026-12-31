@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 17,
+        "contentHash": "f4dedbd3276e8eab42d12df59670bdc200af5446b41a6eded2689fe2c8ac7ac2",
+        "at": "2026-12-11T12:53:18.677Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-b3c78dea-602f-48da-bacb-29ceb96e764b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T07:16:08.402Z",
+    "epicCreatedAt": "2026-12-11T06:50:50.233Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "d6f09b5fbc40086c",
+    "storyId": "s1",
+    "revision": 17,
+    "updatedAt": "2026-12-11T12:51:59.332Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "make-insrc-present-host-independent-cli"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": false
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": false
+      }
+    ],
+    "summary": "t5 live check evidence completed: the actual presentation performed by this cli-vibe session is now recorded verbatim in /tmp/live-presentation-evidence.log — desktop leg (browser detected google-chrome.desktop via xdg-settings/xdg-mime, xdg-open of BUILD.md exit 0, Chrome Markdown-viewer extension suggested in chat) and remote leg (the complete BUILD record presented in the conversation in a bounded section, verbatim). Tool answers with descriptor + hint: /tmp/live-desktop.json, /tmp/live-remote.json. Approval not performed; still requires the explicit in-chat yes. Sweeps as previously reported: presenter/mapper untouched-side pass; backend 68/72 and chat 1649/1668 with all flags proven pre-existing at HEAD (8263f0306 / 8fe443f3d).",
+    "testRecord": {
+      "md": "docs/standalone/make-insrc-present-host-independent-cli-E20261211d6f09b5f/S001/TESTS.md"
+    },
+    "changeLog": [],
+    "commit": "8263f0306"
+  },
+  "citations": []
+}

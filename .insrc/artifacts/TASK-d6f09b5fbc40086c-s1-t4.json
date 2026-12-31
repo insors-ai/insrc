@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-c3191249-48a8-4160-bb47-2c0017328bb6",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T07:14:40.371Z",
+    "epicCreatedAt": "2026-12-11T06:50:50.233Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "d6f09b5fbc40086c",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Rewrite the tool description, canonical steering and mirrors",
+      "parent": {
+        "entityId": "STORY-d6f09b5fbc40086c-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-d6f09b5fbc40086c-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-d6f09b5fbc40086c-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "eff8503cc14e423aa50be8d009bd853a449b8df708996929b69c1399568549ac",
+        "at": "2026-12-11T07:14:40.376Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T07:14:40.377Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Rewrite the tool description, canonical steering and mirrors",
+    "summary": "Rewrite the insrc_present registration description in src/mcp/server.ts (documents[] semantics, invoker/mode parameters, host-owned presentation, path-only rule) and the present-ask-approve section of src/prompts/steering-block.md (the invoker/mode declaration rule for CLI agents; desktop: open in the detected default browser and suggest a Markdown-viewer extension for that browser type; remote: present the complete Markdown document in bounded sections in the conversation; path-only: print the full absolute path with no display claim; resolution is never approval); update the mirrored copies (AGENTS.md, vscode-plugin/assets/steering-block.md, jetbrains-plugin/build/resources/main/insrc/steering-block.md), src/mcp/__tests__/fixtures/tool-surface.golden.json and src/mcp/__tests__/present-steering.test.ts.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "tool-surface.golden.json matches the revised description and parameter list exactly",
+      "present-steering.test.ts asserts the declaration rule, all three presentation rules and the never-approval rule across every mirrored copy",
+      "The steering mirrors in AGENTS.md and both IDE plugins carry the same text as the canonical block"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "present-steering.test.ts — declaration rule, desktop browser + extension suggestion, SSH bounded sections, path-only rule, resolution never approval, asserted across every mirrored copy"
+      },
+      {
+        "level": "unit",
+        "name": "tool-surface.golden.json match — the revised insrc_present description and invoker/mode parameters"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-018b5723-da92-4bed-9a7a-0169de4716a9",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:36:58.143Z",
+    "epicCreatedAt": "2026-12-11T13:06:42.291Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a21e8a34a23a2fbc",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Q&A save checks over chunked reads",
+      "parent": {
+        "entityId": "STORY-a21e8a34a23a2fbc-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-a21e8a34a23a2fbc-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-a21e8a34a23a2fbc-s1-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "72f2b391bc04e030e648b179c183ab2476705854b052c70ef45771671bc7c6e1",
+        "at": "2026-12-11T15:36:58.143Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:36:58.144Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Q&A save checks over chunked reads",
+    "summary": "Run the existing Q&A protections while reading the history in chunks and keeping only Q&A rows.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "The existing Q&A tests pass unchanged.",
+      "A refused write is refused as before."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "a session with Q&A state keeps its protections when rows are read in chunks"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

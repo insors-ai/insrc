@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-a14b5bc7-897b-4494-a62a-b5911b003c46",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T07:14:40.364Z",
+    "epicCreatedAt": "2026-12-11T06:50:50.233Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "d6f09b5fbc40086c",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Extend the dispatch and pending test suites",
+      "parent": {
+        "entityId": "STORY-d6f09b5fbc40086c-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-d6f09b5fbc40086c-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-d6f09b5fbc40086c-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "ed498dac1acc76d2e5be769a0a2394ee9e04c1849f25ccbbc7cae167ca6d4394",
+        "at": "2026-12-11T07:14:40.369Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T07:14:40.370Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Extend the dispatch and pending test suites",
+    "summary": "Extend src/mcp/__tests__/present-dispatch.test.ts with: invoker/mode validation cases, the full hint-mapping table, per-status cases (ambiguous, unknown, not-pending, missing-file, unreadable, daemon-error, no-handler), descriptor-field assertions, legacy-parity vectors, correction-fallback and older-daemon fallthrough cases, and the unchanged 20-name cap; keep the shared present-dispatch/review-presenter parity vectors in step.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "present-dispatch.test.ts covers every status, the hint table, both validation refusals and the parity vectors, all through the existing InsrcPresentDeps seams",
+      "The missing-file and unreadable statuses are produced from real on-disk fixtures (an existing .md, an absent target, an unreadable file) against a valid pending record — not fabricated payload errors",
+      "The full src/mcp and src/workflow fast selectors pass"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "present-dispatch.test.ts — real on-disk temp fixtures produce missing-file and unreadable statuses against a valid pending record; parity vectors; older-daemon correction fallthrough; 20-name cap unchanged"
+      },
+      {
+        "level": "integration",
+        "name": "present-dispatch.test.ts — names resolved against the shared fake daemon fixtures with real temp files on disk"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

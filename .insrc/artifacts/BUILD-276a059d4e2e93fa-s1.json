@@ -1,0 +1,355 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 15,
+        "contentHash": "42322680b7f51c8bce53730de40b72f4c21d50508af1cd6355d2d5349221d744",
+        "at": "2026-12-08T05:12:21.165Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 15,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-08T05:14:30.156Z",
+        "override": {
+          "reason": "Automated code review is unavailable (being rewritten). A manual code review of this Story was done outside the framework; its findings were fixed in 534667113 and 826f4d0af or filed as ISSUE-2b7b6839e62fed75. The user approved this BUILD in chat on 2026-12-08."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-26f94f8f-2d22-4fdb-bf8c-7733e1cda1cd",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T06:56:46.657Z",
+    "epicCreatedAt": "2026-12-07T06:14:53.332Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "276a059d4e2e93fa",
+    "storyId": "s1",
+    "revision": 15,
+    "updatedAt": "2026-12-08T05:11:18.092Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "make-tools-their-approvals-work-daemon"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": true
+      }
+    ],
+    "testRecord": {
+      "md": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/daemon/index.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/fixtures/module-state-inventory.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/helpers/tool-daemon.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/worker-tools.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/session-worker.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/tools/hooks.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/tools/register-daemon-tools.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/time-worker-start.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/worker-start-time.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/approval-hub.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/approval-hub.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/approval.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/router-session.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/worker-approvals.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/main-services.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/method-class.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/worker-entry.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/workers.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t3-threads-off-tests.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t3-run-tests.sh"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t3-threads-off-after.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t3-threads-off-before.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t3-threads-off-rerun.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/list-inventory-findings.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t4-inventory-after.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t4-inventory-before.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t4-inventory.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/fixtures/module-state-inventory-known-findings.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/__tests__/module-state-inventory-tools.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/smoke-daemon.mjs"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t5-direct-reruns.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t5-end-to-end.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t5-smoke.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t5-sweep-after.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t5-sweep-before.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t5-sweep-rerun.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/tools/registry.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/list-baseline-log.py"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/make-tools-their-approvals-work-daemon-E20261207276a059d/S001/evidence/t1-baseline-log.txt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-08T05:11:18.092Z"
+      }
+    ],
+    "commit": "826f4d0af",
+    "summary": "Tools and their approvals now work on the daemon's worker threads. Every tool-running thread registers the tools, tracker rules and database drivers, and the daemon keeps one approval exchange on its main thread, which workers ask over their hub channel. A built daemon answers a read tool and prompts a second client for a destructive one. A session worker takes about 840 ms to start (445 ms before). The full sweep is not green (122 of 1527 files did not pass); none of those failures is added by this fix. Code review follow-ups (commits 534667113 and 826f4d0af): a closed channel now cancels its pending approvals at once, a cancel that arrives after its request finished is no longer kept, per-tool registration is logged at debug, and the conversion queue's inventory note is corrected; the thread tests and typecheck were re-run, the sweep and the built-daemon check were not. Left open: the converted-file cache cleanup can delete a copy another worker is using (filed as ISSUE-2b7b6839e62fed75), and the design's sequence drawing shows cancel after success although it happens only when a call is abandoned. The installed daemon and the terminal UI prompt are unchecked until the daemon update."
+  },
+  "citations": []
+}

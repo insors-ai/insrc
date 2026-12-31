@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-9201c496-d142-431e-b7fb-82904516d97b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-07T06:44:24.510Z",
+    "epicCreatedAt": "2026-12-07T06:14:53.332Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "276a059d4e2e93fa",
+    "storyId": "s1",
+    "envelope": {
+      "description": "The worker-side approval proxy and its main-thread host",
+      "parent": {
+        "entityId": "STORY-276a059d4e2e93fa-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-276a059d4e2e93fa-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "a80966d1904c751a98079b8cec5904163f814fa46b6a154496a88a20f23e77d2",
+        "at": "2026-12-07T06:44:24.511Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-07T06:44:24.511Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "The worker-side approval proxy and its main-thread host",
+    "summary": "Add src/daemon/threads/approval-hub.ts: a proxy implementing the gate over the hub (approval.ask, approval.cancel) and a host that serves them against a broker, records which channel owns each request, remembers an early cancel and reclaims a channel. Not wired in yet.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "The proxy returns the broker's outcome and never rejects",
+      "A closed channel answers 'no-client'",
+      "Abort sends cancel, and a cancel that arrives first still cancels without showing a prompt",
+      "Reclaiming one channel cancels only its requests"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "The proxy resolves the broker's outcome and never rejects"
+      },
+      {
+        "level": "unit",
+        "name": "A closed channel resolves 'no-client'"
+      },
+      {
+        "level": "unit",
+        "name": "Abort before the reply sends cancel, and a cancel ahead of its ask still cancels"
+      },
+      {
+        "level": "unit",
+        "name": "Reclaiming a channel cancels only that channel's requests"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

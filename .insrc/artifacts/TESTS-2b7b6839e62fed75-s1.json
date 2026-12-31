@@ -1,0 +1,452 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 4,
+        "contentHash": "a01549baa1e73596c796bdeca1250b1ffa2ed5081ec452b2e83c400c9b276e1e",
+        "at": "2026-12-08T14:26:28.060Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "2b7b6839e62fed75",
+    "storyId": "s1",
+    "createdAt": "2026-12-08T12:09:45.525Z",
+    "updatedAt": "2026-12-08T14:26:27.991Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-08T05:01:35.268Z",
+    "epicSlug": "converted-file-cache-cleanup-can-delete",
+    "revision": 4
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "05f2a60a8",
+        "ranAt": "2026-12-08T12:11:05.599Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "A copy being read on one worker survives cleanup forced on another, and is removed once the read ends",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/db/__tests__/converter-cache-threads.test.ts",
+                "title": "A copy being read on one worker survives cleanup forced on another, and is removed once the read ends",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Terminating a worker that is reading releases its hold and cleanup then removes the copy",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/db/__tests__/converter-cache-threads.test.ts",
+                "title": "Terminating a worker that is reading releases its hold and cleanup then removes the copy",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Two workers converting the same source at once get the same valid copy",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/db/__tests__/converter-cache-threads.test.ts",
+                "title": "Two workers converting the same source at once get the same valid copy",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "clearConnectionCache refuses while a read is running",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/db/__tests__/converter-cache-threads.test.ts",
+                "title": "clearConnectionCache refuses while a read is running",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/saved-cache-identity.test.ts",
+                "title": "CM-S1-I: all saved cache identity components isolate destinations sidecars inflight work and exact-owned cleanup",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/saved-cache-identity.test.ts",
+                "title": "CM-S1-I: unchanged size and mtime cannot reuse stale contents and corrupt derived output is rebuilt without changing source",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/saved-cache-identity.test.ts",
+                "title": "CM-S1-I: same-identity conversions join while separate roots proceed and source changes discard all staged output",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Cleanup requested from inside a read does not fail and runs after it ends",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/db/__tests__/converter-cache-threads.test.ts",
+                "title": "Cleanup requested from inside a read does not fail and runs after it ends",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/saved-cache-identity.test.ts",
+                "title": "CM-S1-I: cache maintenance evicts only unpinned derived generations and leaves source bytes intact",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/saved-cache-identity.test.ts",
+                "title": "CM-S1-T: saved file-driver roots contents revisions and converter options return correct complete rows",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/saved-cache-identity.test.ts",
+                "title": "CM-S1-T: directory saved reads include only current sources and current XLSX sheets across content generations",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/db/__tests__/converter-cache-threads.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1427,
+            "titles": [
+              {
+                "title": "A copy being read on one worker survives cleanup forced on another, and is removed once the read ends",
+                "result": "pass"
+              },
+              {
+                "title": "Terminating a worker that is reading releases its hold and cleanup then removes the copy",
+                "result": "pass"
+              },
+              {
+                "title": "Two workers converting the same source at once get the same valid copy",
+                "result": "pass"
+              },
+              {
+                "title": "clearConnectionCache refuses while a read is running",
+                "result": "pass"
+              },
+              {
+                "title": "Cleanup requested from inside a read does not fail and runs after it ends",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/db/__tests__/saved-cache-identity.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1520,
+            "titles": [
+              {
+                "title": "CM-S1-I: all saved cache identity components isolate destinations sidecars inflight work and exact-owned cleanup",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S1-I: unchanged size and mtime cannot reuse stale contents and corrupt derived output is rebuilt without changing source",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S1-I: same-identity conversions join while separate roots proceed and source changes discard all staged output",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S1-T: saved file-driver roots contents revisions and converter options return correct complete rows",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S1-I: cache maintenance evicts only unpinned derived generations and leaves source bytes intact",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S1-T: directory saved reads include only current sources and current XLSX sheets across content generations",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "3a6085c47",
+        "ranAt": "2026-12-08T14:26:27.991Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "A converted-file query on a real driver in one worker returns every row while another worker forces cleanup",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/db/__tests__/converter-cache-threads.test.ts",
+                "title": "A converted-file query on a real driver in one worker returns every row while another worker forces cleanup",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Every converted-file operation of the driver reads inside a cache read and holds no lease afterwards",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/db/__tests__/converter-cache-threads.test.ts",
+                "title": "Every converted-file operation of the driver reads inside a cache read and holds no lease afterwards",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "The existing saved-cache and converted-driver tests pass unchanged",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/db/__tests__/saved-cache-identity.test.ts",
+                "title": "CM-S1-I: all saved cache identity components isolate destinations sidecars inflight work and exact-owned cleanup",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/saved-cache-identity.test.ts",
+                "title": "CM-S1-I: unchanged size and mtime cannot reuse stale contents and corrupt derived output is rebuilt without changing source",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/saved-cache-identity.test.ts",
+                "title": "CM-S1-I: same-identity conversions join while separate roots proceed and source changes discard all staged output",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/saved-cache-identity.test.ts",
+                "title": "CM-S1-T: saved file-driver roots contents revisions and converter options return correct complete rows",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/saved-cache-identity.test.ts",
+                "title": "CM-S1-I: cache maintenance evicts only unpinned derived generations and leaves source bytes intact",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/saved-cache-identity.test.ts",
+                "title": "CM-S1-T: directory saved reads include only current sources and current XLSX sheets across content generations",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/duckdb-converted-driver.test.ts",
+                "title": "describe + sample + aggregate",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/duckdb-converted-driver.test.ts",
+                "title": "cache hit on re-open (sidecar valid)",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/duckdb-converted-driver.test.ts",
+                "title": "describe + aggregate",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/duckdb-converted-driver.test.ts",
+                "title": "aggregate over single-sheet workbook",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/duckdb-converted-driver.test.ts",
+                "title": "honors target -> per-sheet selection",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/db/__tests__/duckdb-converted-driver.test.ts",
+                "title": "aggregates across multiple bson files in a directory",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "The module-state inventory reports nothing for the converter cache or the file driver",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/db/__tests__/converter-cache-threads.test.ts",
+                "title": "The module-state inventory reports nothing for the converter cache or the file driver",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/db/__tests__/converter-cache-threads.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 5412,
+            "titles": [
+              {
+                "title": "A copy being read on one worker survives cleanup forced on another, and is removed once the read ends",
+                "result": "pass"
+              },
+              {
+                "title": "Terminating a worker that is reading releases its hold and cleanup then removes the copy",
+                "result": "pass"
+              },
+              {
+                "title": "Two workers converting the same source at once get the same valid copy",
+                "result": "pass"
+              },
+              {
+                "title": "clearConnectionCache refuses while a read is running",
+                "result": "pass"
+              },
+              {
+                "title": "Cleanup requested from inside a read does not fail and runs after it ends",
+                "result": "pass"
+              },
+              {
+                "title": "A converted-file query on a real driver in one worker returns every row while another worker forces cleanup",
+                "result": "pass"
+              },
+              {
+                "title": "Every converted-file operation of the driver reads inside a cache read and holds no lease afterwards",
+                "result": "pass"
+              },
+              {
+                "title": "The module-state inventory reports nothing for the converter cache or the file driver",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/db/__tests__/duckdb-converted-driver.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1071,
+            "titles": [
+              {
+                "title": "describe + sample + aggregate",
+                "result": "pass"
+              },
+              {
+                "title": "cache hit on re-open (sidecar valid)",
+                "result": "pass"
+              },
+              {
+                "title": "DuckDBFileDriver -- fixed-width via converter cache",
+                "result": "pass"
+              },
+              {
+                "title": "describe + aggregate",
+                "result": "pass"
+              },
+              {
+                "title": "DuckDBFileDriver -- bson via converter cache",
+                "result": "pass"
+              },
+              {
+                "title": "describe + aggregate",
+                "result": "pass"
+              },
+              {
+                "title": "DuckDBFileDriver -- avro via converter cache",
+                "result": "pass"
+              },
+              {
+                "title": "aggregate over single-sheet workbook",
+                "result": "pass"
+              },
+              {
+                "title": "honors target -> per-sheet selection",
+                "result": "pass"
+              },
+              {
+                "title": "DuckDBFileDriver -- xlsx via converter cache (per-sheet glob)",
+                "result": "pass"
+              },
+              {
+                "title": "aggregates across multiple bson files in a directory",
+                "result": "pass"
+              },
+              {
+                "title": "DuckDBFileDriver -- directory-of-bson (Phase 4.5)",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/db/__tests__/saved-cache-identity.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1553,
+            "titles": [
+              {
+                "title": "CM-S1-I: all saved cache identity components isolate destinations sidecars inflight work and exact-owned cleanup",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S1-I: unchanged size and mtime cannot reuse stale contents and corrupt derived output is rebuilt without changing source",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S1-I: same-identity conversions join while separate roots proceed and source changes discard all staged output",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S1-T: saved file-driver roots contents revisions and converter options return correct complete rows",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S1-I: cache maintenance evicts only unpinned derived generations and leaves source bytes intact",
+                "result": "pass"
+              },
+              {
+                "title": "CM-S1-T: directory saved reads include only current sources and current XLSX sheets across content generations",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-ce090a3b-32ad-42fb-ae8f-668040506fd7",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-11T15:36:58.140Z",
+    "epicCreatedAt": "2026-12-11T13:06:42.291Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "a21e8a34a23a2fbc",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Checkpoint saving",
+      "parent": {
+        "entityId": "STORY-a21e8a34a23a2fbc-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-a21e8a34a23a2fbc-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-a21e8a34a23a2fbc-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-a21e8a34a23a2fbc-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "b0e58fda4878a13a6f2e302f7be0e95749f73f0ed637ad7a8968c95d2ea03464",
+        "at": "2026-12-11T15:36:58.140Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-11T15:36:58.141Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Checkpoint saving",
+    "summary": "Save appends rows after a checkpoint with a last-row hash; replay cuts and backups work from file bytes; a rewritten file is re-indexed. Rows are still all in memory.",
+    "size": "L",
+    "order": 4,
+    "acceptanceChecks": [
+      "An ordinary save appends only new rows and never writes the file from the array.",
+      "A failed save keeps the checkpoint; a half-written row is not counted.",
+      "Another writer's rows are neither lost nor duplicated.",
+      "A replay cut in an early row yields the same file a full rewrite would.",
+      "An interrupted replay cut restores from the backup."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "an ordinary save appends only rows after the checkpoint without any earlier row in memory"
+      },
+      {
+        "level": "integration",
+        "name": "a failed save keeps the checkpoint and the pending rows"
+      },
+      {
+        "level": "integration",
+        "name": "a half-written last row is not counted and is cut before the next append"
+      },
+      {
+        "level": "integration",
+        "name": "rows appended by another store instance are neither lost nor duplicated"
+      },
+      {
+        "level": "integration",
+        "name": "a replay cut in an older segment yields the same file a full rewrite would"
+      },
+      {
+        "level": "integration",
+        "name": "a file rewritten by another writer is detected and re-indexed"
+      },
+      {
+        "level": "integration",
+        "name": "an interrupted replay cut restores from the backup"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

@@ -3,18 +3,18 @@
   "actualLateStop": {
     "nativeStopObserved": true,
     "nativeReceiverClosed": true,
-    "oldEpoch": "01b3412e-fbd0-4c04-96d0-b889984b470b",
-    "currentEpoch": "a0e2b4dc-e12c-457e-a3bf-dd362b1907c6",
+    "oldEpoch": "d955f315-3cd6-47aa-955e-cd448047d288",
+    "currentEpoch": "d1d568e5-50d5-48fd-b85e-2c9b2439a1e8",
     "latePromiseSettledWithoutReplacingCurrent": true,
     "retainedInternalOccupancy": 1,
-    "scopeHash": "2ab879ebb988fc98dbd8c4b1c39016f9146693397465055d5a5404c7350378f5",
-    "terminalHash": "25be68ec25b9d6cc11821e9e35f6646a5642e17a9c9a94717dbc71f8438ad3f9"
+    "scopeHash": "298a7524705efd04aa52b6f5aa22861c9d6ace004e839e74c41bdb65552edf6e",
+    "terminalHash": "c65db07276514cea8d830962a730cb9a6da75ba56ffff14a8790f9db858b0805"
   },
-  "originalEpoch": "444cebbd-43e4-4701-8f8c-236046db4104",
-  "newEpoch": "3956f31b-92ec-46b9-ac57-52db5029e2f4",
+  "originalEpoch": "2ad3aa56-5024-4fbe-905f-7c2e9def3d96",
+  "newEpoch": "6c477a24-fe12-4e12-93db-f817cf7c455e",
   "independentlyRejectedWriter": true,
   "ownerClosed": true,
-  "immutableHeadHash": "18cda712b3aa1d6321b7e2a7cf79cab4d52d430a962efd7bab6776357cd81bbe",
+  "immutableHeadHash": "3913c22aedee1dcbc9f78495f09dbb8081e2bf15dbc992bf5babd7ed13926085",
   "uncertainControlRetained": true,
   "staleCallbackRefused": true,
   "observationalEscape": [

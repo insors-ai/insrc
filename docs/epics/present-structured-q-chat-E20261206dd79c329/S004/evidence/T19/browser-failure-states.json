@@ -12,9 +12,9 @@
       "copyHash": "a65bc181410a26d0570855917bae4ee427666a704774fae4ecfe02184fa8ae53",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "4a023b81dc2aaa35b98b7f39430e28a5d585e0cb8480f13cf37d6f9c272430c2",
+      "headHash": "e4616c887b595aaaf206c1039e85877d3cbceded7f771ac40e744efde4babfc6",
       "kind": "submitted",
-      "terminalHash": "1c146dec5e7773a724d1706817562669cdcc7e80e13e095baf18aab27a86cbe8",
+      "terminalHash": "fa646190b40d9b564092590a61972a25c56072b8c4ad8f36eb1e6577dce4b5b0",
       "savedTab": true,
       "readonly": true
     },
@@ -23,9 +23,9 @@
       "copyHash": "f7aaea14755893bac9be0f653081cbbc665331692f6a8bb4ed54a061f0131c8b",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "75c1d30179234a22dd83e3edf7c7f6b0fce890cd95f881894e78ccee7fefe6cd",
+      "headHash": "ec1f39b52f66b1c6895bc117e2d98d60aafe5139444fab750a507e7a17eb19a2",
       "kind": "rejected",
-      "terminalHash": "8332ea5e68c837feac808ba8113c50750026eb7a039eb59869b97233457d47c8",
+      "terminalHash": "a5fd3592eaf9626fe256ab62a41ced7253dc1d7150fc3a7ad3aeb68c52e51d64",
       "savedTab": true,
       "readonly": true
     },
@@ -34,9 +34,9 @@
       "copyHash": "87f7f9d1e0764a3bc38c1b154e54dd29804b63f16075ebc4bd5a96166dc57a88",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "ae5680430186b97d2bc7edad4fa9c3ce654a9c02448180922b93b4cec5f33d34",
+      "headHash": "fa05285fc6b5e1172bf0fdab31b0598e357a589c8598da5c7b38c3eae514bfa1",
       "kind": "cancelled",
-      "terminalHash": "ef2623b0e80dc3a714cb16e6590d77aeaa67d906cc43d0067445df2f09ebb386",
+      "terminalHash": "77f4c6e588a0367ccdafc7af1fe8fb5eaa98fccff08b46a2601202ba7b4cac9e",
       "savedTab": true,
       "readonly": true
     },
@@ -45,7 +45,7 @@
       "copyHash": "179a9707efff3505932262d56a67d0f2c3d7798344a6c47104156cb2192faf0c",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "b87dec49abc9a65d6ad1d9e2817de79de1f0c849583271ea4400513ad6da9b24",
+      "headHash": "925b91ae068057333d68cf3624d6b6e5a8a037ee7e1f7fd3bddb668d543b3be3",
       "reason": "failed"
     },
     {
@@ -53,7 +53,7 @@
       "copyHash": "467d04182cc02eed838dab8673088b7133d28c7a35fb369b5c25c8e0d3a880cf",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "57045830de7130527f00131bf8dec0674009853bebaa1fa4fda7d1849875cf95",
+      "headHash": "a5362488cc216cc835a3e589df72ea80cbaeda5c9b28120a84eb192a6fde7538",
       "reason": "unsupported"
     },
     {
@@ -61,7 +61,7 @@
       "copyHash": "27ee446028bd08ce6fdbcfaefe93ab1cfa40cbbc84eecd9e560810cca89eede7",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "023faad52f27784363e5c9466059c8a7c681b30c5f0ab691477d8812aca3bf8a",
+      "headHash": "99bbf2825448c9b3fd8d4d23c8ed31ac9492e772aac9193f73fcc8cd535ffe95",
       "reason": "delivery-unknown"
     },
     {
@@ -88,72 +88,72 @@
       "copyHash": "d4749f19c4b5275957035e3e57ed2f77e9ef56347714d0d5a6971023d15e85f2",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "e6800372bcaad37114d5d0d5fc9b666ad14346bc631c376fcd08834cd3d4d4ce",
+      "headHash": "d03833b47fb76756e64f9317fd2f54a2559e56897482b7da9cb7f6f2e719ec2e",
       "phase": "claimed",
-      "epoch": "82127cde-8004-4b42-acef-ba9d160b9ef6"
+      "epoch": "89aab150-c851-4eec-a046-9b38ead5a4a8"
     },
     {
       "label": "control-checking",
       "copyHash": "97a9d4d0e81807dc5d13364289cad7375272de9a4c53806adf64d9687058e56e",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "7c8e9c372ff47cd0959ce848d86d2d7c430d64c87e58a38ffecd8d884c734ea2",
+      "headHash": "c8e7c8421f84a3aa4cec62d903d39dfcd8fee6e44d60439e782b29807d6b78c5",
       "phase": "checking",
-      "epoch": "2cc4f714-3f03-4546-be2e-8400a8c9cde9"
+      "epoch": "46ab61e7-0567-44d1-8df6-f65c18ecb9cc"
     },
     {
       "label": "control-saving",
       "copyHash": "da41ff860db3d37fb2287789e87a3608eaa5ac009a48acbc7cb4566f3b4a517b",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "19356b351ff86799b6e6a9947e3558cc10bf7dd1d8b2ae102bf08e7e2911db1a",
+      "headHash": "bee78e9d9d621e3aab2fbb8742d81012804b4b52f39230f190c0d642d9c774b7",
       "phase": "saving",
-      "epoch": "5683e37b-8eae-4232-82dc-bc4ab00a1929"
+      "epoch": "7bda0dd2-9db0-494a-bd13-8a942ceb3d03"
     },
     {
       "label": "control-stopping",
       "copyHash": "e17a3fac0300eacb5ed3f60889cd2e2e8103cc9621120c561dc4f7fab081fb99",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "01bb7b4b7a5396f1c5e6fab81f738e4d47c0d161870f9bd7dbad8c13003b4535",
+      "headHash": "0b9ac78a63fa38b349222a39040e226928f18a70d0e06a359c4085fe39940a2c",
       "phase": "stopping",
-      "epoch": "a961a10a-6fbb-454e-8e65-c2673721be82"
+      "epoch": "dc7801d2-da24-474d-ac25-e719a5d44a50"
     },
     {
       "label": "control-unknown",
       "copyHash": "a0a2415714b6e8c2c236cbf7a4b767b04bade02eb9cd789d498a2f79477c1038",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "2536e484258688f8eb0299f5d2761a35ffd9d533593185a6ff61df7b36e8a52d",
+      "headHash": "43bc2aed59b5b71909c1770611026be326c08c70e12315680df6a7906da0074b",
       "phase": "unknown",
-      "epoch": "3dfb8fff-5938-4cc1-a5da-4df92eba236b"
+      "epoch": "1e7f42cc-5258-469d-9220-5fc5f85b2920"
     },
     {
       "label": "control-failed",
       "copyHash": "eae91cf00b8d948bbb51605876baf5ea43c524ef548f7227853d34bc58f5848c",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "b001466c24340836a2b5644e573a6c0188997bb2a4f8e2591ec5bb2496a598cd",
+      "headHash": "8fd4c7ca4370cfc577522d1588b9d86271c7d1b96bb93f4ff20d17c48341b68d",
       "phase": "failed",
-      "epoch": "0ba15b27-a9df-4e80-aabc-7a3d3c876297"
+      "epoch": "011c9426-6d2d-430d-a899-f10c3c59827f"
     },
     {
       "label": "initializer-unavailable",
       "copyHash": "8bea58915dd1f41dee658972711bb1bfb7cc549eeff06d0bc795d0e5066f617a",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "8b276e1e44d3a8aba088e7b3554df61e445b0f796be51ebb2507d66cde98b4b7",
+      "headHash": "8606822632d266cff3b63a935746fe3e755bb3f480aba0c6deac5a28fdf07e28",
       "initializerUnavailable": true,
       "fixtureAdapterCalls": 1,
       "actualCliLaunches": 0,
-      "terminalHash": "0b099e9cb3235cd0b009f9c95442bb8850572c5f132332c70e8c1a3021bc81e1"
+      "terminalHash": "65b2f84a4a7780409c302ac0a2aec13275b2eb945976c6001174521f388b711a"
     },
     {
       "label": "canonical-preparing",
       "copyHash": "8f31edc7ce2e802bb074880998a6f80ff68ddb5827eaa401843a58db1dec0f81",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "0b1eaeac97ced3941571da32c7f7f329c9f0fb63e01147eaf78b08dee81ff6fc",
+      "headHash": "42088de34b623515c0d11c2c1fd4ca500dc5d0e0d953866867c1677da17e8e72",
       "phase": "preparing"
     },
     {
@@ -161,7 +161,7 @@
       "copyHash": "39cfbcefa008cf953e32dd53d386a0edc5fa487c7b0ecd3a1dfce05cf7434e7d",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "2a2ce97268307b52f5e269daf346669f74e7d9d4cca2af34530863401dbaa20d",
+      "headHash": "e14b817c20e88498777a6d769d310786908e5c2c5e6757c90563ca0001fbb1bb",
       "phase": "blocked"
     },
     {
@@ -169,12 +169,12 @@
         "launchIntentObserved": true,
         "nativeChildClosed": true,
         "nativeReceipt": {
-          "pid": 3346,
-          "startedAt": 36804456,
+          "pid": 3322,
+          "startedAt": 36817111,
           "group": true,
           "cursor": {
             "sessionId": "chat",
-            "turnId": "qa-outcome-96621edc-c608-4042-b563-187c690e8241",
+            "turnId": "qa-outcome-7fc66842-4758-43e5-b8ea-14c9150bbe49",
             "generation": 1,
             "offset": 0
           }
@@ -182,9 +182,9 @@
         "launches": 1,
         "exits": 1,
         "processState": "departed",
-        "scopeHash": "f13bee661f0b0bbdca4f1136f77547b512ee39aba5ed36892363d7604bcc517f",
+        "scopeHash": "acc2d812d90a01134f0d960327dcc44d53fea08578ea86110875d75bda88db48",
         "delivery": "running",
-        "terminalHash": "ad4b8f78eef30f6e72492c0eb1bb7eb04275b18aedc449add4520f58e41470cb"
+        "terminalHash": "3c0418c9a9c4b835a8a61a30432aa3549c33dcc4fda8c5b47a0d1ea351e64eee"
       },
       "completed": false
     },
@@ -193,12 +193,12 @@
         "launchIntentObserved": true,
         "nativeChildClosed": true,
         "nativeReceipt": {
-          "pid": 3566,
-          "startedAt": 36804521,
+          "pid": 3544,
+          "startedAt": 36817175,
           "group": true,
           "cursor": {
             "sessionId": "chat",
-            "turnId": "qa-outcome-edfbe4f0-a811-4239-ad3a-fa72ade140da",
+            "turnId": "qa-outcome-85a4159a-2e55-480d-8e6b-064bd708f569",
             "generation": 1,
             "offset": 0
           }
@@ -206,10 +206,10 @@
         "launches": 1,
         "exits": 1,
         "processState": "departed",
-        "scopeHash": "4cc6b92ab61946f1f711ee4254269598af66f54d92339e45df84ebebeedc27df",
+        "scopeHash": "fd9b6a94410c471ed2e830e386625b4c91460b4c6219b550c3d21c6aa6273751",
         "delivery": "completed",
-        "inputHash": "1b7a1ca05695601396beb159e071e037033405a5964138c9d9d9ce463cce6921",
-        "terminalHash": "3794f62d169d8476ec614957b7c0b8b888c84b1a081e2d07db55e72c33b0110c"
+        "inputHash": "2166176709334fd1dff750ec7433101933ee1a93eb12c8c09072b2d8fe5eb178",
+        "terminalHash": "238ba8598b781a8aab9de2d53b34c2f4b2a8036ee497294732130e9cfa8603dd"
       },
       "completed": true
     },
@@ -217,34 +217,34 @@
       "queueUnavailable": true,
       "copy": true,
       "independentEscape": true,
-      "headHash": "91d4fcdd3af55121fc39fc4a9136f31bb6e5b657a60589678d57fd1a658df999"
+      "headHash": "8fd754be878d0c9dc0b223f1ef0bf4320e0a27fd336adf0e589460ef6ac4f211"
     },
     {
       "invalidProducer": true,
       "live": false,
       "actualSourceStop": false,
-      "quarantinedLease": "9517265a-652d-4f92-bc1f-6a77d640c037",
+      "quarantinedLease": "2e8cfef8-f107-49c0-881e-a118bf92b988",
       "noCanonicalQuestion": true,
       "independentEscape": true,
       "copyHash": "a7924634f95d22e2747d4417d54127ed94dea27a9da3ec5d8cf73f45805c0d40",
-      "headHash": "9b94fc9bc62a40d850eebaf09bce5c5b742de578fbcd5b91e8398b57b7cbe49f"
+      "headHash": "f968cf6f6502376f888a1bf5a559fd639ab9f29c613422edd054c6f43ab23a8a"
     },
     {
       "invalidProducer": true,
       "live": true,
       "actualSourceStop": true,
-      "quarantinedLease": "6d289d5b-2532-4ca2-9235-d67e3e66bb56",
+      "quarantinedLease": "dfc8a8a0-29c2-4e85-a147-41d1b2f1dcb6",
       "noCanonicalQuestion": true,
       "independentEscape": true,
       "copyHash": "72a52ad2c5f3294b11c10670db415c6f089ab361fffd0c7ce2ec24fb267902f5",
-      "headHash": "0e194b3bc542023fdd72b6fd7a4ed48fe3938bd2409639ec55b42181f6a5fcb0"
+      "headHash": "f40bfeaf27711b3673c09cf2385fef114eb64a7b3e41c59f58a30aa2df3fcb6a"
     },
     {
       "label": "queue-full",
       "copyHash": "40051789b3e9d86a47ada453c585ace1275716a98b96fc23622b8e7f428e8309",
       "composerUsable": true,
       "nativeQueueRows": 500,
-      "headHash": "706f8d34140ea6649bfa5199cbdae29d36bede7f824af0f5d7fa855eb0010901",
+      "headHash": "6e8c3619f1297879f0a4545e418c8487655c5a0f8d66c4965fdbcb02b7ad86a9",
       "mode": "full",
       "refusedTextRetained": true
     },
@@ -253,7 +253,7 @@
       "copyHash": "2ee4d8c45139b8175f0ee43c100bff007a8d40f1c166bb8d0303ae94718d6fb1",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "7e721bba59df9670cc0d9244f4b5530f083bb8b70516dd8a033a6411f876901a",
+      "headHash": "74ee319e6134d782bd3eeab2b89b2816006a364d8abd46cec0f05031f92af423",
       "mode": "busy",
       "refusedTextRetained": true
     },
@@ -262,7 +262,7 @@
       "copyHash": "f7d0cb377a63166507d9da2e0a644ad0f0ce3843c24f1292afb62a8a95b7c3c7",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "910f474ccb31914873a067554f875b4135d69ef4a3522c4936663d1f7619cb11",
+      "headHash": "e435e45834f26035b3f7d27891b3b6df3ef7194d621720e754fb80cdc45097a4",
       "damage": "future"
     },
     {
@@ -278,7 +278,7 @@
       "copyHash": "5a43db4c9f7e82d91466eb57bd92d2e2a83ce8842bebe47245b9e15b20b63cb0",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "dbb85e54885c212a225cc9ff299425e34fd7f5e295aa109cf3b95ab53a65b3a1",
+      "headHash": "61faee766894412892800b5cf2bc0d6f6d4240411f6c2ecd7486452abd9a3e38",
       "damage": "orphan"
     },
     {
@@ -286,7 +286,7 @@
       "copyHash": "b3bcc1954d9750f540d9ce3a8570225b5c9e01b5264ac36df38f98529e8c6e4f",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "3270c7689b4afa44d8ed074d13d92ff27c083f09dc1c8522d4e6f70e0ae54f95",
+      "headHash": "7bafd6c66ad0b36576ad894099cb956b23bd56c6ea340a728531ccab54b70acd",
       "damage": "prefix"
     },
     {
@@ -294,7 +294,7 @@
       "copyHash": "aa454e119a13ea944c17b15e8b91b6fa5b45e0d385eedfcf26d439b3e21da15e",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "18d4b72626f793775dc60fd94f7c7fecd1e3907b9a01951fabb54c04a367e836",
+      "headHash": "9415f1f385307709f76d12ed463ef8c47d2edd6f6ff5a0abcf02299426da3864",
       "fault": "before"
     },
     {
@@ -302,7 +302,7 @@
       "copyHash": "e5d60e7fca9ce8431e61ef087098438dcb73a43ad610add4be758709b9e5dc06",
       "composerUsable": true,
       "nativeQueueRows": 1,
-      "headHash": "5d9a1c1d1b54da0f8b13e4390d4748721bbeca56c2a507a2874bea5157b497c9",
+      "headHash": "ba867f5a74356e3c6f6b9c4173310d989f6a7cfc9da8fd4bc7aee0502ed69eba",
       "fault": "after"
     }
   ],

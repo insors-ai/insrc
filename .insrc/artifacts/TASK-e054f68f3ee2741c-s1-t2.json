@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-7e35c408-bbd0-4d43-93f1-fd1624aaf2f3",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-31T05:07:37.204Z",
+    "epicCreatedAt": "2026-12-31T04:59:44.698Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e054f68f3ee2741c",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Add the Vibe session-journal reader",
+      "parent": {
+        "entityId": "STORY-e054f68f3ee2741c-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e054f68f3ee2741c-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "4d5a794d6240149ba5b215663580c88e9059764cfd9a59af6b099058e512be21",
+        "at": "2026-12-31T05:07:37.208Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-31T05:07:37.209Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Add the Vibe session-journal reader",
+    "summary": "New vscode-plugin/src/chat/vibe-journal.ts with readVibeJournalToolStarts and the VibeToolStart / VibeJournalFs types: resolve the session folder under vibeHome, wait up to 5 s for it, check CURRENT's store_format, poll every 250 ms, read each journal .jsonl in name order from its own offset, parse only complete lines, yield one start per action_intent of kind tool for this turn_id, each call id once, skipping an intent whose action_result is already in the journal read so far; end quietly with one warn log on every failure; stop on abort.",
+    "size": "M",
+    "order": 2,
+    "acceptanceChecks": [
+      "Yields the tool intent from journal lines copied from the 3.2.9 capture and ignores completion, hook and result records.",
+      "Yields only intents whose request.turn_id is the given turn.",
+      "An intent whose action_result is already in the journal when it is read is not yielded.",
+      "A partial last line is not parsed until its newline arrives; several files are each read from their own offset.",
+      "Unknown store_format, an absent session folder after the wait, and a read error each end the iterable without throwing and log one warning.",
+      "Aborting the signal ends the iterable promptly; the reader never writes under vibeHome."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "reader yields tool intents from the 3.2.9 journal and ignores other records"
+      },
+      {
+        "level": "unit",
+        "name": "reader yields only this turn's intents"
+      },
+      {
+        "level": "unit",
+        "name": "reader skips an intent whose result is already in the journal"
+      },
+      {
+        "level": "unit",
+        "name": "reader waits for complete lines and keeps per-file offsets"
+      },
+      {
+        "level": "unit",
+        "name": "reader ends quietly on unknown format, missing folder and read error"
+      },
+      {
+        "level": "unit",
+        "name": "reader stops on abort"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

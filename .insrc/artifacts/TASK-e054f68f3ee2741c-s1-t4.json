@@ -1,0 +1,102 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-14fe77b1-649a-42c0-a918-475ec740eb70",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-31T05:07:37.218Z",
+    "epicCreatedAt": "2026-12-31T04:59:44.698Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e054f68f3ee2741c",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Race the journal reader against stdout on the Vibe route",
+      "parent": {
+        "entityId": "STORY-e054f68f3ee2741c-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e054f68f3ee2741c-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e054f68f3ee2741c-s1-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e054f68f3ee2741c-s1-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "914b9b0025c8525f945244074e379e6b804a8a94c2ff935134ecb6fb775f330d",
+        "at": "2026-12-31T05:07:37.222Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-31T05:07:37.224Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Race the journal reader against stdout on the Vibe route",
+    "summary": "One shared helper used by run()'s live loop and by the reattach decode path: on the Vibe route only, once sessionId and vibeTurnId are known, start the reader with VIBE_HOME (else ~/.vibe), race its next start against the next stdout line, push a new start's callId to startedCalls and yield vibeToolCallEvent; skip ids already in startedCalls or vibeDoneCalls; drop the reader if it rejects; abort it on every loop exit.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "With a scripted Vibe spawn that pauses before its effect line and a fake journal, run() yields the tool-call during the pause and then only the tool-result.",
+      "A reattached Vibe turn with startedCalls restored yields only the tool-result for a call already started, and does not re-open a call completed before the reload.",
+      "A reader that rejects or ends early leaves the turn's events as today; vibeDispatchState, export.json outcome and endTurn behave as before.",
+      "The reader's signal is aborted on every loop exit (normal end, error, consumer return).",
+      "Claude and Codex runs start no reader."
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "run() yields the journal-started tool-call before the stdout effect, then only its tool-result"
+      },
+      {
+        "level": "integration",
+        "name": "reattached Vibe turn yields only results and re-opens no completed call"
+      },
+      {
+        "level": "integration",
+        "name": "a failing reader leaves the turn's events and outcome unchanged"
+      },
+      {
+        "level": "integration",
+        "name": "the reader is aborted on every loop exit"
+      },
+      {
+        "level": "integration",
+        "name": "Claude and Codex runs start no journal reader"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

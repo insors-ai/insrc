@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "draft",
+      "revision": {
+        "number": 16,
+        "contentHash": "6a38b07e0aa6126e2015b94069e596f13351a2cf40fb165ff88e30ae0c9ba481",
+        "at": "2026-12-31T05:59:26.771Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "build",
+    "runId": "store-fe4d62b4-18c2-4cdb-8e33-454721b7bdaf",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-31T05:09:01.028Z",
+    "epicCreatedAt": "2026-12-31T04:59:44.698Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e054f68f3ee2741c",
+    "storyId": "s1",
+    "revision": 16,
+    "updatedAt": "2026-12-31T05:58:25.999Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "epicSlug": "lld-approved-bugfix-issue-6062cafbcac5d979-show"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": false
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": true
+      },
+      {
+        "id": "t4",
+        "passed": true
+      }
+    ],
+    "testRecord": {
+      "md": "docs/standalone/lld-approved-bugfix-issue-6062cafbcac5d979-show-E20261231e054f68f/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/vibe-tool-call-event.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/cli-adapter.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/lld-approved-bugfix-issue-6062cafbcac5d979-show-E20261231e054f68f/S001/evidence/t1-pinned.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/fixtures/vibe-3.2.9-effects.expected.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/fixtures/vibe-3.2.9-effects.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/fixtures/vibe-3.2.9-journal.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/vibe-journal.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/vibe-journal.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/vibe-decoder-state.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/chat-panel.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/session-store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/turn-lifecycle.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/fixtures/vibe-3.2.9-effects.replay.expected.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/vibe-journal-race.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-31T05:58:25.999Z"
+      }
+    ],
+    "commit": "63401c555"
+  },
+  "citations": []
+}

@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-6b6ccc7f-aa0d-4295-acd0-71b3d415864b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-31T05:07:37.196Z",
+    "epicCreatedAt": "2026-12-31T04:59:44.698Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e054f68f3ee2741c",
+    "storyId": "s1",
+    "envelope": {
+      "description": "Extract vibeToolCallEvent from the Vibe effect branch",
+      "parent": {
+        "entityId": "STORY-e054f68f3ee2741c-s1",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e054f68f3ee2741c-s1",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "622ea88849d8f418516c16c7a51cfc263dc6738493201cd379e1ab6e89d4430f",
+        "at": "2026-12-31T05:07:37.201Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-31T05:07:37.202Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Extract vibeToolCallEvent from the Vibe effect branch",
+    "summary": "First pin today's decoder output for recorded Vibe 3.2.9 effect lines as fixed expected events in a test; then move the tool-call construction in vibeMapper.mapLine's effect branch (tool, mcp, present, command, callId, toolCommands record) into an exported vibeToolCallEvent(turnId, toolName, callId, input, state). The effect branch calls it; its output stays byte-identical.",
+    "size": "S",
+    "order": 1,
+    "acceptanceChecks": [
+      "Recorded Vibe 3.2.9 effect lines (bash, failed bash, MCP insrc_present) decode to exactly the pinned expected events, written into the test before the extraction.",
+      "vibeToolCallEvent builds identical events from an effect's detail.input and from the matching journal call.arguments (extra keys such as timeout_seconds ignored)."
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "Vibe effect lines decode to the pinned events (bash, failed bash, MCP insrc_present)"
+      },
+      {
+        "level": "unit",
+        "name": "vibeToolCallEvent builds the same event from effect input and journal arguments"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

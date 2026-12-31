@@ -43,7 +43,7 @@ import { spawn as nodeChildSpawn, execFileSync } from 'node:child_process';
 import { closeSync, mkdtempSync, openSync } from 'node:fs';
 import { readFile as readFileAsync, rm as rmAsync } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ollamaClaudeEnv, type ChatOllamaTarget } from './ollama-routing.js';
 import type { TurnEvent, UnifiedDiff } from './stream-events.js';
@@ -54,6 +54,7 @@ import { parseMarker, SegmentGone, type SegmentCursor, type SessionOutput, type 
 import type { VibeDispatchState, VibeExitEvidence, VibeSessionRequest, VibeTurnRequest } from '../../../src/shared/vibe-adapter.js';
 import { buildArgv, readExitEvidence, vibeMcpNaming } from '../../../src/shared/vibe-adapter.js';
 import { QA_REQUEST_SCHEMA } from '../../../src/shared/chat-qa.js';
+import { readVibeJournalToolStarts, type ReadVibeJournalOptions, type VibeToolStart } from './vibe-journal.js';
 import { QaEnvelopeDecoder, type QaDecoded, type QaDecoderCheckpoint, type QaSourcePosition } from './qa-envelope-decoder.js';
 import { qaCanonicalJson } from '../../../src/shared/chat-qa-validation.js';
 
@@ -156,6 +157,8 @@ export interface ResumeRequest {
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
     /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
     readonly startedCalls?: readonly string[] | undefined;
+    readonly vibeTurnId?: string | undefined;
+    readonly vibeDoneCalls?: readonly string[] | undefined;
     readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;
@@ -181,6 +184,8 @@ export interface ResumeOptions {
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
     /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
     readonly startedCalls?: readonly string[] | undefined;
+    readonly vibeTurnId?: string | undefined;
+    readonly vibeDoneCalls?: readonly string[] | undefined;
     readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;
@@ -217,6 +222,8 @@ export interface RunOptions {
     readonly editPaths?: Readonly<Record<string, string>> | undefined;
     /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
     readonly startedCalls?: readonly string[] | undefined;
+    readonly vibeTurnId?: string | undefined;
+    readonly vibeDoneCalls?: readonly string[] | undefined;
     readonly taskCalls?: Readonly<Record<string, string>> | undefined;
     readonly qa?: QaAdapterCheckpoint | undefined;
     readonly qaMode?: 1 | 'blocked' | undefined;
@@ -393,6 +400,11 @@ export interface AdapterDeps {
   /** s3/t7: test-only override of the real fs/promises readFile, for reading a vibe turn's
    *  export.json (see readExitEvidence). Defaults to the real file read. */
   readonly readVibeExportFile?: ((path: string) => Promise<string>) | undefined;
+  /** ISSUE-6062cafbcac5d979: Vibe's home folder (default VIBE_HOME, else ~/.vibe), whose session
+   *  journal shows a tool call while it runs. */
+  readonly vibeHome?: string | undefined;
+  /** ISSUE-6062cafbcac5d979: test-only override of the session-journal reader. */
+  readonly readVibeJournal?: ((opts: ReadVibeJournalOptions) => AsyncIterable<VibeToolStart>) | undefined;
 }
 
 /** s3/t7: classified from export.json's real outcome/stopReason (via readExitEvidence) --
@@ -417,7 +429,7 @@ const NOOP_LOGGER: AdapterLogger = { warn: () => {}, error: () => {} };
 // ---- provider mappers (private) ---------------------------------------------
 
 /** Mutable per-turn state a mapper may thread across lines (e.g. the captured native session id). */
-interface TurnState {
+export interface TurnState {
   qa?: { decoder: QaEnvelopeDecoder; items: Map<string, { seen: number; completed: boolean }>; blocked: boolean };
   /** Expected native request identity, reconstructed from the durable host turn id. */
   requestUuid?: string;
@@ -441,6 +453,11 @@ interface TurnState {
    * matching `item.completed` adds only the result (a re-attached decoder gets them from decoderState).
    */
   startedCalls?: string[];
+  /** ISSUE-6062cafbcac5d979: Vibe's own turn id (stdout rows' turnId), which scopes the journal reader. */
+  vibeTurnId?: string;
+  /** ISSUE-6062cafbcac5d979: Vibe call ids whose effect line has been decoded this turn, so a
+   *  late journal start for one of them never opens a row again (rides the checkpoint). */
+  vibeDoneCalls?: string[];
   /** ISSUE-516707441b5dc636: Claude background task_id -> the tool_use id whose row shows it (task_updated carries no tool_use_id). */
   taskCalls?: Record<string, string>;
   /**
@@ -1312,6 +1329,119 @@ function effectResultOutput(state: Record<string, unknown> | undefined): string 
   return '';
 }
 
+/**
+ * ISSUE-6062cafbcac5d979: the tool-call a Vibe tool start decodes to. Built from a stdout
+ * effect's detail.input or from the session journal's call.arguments (same fields), so a
+ * row opened early from the journal is identical to the one the effect line would open.
+ */
+export function vibeToolCallEvent(
+  turnId: string,
+  toolName: string,
+  callId: string,
+  input: Record<string, unknown>,
+  state: TurnState,
+): Extract<TurnEvent, { kind: 'tool-call' }> {
+  const command = typeof input['command'] === 'string' ? (input['command'] as string) : undefined;
+  if (command !== undefined) (state.toolCommands ??= {})[callId] = command;
+  const mcp = parseVibeMcpTool(toolName);
+  const present = mcp !== undefined && /(?:^|_)insrc_present$/.test(mcp.name) ? declaredDocuments(input['documents']) : undefined;
+  return {
+    kind: 'tool-call',
+    turnId,
+    tool: toolName,
+    ...(mcp ? { mcp } : {}),
+    ...(present !== undefined ? { present } : {}),
+    ...(command !== undefined ? { command } : {}),
+    callId,
+  };
+}
+
+/** ISSUE-6062cafbcac5d979: one item of a Vibe turn's source: a line of its output, or a tool
+ *  call its session journal shows starting before that output reports it. */
+type VibeSourceItem<T> = { readonly kind: 'line'; readonly value: T } | { readonly kind: 'start'; readonly start: VibeToolStart };
+
+/**
+ * ISSUE-6062cafbcac5d979: yields `source`'s lines unchanged and, once the decoder knows Vibe's
+ * session and turn ids, races Vibe's session journal against the next line so a tool call shows
+ * while it runs. A reader that fails or ends is dropped (the turn goes on as before, logged by the
+ * reader); the reader is aborted however this generator ends. Used on the Vibe route only.
+ */
+async function* raceVibeJournal<T>(
+  source: AsyncIterator<T>,
+  state: TurnState,
+  deps: Pick<AdapterDeps, 'vibeHome' | 'readVibeJournal'>,
+  log: AdapterLogger,
+  /** Close `source` when this generator ends, as a for-await over it would (the reattach tail).
+   *  run() keeps its stdout open: it goes on draining it after the terminal event. */
+  closeSource: boolean,
+  /** Stops the reader at once, even while this generator waits on a read: a consumer's return()
+   *  queues behind that wait, so the caller aborts this instead (run()'s return, resume's signal). */
+  stop: AbortSignal | undefined,
+): AsyncGenerator<VibeSourceItem<T>, void, undefined> {
+  const ac = new AbortController();
+  const onStop = (): void => ac.abort();
+  if (stop?.aborted === true) ac.abort();
+  else stop?.addEventListener('abort', onStop, { once: true });
+  let reader: AsyncIterator<VibeToolStart> | undefined;
+  let readerOver = false;
+  let startP: Promise<{ readonly start: IteratorResult<VibeToolStart> } | { readonly failed: unknown }> | undefined;
+  let lineP: Promise<IteratorResult<T>> | undefined;
+  try {
+    for (;;) {
+      if (reader === undefined && !readerOver && state.sessionId !== undefined && state.vibeTurnId !== undefined) {
+        try {
+          const read = deps.readVibeJournal ?? readVibeJournalToolStarts;
+          reader = read({
+            vibeHome: deps.vibeHome ?? process.env['VIBE_HOME'] ?? join(homedir(), '.vibe'),
+            sessionId: state.sessionId,
+            vibeTurnId: state.vibeTurnId,
+            signal: ac.signal,
+            log: { warn: (m) => log.warn(`[chat:vibe] session journal: ${m}`) },
+          })[Symbol.asyncIterator]();
+        } catch (err) {
+          readerOver = true;
+          log.warn(`[chat:vibe] session journal reader did not start: ${err instanceof Error ? err.message : String(err)}`);
+        }
+      }
+      if (reader !== undefined && startP === undefined) {
+        // a reader whose next() throws synchronously is dropped like one that rejects
+        try { startP = reader.next().then((start) => ({ start }), (failed: unknown) => ({ failed })); }
+        catch (failed) { startP = Promise.resolve({ failed }); }
+      }
+      lineP ??= source.next();
+      const won = startP === undefined ? { line: await lineP } : await Promise.race([lineP.then((line) => ({ line })), startP]);
+      if ('line' in won) {
+        lineP = undefined;
+        if (won.line.done === true) return;
+        yield { kind: 'line', value: won.line.value };
+        continue;
+      }
+      startP = undefined;
+      if ('failed' in won || won.start.done === true) {
+        if ('failed' in won) log.warn(`[chat:vibe] session journal reader failed: ${won.failed instanceof Error ? won.failed.message : String(won.failed)}`);
+        reader = undefined;
+        readerOver = true;
+        continue;
+      }
+      yield { kind: 'start', start: won.start.value };
+    }
+  } finally {
+    stop?.removeEventListener('abort', onStop);
+    ac.abort();
+    // a line read still pending when the consumer stopped must not surface as an unhandled rejection
+    lineP?.catch(() => {});
+    if (closeSource) void source.return?.(undefined)?.catch(() => {});
+  }
+}
+
+/** ISSUE-6062cafbcac5d979: the tool-call row for a journal start, or undefined for a call this
+ *  turn has already opened or closed. Records the call as started. */
+function vibeJournalCallEvent(start: VibeToolStart, turnId: string, state: TurnState): TurnEvent | undefined {
+  if (state.startedCalls?.includes(start.callId) === true || state.vibeDoneCalls?.includes(start.callId) === true) return undefined;
+  (state.startedCalls ??= []).push(start.callId);
+  return vibeToolCallEvent(turnId, start.toolName, start.callId, start.input, state);
+}
+
 export const vibeMapper: ProviderMapper = {
   id: 'vibe',
   // `vibe -p --resume <session_id>` continues a saved session in headless mode.
@@ -1347,6 +1477,10 @@ export const vibeMapper: ProviderMapper = {
     if (typeof obj['sessionId'] === 'string' && state.sessionId === undefined) {
       state.sessionId = obj['sessionId'] as string;
     }
+    // ISSUE-6062cafbcac5d979: Vibe's own turn id scopes the session-journal reader
+    if (typeof obj['turnId'] === 'string' && obj['turnId'] !== '' && state.vibeTurnId === undefined) {
+      state.vibeTurnId = obj['turnId'] as string;
+    }
     const type = typeof obj['type'] === 'string' ? (obj['type'] as string) : '';
     if (type === 'insrc-vibe-thinking') return [{ kind: 'status', turnId, phase: 'thinking' }];
     if (type === 'insrc-vibe-result') {
@@ -1375,22 +1509,19 @@ export const vibeMapper: ProviderMapper = {
       const toolName = detail?.['toolName'];
       if (typeof toolCallId !== 'string' || toolCallId === '' || typeof toolName !== 'string') return [];
       const input = isRecord(detail?.['input']) ? (detail['input'] as Record<string, unknown>) : {};
-      const command = typeof input['command'] === 'string' ? (input['command'] as string) : undefined;
-      if (command !== undefined) (state.toolCommands ??= {})[toolCallId] = command;
-      const mcp = parseVibeMcpTool(toolName);
-      const present = mcp !== undefined && /(?:^|_)insrc_present$/.test(mcp.name) ? declaredDocuments(input['documents']) : undefined;
-      const out: TurnEvent[] = [{
-        kind: 'tool-call',
-        turnId,
-        tool: toolName,
-        ...(mcp ? { mcp } : {}),
-        ...(present !== undefined ? { present } : {}),
-        ...(command !== undefined ? { command } : {}),
-        callId: toolCallId,
-      }];
       const effectState = isRecord(obj['state']) ? (obj['state'] as Record<string, unknown>) : undefined;
       const status = effectState?.['status'];
-      if (status === 'completed' || status === 'failed' || status === 'cancelled' || status === 'skipped') {
+      const terminal = status === 'completed' || status === 'failed' || status === 'cancelled' || status === 'skipped';
+      // ISSUE-6062cafbcac5d979: a call already opened from Vibe's session journal is not declared
+      // again; its terminal effect only closes it (a non-terminal one leaves it open).
+      const started = state.startedCalls?.includes(toolCallId) === true;
+      if (started && !terminal) return [];
+      if (started) takeStarted(state, toolCallId);
+      const call = started ? undefined : vibeToolCallEvent(turnId, toolName, toolCallId, input, state);
+      const command = call !== undefined ? call.command : (typeof input['command'] === 'string' ? (input['command'] as string) : state.toolCommands?.[toolCallId]);
+      const out: TurnEvent[] = call ? [call] : [];
+      if (terminal) {
+        if (!(state.vibeDoneCalls ??= []).includes(toolCallId)) state.vibeDoneCalls.push(toolCallId);
         out.push({
           kind: 'tool-result',
           turnId,
@@ -1515,7 +1646,32 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
   const pendingByTurn = new Map<string, Set<string>>();
   let turnSeq = 0;
 
-  async function* run(req: TurnRequest, opts?: RunOptions): AsyncIterable<TurnEvent> {
+  /**
+   * ISSUE-6062cafbcac5d979: a Vibe turn's iterator stops its session-journal reader as soon as the
+   * consumer returns (a detach), not only once the generator's pending read settles.
+   */
+  function stoppable(start: (stop: AbortSignal) => AsyncGenerator<TurnEvent, void, undefined>): AsyncIterable<TurnEvent> {
+    const stop = new AbortController();
+    const gen = start(stop.signal);
+    const it: AsyncGenerator<TurnEvent, void, undefined> = {
+      next: (...args: [] | [undefined]) => gen.next(...args),
+      return: (value?: void | PromiseLike<void>) => { stop.abort(); return gen.return(value as void); },
+      throw: (err?: unknown) => { stop.abort(); return gen.throw(err); },
+      [Symbol.asyncIterator]() { return it; },
+    };
+    return it;
+  }
+
+  function run(req: TurnRequest, opts?: RunOptions): AsyncIterable<TurnEvent> {
+    return mapper.id === 'vibe' ? stoppable((stop) => runTurn(req, opts, stop)) : runTurn(req, opts, undefined);
+  }
+
+  /** ISSUE-6062cafbcac5d979: as run(), a reattached Vibe turn stops its journal reader on return. */
+  function resume(req: ResumeRequest, opts?: ResumeOptions): AsyncIterable<TurnEvent> {
+    return mapper.id === 'vibe' ? stoppable((stop) => resumeTurn(req, opts, stop)) : resumeTurn(req, opts, undefined);
+  }
+
+  async function* runTurn(req: TurnRequest, opts: RunOptions | undefined, journalStop: AbortSignal | undefined): AsyncGenerator<TurnEvent, void, undefined> {
     const requestUuid = mapper.formatInput === undefined ? undefined : randomUUID();
     const turnId = req.qa?.originTurnId ?? (requestUuid === undefined ? `${mapper.id}-${Date.now()}-${turnSeq++}` : `claude-request-${requestUuid}`);
     // Honor the capability: if this provider can't resume, drop the handle and
@@ -1724,6 +1880,11 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       ...(replayUnsafe === true ? { replayUnsafe } : {}),
     });
     const stdout = proc.lines()[Symbol.asyncIterator]();
+    // ISSUE-6062cafbcac5d979: on the Vibe route the turn's lines are raced against its session journal
+    const vibeSource = isVibeDirectSpawn ? raceVibeJournal(stdout, state, deps, log, false, journalStop) : undefined;
+    // the position after the last line decoded: a journal start's checkpoint must not use
+    // proc.cursor, which a pending read may already have moved past an undecoded line
+    let decodedAt: TurnCursor | undefined;
     try {
       const spawnErr = await proc.spawnError;
       if (spawnErr !== undefined) {
@@ -1767,9 +1928,31 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       }
       if (effectiveReq.qa?.version !== 1) reportNativeSpawn();
       for (;;) {
-        const next = await stdout.next();
-        if (inputFailure !== undefined) throw inputFailure;
-        if (next.done === true) break;
+        let next: IteratorResult<string>;
+        if (vibeSource !== undefined) {
+          const item = await vibeSource.next();
+          if (inputFailure !== undefined) throw inputFailure;
+          if (item.done === true) break;
+          if (item.value.kind === 'start') {
+            // a tool call Vibe's journal shows running: draw its row now; the effect line closes it
+            const call = vibeJournalCallEvent(item.value.start, turnId, state);
+            if (call !== undefined) {
+              yield call;
+              // decoder state then the position of the last decoded line, so the live checkpoint
+              // saves startedCalls now without skipping a line still being read
+              // (a started call is only ever seen after a decoded line names the session, so with
+              // a session output decodedAt is set here; on the pipe there is no position at all)
+              opts?.onDecoderState?.(decoderSnapshot(state, decodedAt));
+              if (decodedAt !== undefined) opts?.onProgress?.(decodedAt);
+            }
+            continue;
+          }
+          next = { done: false, value: item.value.value };
+        } else {
+          next = await stdout.next();
+          if (inputFailure !== undefined) throw inputFailure;
+          if (next.done === true) break;
+        }
         let events: TurnEvent[] | undefined;
         try {
           // Host-written marker lines (session output segments) are never CLI events.
@@ -1833,6 +2016,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
         // Every event of this line has been handed over: report the position after it, and the
         // decoder progress (selectionSeq / split-marker buffer) with it.
         const at = proc.cursor;
+        decodedAt = at;
         // decoder state FIRST, then the offset (same consistent-save ordering as resume)
         opts?.onDecoderState?.(decoderSnapshot(state, at));
         if (at !== undefined) opts?.onProgress?.(at);
@@ -1897,6 +2081,8 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
         } else yield { kind: 'error', turnId, message: failureMessage(mapper.id, err) };
       }
     } finally {
+      // ISSUE-6062cafbcac5d979: stop reading the session journal however the turn's read ends
+      void vibeSource?.return(undefined).catch(() => {});
       // s3/t9: vibeDispatchState will not change again past this point -- see its own
       // declaration comment above.
       resolveDecodeSettled();
@@ -2001,7 +2187,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     set.add(requestId);
   }
 
-  async function* resume(req: ResumeRequest, opts?: ResumeOptions): AsyncIterable<TurnEvent> {
+  async function* resumeTurn(req: ResumeRequest, opts: ResumeOptions | undefined, journalStop: AbortSignal | undefined): AsyncGenerator<TurnEvent, void, undefined> {
     const aborted = () => opts?.signal?.aborted === true;
     if (aborted()) return;
     const turnId = req.cursor.turnId;
@@ -2111,6 +2297,8 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     if (req.decoderState?.editPaths !== undefined) state.editPaths = { ...req.decoderState.editPaths };
     // ISSUE-516707441b5dc636: and the started-row / task correlations, so a re-attach never draws a duplicate row
     if (req.decoderState?.startedCalls !== undefined) state.startedCalls = [...req.decoderState.startedCalls];
+    if (req.decoderState?.vibeTurnId !== undefined) state.vibeTurnId = req.decoderState.vibeTurnId;
+    if (req.decoderState?.vibeDoneCalls !== undefined) state.vibeDoneCalls = [...req.decoderState.vibeDoneCalls];
     if (req.decoderState?.taskCalls !== undefined) state.taskCalls = { ...req.decoderState.taskCalls };
     const doneEvent = (ok: boolean, message?: string, replayUnsafe?: true): TurnEvent => ({
       kind: 'done',
@@ -2177,8 +2365,25 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       // completed by the writer and must not be abandoned).
       // E202611031bd72813:S001 t5: an ABSENT pid is not 'finished' (unverifiable) — the read ends at
       // the turn-end marker or a verified-dead recorded pid only.
-      for await (const { line, cursor } of sessionOutput.tail(req.cursor, { finished: follower.check, signal: opts?.signal })) {
+      const tail = sessionOutput.tail(req.cursor, { finished: follower.check, signal: opts?.signal });
+      // ISSUE-6062cafbcac5d979: a reattached Vibe turn races its session journal too, so a call
+      // still running shows its row; Claude and Codex read the tail exactly as before.
+      const source: AsyncIterable<{ line: string; cursor: TurnCursor } | VibeSourceItem<{ line: string; cursor: TurnCursor }>> =
+        mapper.id === 'vibe' ? raceVibeJournal(tail[Symbol.asyncIterator](), state, deps, log, true, opts?.signal !== undefined && journalStop !== undefined ? AbortSignal.any([opts.signal, journalStop]) : opts?.signal ?? journalStop) : tail;
+      for await (const item of source) {
         if (aborted()) return; // A buffered tail batch must still honor the saved frame boundary.
+        if ('kind' in item) {
+          if (item.kind === 'start') {
+            const call = vibeJournalCallEvent(item.start, turnId, state);
+            if (call !== undefined) {
+              yield call;
+              opts?.onDecoderState?.(decoderSnapshot(state, lastQaCursor));
+              opts?.onProgress?.(lastQaCursor);
+            }
+            continue;
+          }
+        }
+        const { line, cursor } = 'kind' in item ? item.value : item;
         lastQaCursor = cursor;
         let events: TurnEvent[];
         try {
@@ -2282,6 +2487,8 @@ function decoderSnapshot(state: TurnState, position?: TurnCursor): {
   readonly editPaths?: Readonly<Record<string, string>> | undefined;
   /** ISSUE-516707441b5dc636: Codex item ids whose item.started already drew a tool row, and Claude task_id -> tool_use_id. */
   readonly startedCalls?: readonly string[] | undefined;
+  readonly vibeTurnId?: string | undefined;
+  readonly vibeDoneCalls?: readonly string[] | undefined;
   readonly taskCalls?: Readonly<Record<string, string>> | undefined;
   readonly qa?: QaAdapterCheckpoint | undefined;
   readonly qaMode?: 1 | 'blocked' | undefined;
@@ -2293,7 +2500,7 @@ function decoderSnapshot(state: TurnState, position?: TurnCursor): {
     selectionBuffer: state.selectionBuffer ?? '',
     ...(state.sessionId !== undefined ? { sessionId: state.sessionId } : {}),
     ...(state.toolCommands !== undefined ? { toolCommands: { ...state.toolCommands } } : {}),
-    ...(state.editPaths !== undefined ? { editPaths: { ...state.editPaths } } : {}), ...(state.startedCalls !== undefined ? { startedCalls: [...state.startedCalls] } : {}), ...(state.taskCalls !== undefined ? { taskCalls: { ...state.taskCalls } } : {}),
+    ...(state.editPaths !== undefined ? { editPaths: { ...state.editPaths } } : {}), ...(state.startedCalls !== undefined ? { startedCalls: [...state.startedCalls] } : {}), ...(state.vibeTurnId !== undefined ? { vibeTurnId: state.vibeTurnId } : {}), ...(state.vibeDoneCalls !== undefined ? { vibeDoneCalls: [...state.vibeDoneCalls] } : {}), ...(state.taskCalls !== undefined ? { taskCalls: { ...state.taskCalls } } : {}),
   };
 }
 

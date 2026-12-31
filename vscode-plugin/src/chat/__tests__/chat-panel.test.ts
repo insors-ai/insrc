@@ -9713,6 +9713,48 @@ test('ISSUE-516707441b5dc636 t2: the detached observer checkpoint carries starte
   }
 });
 
+test('ISSUE-6062cafbcac5d979 t3: a reattached Vibe turn restores startedCalls from its decoder state and closes the journal-opened call with only its result', async () => {
+  const root = mkdtempSync(pathJoin(tmpdir(), 'chat-obs-vibe-'));
+  try {
+    const out = createSessionOutput({ root, pollMs: 5 });
+    const fc = fakeChannel();
+    const store = createInMemoryChatSessionStore();
+    const adapter = createProviderRegistry({ spawn: (() => { throw new Error('no spawn in this test'); }) as never, isInstalled: () => true, sessionOutput: out, livenessPollMs: 5, isAlive: () => false }).get('vibe');
+    const host = createChatPanelHost({
+      createPanel: () => fc.channel,
+      providers: registry({ vibe: adapter }, ['vibe']),
+      store,
+      cwd: () => '/repo',
+      sessionOutput: out,
+      observerTimerMs: 20,
+      hostPid: 1,
+      isAlive: () => false,
+    });
+    host.open();
+    const s = store.create('vibe' as never);
+    const seg = await out.beginTurn(s.id, 't-vb');
+    // an effect for a call the journal had already opened, then the turn's end
+    const effect = JSON.stringify({ type: 'effect', sessionId: 'vs', turnId: 'turn-vibe-1', toolCallId: 'call-2', detail: { toolName: 'file_system.bash', input: { command: 'sleep 20' } }, state: { status: 'completed', outputText: '' } }) + '\n';
+    const doneLine = JSON.stringify({ type: 'insrc-vibe-result', ok: true }) + '\n';
+    appendFileSync(seg.outPath, effect + doneLine);
+    await out.endTurn(s.id, 't-vb', { code: 0, signal: null });
+    store.append(s.id, { role: 'user', text: 'go', at: '2026-01-01T00:00:00.000Z' });
+    store.setStatus(s.id, 'working');
+    const cur = store.get(s.id)!;
+    cur.liveTurn = { cursor: { turnId: 't-vb', generation: seg.cursor.generation, offset: 0 }, ownerHostPid: 999, pid: 1234, startedAt: 1, decoder: { selectionSeq: 0, vibeTurnId: 'turn-vibe-1', vibeDoneCalls: ['call-1'], startedCalls: ['call-2'] } };
+    cur.observerCheckpoint = { turnId: 't-vb', generation: seg.cursor.generation, offset: 0, selectionSeq: 0, vibeTurnId: 'turn-vibe-1', vibeDoneCalls: ['call-1'], startedCalls: ['call-2'] };
+    store.save(cur);
+    fc.send(env('open-chat', { chatId: s.id }));
+    await waitFor(() => store.get(s.id)?.liveTurn === undefined, 5000, 'the pass caught up through the terminal');
+    // the call the journal had opened before the reload closes with only its result: no second tool row
+    const rowsAfter = (store.get(s.id)?.transcript ?? []).filter((r) => r.role !== 'user').map((r) => r.role === 'marker' ? `marker:${r.text}` : r.role);
+    assert.deepEqual(rowsAfter, ['tool-result', 'marker:done']);
+    host.dispose();
+  } finally {
+    await rmrf(root);
+  }
+});
+
 /** ISSUE-516707441b5dc636: an adapter the test feeds one event at a time. */
 function pushAdapter(): { adapter: StreamAdapter; push: (ev: TurnEvent) => void } {
   const queue: TurnEvent[] = [];

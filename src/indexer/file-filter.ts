@@ -307,7 +307,8 @@ interface FileFilterState {
 	 *  tree's root, else `repoPath` itself. */
 	readonly ruleRoot: string;
 	readonly nestedRepos: ReadonlySet<string>;
-	readonly prunedDirs: ReadonlySet<string>;
+	/** The walk's pruned directories, and those the watcher saw appear later (`notePrunedDirs`). */
+	readonly prunedDirs: Set<string>;
 	files: string[];
 	dirsWithIncludedDescendant: Set<string>;
 	/** The content digest ('' when absent) of each rule file the walk does
@@ -457,6 +458,14 @@ export function nativelyIgnoredPaths(filter: FileFilter): string[] {
 	const state = stateByFilter.get(filter);
 	if (state === undefined) return [];
 	return [...new Set([...state.prunedDirs, ...state.nestedRepos, join(filter.repoPath, '.insrc')])].sort();
+}
+
+/** Records directories the rules leave out that appeared after the filter's walk,
+ *  so `nativelyIgnoredPaths` names them too and the watcher drops their watches. */
+export function notePrunedDirs(filter: FileFilter, absDirs: readonly string[]): void {
+	const state = stateByFilter.get(filter);
+	if (state === undefined) return;
+	for (const dir of absDirs) state.prunedDirs.add(resolve(dir));
 }
 
 // ---------------------------------------------------------------------------

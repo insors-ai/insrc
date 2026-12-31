@@ -34,6 +34,9 @@ export function projectConfigBase(repoPath: string): string {
   return join(repoPath, '.insrc');
 }
 
+/** The folders of a config directory that hold config files. */
+export const CONFIG_CATEGORIES: readonly string[] = ['templates', 'feedback', 'conventions'];
+
 /** `<repo>/.insrc/config.json`: the project's own config (its `projectName`).
  *  A stale `ignore` array in it from before Epic c2ba6fa6 s6 is left on disk
  *  and read by nothing (lc1). */

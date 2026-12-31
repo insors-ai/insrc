@@ -62,6 +62,7 @@ import {
   formatScope,
   globalConfigDirs,
   projectConfigBase,
+  CONFIG_CATEGORIES,
 } from '../config/paths.js';
 
 const log = getLogger('indexer');
@@ -330,7 +331,7 @@ export class IndexerService {
       // Watch project config dir if it exists
       const projectConfig = projectConfigBase(repo.path);
       if (existsSync(projectConfig)) {
-        await this.watcher.addConfigDir(projectConfig);
+        await this.watcher.addConfigDir(projectConfig, CONFIG_CATEGORIES);
       }
     }
 
@@ -435,7 +436,7 @@ export class IndexerService {
     // Watch project config dir if it exists
     const projectConfig = projectConfigBase(repoPath);
     if (existsSync(projectConfig) && this.configStore) {
-      await this.watcher.addConfigDir(projectConfig);
+      await this.watcher.addConfigDir(projectConfig, CONFIG_CATEGORIES);
       this.queue.enqueue({ kind: 'config-full', scope: { kind: 'project', repoPath } });
     }
   }

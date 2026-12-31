@@ -330,6 +330,29 @@ test('the reader is aborted on every loop exit', async () => {
       rmSync(root, { recursive: true, force: true });
     }
   }
+  // an idle reattach whose consumer returns with a read pending (no signal)
+  {
+    const journal = fakeJournal();
+    const root = mkdtempSync(join(tmpdir(), 'vibe-race-idle-'));
+    try {
+      const output = createSessionOutput({ root, pollMs: 2 });
+      const segment = await output.beginTurn('session', 'turn');
+      appendFileSync(segment.outPath, REASONING + '\n');
+      const adapter = createProviderRegistry(vibeDeps(makeFakeSpawner({ lines: [] }).spawn, journal.read, { sessionOutput: output, isAlive: () => true, livenessPollMs: 2 })).get('vibe');
+      const it = adapter.resume!({ cursor: segment.cursor, pid: 4242, startedAt: null, decoderState: { selectionSeq: 0 } }, {})[Symbol.asyncIterator]();
+      await it.next();
+      const pending = it.next();
+      await tick(30);
+      assert.equal(journal.opened.length, 1);
+      const ret = it.return!(undefined); // queued behind the pending read
+      await tick();
+      assert.equal(journal.opened[0]!.signal.aborted, true, 'idle reattach return stops the reader at once');
+      await output.endTurn('session', 'turn', { code: 0, signal: null });
+      await Promise.race([Promise.all([pending, ret]), tick(2000)]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
   // a reattach whose consumer stops at its first event
   {
     const journal = fakeJournal();

@@ -1650,10 +1650,9 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
    * ISSUE-6062cafbcac5d979: a Vibe turn's iterator stops its session-journal reader as soon as the
    * consumer returns (a detach), not only once the generator's pending read settles.
    */
-  function run(req: TurnRequest, opts?: RunOptions): AsyncIterable<TurnEvent> {
-    if (mapper.id !== 'vibe') return runTurn(req, opts, undefined);
+  function stoppable(start: (stop: AbortSignal) => AsyncGenerator<TurnEvent, void, undefined>): AsyncIterable<TurnEvent> {
     const stop = new AbortController();
-    const gen = runTurn(req, opts, stop.signal);
+    const gen = start(stop.signal);
     const it: AsyncGenerator<TurnEvent, void, undefined> = {
       next: (...args: [] | [undefined]) => gen.next(...args),
       return: (value?: void | PromiseLike<void>) => { stop.abort(); return gen.return(value as void); },
@@ -1661,6 +1660,15 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       [Symbol.asyncIterator]() { return it; },
     };
     return it;
+  }
+
+  function run(req: TurnRequest, opts?: RunOptions): AsyncIterable<TurnEvent> {
+    return mapper.id === 'vibe' ? stoppable((stop) => runTurn(req, opts, stop)) : runTurn(req, opts, undefined);
+  }
+
+  /** ISSUE-6062cafbcac5d979: as run(), a reattached Vibe turn stops its journal reader on return. */
+  function resume(req: ResumeRequest, opts?: ResumeOptions): AsyncIterable<TurnEvent> {
+    return mapper.id === 'vibe' ? stoppable((stop) => resumeTurn(req, opts, stop)) : resumeTurn(req, opts, undefined);
   }
 
   async function* runTurn(req: TurnRequest, opts: RunOptions | undefined, journalStop: AbortSignal | undefined): AsyncGenerator<TurnEvent, void, undefined> {
@@ -2179,7 +2187,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
     set.add(requestId);
   }
 
-  async function* resume(req: ResumeRequest, opts?: ResumeOptions): AsyncIterable<TurnEvent> {
+  async function* resumeTurn(req: ResumeRequest, opts: ResumeOptions | undefined, journalStop: AbortSignal | undefined): AsyncGenerator<TurnEvent, void, undefined> {
     const aborted = () => opts?.signal?.aborted === true;
     if (aborted()) return;
     const turnId = req.cursor.turnId;
@@ -2361,7 +2369,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       // ISSUE-6062cafbcac5d979: a reattached Vibe turn races its session journal too, so a call
       // still running shows its row; Claude and Codex read the tail exactly as before.
       const source: AsyncIterable<{ line: string; cursor: TurnCursor } | VibeSourceItem<{ line: string; cursor: TurnCursor }>> =
-        mapper.id === 'vibe' ? raceVibeJournal(tail[Symbol.asyncIterator](), state, deps, log, true, opts?.signal) : tail;
+        mapper.id === 'vibe' ? raceVibeJournal(tail[Symbol.asyncIterator](), state, deps, log, true, opts?.signal !== undefined && journalStop !== undefined ? AbortSignal.any([opts.signal, journalStop]) : opts?.signal ?? journalStop) : tail;
       for await (const item of source) {
         if (aborted()) return; // A buffered tail batch must still honor the saved frame boundary.
         if ('kind' in item) {

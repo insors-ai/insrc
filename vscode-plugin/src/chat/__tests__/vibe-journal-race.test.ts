@@ -108,12 +108,15 @@ test('run() yields the journal-started tool-call before the stdout effect, then 
   assert.equal(call.kind, 'tool-call', 'the row opens during the pause');
   assert.equal(call.callId, effect.toolCallId);
   assert.equal(call.command, 'sleep 2 && echo ok');
+  // once the row is handed over (the consumer asks for more), the checkpoint records it as
+  // started, still before the effect arrives
+  const afterCall = it.next();
   await tick();
   assert.deepEqual(snapshots.at(-1)?.startedCalls, [effect.toolCallId], 'the decoder checkpoint records the opened row before the effect arrives');
   // the same call reported again by the journal never opens a second row
   journal.push(START);
   vibe.release();
-  for (;;) { const r = await it.next(); if (r.done === true) break; events.push(r.value); }
+  for (let r = await afterCall; r.done !== true; r = await it.next()) events.push(r.value);
   assert.deepEqual(rows(events), [`tool-call:${effect.toolCallId}`, `tool-result:${effect.toolCallId}`]);
   assert.equal(events.at(-1)?.kind, 'done');
   assert.equal((events.at(-1) as { ok: boolean }).ok, true);

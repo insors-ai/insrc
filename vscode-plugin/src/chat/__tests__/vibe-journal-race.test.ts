@@ -6,12 +6,12 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { appendFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createProviderRegistry, type AdapterDeps, type ProviderId, type SpawnedProcess, type TurnRequest } from '../cli-adapter.js';
-import { createSessionOutput } from '../session-output.js';
+import { createSessionOutput, parseMarker } from '../session-output.js';
 import type { ReadVibeJournalOptions, VibeToolStart } from '../vibe-journal.js';
 import type { TurnEvent } from '../stream-events.js';
 import { CLAUDE_TEXT_TURN, CODEX_TEXT_TURN, makeFakeSpawner } from './fixtures.js';
@@ -26,7 +26,7 @@ const START: VibeToolStart = { callId: effect.toolCallId, toolName: 'file_system
 const REQ = (provider: ProviderId): TurnRequest => ({ prompt: 'hi', cwd: '/repo', provider });
 
 /** A fake session-journal reader the test feeds; it records each reader's options and abort. */
-function fakeJournal(mode: 'feed' | 'reject' | 'end' | 'throw' = 'feed') {
+function fakeJournal(mode: 'feed' | 'reject' | 'end' | 'throw' | 'next-throws' = 'feed') {
   const opened: ReadVibeJournalOptions[] = [];
   const queue: VibeToolStart[] = [];
   let wake: (() => void) | undefined;
@@ -34,6 +34,7 @@ function fakeJournal(mode: 'feed' | 'reject' | 'end' | 'throw' = 'feed') {
   const read = (o: ReadVibeJournalOptions): AsyncIterable<VibeToolStart> => {
     if (mode === 'throw') throw new Error('reader could not start');
     opened.push(o);
+    if (mode === 'next-throws') return { [Symbol.asyncIterator]: () => ({ next: () => { throw new Error('next threw'); } }) };
     return (async function* () {
       if (mode === 'reject') throw new Error('journal unreadable');
       if (mode === 'end') return;
@@ -90,7 +91,8 @@ const tick = (ms = 10): Promise<void> => new Promise((r) => setTimeout(r, ms));
 test('run() yields the journal-started tool-call before the stdout effect, then only its tool-result', async () => {
   const journal = fakeJournal();
   const vibe = pausedVibe([REASONING], [EFFECT]);
-  const it = createProviderRegistry(vibeDeps(vibe.spawn, journal.read)).get('vibe').run(REQ('vibe'))[Symbol.asyncIterator]();
+  const snapshots: Array<{ startedCalls?: readonly string[] | undefined }> = [];
+  const it = createProviderRegistry(vibeDeps(vibe.spawn, journal.read)).get('vibe').run(REQ('vibe'), { onDecoderState: (d) => snapshots.push(structuredClone(d)) })[Symbol.asyncIterator]();
   const events: TurnEvent[] = [];
   events.push((await it.next()).value as TurnEvent); // the reasoning row's thinking status
   // stdout is paused (the tool is running); the journal shows the call starting
@@ -106,6 +108,8 @@ test('run() yields the journal-started tool-call before the stdout effect, then 
   assert.equal(call.kind, 'tool-call', 'the row opens during the pause');
   assert.equal(call.callId, effect.toolCallId);
   assert.equal(call.command, 'sleep 2 && echo ok');
+  await tick();
+  assert.deepEqual(snapshots.at(-1)?.startedCalls, [effect.toolCallId], 'the decoder checkpoint records the opened row before the effect arrives');
   // the same call reported again by the journal never opens a second row
   journal.push(START);
   vibe.release();
@@ -155,31 +159,49 @@ test('reattached Vibe turn yields only results and re-opens no completed call', 
   assert.equal(journal.opened[0]!.signal.aborted, true, 'the reattach reader is aborted when the read ends');
 });
 
-/** One full live turn with the given journal reader: events, dispatch states and outcome. */
+/** One full live turn with the given journal reader, written to a real session output:
+ *  its events, dispatch states, export.json outcome and the turn-end marker endTurn writes. */
 async function liveTurn(read: AdapterDeps['readVibeJournal']) {
-  const vibe = pausedVibe([REASONING], [EFFECT]);
-  const states: string[] = [];
-  const outcomes: string[] = [];
-  const events: TurnEvent[] = [];
-  const it = createProviderRegistry(vibeDeps(vibe.spawn, read)).get('vibe').run(REQ('vibe'), { onDispatchState: (s) => states.push(s), onVibeOutcome: (o: string) => outcomes.push(o) } as never)[Symbol.asyncIterator]();
-  const first = await it.next();
-  if (first.done !== true) events.push(first.value);
-  setTimeout(() => vibe.release(), 20);
-  for (;;) { const r = await it.next(); if (r.done === true) break; events.push(r.value); }
-  await tick(20);
-  return { events, states, outcomes };
+  const root = mkdtempSync(join(tmpdir(), 'vibe-race-live-'));
+  try {
+    const vibe = pausedVibe([REASONING], [EFFECT]);
+    const states: string[] = [];
+    const outcomes: string[] = [];
+    const events: TurnEvent[] = [];
+    const deps = vibeDeps(vibe.spawn, read, { sessionOutput: createSessionOutput({ root, pollMs: 2 }) });
+    const it = createProviderRegistry(deps).get('vibe').run(REQ('vibe'), { sessionId: 'sess-race', onDispatchState: (s) => states.push(s), onVibeOutcome: (o: string) => outcomes.push(o) } as never)[Symbol.asyncIterator]();
+    const first = await it.next();
+    if (first.done !== true) events.push(first.value);
+    setTimeout(() => vibe.release(), 20);
+    for (;;) { const r = await it.next(); if (r.done === true) break; events.push(r.value); }
+    const file = join(root, 'sess-race.ndjson');
+    let marker: Record<string, unknown> | undefined;
+    for (let i = 0; i < 200 && marker === undefined; i++) {
+      if (existsSync(file)) marker = readFileSync(file, 'utf8').split('\n').filter(Boolean).map(parseMarker).find((m) => m?.kind === 'turn-end') as Record<string, unknown> | undefined;
+      if (marker === undefined) await tick(10);
+    }
+    // the parts of the marker that do not vary with time or the generated turn id
+    const { at: _at, turnId: _turnId, ...stable } = marker ?? {};
+    return { events, states, outcomes, marker: marker === undefined ? undefined : stable };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 }
 
 test('a failing reader leaves the turn\'s events and outcome unchanged', async () => {
   const baseline = await liveTurn(fakeJournal('end').read); // a reader with nothing to report: today's turn
   assert.deepEqual(rows(baseline.events), [`tool-call:${effect.toolCallId}`, `tool-result:${effect.toolCallId}`]);
-  for (const mode of ['reject', 'throw'] as const) {
+  assert.ok(baseline.marker !== undefined, 'endTurn wrote the turn-end marker');
+  assert.equal(baseline.marker['vibeOutcome'], 'ok');
+  assert.equal(baseline.marker['vibeDispatchState'], 'accepted');
+  for (const mode of ['reject', 'throw', 'next-throws'] as const) {
     const t = await liveTurn(fakeJournal(mode).read);
     // the generated turn id differs per run; everything else is the same
     const norm = (evs: readonly TurnEvent[]): string => JSON.stringify(evs.map((e) => ({ ...e, turnId: 'T' })));
     assert.equal(norm(t.events), norm(baseline.events), `${mode}: the same events`);
     assert.deepEqual(t.states, baseline.states, `${mode}: the same dispatch states`);
     assert.deepEqual(t.outcomes, baseline.outcomes, `${mode}: the same export.json outcome`);
+    assert.deepEqual(t.marker, baseline.marker, `${mode}: the same turn-end marker from endTurn`);
   }
   assert.deepEqual(baseline.states, ['possibly-sent', 'accepted']);
   assert.deepEqual(baseline.outcomes, ['ok']);

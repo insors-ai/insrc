@@ -1397,7 +1397,11 @@ async function* raceVibeJournal<T>(
           log.warn(`[chat:vibe] session journal reader did not start: ${err instanceof Error ? err.message : String(err)}`);
         }
       }
-      if (reader !== undefined && startP === undefined) startP = reader.next().then((start) => ({ start }), (failed: unknown) => ({ failed }));
+      if (reader !== undefined && startP === undefined) {
+        // a reader whose next() throws synchronously is dropped like one that rejects
+        try { startP = reader.next().then((start) => ({ start }), (failed: unknown) => ({ failed })); }
+        catch (failed) { startP = Promise.resolve({ failed }); }
+      }
       lineP ??= source.next();
       const won = startP === undefined ? { line: await lineP } : await Promise.race([lineP.then((line) => ({ line })), startP]);
       if ('line' in won) {
@@ -1899,7 +1903,9 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
             const call = vibeJournalCallEvent(item.value.start, turnId, state);
             if (call !== undefined) {
               yield call;
+              // decoder state then position (unchanged), so the live checkpoint saves startedCalls now
               opts?.onDecoderState?.(decoderSnapshot(state, proc.cursor));
+              if (proc.cursor !== undefined) opts?.onProgress?.(proc.cursor);
             }
             continue;
           }
@@ -2333,6 +2339,7 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
             if (call !== undefined) {
               yield call;
               opts?.onDecoderState?.(decoderSnapshot(state, lastQaCursor));
+              opts?.onProgress?.(lastQaCursor);
             }
             continue;
           }

@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "kind": "rejected",
+      "delayMs": 2300,
+      "patches": 1,
+      "terminals": 1,
+      "publishedHeads": 2,
+      "retryCoalesced": true,
+      "frozenNavigation": true,
+      "unsentOverlayNotFlushed": true
+    },
+    {
+      "kind": "cancelled",
+      "delayMs": 2300,
+      "patches": 1,
+      "terminals": 1,
+      "publishedHeads": 2,
+      "retryCoalesced": true,
+      "frozenNavigation": true,
+      "unsentOverlayNotFlushed": true
+    }
+  ],
+  "definitiveNativeRefusal": true,
+  "ambiguousNativeWriteFenced": true,
+  "readOnlyLatch": true,
+  "scope": "Actual ext4 mutation ports with delayed real operations and real pre/post-publication fault boundaries."
+}

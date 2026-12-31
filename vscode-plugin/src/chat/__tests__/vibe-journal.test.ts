@@ -189,6 +189,23 @@ test('reader ends quietly on unknown format, missing folder and read error', asy
   assert.equal(missing.ended, true);
   assert.equal(missing.warnings.length, 1);
   assert.match(missing.warnings[0]!, /session folder not found/);
+  // a session folder that appears only after the wait is not admitted, even with a long poll interval
+  const late = memFs();
+  const lateAc = new AbortController();
+  const lateWarnings: string[] = [];
+  const lateStarts: VibeToolStart[] = [];
+  const lateDone = (async () => {
+    for await (const st of readVibeJournalToolStarts({ vibeHome: HOME, sessionId: SESSION, vibeTurnId: TURN, pollMs: 200, waitMs: 40, signal: lateAc.signal, fs: late, log: { warn: (m) => lateWarnings.push(m) } })) lateStarts.push(st);
+  })();
+  setTimeout(() => {
+    late.files.set(join(SESSION_DIR, 'CURRENT'), CURRENT_OK);
+    late.files.set(join(JOURNAL, '0000000000000001.jsonl'), `${TOOL_INTENT}\n`);
+  }, 60);
+  await lateDone;
+  assert.deepEqual(lateStarts, []);
+  assert.equal(lateWarnings.length, 1);
+  assert.match(lateWarnings[0]!, /session folder not found/);
+  lateAc.abort();
   // a journal file that cannot be read
   const fs = memFs({ [join(SESSION_DIR, 'CURRENT')]: CURRENT_OK, [join(JOURNAL, '0000000000000001.jsonl')]: `${TOOL_INTENT}\n` });
   fs.failRead = join(JOURNAL, '0000000000000001.jsonl');

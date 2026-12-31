@@ -124,6 +124,7 @@ export async function* readVibeJournalToolStarts(opts: ReadVibeJournalOptions): 
   const deadline = Date.now() + waitMs;
   for (;;) {
     if (signal.aborted) return;
+    if (Date.now() >= deadline) return warn('session folder not found');
     try {
       // the startup wait bounds this read too: a stalled CURRENT read gives up at the deadline
       const got = await unlessAborted(fs.readFile(join(sessionDir, 'CURRENT')), signal, deadline);
@@ -133,8 +134,8 @@ export async function* readVibeJournalToolStarts(opts: ReadVibeJournalOptions): 
       break;
     } catch (err) {
       if (errCode(err) !== 'ENOENT') return warn(`CURRENT unreadable: ${errCode(err)}`);
-      if (Date.now() >= deadline) return warn('session folder not found');
-      await sleep(pollMs, signal);
+      // never sleep past the deadline; the loop head gives up once it has passed
+      await sleep(Math.min(pollMs, Math.max(0, deadline - Date.now())), signal);
     }
   }
   let format: unknown;

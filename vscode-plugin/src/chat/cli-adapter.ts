@@ -43,7 +43,7 @@ import { spawn as nodeChildSpawn, execFileSync } from 'node:child_process';
 import { closeSync, mkdtempSync, openSync } from 'node:fs';
 import { readFile as readFileAsync, rm as rmAsync } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ollamaClaudeEnv, type ChatOllamaTarget } from './ollama-routing.js';
 import type { TurnEvent, UnifiedDiff } from './stream-events.js';
@@ -54,6 +54,7 @@ import { parseMarker, SegmentGone, type SegmentCursor, type SessionOutput, type 
 import type { VibeDispatchState, VibeExitEvidence, VibeSessionRequest, VibeTurnRequest } from '../../../src/shared/vibe-adapter.js';
 import { buildArgv, readExitEvidence, vibeMcpNaming } from '../../../src/shared/vibe-adapter.js';
 import { QA_REQUEST_SCHEMA } from '../../../src/shared/chat-qa.js';
+import { readVibeJournalToolStarts, type ReadVibeJournalOptions, type VibeToolStart } from './vibe-journal.js';
 import { QaEnvelopeDecoder, type QaDecoded, type QaDecoderCheckpoint, type QaSourcePosition } from './qa-envelope-decoder.js';
 import { qaCanonicalJson } from '../../../src/shared/chat-qa-validation.js';
 
@@ -399,6 +400,11 @@ export interface AdapterDeps {
   /** s3/t7: test-only override of the real fs/promises readFile, for reading a vibe turn's
    *  export.json (see readExitEvidence). Defaults to the real file read. */
   readonly readVibeExportFile?: ((path: string) => Promise<string>) | undefined;
+  /** ISSUE-6062cafbcac5d979: Vibe's home folder (default VIBE_HOME, else ~/.vibe), whose session
+   *  journal shows a tool call while it runs. */
+  readonly vibeHome?: string | undefined;
+  /** ISSUE-6062cafbcac5d979: test-only override of the session-journal reader. */
+  readonly readVibeJournal?: ((opts: ReadVibeJournalOptions) => AsyncIterable<VibeToolStart>) | undefined;
 }
 
 /** s3/t7: classified from export.json's real outcome/stopReason (via readExitEvidence) --
@@ -1350,6 +1356,81 @@ export function vibeToolCallEvent(
   };
 }
 
+/** ISSUE-6062cafbcac5d979: one item of a Vibe turn's source: a line of its output, or a tool
+ *  call its session journal shows starting before that output reports it. */
+type VibeSourceItem<T> = { readonly kind: 'line'; readonly value: T } | { readonly kind: 'start'; readonly start: VibeToolStart };
+
+/**
+ * ISSUE-6062cafbcac5d979: yields `source`'s lines unchanged and, once the decoder knows Vibe's
+ * session and turn ids, races Vibe's session journal against the next line so a tool call shows
+ * while it runs. A reader that fails or ends is dropped (the turn goes on as before, logged by the
+ * reader); the reader is aborted however this generator ends. Used on the Vibe route only.
+ */
+async function* raceVibeJournal<T>(
+  source: AsyncIterator<T>,
+  state: TurnState,
+  deps: Pick<AdapterDeps, 'vibeHome' | 'readVibeJournal'>,
+  log: AdapterLogger,
+  /** Close `source` when this generator ends, as a for-await over it would (the reattach tail).
+   *  run() keeps its stdout open: it goes on draining it after the terminal event. */
+  closeSource: boolean,
+): AsyncGenerator<VibeSourceItem<T>, void, undefined> {
+  const ac = new AbortController();
+  let reader: AsyncIterator<VibeToolStart> | undefined;
+  let readerOver = false;
+  let startP: Promise<{ readonly start: IteratorResult<VibeToolStart> } | { readonly failed: unknown }> | undefined;
+  let lineP: Promise<IteratorResult<T>> | undefined;
+  try {
+    for (;;) {
+      if (reader === undefined && !readerOver && state.sessionId !== undefined && state.vibeTurnId !== undefined) {
+        try {
+          const read = deps.readVibeJournal ?? readVibeJournalToolStarts;
+          reader = read({
+            vibeHome: deps.vibeHome ?? process.env['VIBE_HOME'] ?? join(homedir(), '.vibe'),
+            sessionId: state.sessionId,
+            vibeTurnId: state.vibeTurnId,
+            signal: ac.signal,
+            log: { warn: (m) => log.warn(`[chat:vibe] session journal: ${m}`) },
+          })[Symbol.asyncIterator]();
+        } catch (err) {
+          readerOver = true;
+          log.warn(`[chat:vibe] session journal reader did not start: ${err instanceof Error ? err.message : String(err)}`);
+        }
+      }
+      if (reader !== undefined && startP === undefined) startP = reader.next().then((start) => ({ start }), (failed: unknown) => ({ failed }));
+      lineP ??= source.next();
+      const won = startP === undefined ? { line: await lineP } : await Promise.race([lineP.then((line) => ({ line })), startP]);
+      if ('line' in won) {
+        lineP = undefined;
+        if (won.line.done === true) return;
+        yield { kind: 'line', value: won.line.value };
+        continue;
+      }
+      startP = undefined;
+      if ('failed' in won || won.start.done === true) {
+        if ('failed' in won) log.warn(`[chat:vibe] session journal reader failed: ${won.failed instanceof Error ? won.failed.message : String(won.failed)}`);
+        reader = undefined;
+        readerOver = true;
+        continue;
+      }
+      yield { kind: 'start', start: won.start.value };
+    }
+  } finally {
+    ac.abort();
+    // a line read still pending when the consumer stopped must not surface as an unhandled rejection
+    lineP?.catch(() => {});
+    if (closeSource) void source.return?.(undefined)?.catch(() => {});
+  }
+}
+
+/** ISSUE-6062cafbcac5d979: the tool-call row for a journal start, or undefined for a call this
+ *  turn has already opened or closed. Records the call as started. */
+function vibeJournalCallEvent(start: VibeToolStart, turnId: string, state: TurnState): TurnEvent | undefined {
+  if (state.startedCalls?.includes(start.callId) === true || state.vibeDoneCalls?.includes(start.callId) === true) return undefined;
+  (state.startedCalls ??= []).push(start.callId);
+  return vibeToolCallEvent(turnId, start.toolName, start.callId, start.input, state);
+}
+
 export const vibeMapper: ProviderMapper = {
   id: 'vibe',
   // `vibe -p --resume <session_id>` continues a saved session in headless mode.
@@ -1763,6 +1844,8 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       ...(replayUnsafe === true ? { replayUnsafe } : {}),
     });
     const stdout = proc.lines()[Symbol.asyncIterator]();
+    // ISSUE-6062cafbcac5d979: on the Vibe route the turn's lines are raced against its session journal
+    const vibeSource = isVibeDirectSpawn ? raceVibeJournal(stdout, state, deps, log, false) : undefined;
     try {
       const spawnErr = await proc.spawnError;
       if (spawnErr !== undefined) {
@@ -1806,9 +1889,26 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       }
       if (effectiveReq.qa?.version !== 1) reportNativeSpawn();
       for (;;) {
-        const next = await stdout.next();
-        if (inputFailure !== undefined) throw inputFailure;
-        if (next.done === true) break;
+        let next: IteratorResult<string>;
+        if (vibeSource !== undefined) {
+          const item = await vibeSource.next();
+          if (inputFailure !== undefined) throw inputFailure;
+          if (item.done === true) break;
+          if (item.value.kind === 'start') {
+            // a tool call Vibe's journal shows running: draw its row now; the effect line closes it
+            const call = vibeJournalCallEvent(item.value.start, turnId, state);
+            if (call !== undefined) {
+              yield call;
+              opts?.onDecoderState?.(decoderSnapshot(state, proc.cursor));
+            }
+            continue;
+          }
+          next = { done: false, value: item.value.value };
+        } else {
+          next = await stdout.next();
+          if (inputFailure !== undefined) throw inputFailure;
+          if (next.done === true) break;
+        }
         let events: TurnEvent[] | undefined;
         try {
           // Host-written marker lines (session output segments) are never CLI events.
@@ -1936,6 +2036,8 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
         } else yield { kind: 'error', turnId, message: failureMessage(mapper.id, err) };
       }
     } finally {
+      // ISSUE-6062cafbcac5d979: stop reading the session journal however the turn's read ends
+      void vibeSource?.return(undefined).catch(() => {});
       // s3/t9: vibeDispatchState will not change again past this point -- see its own
       // declaration comment above.
       resolveDecodeSettled();
@@ -2218,8 +2320,24 @@ function makeStreamAdapter(mapper: ProviderMapper, deps: AdapterDeps): StreamAda
       // completed by the writer and must not be abandoned).
       // E202611031bd72813:S001 t5: an ABSENT pid is not 'finished' (unverifiable) — the read ends at
       // the turn-end marker or a verified-dead recorded pid only.
-      for await (const { line, cursor } of sessionOutput.tail(req.cursor, { finished: follower.check, signal: opts?.signal })) {
+      const tail = sessionOutput.tail(req.cursor, { finished: follower.check, signal: opts?.signal });
+      // ISSUE-6062cafbcac5d979: a reattached Vibe turn races its session journal too, so a call
+      // still running shows its row; Claude and Codex read the tail exactly as before.
+      const source: AsyncIterable<{ line: string; cursor: TurnCursor } | VibeSourceItem<{ line: string; cursor: TurnCursor }>> =
+        mapper.id === 'vibe' ? raceVibeJournal(tail[Symbol.asyncIterator](), state, deps, log, true) : tail;
+      for await (const item of source) {
         if (aborted()) return; // A buffered tail batch must still honor the saved frame boundary.
+        if ('kind' in item) {
+          if (item.kind === 'start') {
+            const call = vibeJournalCallEvent(item.start, turnId, state);
+            if (call !== undefined) {
+              yield call;
+              opts?.onDecoderState?.(decoderSnapshot(state, lastQaCursor));
+            }
+            continue;
+          }
+        }
+        const { line, cursor } = 'kind' in item ? item.value : item;
         lastQaCursor = cursor;
         let events: TurnEvent[];
         try {

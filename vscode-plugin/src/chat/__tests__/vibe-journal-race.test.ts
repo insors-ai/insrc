@@ -1,0 +1,265 @@
+/**
+ * ISSUE-6062cafbcac5d979 t4: on the Vibe route the turn's output is raced against Vibe's
+ * session journal, live (run) and on reattach (resume), so a tool call shows while it runs.
+ *
+ * Run: npx tsx --test vscode-plugin/src/chat/__tests__/vibe-journal-race.test.ts
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { appendFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createProviderRegistry, type AdapterDeps, type ProviderId, type SpawnedProcess, type TurnRequest } from '../cli-adapter.js';
+import { createSessionOutput } from '../session-output.js';
+import type { ReadVibeJournalOptions, VibeToolStart } from '../vibe-journal.js';
+import type { TurnEvent } from '../stream-events.js';
+import { CLAUDE_TEXT_TURN, CODEX_TEXT_TURN, makeFakeSpawner } from './fixtures.js';
+
+const here = (name: string): string => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
+const RECORDED = readFileSync(here('vibe-3.2.9-effects.jsonl'), 'utf8').split('\n').filter((l) => l.trim() !== '');
+const EFFECT = RECORDED[0]!; // bash `sleep 2 && echo ok`, call ujboNDU5m, completed
+const effect = JSON.parse(EFFECT) as { sessionId: string; turnId: string; toolCallId: string };
+/** A row Vibe writes first: it names the session and Vibe's turn. */
+const REASONING = JSON.stringify({ type: 'reasoning', sessionId: effect.sessionId, turnId: effect.turnId });
+const START: VibeToolStart = { callId: effect.toolCallId, toolName: 'file_system.bash', input: { command: 'sleep 2 && echo ok', timeout_seconds: 30 } };
+const REQ = (provider: ProviderId): TurnRequest => ({ prompt: 'hi', cwd: '/repo', provider });
+
+/** A fake session-journal reader the test feeds; it records each reader's options and abort. */
+function fakeJournal(mode: 'feed' | 'reject' | 'end' | 'throw' = 'feed') {
+  const opened: ReadVibeJournalOptions[] = [];
+  const queue: VibeToolStart[] = [];
+  let wake: (() => void) | undefined;
+  const push = (s: VibeToolStart): void => { queue.push(s); wake?.(); };
+  const read = (o: ReadVibeJournalOptions): AsyncIterable<VibeToolStart> => {
+    if (mode === 'throw') throw new Error('reader could not start');
+    opened.push(o);
+    return (async function* () {
+      if (mode === 'reject') throw new Error('journal unreadable');
+      if (mode === 'end') return;
+      while (!o.signal.aborted) {
+        const next = queue.shift();
+        if (next !== undefined) { yield next; continue; }
+        await new Promise<void>((r) => { wake = r; o.signal.addEventListener('abort', () => r(), { once: true }); });
+      }
+    })();
+  };
+  return { read, opened, push };
+}
+
+/** A Vibe process whose stdout pauses after `before` until the test releases it. */
+function pausedVibe(before: readonly string[], after: readonly string[], opts: { failAfter?: boolean } = {}) {
+  let release!: () => void;
+  const gate = new Promise<void>((r) => { release = r; });
+  let settle!: (v: { code: number | null; signal: string | null }) => void;
+  const exit = new Promise<{ code: number | null; signal: string | null }>((r) => { settle = r; });
+  const proc: SpawnedProcess = {
+    async *lines() {
+      for (const l of before) yield l;
+      await gate;
+      for (const l of after) yield l;
+      if (opts.failAfter === true) throw Object.assign(new Error('EPIPE: stdout stream error'), { code: 'EPIPE' });
+      settle({ code: 0, signal: null });
+    },
+    stderr: () => '',
+    exit,
+    spawnError: Promise.resolve(undefined),
+    kill: (signal = 'SIGTERM') => { release(); settle({ code: null, signal }); },
+    write: () => true,
+    endInput: () => {},
+  };
+  return { spawn: (() => proc) as AdapterDeps['spawn'], release };
+}
+
+function vibeDeps(spawn: AdapterDeps['spawn'], read: AdapterDeps['readVibeJournal'], extra: Partial<AdapterDeps> = {}): AdapterDeps {
+  return {
+    spawn,
+    isInstalled: () => true,
+    logger: { warn: () => {}, error: () => {} },
+    readVibeExportFile: async () => JSON.stringify({ outcome: 'finished', stop_reason: null }),
+    readVibeJournal: read,
+    vibeHome: '/vh',
+    ...extra,
+  };
+}
+
+const rows = (events: readonly TurnEvent[]): string[] =>
+  events.filter((e) => e.kind === 'tool-call' || e.kind === 'tool-result').map((e) => `${e.kind}:${(e as { callId?: string }).callId ?? ''}`);
+const tick = (ms = 10): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+test('run() yields the journal-started tool-call before the stdout effect, then only its tool-result', async () => {
+  const journal = fakeJournal();
+  const vibe = pausedVibe([REASONING], [EFFECT]);
+  const it = createProviderRegistry(vibeDeps(vibe.spawn, journal.read)).get('vibe').run(REQ('vibe'))[Symbol.asyncIterator]();
+  const events: TurnEvent[] = [];
+  events.push((await it.next()).value as TurnEvent); // the reasoning row's thinking status
+  // stdout is paused (the tool is running); the journal shows the call starting
+  const pending = it.next();
+  await tick();
+  assert.equal(journal.opened.length, 1, 'the reader starts once the session and Vibe turn are known');
+  assert.equal(journal.opened[0]!.sessionId, effect.sessionId);
+  assert.equal(journal.opened[0]!.vibeTurnId, effect.turnId);
+  assert.equal(journal.opened[0]!.vibeHome, '/vh');
+  journal.push(START);
+  const call = (await pending).value as Extract<TurnEvent, { kind: 'tool-call' }>;
+  events.push(call);
+  assert.equal(call.kind, 'tool-call', 'the row opens during the pause');
+  assert.equal(call.callId, effect.toolCallId);
+  assert.equal(call.command, 'sleep 2 && echo ok');
+  // the same call reported again by the journal never opens a second row
+  journal.push(START);
+  vibe.release();
+  for (;;) { const r = await it.next(); if (r.done === true) break; events.push(r.value); }
+  assert.deepEqual(rows(events), [`tool-call:${effect.toolCallId}`, `tool-result:${effect.toolCallId}`]);
+  assert.equal(events.at(-1)?.kind, 'done');
+  assert.equal((events.at(-1) as { ok: boolean }).ok, true);
+  assert.equal(journal.opened[0]!.signal.aborted, true);
+});
+
+/** Writes a finished Vibe turn to a session output and resumes it with the given decoder state. */
+async function resumeVibe(lines: readonly string[], read: AdapterDeps['readVibeJournal'], decoderState: Record<string, unknown>, onFirst?: () => void): Promise<TurnEvent[]> {
+  const root = mkdtempSync(join(tmpdir(), 'vibe-race-'));
+  try {
+    const output = createSessionOutput({ root, pollMs: 2 });
+    const segment = await output.beginTurn('session', 'turn');
+    appendFileSync(segment.outPath, lines.join('\n') + '\n');
+    await output.endTurn('session', 'turn', { code: 0, signal: null, vibeOutcome: 'ok' } as never);
+    const adapter = createProviderRegistry(vibeDeps(makeFakeSpawner({ lines: [] }).spawn, read, { sessionOutput: output, isAlive: () => false, livenessPollMs: 2 })).get('vibe');
+    const events: TurnEvent[] = [];
+    for await (const ev of adapter.resume!({ cursor: segment.cursor, pid: undefined, startedAt: null, decoderState: { selectionSeq: 0, ...decoderState } }, {})) {
+      events.push(ev);
+      if (events.length === 1) onFirst?.();
+    }
+    return events;
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test('reattached Vibe turn yields only results and re-opens no completed call', async () => {
+  const journal = fakeJournal();
+  const done = { ...START, callId: 'done-before-reload' };
+  const fresh = { ...START, callId: 'opened-after-reload', input: { command: 'make x' } };
+  // the journal reports the started call, one that finished before the reload, and a new one
+  journal.push(START);
+  journal.push(done);
+  journal.push(fresh);
+  const events = await resumeVibe([REASONING, EFFECT], journal.read, {
+    sessionId: effect.sessionId, vibeTurnId: effect.turnId, startedCalls: [effect.toolCallId], vibeDoneCalls: ['done-before-reload'],
+  });
+  const r = rows(events);
+  assert.ok(r.includes(`tool-result:${effect.toolCallId}`));
+  assert.equal(r.includes(`tool-call:${effect.toolCallId}`), false, 'a call started before the reload is not opened again');
+  assert.equal(r.includes('tool-call:done-before-reload'), false, 'a call completed before the reload is not re-opened');
+  assert.equal(journal.opened.length, 1);
+  assert.equal(journal.opened[0]!.signal.aborted, true, 'the reattach reader is aborted when the read ends');
+});
+
+/** One full live turn with the given journal reader: events, dispatch states and outcome. */
+async function liveTurn(read: AdapterDeps['readVibeJournal']) {
+  const vibe = pausedVibe([REASONING], [EFFECT]);
+  const states: string[] = [];
+  const outcomes: string[] = [];
+  const events: TurnEvent[] = [];
+  const it = createProviderRegistry(vibeDeps(vibe.spawn, read)).get('vibe').run(REQ('vibe'), { onDispatchState: (s) => states.push(s), onVibeOutcome: (o: string) => outcomes.push(o) } as never)[Symbol.asyncIterator]();
+  const first = await it.next();
+  if (first.done !== true) events.push(first.value);
+  setTimeout(() => vibe.release(), 20);
+  for (;;) { const r = await it.next(); if (r.done === true) break; events.push(r.value); }
+  await tick(20);
+  return { events, states, outcomes };
+}
+
+test('a failing reader leaves the turn\'s events and outcome unchanged', async () => {
+  const baseline = await liveTurn(fakeJournal('end').read); // a reader with nothing to report: today's turn
+  assert.deepEqual(rows(baseline.events), [`tool-call:${effect.toolCallId}`, `tool-result:${effect.toolCallId}`]);
+  for (const mode of ['reject', 'throw'] as const) {
+    const t = await liveTurn(fakeJournal(mode).read);
+    // the generated turn id differs per run; everything else is the same
+    const norm = (evs: readonly TurnEvent[]): string => JSON.stringify(evs.map((e) => ({ ...e, turnId: 'T' })));
+    assert.equal(norm(t.events), norm(baseline.events), `${mode}: the same events`);
+    assert.deepEqual(t.states, baseline.states, `${mode}: the same dispatch states`);
+    assert.deepEqual(t.outcomes, baseline.outcomes, `${mode}: the same export.json outcome`);
+  }
+  assert.deepEqual(baseline.states, ['possibly-sent', 'accepted']);
+  assert.deepEqual(baseline.outcomes, ['ok']);
+  assert.equal((baseline.events.at(-1) as { ok: boolean }).ok, true);
+});
+
+test('the reader is aborted on every loop exit', async () => {
+  // normal end
+  {
+    const journal = fakeJournal();
+    await liveTurn(journal.read);
+    assert.equal(journal.opened.length, 1);
+    assert.equal(journal.opened[0]!.signal.aborted, true, 'normal end');
+  }
+  // a stdout error
+  {
+    const journal = fakeJournal();
+    const vibe = pausedVibe([REASONING], [], { failAfter: true });
+    const it = createProviderRegistry(vibeDeps(vibe.spawn, journal.read)).get('vibe').run(REQ('vibe'))[Symbol.asyncIterator]();
+    await it.next();
+    setTimeout(() => vibe.release(), 20);
+    const events: TurnEvent[] = [];
+    for (;;) { const r = await it.next(); if (r.done === true) break; events.push(r.value); }
+    assert.equal((events.at(-1) as { ok?: boolean }).ok, false, 'the stream error ends the turn');
+    assert.equal(journal.opened[0]!.signal.aborted, true, 'error');
+  }
+  // the consumer stops reading while the tool runs
+  {
+    const journal = fakeJournal();
+    const vibe = pausedVibe([REASONING], [EFFECT]);
+    const it = createProviderRegistry(vibeDeps(vibe.spawn, journal.read)).get('vibe').run(REQ('vibe'))[Symbol.asyncIterator]();
+    await it.next();
+    const pending = it.next();
+    await tick();
+    journal.push(START);
+    assert.equal(((await pending).value as TurnEvent).kind, 'tool-call');
+    await it.return!(undefined);
+    assert.equal(journal.opened[0]!.signal.aborted, true, 'consumer return');
+    vibe.release();
+  }
+  // a reattach whose consumer stops at its first event
+  {
+    const journal = fakeJournal();
+    let stop = false;
+    const root = mkdtempSync(join(tmpdir(), 'vibe-race-ret-'));
+    try {
+      const output = createSessionOutput({ root, pollMs: 2 });
+      const segment = await output.beginTurn('session', 'turn');
+      appendFileSync(segment.outPath, [REASONING, EFFECT].join('\n') + '\n');
+      const adapter = createProviderRegistry(vibeDeps(makeFakeSpawner({ lines: [] }).spawn, journal.read, { sessionOutput: output, isAlive: () => true, livenessPollMs: 2 })).get('vibe');
+      for await (const ev of adapter.resume!({ cursor: segment.cursor, pid: 4242, startedAt: null, decoderState: { selectionSeq: 0, sessionId: effect.sessionId, vibeTurnId: effect.turnId } }, {})) {
+        if (ev.kind === 'tool-result') { stop = true; break; }
+      }
+      assert.equal(stop, true);
+      assert.equal(journal.opened[0]!.signal.aborted, true, 'reattach consumer return');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
+test('Claude and Codex runs start no journal reader', async () => {
+  const journal = fakeJournal();
+  for (const [provider, lines] of [['claude', CLAUDE_TEXT_TURN], ['codex', CODEX_TEXT_TURN]] as const) {
+    const events: TurnEvent[] = [];
+    const deps = vibeDeps(makeFakeSpawner({ lines }).spawn, journal.read);
+    for await (const ev of createProviderRegistry(deps).get(provider).run(REQ(provider))) events.push(ev);
+    assert.equal(events.at(-1)?.kind, 'done', `${provider} turn completes`);
+    // and on reattach
+    const root = mkdtempSync(join(tmpdir(), 'vibe-race-other-'));
+    try {
+      const output = createSessionOutput({ root, pollMs: 2 });
+      const segment = await output.beginTurn('session', 'turn');
+      appendFileSync(segment.outPath, lines.join('\n') + '\n');
+      await output.endTurn('session', 'turn', { code: 0, signal: null });
+      const adapter = createProviderRegistry({ ...deps, sessionOutput: output, isAlive: () => false, livenessPollMs: 2 }).get(provider);
+      for await (const ev of adapter.resume!({ cursor: segment.cursor, pid: undefined, startedAt: null, decoderState: { selectionSeq: 0 } }, { drain: true })) void ev;
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+  assert.equal(journal.opened.length, 0, 'no reader for Claude or Codex');
+});

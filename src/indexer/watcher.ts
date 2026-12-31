@@ -139,6 +139,18 @@ export class Watcher {
     } finally {
       this.adding.delete(repoPath);
     }
+    await this.dropMissedWatches(repoPath);
+  }
+
+  /**
+   * A directory the rules leave out that appeared while watches were being placed has one and sent no event:
+   * look again under `dir`, and remake the watches without it. Nothing is remade when nothing appeared.
+   */
+  private dropMissedWatches(repoPath: string, dir: string = repoPath): Promise<void> {
+    const filter = this.subscriptions.get(repoPath)?.filter;
+    if (filter === undefined) return Promise.resolve();
+    notePrunedDirs(filter, this.ignoredDirectoriesUnder(repoPath, dir));
+    return this.syncIgnores(repoPath);
   }
 
   /**
@@ -239,6 +251,7 @@ export class Watcher {
     }
     this.report(repoPath, watched.filter, missed);
     for (const handler of this.refreshHandlers) handler(repoPath);
+    void this.dropMissedWatches(repoPath);   // runs after this turn
     // One that appeared while nothing was subscribed sent no event.
     for (const dir of this.configDirsOf(repoPath)) void this.syncConfigDir(dir, { changed: false, report: true });
   }
@@ -263,7 +276,9 @@ export class Watcher {
   private ignoredDirectoriesUnder(repoPath: string, dir: string): string[] {
     let entries;
     try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return []; }
-    return entries.filter(e => e.isDirectory() && e.name !== '.git').flatMap(e => {
+    // Not inside the repository's .insrc: its contents are left out by patterns, whatever is there.
+    const insrc = join(repoPath, '.insrc');
+    return entries.filter(e => e.isDirectory() && e.name !== '.git' && join(dir, e.name) !== insrc).flatMap(e => {
       const path = join(dir, e.name);
       return this.isLeftOutByRules(repoPath, path) ? [path] : this.ignoredDirectoriesUnder(repoPath, path);
     });
@@ -354,6 +369,7 @@ export class Watcher {
           }
         })();
         await entry.settled;
+        await this.dropMissedWatches(repoPath, dir);
       }
       if (!this.subscriptions.has(repoPath)) return;
       const found = this.filesUnder(repoPath, dir).map(path => ({ type: 'create' as const, path }));

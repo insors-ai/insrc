@@ -376,3 +376,74 @@ for (const how of ['written', 'moved in'] as const) test(`a folder ${how} while 
 		rmSync(outside, { recursive: true, force: true });
 	}
 });
+
+/** A watcher that lets a test act at the moment a watch is about to be placed: what to ignore is already decided. */
+class Placing extends Watcher {
+	roots: string[] = [];
+	before: ((root: string) => void) | undefined;
+	protected override subscribe(...args: Parameters<Watcher['subscribe']>): ReturnType<Watcher['subscribe']> {
+		this.roots.push(args[0]);
+		this.before?.(args[0]);
+		return super.subscribe(...args);
+	}
+}
+
+async function placing(run: (repo: string, watcher: Placing) => Promise<void>): Promise<void> {
+	const repo = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-placing-')));
+	execFileSync('git', ['init', '-q'], { cwd: repo });
+	writeFileSync(join(repo, '.gitignore'), 'node_modules/\n', 'utf8');
+	const watcher = new Placing();
+	try {
+		await run(repo, watcher);
+	} finally {
+		await watcher.close();
+		rmSync(repo, { recursive: true, force: true });
+	}
+}
+
+/** Makes an ignored folder, once, when the watch on `root` is about to be placed. */
+const createIgnoredWhilePlacing = (watcher: Placing, root: string, folder: string): void => {
+	watcher.before = placed => {
+		if (placed !== root) return;
+		watcher.before = undefined;
+		mkdirSync(join(folder, 'dep'), { recursive: true });
+	};
+};
+
+async function assertLosesItsWatch(folder: string): Promise<void> {
+	await settle();
+	await waitFor(() => !watched(folder) && watched(join(folder, '..')));
+	assert.equal(watched(folder), false, `${folder} is not watched`);
+	assert.equal(watched(join(folder, '..')), true);
+}
+
+test('an ignored folder created while a repository is first being watched gets no watch', { skip }, () => placing(async (repo, watcher) => {
+	const filter = createFileFilter(repo);
+	createIgnoredWhilePlacing(watcher, repo, join(repo, 'node_modules'));
+	await watcher.addRepo(repo, filter);
+	await assertLosesItsWatch(join(repo, 'node_modules'));
+}));
+
+test('an ignored folder created while the watches are being remade gets no watch', { skip }, () => placing(async (repo, watcher) => {
+	await watcher.addRepo(repo, createFileFilter(repo));
+	createIgnoredWhilePlacing(watcher, repo, join(repo, 'node_modules'));
+	mkdirSync(join(repo, 'unused'));
+	writeFileSync(join(repo, '.gitignore'), 'node_modules/\nunused/\n', 'utf8');
+	await assertLosesItsWatch(join(repo, 'node_modules'));
+}));
+
+test('an ignored folder created while a new folder is being watched gets no watch', { skip }, () => placing(async (repo, watcher) => {
+	await watcher.addRepo(repo, createFileFilter(repo));
+	const lib = join(repo, 'lib');
+	const folder = join(lib, 'sub', 'pkg', 'node_modules');
+	createIgnoredWhilePlacing(watcher, lib, folder);
+	mkdirSync(join(lib, 'sub', 'pkg'), { recursive: true });
+	await assertLosesItsWatch(folder);
+}));
+
+test('the watches of a repository where nothing moved are placed once', { skip }, () => placing(async (repo, watcher) => {
+	for (const dir of ['node_modules/dep', 'src/deep', '.insrc/tmp/a', 'nested/.git']) mkdirSync(join(repo, dir), { recursive: true });
+	await watcher.addRepo(repo, createFileFilter(repo));
+	await settle();
+	assert.deepEqual(watcher.roots, [repo]);
+}));

@@ -200,8 +200,13 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
 }
 
 const TEXT_ROLES: ReadonlySet<string> = new Set(['user', 'assistant', 'marker']);
-/** A user row's attachments, when it has any, are objects with a string id: the renderer reads that id. */
-const attachmentsOk = (r: Record<string, unknown>): boolean => r['attachments'] === undefined || (Array.isArray(r['attachments']) && r['attachments'].every((a) => typeof a === 'object' && a !== null && typeof (a as Record<string, unknown>)['id'] === 'string'));
+/** A field that may be left out, and otherwise has the type the display converts it from. */
+const absentOr = (value: unknown, type: 'string' | 'number'): boolean => value === undefined || value === null || typeof value === type;
+/** A user row's attachments, when it has any, are objects with a string id and, if named, a string name: the renderer reads both. */
+const attachmentsOk = (r: Record<string, unknown>): boolean => r['attachments'] === undefined || (Array.isArray(r['attachments']) && r['attachments'].every((a) => typeof a === 'object' && a !== null && typeof (a as Record<string, unknown>)['id'] === 'string' && absentOr((a as Record<string, unknown>)['name'], 'string')));
+const DIFF_NUMBERS = ['oldStart', 'oldLines', 'newStart', 'newLines', 'added', 'removed', 'omitted'] as const;
+const diffOk = (r: Record<string, unknown>): boolean => typeof r['path'] === 'string' && Array.isArray(r['lines']) && r['lines'].every((l) => typeof l === 'string')
+  && DIFF_NUMBERS.every((k) => absentOr(r[k], 'number')) && absentOr(r['sid'], 'string') && absentOr(r['replaces'], 'string');
 /** A retained row the panel cannot show becomes a visible marker in its own place. */
 export function retainedRow(row: TranscriptEntry, scope?: QaSessionScope): TranscriptEntry {
   const r = row as unknown as Record<string, unknown> | null;
@@ -209,10 +214,10 @@ export function retainedRow(row: TranscriptEntry, scope?: QaSessionScope): Trans
   const ok = r !== null && typeof r === 'object' && (
     (r['role'] === 'qa' && scope !== undefined && readQaTranscriptRef(row, scope) !== undefined) ||
     (typeof r['role'] === 'string' && TEXT_ROLES.has(r['role']) && typeof r['text'] === 'string' && attachmentsOk(r)) ||
-    (r['role'] === 'tool-result' && typeof r['output'] === 'string') ||
+    (r['role'] === 'tool-result' && typeof r['output'] === 'string' && absentOr(r['command'], 'string')) ||
     (r['role'] === 'permission-outcome' && typeof r['toolName'] === 'string') ||
     (r['role'] === 'selection-outcome' && Array.isArray(r['chosen']) && r['chosen'].every((c) => typeof c === 'string')) ||
-    (r['role'] === 'diff' && typeof r['path'] === 'string' && Array.isArray(r['lines'])));
+    (r['role'] === 'diff' && diffOk(r)));
   return ok ? row : { role: 'marker', text: RETAINED_ROW_PLACEHOLDER, at };
 }
 /** Freezes a row and everything in it: a retained chat is not changed in memory either. */
@@ -315,6 +320,10 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       refused.add(path);
       deps.logger?.warn(`retained chat ${chat} not shown: its head ${readable ? 'records another chat' : 'cannot be read'}`);
     };
+    /** The head at a path, or undefined when it cannot be read (too large to read whole, among others). A copy that changed under the read still throws: the copy check names it. */
+    const headAt = (path: string): ReturnType<typeof readHead> => {
+      try { return readHead(fs, path); } catch (e) { if (fs.damaged(path)) throw e; return undefined; }
+    };
     // The file store lists a head under the id it records. One that cannot be read, or records another
     // chat's, is left out of the listing, so it is never filed under that chat; asking for its own id
     // opens nothing (below).
@@ -322,7 +331,7 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       if (!name.endsWith(HEAD_SUFFIX)) return true;
       const path = `${dir}/${name}`;
       try {
-        const head = readHead(fs, path);
+        const head = headAt(path);
         if (head !== undefined && sessionPaths(dir, head.id).head === path) return true;
         refuse(path, name.slice(0, -HEAD_SUFFIX.length), head !== undefined);
         return false;
@@ -354,7 +363,7 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
     const unusableHead = (id: string): boolean => {
       const path = sessionPaths(rootDir, id).head;
       if (fs.stat(path) === undefined) return false;
-      const head = readHead(fs, path);
+      const head = headAt(path);
       if (head?.id === id) return false;
       refuse(path, id, head !== undefined);
       return true;
@@ -396,7 +405,7 @@ export async function loadQaRetainedHistory(deps: QaRetainedHistoryDeps): Promis
       append: (id) => { throw new WriteRefusedError(id, rootDir); },
       setStatus: (id) => { throw new WriteRefusedError(id, rootDir); },
       // A chat whose current rows copy failed verification has no messages, even when an older rows copy exists.
-      list: () => inner.list().filter((x) => deps.ownedElsewhere?.(x.id) !== true && !ownedEarlier(x.id)),
+      list: () => inner.list().filter((x) => deps.ownedElsewhere?.(x.id) !== true && !ownedEarlier(x.id) && !damagedChat(x.id)),
       // A chat that does not open for its head has no messages either.
       hasMessages: (id) => {
         if (deps.ownedElsewhere?.(id) === true || ownedEarlier(id) || !inner.hasMessages(id) || damagedChat(id)) return false;

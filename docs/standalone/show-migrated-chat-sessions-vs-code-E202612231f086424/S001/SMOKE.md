@@ -142,3 +142,12 @@ the longer open time came from a code change.
 The older builds measure the same as the current one, so the difference from the recorded figures is
 not from a code change. What changed on the machine or its setup was not determined. LLD revision 6,
 approved the same day, sets the limit at under 2 seconds.
+
+## Run after the row checks were tightened
+
+2026-12-31, on the merged source (`5052ea8d8`) with the row, warning and listing fixes, on the real generation.
+
+- Store run: 17 listed and opened, 17 with messages, 249,516 rows, 0 placeholders, append refused
+  with WriteRefusedError, 340 generation files identical before and after, queue counts unchanged.
+- The panel-host run, the handover reader run and the timing were not repeated, and neither were the
+  window checks.

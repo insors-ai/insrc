@@ -5,13 +5,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmodSync, linkSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, linkSync, readFileSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { createRequire, syncBuiltinESMExports } from 'node:module';
+import { runInNewContext } from 'node:vm';
 import { join } from 'node:path';
 import { createQaRetainedFs, isQaRetainedChat, loadQaRetainedHistory, readQaRetainedRoots, RETAINED_ROW_PLACEHOLDER, retainedRow, retainedSession } from '../qa-retained-history.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
 import { createInMemoryChatSessionStore, createMergedChatSessionStore, WriteRefusedError } from '../session-store.js';
 import { qaPending, qaScope } from './qa-session-fixture.js';
 import { latestAssistantPin } from '../chat-panel.js';
+import { renderRegistryWebviewSource } from '../render-registry.js';
+import { bodyStub, textNode } from './fake-dom.js';
 import { activateRows, appendRow, boundLog, logOver, releaseRows } from '../session-index.js';
 import { expandRow } from '../row-expand.js';
 import { latestWindow, pageBefore } from '../transcript-window.js';
@@ -23,6 +27,15 @@ const MUTATORS = ['mkdir', 'copyRange', 'writeText', 'appendText', 'rename', 're
 const warnings: string[] = [];
 const logger = { warn: (m: string) => warnings.push(m), error: (m: string) => warnings.push(m) };
 const load = (g: { queuePath: string; chatHome: string }) => loadQaRetainedHistory({ location: g, repoKey: REPO_KEY, logger });
+
+/** Runs with every `readSync` passing through `seen`, as the module under test reads its copies. */
+async function watchingReads(seen: (got: number) => void, run: () => unknown): Promise<void> {
+  const nodeFs = createRequire(import.meta.url)('node:fs') as { readSync: (...args: unknown[]) => number };
+  const real = nodeFs.readSync;
+  nodeFs.readSync = (...args) => { const got = real(...args); seen(got); return got; };
+  syncBuiltinESMExports();
+  try { await run(); } finally { nodeFs.readSync = real; syncBuiltinESMExports(); }
+}
 
 test('a ledger whose hash differs from the staged receipt makes the loader refuse and return nothing', async () => {
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }], dropReceiptHash: true });
@@ -91,6 +104,16 @@ test('a rows file over 16 MB is verified once, read by range and refused once it
   const fs = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, logger);
   const rowsName = fs.list('/d').find(n => n.endsWith('.rows.ndjson'))!;
   assert.ok(fs.stat('/d/' + rowsName)!.size > 16 * 1024 * 1024);
+  const size = fs.stat('/d/' + rowsName)!.size, total = fs.list('/d').reduce((n, name) => n + fs.stat('/d/' + name)!.size, 0);
+  let bytes = 0;
+  await watchingReads((got) => { bytes += got; }, () => fs.verifyAll());
+  assert.equal(bytes, total, 'verifying hashes every copy once');
+  bytes = 0;
+  await watchingReads((got) => { bytes += got; }, async () => {
+    fs.readBytes('/d/' + rowsName, 20, 10); fs.readBytes('/d/' + rowsName, size - 10, 10);
+    assert.equal(fs.damaged('/d/' + rowsName), false); fs.list('/d'); await fs.verifyAll();
+  });
+  assert.equal(bytes, 20, 'after that only the ranges asked for are read: nothing is hashed again');
   assert.equal(Buffer.from(fs.readBytes('/d/' + rowsName, 20, 10)!).toString(), '"x'.repeat(0) + readFileSync(join(g.chatHome, 'migration', 'retained', g.itemKeys.get('r1/' + rowsName)!)).subarray(20, 30).toString());
   assert.equal(fs.readBytes('/d/' + rowsName, fs.stat('/d/' + rowsName)!.size, 10)!.length, 0);
   assert.throws(() => fs.readText('/d/' + rowsName), /read by range only/);
@@ -264,6 +287,10 @@ test('a damaged copy is never listed, even before anything calls verifyAll', asy
   let bad: string | undefined;
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }, { root: 'r1', rows: [userRow(2)] }], corrupt: (_k, name) => { if (!name.endsWith('.rows.ndjson')) return false; bad ??= name; return name === bad; } });
   const history = (await load(g))!;
+  const damaged = g.ids.filter((id) => bad!.startsWith(encodeURIComponent(id)));
+  assert.equal(damaged.length, 1);
+  assert.deepEqual(history.store.list().map(x => x.id), g.ids.filter((id) => id !== damaged[0]), 'the damaged chat is not listed at all');
+  assert.equal(history.sessionCount, 1, 'nor counted');
   assert.equal(history.store.list().filter(x => history.store.hasMessages(x.id)).length, 1);
 });
 
@@ -531,6 +558,21 @@ test('a copy that changes under a read is damaged and the read says so once', as
     assert.equal(fs.damaged(path), true, how);
     assert.equal(warnings.filter((w) => w.includes(g.ids[0]!) && w.includes('is not shown')).length, 1, `${how}: one warning`);
   }
+  // A change that lands while the bytes are being read: the copy passed the check before the read.
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }] });
+  const rows = (await readQaRetainedRoots({ location: g, repoKey: REPO_KEY })).get('r1')!;
+  const fs = createQaRetainedFs('/d', rows, g.chatHome, logger);
+  const name = [...g.itemKeys.keys()].find((n) => n.endsWith('.rows.ndjson'))!.slice('r1/'.length), path = join('/d', name);
+  await fs.verifyAll();
+  const file = join(g.chatHome, 'migration', 'retained', g.itemKeys.get(`r1/${name}`)!);
+  warnings.length = 0;
+  let changed = false;
+  await watchingReads(() => { if (!changed) { changed = true; utimesSync(file, new Date(0), new Date(0)); } },
+    () => assert.throws(() => fs.readBytes(path, 0, 4), /changed during the read/));
+  assert.ok(changed, 'the change was made during the read');
+  assert.equal(fs.damaged(path), true);
+  assert.equal(warnings.filter((w) => w.includes(g.ids[0]!) && w.includes('changed during a read')).length, 1, warnings.join(' | '));
+  assert.equal(warnings.length, 1, 'one warning: ' + warnings.join(' | '));
 });
 
 test('a copy that gains a hard link or changes its mode while it is being hashed is refused', async () => {
@@ -623,6 +665,15 @@ test('a chat whose head cannot be read does not open, and one warning names it',
   for (let i = 0; i < 3; i++) assert.equal(history.store.get(g.ids[0]!), undefined);
   assert.equal(history.store.hasMessages(g.ids[0]!), false, 'a chat that does not open has no messages');
   assert.equal(warnings.length, 1, 'named once: ' + warnings.join(' | '));
+  // A head that passes verification but is too large to read whole is named once as well, and the rest load.
+  const big = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)], rawHead: `{"v":1,"pad":"${'x'.repeat(17 * 1024 * 1024)}"}` }, { root: 'r1', rows: [userRow(2)] }] });
+  warnings.length = 0;
+  const loaded = (await load(big))!;
+  assert.deepEqual(loaded.store.list().map((x) => x.id), [big.ids[1]]);
+  for (let i = 0; i < 3; i++) { assert.equal(loaded.store.get(big.ids[0]!), undefined); assert.equal(loaded.store.hasMessages(big.ids[0]!), false); }
+  assert.ok(loaded.store.get(big.ids[1]!), 'the other chat opens');
+  assert.equal(warnings.length, 1, 'named once: ' + warnings.join(' | '));
+  assert.ok(warnings[0]!.includes(big.ids[0]!) && warnings[0]!.includes('cannot be read'), warnings[0]);
 });
 
 test('the first line of a previous rows copy is never read as a row, even when it parses', async () => {
@@ -718,3 +769,47 @@ for (const long of [false, true]) {
     assert.equal(JSON.stringify([...again.transcript]), before);
   });
 }
+
+test('a row with a field the display cannot convert becomes a marker, and every row that passes is drawn in full', () => {
+  const at = '2026-01-01T00:00:00.000Z';
+  // Parsed JSON can hold an object that nothing can turn into text or a number.
+  const bad = (): unknown => JSON.parse('{"toString":"x","valueOf":"y"}');
+  const attachment = { id: 'a1', name: 'n', kind: 'file', size: 1, path: '/p' };
+  const change = { role: 'diff', sid: 's', path: 'a.ts', oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, added: 1, removed: 0, lines: ['+x'], omitted: 0, at };
+  const rows: Record<string, unknown>[] = [
+    { role: 'user', text: 't', at, attachments: [attachment] }, { role: 'assistant', text: 't', at }, { role: 'marker', text: 't', at, cssClass: 'c' },
+    { role: 'tool-result', output: 'o', command: 'c', at }, { role: 'permission-outcome', toolName: 'n', decision: 'approve', at },
+    { role: 'selection-outcome', chosen: ['a'], at }, change, { ...change, sid: undefined, replaces: 's' },
+  ];
+  const fields = ['at', 'text', 'cssClass', 'output', 'command', 'decision', 'toolName', 'turnId', 'sid', 'replaces', 'path', 'oldStart', 'oldLines', 'newStart', 'newLines', 'added', 'removed', 'omitted', 'binary', 'withdrawn', 'fileState', 'lines', 'chosen', 'attachments'];
+  const variants = [...rows];
+  for (const row of rows) for (const key of fields) variants.push({ ...row, [key]: bad() }, { ...row, [key]: [bad()] });
+  for (const key of Object.keys(attachment)) variants.push({ ...rows[0]!, attachments: [{ ...attachment, [key]: bad() }] });
+
+  // The script draws a plain line when a row's renderer throws; the hook records that it did.
+  const caught: unknown[] = [];
+  const source = renderRegistryWebviewSource();
+  const hooked = source.replace('catch(e){try{return REG.fallback', 'catch(e){__caught(e);try{return REG.fallback');
+  assert.notEqual(hooked, source, 'the hook is in place');
+  const draw = (row: TranscriptEntry): void => {
+    const document = { createElement: (tag: string) => bodyStub(tag), createTextNode: (t: string) => textNode(t), addEventListener: () => {} };
+    const registry = (runInNewContext(`(${hooked})`, { document, __caught: (e: unknown) => caught.push(e) }) as (d: unknown, line: unknown) => {
+      toViewModel(entry: unknown): unknown; appendKeyed(vm: unknown, key: string): unknown; redrawDiff(row: unknown): boolean;
+    })(document, () => bodyStub('div'));
+    if (row.role === 'diff' && row.replaces !== undefined) { registry.appendKeyed(registry.toViewModel(change), 'r0'); registry.redrawDiff(row); }
+    else registry.appendKeyed(registry.toViewModel(row), 'r0');
+  };
+  for (const row of rows) assert.equal(retainedRow(row as unknown as TranscriptEntry), row, `a well-formed ${String(row['role'])} row is shown as it is`);
+  let markers = 0;
+  for (const variant of variants) {
+    const shown = retainedRow(variant as unknown as TranscriptEntry);
+    if (shown !== (variant as unknown)) markers++;
+    const seen = caught.length;
+    draw(shown);
+    assert.equal(caught.length, seen, `drawn in full: ${String(variant['role'])} with ${Object.keys(variant).filter((k) => typeof variant[k] === 'object').join(', ')}`);
+  }
+  assert.ok(markers > 0);
+  for (const broken of [{ ...change, lines: [bad()] }, { ...change, added: bad() }, { ...change, replaces: bad() }, { ...rows[3]!, command: bad() }, { ...rows[0]!, attachments: [{ ...attachment, name: bad() }] }]) {
+    assert.equal((retainedRow(broken as unknown as TranscriptEntry) as { text?: string }).text, RETAINED_ROW_PLACEHOLDER, JSON.stringify(broken));
+  }
+});

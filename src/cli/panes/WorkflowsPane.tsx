@@ -116,7 +116,7 @@ function EpicDetail(props: {
 				const r = await svc.workflow.approve(item.path);
 				ui.toast(`approved ${r.approval.workflow}${r.tracker !== undefined ? ` · tracker ${r.tracker.status}` : ''}`);
 			} else {
-				svc.workflow.approveAmendment(props.repoPath, item.id, APPROVER);
+				await svc.workflow.approveAmendment(props.repoPath, item.id, APPROVER);
 				ui.toast(`approved amendment ${item.id}`);
 			}
 			refresh();

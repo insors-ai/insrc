@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1798519705807-h7vyjb",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T04:48:57.311Z",
+    "epicCreatedAt": "2026-12-29T04:48:57.311Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 31504,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "3e5a3ba316fc9a7a",
+    "epicSlug": "audit-gate-security-review-step-repository",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "2e902477a4041006d438806a46e5039ea1ab7fb5b1003acecbf9adda45fa3234",
+        "at": "2026-12-29T04:48:57.317Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T04:50:29.713Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "3e5a3ba316fc9a7a",
+      "slug": "EPIC-3e5a3ba316fc9a7a"
+    }
+  },
+  "body": {
+    "title": "Audit and gate the security review step as a repository-modifying call",
+    "reproduction": "Run `npx tsx --test src/daemon/__tests__/repo-call-audit.test.ts`. Expected: all tests pass. Observed: the first test fails because the registered step tools include `insrc_security_review_step` but the step-phase inventory does not (`+ actual - expected: - 'insrc_security_review_step'`). `src/daemon/__tests__/repo-call-table.test.ts` fails for the same reason. Separately, a fresh `insrc_security_review_step` call is never checked by the daemon's repository gate, although it writes verification receipts into the repository it names.",
+    "rootCause": "The security review step tool was registered on 2026-11-25 without being added to the repository-call audit. The test inventory `stepPhases()` in `src/daemon/__tests__/helpers/call-inventory.ts` lists six phase-driven tools and asserts that list equals the registered step tools, so the seventh makes it fail; it also reads only enum phases, while this tool declares its single phase as a literal `'start'`. `STEP_PHASE_AUDIT` in `src/daemon/repo-call-audit.ts` has no `security-review-step.start` row. The start phase persists verification receipts into the repository (`persistVerificationReceipt` in `src/workflow/security-review/run-security-review.ts:253` and `src/workflow/security-review/run-security-review.ts:262`, writing under the repo in `src/workflow/review-round/receipt-record.ts:146`), so it is a modifying call. Because the step host gates only the tools in `GATED_STEP_TOOLS` (`src/daemon/steps/host.ts:106`: workflow and build steps), the repository gate never checks it.",
+    "fixIntent": "List the security review step in the step-phase inventory (accepting a single literal phase) and in the audit as a modifying call whose repository is its `repoPath` argument. Have the step host apply the existing repository gate to it, so a fresh call naming a missing, relative or unregistered repository is refused before the review runs. A resumed call, which carries only its continuation state, is passed through unchanged to the step, which re-checks the repository itself. The two audit tests pass again."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/daemon/__tests__/helpers/call-inventory.ts:15-30",
+      "quotedText": "insrc_review_step: 'design-review-step', insrc_code_review_step: 'code-review-step',"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/daemon/repo-call-audit.ts:332",
+      "quotedText": "export const STEP_PHASE_AUDIT: Readonly<Record<string, AuditEntry>> = {"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/daemon/steps/host.ts:106",
+      "quotedText": "const GATED_STEP_TOOLS: Readonly<Record<string, string>> = { insrc_workflow_step: 'workflow-step', insrc_build_step: 'build-step' };"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/workflow/security-review/run-security-review.ts:253",
+      "quotedText": "await persistVerificationReceipt(repoPath, { ...ident, now: opts.now, ...(explicitIdent ? {} : { standalone: true }) }, receipt);"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/mcp/server.ts:807",
+      "quotedText": "phase: z.literal('start').describe('The only phase this tool has.'),"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/daemon/repo-call-gate.ts:34",
+      "quotedText": "export const FILE_MODIFYING_METHODS"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": "src/workflow/review-round/receipt-record.ts:146",
+      "quotedText": "export function persistVerificationReceipt("
+    }
+  ]
+}

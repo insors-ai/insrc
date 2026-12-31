@@ -49,7 +49,9 @@ import { assertAnalysisConnectionExecution } from '../../../analyze/connection-a
 import { assertSessionReuse, sessionReuseWindow } from '../../../analyze/session-reuse.js';
 import { ConnectionExecutionError } from '../../../shared/step-context.js';
 import type { ConnectionExecutionContext, SessionConnectionExecution } from '../../../shared/step-context.js';
-import { getStepStateStore } from '../../threads/step-state.js';
+import { getStepStateStore, isStepLookupMiss } from '../../threads/step-state.js';
+import { stepLookupMissMessage } from '../step-lookup-messages.js';
+import { STATE_VERSION, StepStateDecodeError } from './state.js';   // read at call time (state.ts imports this module)
 import type { StepStatePayload } from './state.js';
 
 interface PrivateState {
@@ -145,20 +147,21 @@ export function saveState(payload: StepStatePayload, execution?: ConnectionExecu
 
 /**
  * Look up a state by token. Throws `StateTokenNotFound` when the
- * token is unknown (client is holding a token from a prior daemon
- * process, or the entry was evicted).
+ * token is finished, expired or not known to this daemon.
  */
 export async function loadState(token: string, execution?: ConnectionExecutionContext): Promise<StepStatePayload> {
 	assertAnalysisConnectionExecution(execution);
 	if (execution?.mode === 'session-memory') { const entry = await privateEntry(token, execution); sessionReuseWindow(execution).check(); return entry.payload; }
 	if (privateStates.has(token)) throw new ConnectionExecutionError('session-expired');
 	const entry = await getStepStateStore().read<StepStatePayload>('analyze', token);
-	if (entry === undefined) {
-		throw new StateTokenNotFound(
-			`state token '${token}' not found: the insrc daemon was restarted (runs are held in its memory and a restart loses them), ` +
-			`the token went unused for an hour, or the run was already completed. Start the run again with phase='start'.`,
-		);
+	if (entry === undefined || isStepLookupMiss(entry)) {
+		throw new StateTokenNotFound(stepLookupMissMessage('analyze', token, entry));
 	}
+	// A run saved by another insrc version (step state survives a daemon restart) is refused, never misread.
+	if (entry.payload.version !== STATE_VERSION) throw new StepStateDecodeError(
+		'wrong-version',
+		`analyze state token '${token}' was saved by another insrc version (state version ${String(entry.payload.version)}, expected ${STATE_VERSION}). Start the run again with phase='start'.`,
+	);
 	return entry.payload;
 }
 

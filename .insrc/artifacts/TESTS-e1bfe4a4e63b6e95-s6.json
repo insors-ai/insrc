@@ -1,0 +1,1442 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 30,
+        "contentHash": "00f2fa840666e5f81e7ae829042076019ce14ebe0257602973d8b0a6eb4607a1",
+        "at": "2026-12-30T14:52:48.685Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s6",
+    "createdAt": "2026-12-29T11:12:29.304Z",
+    "updatedAt": "2026-12-30T14:52:48.625Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "revision": 30
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "cc03bedb5",
+        "ranAt": "2026-12-29T11:13:55.928Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/amendments/__tests__/definition-notes.test.ts: record validator accepts a note and refuses mixed bases and malformed targets or effects",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+                "title": "record validator accepts a note and an HLD kind, each with its own base",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+                "title": "record validator refuses mixed or missing bases",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+                "title": "record validator refuses a note with a malformed target or effect",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/workflow/amendments/__tests__/store.test.ts and src/workflow/convert/__tests__ pass unchanged",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/amendments/__tests__/store.test.ts",
+                "title": "proposeAmendment writes a record then readAmendment returns it",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/amendments/__tests__/store.test.ts",
+                "title": "nextAmendmentId advances past existing entries",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/amendments/__tests__/applier.test.ts",
+                "title": "fieldAdd appends a documented field marker to interfaceSketch",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/amendments/__tests__/drift-targets.test.ts",
+                "title": "altered LLDs per amendment type; proposing LLD excluded",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/amendments/__tests__/effective-and-staleness.test.ts",
+                "title": "getEffectiveHld with no amendments returns base unchanged",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/amendments/__tests__/staleness.test.ts",
+                "title": "stored flags reported with cause; chain status shows it",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/amendments/__tests__/next-amendment-id.test.ts",
+                "title": "nextAmendmentId returns the same AMD text for existing amendment files and the next counter",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/convert-amendments.test.ts",
+                "title": "convert-amendments.test.ts: a flat amendment becomes a head with a lifecycle from its stamps",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/convert-apply.test.ts",
+                "title": "convert-apply.test.ts: apply converts every artifact in the stated order and refuses while the delivery reader reads legacy stamps",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/convert-repeat.test.ts",
+                "title": "convert-repeat.test.ts: a second apply writes nothing more, and an apply crashed at each step is rolled back and then reruns cleanly",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/convert-verify.test.ts",
+                "title": "convert-verify.test.ts: an approved legacy head verifies with no difference and a planted difference is reported",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/convert-lifecycle-backfill.test.ts",
+                "title": "convert-lifecycle-backfill.test.ts: the lifecycle and the migrated entries are computed from the legacy fields",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/convert-marker.test.ts",
+                "title": "convert-marker.test.ts: the marker is written last and only when every head is clean",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/migrated-head.test.ts",
+                "title": "migrated-head.test.ts: an approved head keeps its revision number, status and approval and a crash at each step then a rerun leaves one entry per id",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/repair.test.ts",
+                "title": "repair on a store with an uppercase head holding body.feedback and an approved flat amendment: the head is renamed, the feedback survives under the new id, and the amendment stays approved",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/amendments/__tests__/applier.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 586,
+            "titles": [
+              {
+                "title": "fieldAdd appends a documented field marker to interfaceSketch",
+                "result": "pass"
+              },
+              {
+                "title": "fieldAdd refuses duplicate member name (matches methods too)",
+                "result": "pass"
+              },
+              {
+                "title": "fieldRemove requires breaking=true + migrationCue",
+                "result": "pass"
+              },
+              {
+                "title": "fieldRemove appends removal marker",
+                "result": "pass"
+              },
+              {
+                "title": "rename swaps the contract name",
+                "result": "pass"
+              },
+              {
+                "title": "rename refuses when oldName does not match",
+                "result": "pass"
+              },
+              {
+                "title": "methodAdd rejects signatures with function body",
+                "result": "pass"
+              },
+              {
+                "title": "methodAdd appends a signature marker",
+                "result": "pass"
+              },
+              {
+                "title": "reassignOwnership moves ownership from oldOwner to newOwner",
+                "result": "pass"
+              },
+              {
+                "title": "reassignOwnership refuses wrong oldOwner",
+                "result": "pass"
+              },
+              {
+                "title": "addConsumer appends consumer + depends edge (S002 ac4: stays cg3 inverse-consistent)",
+                "result": "pass"
+              },
+              {
+                "title": "addConsumer refuses when consumer is already the owner",
+                "result": "pass"
+              },
+              {
+                "title": "nonFunctional.retarget swaps target value",
+                "result": "pass"
+              },
+              {
+                "title": "nonFunctional.retarget refuses when property is unset",
+                "result": "pass"
+              },
+              {
+                "title": "rollout.reorder permutes phase order",
+                "result": "pass"
+              },
+              {
+                "title": "rollout.reorder refuses non-permutations",
+                "result": "pass"
+              },
+              {
+                "title": "rollout.splitPhase divides one phase into two",
+                "result": "pass"
+              },
+              {
+                "title": "rollout.splitPhase refuses when union of new stories != original stories",
+                "result": "pass"
+              },
+              {
+                "title": "rollout.mergePhases merges a contiguous run",
+                "result": "pass"
+              },
+              {
+                "title": "rollout.mergePhases refuses non-contiguous phases",
+                "result": "pass"
+              },
+              {
+                "title": "applyAmendments is deterministic (same inputs → same outputs)",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 307,
+            "titles": [
+              {
+                "title": "record validator accepts a note and an HLD kind, each with its own base",
+                "result": "pass"
+              },
+              {
+                "title": "record validator refuses mixed or missing bases",
+                "result": "pass"
+              },
+              {
+                "title": "record validator refuses a note with a malformed target or effect",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/amendments/__tests__/drift-targets.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 582,
+            "titles": [
+              {
+                "title": "altered LLDs per amendment type; proposing LLD excluded",
+                "result": "pass"
+              },
+              {
+                "title": "driftTargetStories",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/amendments/__tests__/effective-and-staleness.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 608,
+            "titles": [
+              {
+                "title": "getEffectiveHld with no amendments returns base unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "getEffectiveHld applies approved amendments to body",
+                "result": "pass"
+              },
+              {
+                "title": "getEffectiveHash changes when an amendment is approved",
+                "result": "pass"
+              },
+              {
+                "title": "scanLldStaleness reports up-to-date when LLD hash matches current effective",
+                "result": "pass"
+              },
+              {
+                "title": "scanLldStaleness reports the drift flag a newly approved amendment stores on an LLD it alters",
+                "result": "pass"
+              },
+              {
+                "title": "scanLldStaleness reports hld-rerun when base runId changed",
+                "result": "pass"
+              },
+              {
+                "title": "scanLldStaleness returns [] when no LLDs exist",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/amendments/__tests__/next-amendment-id.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 575,
+            "titles": [
+              {
+                "title": "nextAmendmentId returns the same AMD text for existing amendment files and the next counter",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/amendments/__tests__/staleness.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 659,
+            "titles": [
+              {
+                "title": "stored flags reported with cause; chain status shows it",
+                "result": "pass"
+              },
+              {
+                "title": "driftViewOf reports an unknown or prototype-named relation as an upstream-change",
+                "result": "pass"
+              },
+              {
+                "title": "scanLldStaleness and stored drift flags",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/amendments/__tests__/store.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 632,
+            "titles": [
+              {
+                "title": "nextAmendmentId starts at 1 in an empty repo",
+                "result": "pass"
+              },
+              {
+                "title": "nextAmendmentId advances past existing entries",
+                "result": "pass"
+              },
+              {
+                "title": "proposeAmendment writes a record then readAmendment returns it",
+                "result": "pass"
+              },
+              {
+                "title": "proposeAmendment refuses duplicate ids",
+                "result": "pass"
+              },
+              {
+                "title": "proposeAmendment refuses non-pending status at write time",
+                "result": "pass"
+              },
+              {
+                "title": "approveAmendment sets status + approvedAt + approvedBy",
+                "result": "pass"
+              },
+              {
+                "title": "approveAmendment refuses double-approve",
+                "result": "pass"
+              },
+              {
+                "title": "rejectAmendment refuses missing reason",
+                "result": "pass"
+              },
+              {
+                "title": "rejectAmendment refuses on approved records",
+                "result": "pass"
+              },
+              {
+                "title": "listAmendments returns records in id-suffix order",
+                "result": "pass"
+              },
+              {
+                "title": "listAmendments filters by Epic hash prefix",
+                "result": "pass"
+              },
+              {
+                "title": "listApprovedAmendments filters + sorts by approvedAt",
+                "result": "pass"
+              },
+              {
+                "title": "readAmendment throws when record is missing",
+                "result": "pass"
+              },
+              {
+                "title": "store.test.ts: amendments are heads with a lifecycle",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/convert/__tests__/convert-amendments.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 728,
+            "titles": [
+              {
+                "title": "convert-amendments.test.ts: a flat amendment becomes a head with a lifecycle from its stamps",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: flatToHead refuses a record it cannot date or place",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: repairFlatAmendments makes a flat approved amendment a head the amendment store reads as approved by the original approver",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: repairFlatAmendments makes a flat not-yet-approved amendment a draft head",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: repairFlatAmendments lists a flat amendment it cannot convert and leaves it flat",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: repairFlatAmendments finishes a head that was converted but not migrated",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: repairFlatAmendments on a repo at schema version 2 does nothing the second time",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: flatToHead converts status 'applied' as approved and still refuses an unknown status",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: apply on a legacy repository converts flat 'applied' amendments the readers and staleness read without driftTargeted",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/convert/__tests__/convert-apply.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1359,
+            "titles": [
+              {
+                "title": "convert-apply.test.ts: apply converts every artifact in the stated order and refuses while the delivery reader reads legacy stamps",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: migrateHeads with an id filter leaves heads outside the filter unchanged with no new log entries",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: the full conversion migrates the same heads as before with no id filter",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: apply on a git repository with no .insrc writes only the schema marker",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: apply on a repository with lifecycle-shaped heads and no marker succeeds and writes the marker",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: a part-way failure restores the committed state, removes the progress file, writes no marker and names each record",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: a failing restore reports both errors and the manual undo",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/convert/__tests__/convert-lifecycle-backfill.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 586,
+            "titles": [
+              {
+                "title": "convert-lifecycle-backfill.test.ts: the lifecycle and the migrated entries are computed from the legacy fields",
+                "result": "pass"
+              },
+              {
+                "title": "convert-lifecycle-backfill.test.ts: the later stamp decides the status and a review older than the revision is not bound",
+                "result": "pass"
+              },
+              {
+                "title": "convert-lifecycle-backfill.test.ts: an existing lifecycle keeps its approval actor and an unreadable head is refused",
+                "result": "pass"
+              },
+              {
+                "title": "convert-lifecycle-backfill.test.ts: an approved head with a string approvedBy gets an approval actor named by it",
+                "result": "pass"
+              },
+              {
+                "title": "convert-lifecycle-backfill.test.ts: a head without a string approvedBy gets the same lifecycle as before",
+                "result": "pass"
+              },
+              {
+                "title": "convert-lifecycle-backfill",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/convert/__tests__/convert-marker.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 623,
+            "titles": [
+              {
+                "title": "convert-marker.test.ts: the marker is written last and only when every head is clean",
+                "result": "pass"
+              },
+              {
+                "title": "convert-marker",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/convert/__tests__/convert-repeat.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2235,
+            "titles": [
+              {
+                "title": "convert-repeat.test.ts: a second apply writes nothing more, and an apply crashed at each step is rolled back and then reruns cleanly",
+                "result": "pass"
+              },
+              {
+                "title": "convert-repeat.test.ts: a leftover progress file with a dirty tree is refused, and with a clean tree it is removed",
+                "result": "pass"
+              },
+              {
+                "title": "convert-repeat",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/convert/__tests__/convert-verify.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 667,
+            "titles": [
+              {
+                "title": "convert-verify.test.ts: an approved legacy head verifies with no difference and a planted difference is reported",
+                "result": "pass"
+              },
+              {
+                "title": "convert-verify",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/convert/__tests__/migrated-head.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 596,
+            "titles": [
+              {
+                "title": "migrated-head.test.ts: an approved head keeps its revision number, status and approval and a crash at each step then a rerun leaves one entry per id",
+                "result": "pass"
+              },
+              {
+                "title": "migrated-head.test.ts: a write that would change the revision, the status or the approval is refused and nothing is written",
+                "result": "pass"
+              },
+              {
+                "title": "migrated-head",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/convert/__tests__/repair.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1262,
+            "titles": [
+              {
+                "title": "repair on a store with an uppercase head holding body.feedback and an approved flat amendment: the head is renamed, the feedback survives under the new id, and the amendment stays approved",
+                "result": "pass"
+              },
+              {
+                "title": "a head with a content hash keeps its content through the reference rewrite, so its integrity still holds",
+                "result": "pass"
+              },
+              {
+                "title": "a failure injected in the head migration step answers a RepairReport whose written lists the committed feedback lines and migration entries, with stoppedAt and remaining, and settles nothing; the next run finishes with no feedback line added twice",
+                "result": "pass"
+              },
+              {
+                "title": "moving a binding reports each write it made, including a failed pending link, and a later run reports none for it",
+                "result": "pass"
+              },
+              {
+                "title": "a Task record moved from the plan onto its Task head is reported, though it does not go through the store",
+                "result": "pass"
+              },
+              {
+                "title": "verifyConversion keeps passing on a converted fixture with the changed loader, graph and gates",
+                "result": "pass"
+              },
+              {
+                "title": "the repository rules a repair adds are in its preview and its report, and a later run has none to add",
+                "result": "pass"
+              },
+              {
+                "title": "a repository rule file that cannot be written is not reported as written",
+                "result": "pass"
+              },
+              {
+                "title": "a Story found only from its records has its tracker history moved with its binding",
+                "result": "pass"
+              },
+              {
+                "title": "a plan with a rename collision answers an error and writes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "an unknown mode answers an error and writes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "rollback: after a staged write fails before head replacement, restoring the copied artifacts, journal and docs with the daemon stopped leaves no pending operation to replay",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "ad493afd0",
+        "ranAt": "2026-12-29T11:16:26.361Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/amendments/__tests__/definition-notes.test.ts: an approved note leaves getEffectiveHash and scanLldStaleness unchanged; approvedInApplyOrder excludes it; applyOne throws; driftTargetStories returns []",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+                "title": "an approved note leaves the effective HLD, its hash and LLD staleness unchanged and is never applied",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+                "title": "approvedInApplyOrder excludes a note; the applier refuses one; driftTargetStories returns []",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 591,
+            "titles": [
+              {
+                "title": "record validator accepts a note and an HLD kind, each with its own base",
+                "result": "pass"
+              },
+              {
+                "title": "record validator refuses mixed or missing bases",
+                "result": "pass"
+              },
+              {
+                "title": "record validator refuses a note with a malformed target or effect",
+                "result": "pass"
+              },
+              {
+                "title": "an approved note leaves the effective HLD, its hash and LLD staleness unchanged and is never applied",
+                "result": "pass"
+              },
+              {
+                "title": "approvedInApplyOrder excludes a note; the applier refuses one; driftTargetStories returns []",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "2786fccc1",
+        "ranAt": "2026-12-30T14:47:12.982Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/amendments/__tests__/definition-notes.test.ts: proposeDefinitionAmendment writes one pending AMD; each refusal names its target or field and writes nothing",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+                "title": "proposeDefinitionAmendment writes one pending AMD on the approved Define",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+                "title": "proposeDefinitionAmendment names a missing target and writes nothing",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+                "title": "two overlapping proposals get distinct ids and both notes are kept",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+                "title": "proposeDefinitionAmendment refuses an unapproved Define and an invalid note, writing nothing",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+                "title": "proposeDefinitionAmendment refuses a Define changed after its approval or unreadable, writing nothing",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 635,
+            "titles": [
+              {
+                "title": "record validator accepts a note and an HLD kind, each with its own base",
+                "result": "pass"
+              },
+              {
+                "title": "record validator refuses mixed or missing bases",
+                "result": "pass"
+              },
+              {
+                "title": "record validator refuses a note with a malformed target or effect",
+                "result": "pass"
+              },
+              {
+                "title": "an approved note leaves the effective HLD, its hash and LLD staleness unchanged and is never applied",
+                "result": "pass"
+              },
+              {
+                "title": "approvedInApplyOrder excludes a note; the applier refuses one; driftTargetStories returns []",
+                "result": "pass"
+              },
+              {
+                "title": "proposeDefinitionAmendment writes one pending AMD on the approved Define",
+                "result": "pass"
+              },
+              {
+                "title": "proposeDefinitionAmendment names a missing target and writes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "two overlapping proposals get distinct ids and both notes are kept",
+                "result": "pass"
+              },
+              {
+                "title": "proposeDefinitionAmendment refuses an unapproved Define and an invalid note, writing nothing",
+                "result": "pass"
+              },
+              {
+                "title": "proposeDefinitionAmendment refuses a Define changed after its approval or unreadable, writing nothing",
+                "result": "pass"
+              },
+              {
+                "title": "getEffectiveDefinition: the latest approved note on an item is current, earlier ones are replacedBy it, a note on a removed item is orphaned, and no notes reads as before",
+                "result": "pass"
+              },
+              {
+                "title": "approveAmendment approves a note without driftTargeted or flagging",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "c7a695ef4",
+        "ranAt": "2026-12-29T11:51:51.547Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/daemon/__tests__/workflow-definition-note.test.ts: the daemon call refuses an unregistered repo, forwards refusals, and writes a pending AMD that insrc_present lists as presented",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/workflow-definition-note.test.ts",
+                "title": "workflow.proposeDefinitionNote is registered, audited as modifying and refuses a missing or unregistered repo",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/workflow-definition-note.test.ts",
+                "title": "workflow.proposeDefinitionNote forwards each coded refusal and writes nothing",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/workflow-definition-note.test.ts",
+                "title": "workflow.proposeDefinitionNote writes one pending AMD that insrc_present lists as presented",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/mcp/__tests__/definition-note-tool.test.ts: argument validation, forwarding, description wording; tool-list snapshot and steering rows",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/mcp/__tests__/definition-note-tool.test.ts",
+                "title": "insrc_definition_note refuses bad arguments before calling the daemon",
+                "result": "pass"
+              },
+              {
+                "file": "src/mcp/__tests__/definition-note-tool.test.ts",
+                "title": "insrc_definition_note forwards a valid note to workflow.proposeDefinitionNote and relays the answer",
+                "result": "pass"
+              },
+              {
+                "file": "src/mcp/__tests__/definition-note-tool.test.ts",
+                "title": "insrc_definition_note says proposing never approves and names insrc_present and insrc_workflow_approve",
+                "result": "pass"
+              },
+              {
+                "file": "src/mcp/__tests__/definition-note-tool.test.ts",
+                "title": "insrc_definition_note has a steering catalog row in the steering block, CLAUDE.md and AGENTS.md",
+                "result": "pass"
+              },
+              {
+                "file": "src/mcp/__tests__/forward-step.test.ts",
+                "title": "MCP tool surface matches the recorded names, descriptions and input schemas",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/daemon/__tests__/repo-call-audit.test.ts, repo-call-table.test.ts and daemon-doc-repo-table.test.ts pass with the new row",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/repo-call-audit.test.ts",
+                "title": "repo-call-audit.test.ts: every method of the handler registry and every step phase has an audit entry marked modifying, read-only or daemon-store",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/repo-call-table.test.ts",
+                "title": "repo-call-table.test.ts: every registered RPC method and step phase is a table row or on the reviewed read-only list, and every row names a registered method",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/daemon-doc-repo-table.test.ts",
+                "title": "daemon-doc-repo-table.test.ts: docs/daemon.md lists the methods of the table and the refusal codes",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/daemon-doc-repo-table.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 314,
+            "titles": [
+              {
+                "title": "daemon-doc-repo-table.test.ts: docs/daemon.md lists the methods of the table and the refusal codes",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/repo-call-audit.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1031,
+            "titles": [
+              {
+                "title": "repo-call-audit.test.ts: every method of the handler registry and every step phase has an audit entry marked modifying, read-only or daemon-store",
+                "result": "pass"
+              },
+              {
+                "title": "audit coverage detects missing and stale registrations independently",
+                "result": "pass"
+              },
+              {
+                "title": "repo-call-audit.test.ts: repo.add stays a daemon-store call that writes no repository file",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/repo-call-table.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1040,
+            "titles": [
+              {
+                "title": "repo-call-table.test.ts: every registered RPC method and step phase is a table row or on the reviewed read-only list, and every row names a registered method",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/workflow-definition-note.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 930,
+            "titles": [
+              {
+                "title": "workflow.proposeDefinitionNote is registered, audited as modifying and refuses a missing or unregistered repo",
+                "result": "pass"
+              },
+              {
+                "title": "workflow.proposeDefinitionNote forwards each coded refusal and writes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "workflow.proposeDefinitionNote writes one pending AMD that insrc_present lists as presented",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/mcp/__tests__/definition-note-tool.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 678,
+            "titles": [
+              {
+                "title": "insrc_definition_note refuses bad arguments before calling the daemon",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_definition_note forwards a valid note to workflow.proposeDefinitionNote and relays the answer",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_definition_note says proposing never approves and names insrc_present and insrc_workflow_approve",
+                "result": "pass"
+              },
+              {
+                "title": "insrc_definition_note has a steering catalog row in the steering block, CLAUDE.md and AGENTS.md",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/mcp/__tests__/forward-step.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2621,
+            "titles": [
+              {
+                "title": "forwarder named errors: ENOENT/ECONNREFUSED give DaemonUnreachableError, unknown method or step-unknown-tool give DaemonTooOldError, and no handler runs",
+                "result": "pass"
+              },
+              {
+                "title": "forwarder progress: frames relayed only with a progress token; the done envelope returned unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "MCP forwarder: a forwarded insrc_analyze_step with a progressToken emits notifications/progress for each progress frame",
+                "result": "pass"
+              },
+              {
+                "title": "MCP tool surface matches the recorded names, descriptions and input schemas",
+                "result": "pass"
+              },
+              {
+                "title": "the MCP tool surface golden fixture includes insrc_present and insrc_temp_resolve",
+                "result": "pass"
+              },
+              {
+                "title": "forwarder: a multi-byte character split across two socket chunks arrives whole",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "7292f154b",
+        "ranAt": "2026-12-30T14:51:30.320Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/amendments/__tests__/definition-notes.test.ts: getEffectiveDefinition latest-wins with replacedBy, orphaned notes, no-notes identity",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+                "title": "getEffectiveDefinition: the latest approved note on an item is current, earlier ones are replacedBy it, a note on a removed item is orphaned, and no notes reads as before",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/workflow/__tests__/definition-notes-readers.test.ts: requireApprovedEpic, readPlanUpstream, the design.story and design.epic contexts and the tracker context show the original text with the note",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/__tests__/definition-notes-readers.test.ts",
+                "title": "requireApprovedEpic and readPlanUpstream return the stored Define with its approved notes; plan sees the Story notes",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/__tests__/definition-notes-readers.test.ts",
+                "title": "the design.story and design.epic contexts show each note beside the original item text, and notes on removed items apart",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/__tests__/definition-notes-readers.test.ts",
+                "title": "the tracker context shows the note beside the criterion and the constraint, and lists removed-item notes apart",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/__tests__/definition-notes-readers.test.ts",
+                "title": "a Define with no notes reads exactly as before in every reader",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/__tests__/definition-notes-readers.test.ts",
+                "title": "the build implement prompt shows the Story notes beside the original text, and nothing when there are none",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/__tests__/definition-notes-readers.test.ts",
+                "title": "two notes on a removed item: the earlier is shown as replaced by the later in plan, build, the design contexts and the tracker",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/__tests__/definition-notes-readers.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 803,
+            "titles": [
+              {
+                "title": "requireApprovedEpic and readPlanUpstream return the stored Define with its approved notes; plan sees the Story notes",
+                "result": "pass"
+              },
+              {
+                "title": "the design.story and design.epic contexts show each note beside the original item text, and notes on removed items apart",
+                "result": "pass"
+              },
+              {
+                "title": "the tracker context shows the note beside the criterion and the constraint, and lists removed-item notes apart",
+                "result": "pass"
+              },
+              {
+                "title": "a Define with no notes reads exactly as before in every reader",
+                "result": "pass"
+              },
+              {
+                "title": "the build implement prompt shows the Story notes beside the original text, and nothing when there are none",
+                "result": "pass"
+              },
+              {
+                "title": "two notes on a removed item: the earlier is shown as replaced by the later in plan, build, the design contexts and the tracker",
+                "result": "pass"
+              },
+              {
+                "title": "renderDefinePage shows each note beside its item with its reason and deciding record, and a Define with no notes renders byte-for-byte as before",
+                "result": "pass"
+              },
+              {
+                "title": "every DEF page re-render path keeps the notes: extend, tracker link, question resolution, revise and the tracker auto-push relink",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 631,
+            "titles": [
+              {
+                "title": "record validator accepts a note and an HLD kind, each with its own base",
+                "result": "pass"
+              },
+              {
+                "title": "record validator refuses mixed or missing bases",
+                "result": "pass"
+              },
+              {
+                "title": "record validator refuses a note with a malformed target or effect",
+                "result": "pass"
+              },
+              {
+                "title": "an approved note leaves the effective HLD, its hash and LLD staleness unchanged and is never applied",
+                "result": "pass"
+              },
+              {
+                "title": "approvedInApplyOrder excludes a note; the applier refuses one; driftTargetStories returns []",
+                "result": "pass"
+              },
+              {
+                "title": "proposeDefinitionAmendment writes one pending AMD on the approved Define",
+                "result": "pass"
+              },
+              {
+                "title": "proposeDefinitionAmendment names a missing target and writes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "two overlapping proposals get distinct ids and both notes are kept",
+                "result": "pass"
+              },
+              {
+                "title": "proposeDefinitionAmendment refuses an unapproved Define and an invalid note, writing nothing",
+                "result": "pass"
+              },
+              {
+                "title": "proposeDefinitionAmendment refuses a Define changed after its approval or unreadable, writing nothing",
+                "result": "pass"
+              },
+              {
+                "title": "getEffectiveDefinition: the latest approved note on an item is current, earlier ones are replacedBy it, a note on a removed item is orphaned, and no notes reads as before",
+                "result": "pass"
+              },
+              {
+                "title": "approveAmendment approves a note without driftTargeted or flagging",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "2538b2f7f",
+        "ranAt": "2026-12-29T12:24:12.285Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/__tests__/definition-notes-readers.test.ts: renderDefinePage and each re-render path show the note; no-notes output is unchanged",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/__tests__/definition-notes-readers.test.ts",
+                "title": "renderDefinePage shows each note beside its item with its reason and deciding record, and a Define with no notes renders byte-for-byte as before",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/__tests__/definition-notes-readers.test.ts",
+                "title": "every DEF page re-render path keeps the notes: extend, tracker link, question resolution, revise and the tracker auto-push relink",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/__tests__/definition-notes-readers.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 854,
+            "titles": [
+              {
+                "title": "requireApprovedEpic and readPlanUpstream return the stored Define with its approved notes; plan sees the Story notes",
+                "result": "pass"
+              },
+              {
+                "title": "the design.story and design.epic contexts show each note beside the original item text, and notes on removed items apart",
+                "result": "pass"
+              },
+              {
+                "title": "the tracker context shows the note beside the criterion and the constraint, and lists removed-item notes apart",
+                "result": "pass"
+              },
+              {
+                "title": "a Define with no notes reads exactly as before in every reader",
+                "result": "pass"
+              },
+              {
+                "title": "the build implement prompt shows the Story notes beside the original text, and nothing when there are none",
+                "result": "pass"
+              },
+              {
+                "title": "two notes on a removed item: the earlier is shown as replaced by the later in plan, build, the design contexts and the tracker",
+                "result": "pass"
+              },
+              {
+                "title": "renderDefinePage shows each note beside its item with its reason and deciding record, and a Define with no notes renders byte-for-byte as before",
+                "result": "pass"
+              },
+              {
+                "title": "every DEF page re-render path keeps the notes: extend, tracker link, question resolution, revise and the tracker auto-push relink",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "7292f154b",
+        "ranAt": "2026-12-30T14:52:48.625Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/daemon/__tests__/workflow-definition-note.test.ts: approving the note through the approve pipeline flags no record, leaves every LLD's staleness unchanged, and commits the re-rendered DEF page with the AMD head",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/workflow-definition-note.test.ts",
+                "title": "approving the note through the approve pipeline flags no record, leaves every LLD's staleness unchanged, and commits the re-rendered DEF page with the AMD head",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/workflow-definition-note.test.ts",
+                "title": "an HLD amendment commits the same files as before; a failed DEF page write leaves the note approved and is reported",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/workflow/amendments/__tests__/definition-notes.test.ts: approveAmendment approves a note without driftTargeted or flagging",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+                "title": "approveAmendment approves a note without driftTargeted or flagging",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/workflow-definition-note.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1003,
+            "titles": [
+              {
+                "title": "workflow.proposeDefinitionNote is registered, audited as modifying and refuses a missing or unregistered repo",
+                "result": "pass"
+              },
+              {
+                "title": "workflow.proposeDefinitionNote forwards each coded refusal and writes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "workflow.proposeDefinitionNote writes one pending AMD that insrc_present lists as presented",
+                "result": "pass"
+              },
+              {
+                "title": "approving the note through the approve pipeline flags no record, leaves every LLD's staleness unchanged, and commits the re-rendered DEF page with the AMD head",
+                "result": "pass"
+              },
+              {
+                "title": "an HLD amendment commits the same files as before; a failed DEF page write leaves the note approved and is reported",
+                "result": "pass"
+              },
+              {
+                "title": "a note whose Define changed since it was proposed is not approved: definition-changed, the note stays pending and nothing is written",
+                "result": "pass"
+              },
+              {
+                "title": "an approved note on a Define revised since is marked written against an earlier revision on every reader line; one on the current Define is not",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/amendments/__tests__/definition-notes.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 638,
+            "titles": [
+              {
+                "title": "record validator accepts a note and an HLD kind, each with its own base",
+                "result": "pass"
+              },
+              {
+                "title": "record validator refuses mixed or missing bases",
+                "result": "pass"
+              },
+              {
+                "title": "record validator refuses a note with a malformed target or effect",
+                "result": "pass"
+              },
+              {
+                "title": "an approved note leaves the effective HLD, its hash and LLD staleness unchanged and is never applied",
+                "result": "pass"
+              },
+              {
+                "title": "approvedInApplyOrder excludes a note; the applier refuses one; driftTargetStories returns []",
+                "result": "pass"
+              },
+              {
+                "title": "proposeDefinitionAmendment writes one pending AMD on the approved Define",
+                "result": "pass"
+              },
+              {
+                "title": "proposeDefinitionAmendment names a missing target and writes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "two overlapping proposals get distinct ids and both notes are kept",
+                "result": "pass"
+              },
+              {
+                "title": "proposeDefinitionAmendment refuses an unapproved Define and an invalid note, writing nothing",
+                "result": "pass"
+              },
+              {
+                "title": "proposeDefinitionAmendment refuses a Define changed after its approval or unreadable, writing nothing",
+                "result": "pass"
+              },
+              {
+                "title": "getEffectiveDefinition: the latest approved note on an item is current, earlier ones are replacedBy it, a note on a removed item is orphaned, and no notes reads as before",
+                "result": "pass"
+              },
+              {
+                "title": "approveAmendment approves a note without driftTargeted or flagging",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t8",
+        "commit": "5a7aba56d",
+        "ranAt": "2026-12-30T14:29:39.499Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Propose, present and approve a note on a throwaway repository; DEF page and design.story start show it; no LLD flagged; missing-criterion refusal",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S006/evidence/t8-smoke.md section 6 (re-run on throwaway insrc-t8b-s6, commit 5a7aba56d): refusal, proposal, user-approved note, commit 96ac146, no new LLD flag, DEF page, design.story start prompt carrying the ac3 note"
+            }
+          },
+          {
+            "name": "End EPIC-a9c381c41406d482 as superseded by STORY-e1bfe4a4e63b6e95-s6",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "t8-smoke.md section 7; commit 0537630dc (after ISSUE-e6fe1bd40fa2d434's fix went live)"
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      }
+    ]
+  },
+  "citations": []
+}

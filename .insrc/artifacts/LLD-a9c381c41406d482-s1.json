@@ -29,7 +29,7 @@
     "sizeClass": "feature",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "superseded",
       "revision": {
         "number": 2,
         "contentHash": "36420607552e826278ab7e497e2c891ddb760cf22dea1da0fbd6f4d612776625",
@@ -43,6 +43,14 @@
       "signoffs": []
     },
     "envelope": {
+      "description": "",
+      "references": [
+        {
+          "entityId": "STORY-e1bfe4a4e63b6e95-s6",
+          "type": "STORY",
+          "relation": "supersedes"
+        }
+      ],
       "attachments": []
     },
     "revision": 2

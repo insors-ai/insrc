@@ -91,6 +91,7 @@ const issueCapture: StepRunner = {
 				'- `reproduction`: how to trigger it — steps and/or observed-vs-expected. Concrete, not vague.',
 				'- `rootCause`:    the DIAGNOSED cause (grounded on the code), not a guess.',
 				'- `fixIntent`:    WHAT the correction will do (intent), NOT the implementation/diff. Do not design the fix.',
+				'- `designImpact` (optional): when the fix changes what an approved HLD, LLD or DEF says, list each as { artifactId, change }; it is flagged as drifted when the fix is approved. Omit it otherwise.',
 				'- Cite every claim: at least one `citations[]` entry; ids are `cN`.',
 				PATH_FORM_RULE,
 				'',

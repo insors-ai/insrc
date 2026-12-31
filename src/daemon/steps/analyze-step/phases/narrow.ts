@@ -81,7 +81,7 @@ export async function handleNarrow(
 	} catch (err) {
 		if (execution?.mode === 'session-memory') { const code = connectionExecutionErrorCode(err); if (code) throw new ConnectionExecutionError(code); return errorResult('state-decode', 'Temporary analysis continuation is unavailable.', false); }
 		if (err instanceof StepStateDecodeError) {
-			return errorResult('state-decode', err.message, err.code !== 'malformed');
+			return errorResult('state-decode', err.message, err.code !== 'malformed' && err.code !== 'not-found');
 		}
 		throw err;
 	}

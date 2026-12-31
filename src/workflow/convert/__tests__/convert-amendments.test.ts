@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { hashedAmendmentsFor } from '../../amendments/staleness.js';
 import { amendmentOfHead } from '../../amendments/store.js';
 import { durableKit } from '../../artifact-core/__tests__/durable-kit.js';
 import { decodeArtifactHead } from '../../artifact-core/decode.js';
@@ -12,10 +13,14 @@ import { History } from '../../artifact-core/history.js';
 import { RepoSchemaGate, writeRepoSchema } from '../../artifact-core/repo-schema.js';
 import type { Actor, Lifecycle } from '../../artifact-core/types.js';
 import { amendmentRule, applyAmendments, flatToHead } from '../amendments.js';
+import { applyConversion, CONVERSION_RULES } from '../apply.js';
 import { backfillHead } from '../backfill.js';
+import { legacyDeliveryView } from '../legacy-view.js';
 import { planConversion } from '../plan.js';
 import { repairFlatAmendments } from '../repair-amendments.js';
 import type { ConversionDeps } from '../types.js';
+import { H as LH } from '../../tasks/__tests__/task-set-kit.js';
+import { legacyRepo, MIGRATION as MIGRATION_ACTOR } from './legacy-repo.js';
 
 const E = '2f27754d4ad00b8e';
 const MIGRATION: Actor = { id: 'insrc:migration', kind: 'system', properties: {} };
@@ -164,6 +169,58 @@ describe('convert-amendments', () => {
 			assert.deepEqual([second.converted, second.problems], [[], []]);
 			assert.equal(readFileSync(join(r.repo, '.insrc', 'artifacts', `AMD-${E}-1.json`), 'utf8'), bytes, 'the repaired head is not rewritten');
 			assert.equal(readFileSync(join(r.repo, '.insrc', 'artifacts', `DEF-${E}.json`), 'utf8'), def, 'a head of another kind is not touched');
+		} finally { r.done(); }
+	});
+	it("convert-amendments.test.ts: flatToHead converts status 'applied' as approved and still refuses an unknown status", () => {
+		const anchor = '2026-10-19T00:00:00.000Z';
+		const withTime = flatToHead(flat(1, { status: 'applied', appliedAt: '2026-10-21T07:00:00.000Z', appliedNote: 'applied in chat' }), anchor);
+		assert.ok('head' in withTime);
+		const m1 = (withTime.head as { meta: Record<string, unknown>; body: Record<string, unknown> });
+		assert.deepEqual([m1.meta['approvedAt'], m1.meta['status']], ['2026-10-21T07:00:00.000Z', undefined], 'appliedAt is the approval stamp');
+		assert.deepEqual(m1.meta['reviewOverride'], { reason: 'applied in chat' }, 'the note becomes the approval reason');
+		assert.deepEqual([m1.body['approvedBy'], m1.body['applied']], [undefined, true], 'no approver name is invented; the head migration records the migration actor');
+		const noteOnly = flatToHead(flat(2, { status: 'applied', appliedNote: 'applied by hand' }), anchor);
+		assert.ok('head' in noteOnly);
+		const m2 = (noteOnly.head as { meta: Record<string, unknown>; body: Record<string, unknown> });
+		assert.deepEqual([m2.meta['approvedAt'], m2.meta['status']], [undefined, 'approved'], 'no approval stamp is invented');
+		assert.deepEqual(m2.meta['reviewOverride'], { reason: 'applied by hand' });
+		const both = flatToHead(flat(5, { status: 'applied', appliedAt: '2026-10-21T07:00:00.000Z', approvedAt: '2026-10-22T00:00:00.000Z' }), anchor);
+		assert.ok('head' in both && (both.head as { meta: Record<string, unknown> }).meta['approvedAt'] === '2026-10-21T07:00:00.000Z', 'appliedAt wins for an applied record');
+		// only a flat amendment reads 'applied' as approved; any other head with that status still reads pending
+		const views = legacyDeliveryView([{ artifactId: `AMD-${E}-1`, json: flat(1, { status: 'applied' }) }, { artifactId: `LLD-${E}-s1`, json: { meta: { epicHash: E, storyId: 's1', status: 'applied' }, body: {} } }]);
+		assert.deepEqual(views.map(v => [v.artifactId, v.approval]), [[`AMD-${E}-1`, 'approved'], [`LLD-${E}-s1`, 'pending']]);
+		const bare = flatToHead(flat(4, { status: 'applied' }), anchor);
+		assert.ok('head' in bare && (bare.head as { meta: Record<string, unknown> }).meta['reviewOverride'] === undefined, 'no note, no reason');
+		assert.deepEqual(flatToHead(flat(3, { status: 'maybe' }), anchor), { problem: "has the unknown status 'maybe'" });
+	});
+
+	it("convert-amendments.test.ts: apply on a legacy repository converts flat 'applied' amendments the readers and staleness read without driftTargeted", async () => {
+		const r = legacyRepo();
+		try {
+			const dir = join(r.repo, '.insrc', 'artifacts');
+			const applied = (n: number, extra: Record<string, unknown>) => ({ ...flat(n), epicHash: LH, id: `AMD-${LH}-${n}`, epicSlug: undefined, proposedBy: { workflow: 'design.story', storyId: 'S001' }, status: 'applied', ...extra });
+			writeFileSync(join(dir, `AMD-${LH}-2.json`), JSON.stringify(applied(2, { appliedAt: '2026-10-12T07:00:00.000Z', appliedNote: 'applied in chat' }), null, 2) + '\n');
+			writeFileSync(join(dir, `AMD-${LH}-3.json`), JSON.stringify(applied(3, { appliedNote: 'applied by hand' }), null, 2) + '\n');
+			r.git('add', '-A'); r.git('commit', '-q', '-m', 'applied amendments');
+			const plan = await planConversion(r.repo, { rules: CONVERSION_RULES });
+			assert.deepEqual(plan.problems, []);
+			const result = await applyConversion(r.repo, plan, r.deps, { deliveryReadsLifecycle: () => true });
+			assert.equal(result.markerWritten, true);
+			assert.deepEqual(result.verification?.differences, []);
+			const read = (id: string): Record<string, any> => JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8'));
+			const two = read(`AMD-${LH}-2`);
+			const three = read(`AMD-${LH}-3`);
+			for (const h of [two, three]) {
+				assert.equal(h.meta.lifecycle.status, 'approved');
+				assert.deepEqual(h.meta.lifecycle.approval.by, MIGRATION_ACTOR, 'the approver is the migration actor');
+				assert.equal(h.meta.lifecycle.approval.driftTargeted, undefined, 'never marked driftTargeted');
+			}
+			assert.equal(two.meta.lifecycle.approval.at, '2026-10-12T07:00:00.000Z', 'the applied time');
+			assert.deepEqual([two.meta.lifecycle.approval.override, three.meta.lifecycle.approval.override], [{ reason: 'applied in chat' }, { reason: 'applied by hand' }], 'the note is the approval reason');
+			assert.equal(three.meta.lifecycle.approval.at, three.body.proposedAt, 'with no applied time the record\'s own date stands: an approval must carry a time');
+			const records = [two, three].map(h => amendmentOfHead(r.repo, h)!);
+			assert.deepEqual(records.map(a => a.status), ['approved', 'approved'], 'the amendment readers read them as approved');
+			assert.deepEqual(hashedAmendmentsFor(records, undefined).map(a => a.id), [`AMD-${LH}-2`, `AMD-${LH}-3`], 'the legacy hash staleness check still counts them');
 		} finally { r.done(); }
 	});
 });

@@ -1,0 +1,516 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1798643271811-ts2zwh",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-30T15:11:20.081Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 207497,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "epicHash": "e1bfe4a4e63b6e95",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "storyId": "s7",
+    "hldBaseRunId": "wf-1797921684890-qs7qhd",
+    "hldEffectiveHash": "a43a397fc83e836657eda04efcfd7c54ad33592b895195a3ce05fce068274c8e",
+    "hldAmendmentsApplied": [
+      "AMD-e1bfe4a4e63b6e95-1",
+      "AMD-e1bfe4a4e63b6e95-2",
+      "AMD-e1bfe4a4e63b6e95-3"
+    ],
+    "storyTitle": "Judge a Task on its own work, not the Story's later approval",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "a15d589eea13efe0ced7ce71ae7fd9ebbe9f1fcbd479ead78a568a8d460c6122",
+        "at": "2026-12-30T15:11:20.337Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-30T15:13:14.592Z"
+      },
+      "stale": {
+        "upstream": {
+          "entityId": "BUILD-e1bfe4a4e63b6e95-s7",
+          "type": "BUILD",
+          "relation": "deviated-by",
+          "quote": "runValidateTurn's passed rule is refined: a judge's passed:false is overridden only when accepted deferrals explain it (passed = scopeRespected && every non-deferred check satisfied && no refused deferral && tests && typecheck && (judge.passed || at least one accepted deferral)), so a judge that fails a Task without itemising checks still fails it. DEFERRABLE_WORDING is presented / presentation / presenting / insrc_present / approve forms / user's yes / sign-off; bare 'person' and 'human' are not deferrable wording. For a plan Task a deferral is also accepted only when its check text matches one of the Task's acceptance checks (case, spacing and a trailing full stop ignored), so a judge cannot invent an approval check to defer; standalone builds keep the wording rule only."
+        },
+        "upstreamRevision": 6,
+        "since": "2026-12-30T16:39:33.700Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    }
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Task validation judges a Task on its own work. The validate judge may mark an acceptance check that names the Story's later BUILD presentation or a person's approval of it as deferred to that approval; the daemon then computes the Task's result itself from the remaining checks, scope, tests and typecheck, refuses a deferral whose check names no presentation or approval, and records the deferred checks on the verdict and the task log so the person approving the BUILD sees them. Presentation and approval of the BUILD do not change."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Extend the existing lifecycle surfaces per story (alternative a1). Story s1 adds a human-gated record-ending tool and daemon call modelled on insrc_workflow_correct, and owns the confirmation-binding rule that later human-gated actions in s2 and s3 reuse. Story s2 extends the existing review-decision call with an optional override reason, widens the approval check-in to every file the approval changed, and adds a supported revision path. Story s3 drives the existing mark-stale and ack-stale operations from the points where amendments, build deviations and bugfix approvals complete. Story s4 makes repository registration detect the older format and run or offer the existing converter, extended for flat legacy amendments. Story s5 places a daemon-owned durable store behind the existing shared step-state interface, keeping tokens and the LRU and idle TTL rules.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s7",
+        "owns": [],
+        "depends": [],
+        "internal": "Private implementation of s7: Judge a Task on its own work, not the Story's later approval"
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2"
+          ],
+          "depends": [],
+          "internal": "The MCP tool's argument validation and description text, the new handler module, its audit and thread-routing rows, and the rewrite of the insrc_workflow_step tool description so it names only insrc_workflow_approve and supported tools. Closing the four named ISSUE records with the new tool, each on the user's confirmation, is the story's last step."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc3"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "The review-pane rendering of the blocked state and the override control in the VS Code and JetBrains clients, the widened file set the approve follow-on commits, and how the supported revision path reuses the correction tool's draft-return behaviour."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "How a later approved change determines which earlier records it contradicts, where the flag is shown, and the acknowledgement flow, which applies the existing ack-stale operation only on the user's confirmation."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [],
+          "internal": "Older-format detection during repo.add, the converter extension for flat legacy amendments, and leaving original records intact when conversion fails part-way."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [],
+          "internal": "The on-disk layout and write path of the durable store under the daemon's own directory, reload on start, and pruning by the existing 100-entry LRU and 1-hour idle TTL."
+        },
+        {
+          "storyId": "s6",
+          "owns": [],
+          "depends": [],
+          "internal": "Private implementation of s6: Note a changed or retired definition constraint or criterion"
+        }
+      ],
+      "rolloutPhase": "<not in any phase>",
+      "nonFunctional": {
+        "performance": "Ending a record, overriding a review block and flagging drift are single lifecycle writes per record. Durable step state adds one small daemon-local write per step turn, bounded by the existing 100-entry cap per kind.",
+        "security": "Every agent-initiated lifecycle change binds to a record the user was shown in the same turn (sc1). No new approval path: approval remains only insrc_workflow_approve and the existing review-decision call. Only the daemon reads and writes the durable step store.",
+        "observability": "Each refusal returns a structured error naming the reason. Ending, overriding and drift flagging each leave a lifecycle history entry with actor and reason.",
+        "durability": "Ended records are never deleted. A failed conversion leaves original records untouched. In-progress step runs survive a daemon restart until their existing TTL."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal",
+      "api": [
+        {
+          "name": "renderValidatePrompt",
+          "signature": "renderValidatePrompt(repoPath: string, ref: ResolvedTask, evidence?: string, profile?: CommandProfile): string",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "the repository",
+              "optional": false
+            },
+            {
+              "name": "ref",
+              "type": "ResolvedTask",
+              "purpose": "the Task being validated",
+              "optional": false
+            },
+            {
+              "name": "evidence",
+              "type": "string",
+              "purpose": "the daemon's check results",
+              "optional": true
+            },
+            {
+              "name": "profile",
+              "type": "CommandProfile",
+              "purpose": "the project's command profile",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "string",
+            "meaning": "the judge prompt from src/prompts/build/validate-task.md, now with a 'Task boundary' section: the Task is judged on its own code, tests and technical checks; a check (or the part of a check) that names the Story's BUILD presentation or a person's approval of it is reported with deferredTo 'story-approval' and is not failed for that approval being pending; a technical check is never deferred"
+          },
+          "errors": [],
+          "preconditions": [
+            "the template asset exists"
+          ],
+          "postconditions": [
+            "every other section of the prompt is unchanged"
+          ]
+        },
+        {
+          "name": "renderStandaloneValidatePrompt",
+          "signature": "renderStandaloneValidatePrompt(spec: StandaloneValidateSpec): string",
+          "parameters": [
+            {
+              "name": "spec",
+              "type": "StandaloneValidateSpec",
+              "purpose": "the standalone Story being validated",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "string",
+            "meaning": "the standalone judge prompt with the same 'Task boundary' section and the deferredTo field in its verdict example"
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "every other line is unchanged"
+          ]
+        },
+        {
+          "name": "runValidateTurn",
+          "signature": "runValidateTurn(...): Promise<BuildStepDone | BuildStepError> (unchanged signature; internal to src/daemon/steps/build-step/phases/validate.ts)",
+          "parameters": [],
+          "returns": {
+            "type": "BuildStepDone | BuildStepError",
+            "meaning": "the verdict. passed is now computed by the daemon: scopeRespected && every non-deferred check satisfied && every deferral accepted && tests passed && typecheck clean. The verdict gains deferredChecks (the accepted deferrals, check text and evidence) and, when a deferral was refused, names it in reason"
+          },
+          "errors": [
+            {
+              "type": "unparseable-verdict",
+              "condition": "deferredTo is present on a check but is not 'story-approval' (judgeShapeError)"
+            }
+          ],
+          "preconditions": [
+            "the judge returned a verdict of the existing shape"
+          ],
+          "postconditions": [
+            "a deferral whose check text names no presentation or approval (DEFERRABLE_WORDING) is refused and counts as an unsatisfied check",
+            "the task round records deferredChecks in its data, so the BUILD record's task log shows what was left to the approval",
+            "the BUILD record is persisted exactly as before; no approval, presentation or completion path changes"
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "JudgeVerdict check item",
+        "change": "field-add",
+        "details": "Optional deferredTo: 'story-approval' on each check of JUDGE_VERDICT_SCHEMA and JudgeVerdict. Absent means judged as today. With it, satisfied is not counted; evidence says what is pending.",
+        "callSites": [
+          "src/daemon/steps/build-step/phases/validate.ts"
+        ]
+      },
+      {
+        "entity": "Task verdict / task round data",
+        "change": "field-add",
+        "details": "The verdict returned to the caller and the task round's data gain deferredChecks: { check: string; evidence: string }[] (only when non-empty), listing the checks left to the Story's approval.",
+        "callSites": [
+          "src/daemon/steps/build-step/phases/validate.ts"
+        ]
+      },
+      {
+        "entity": "verdict passed",
+        "change": "invariant-change",
+        "details": "passed is computed by the daemon from scopeRespected, the non-deferred checks and its own test and typecheck results, instead of trusting judge.passed. A judge passed:true with an unsatisfied non-deferred check now fails; a judge passed:false whose only unsatisfied checks are accepted deferrals now passes.",
+        "callSites": [
+          "src/daemon/steps/build-step/phases/validate.ts"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "The judge defers a technical check (one whose text names no presentation or approval), trying to pass a Task whose check is unmet",
+          "detection": "runValidateTurn tests each deferred check's text against DEFERRABLE_WORDING (presentation, presented, approval, approve, approved, person, human, user's yes, sign-off); a deferral whose text does not match is refused",
+          "response": "the refused deferral counts as an unsatisfied check; passed is false and reason names the refused deferral",
+          "userImpact": "the Task fails with a reason saying the check cannot be deferred; the builder fixes the work or the check wording",
+          "recoverable": true
+        },
+        {
+          "scenario": "The judge returns a check with deferredTo set to an unknown value",
+          "detection": "judgeShapeError checks deferredTo is absent or exactly 'story-approval'",
+          "response": "unparseable-verdict error; no verdict is recorded",
+          "userImpact": "the validate call reports an unusable verdict and can be run again",
+          "recoverable": true
+        },
+        {
+          "scenario": "The judge says passed:true while a non-deferred check is unsatisfied or scope is not respected",
+          "detection": "the daemon recomputes passed from the checks and scopeRespected instead of reading judge.passed",
+          "response": "passed is false; reason keeps the judge's reason and adds that the daemon found an unsatisfied check",
+          "userImpact": "an inconsistent verdict can no longer pass a Task",
+          "recoverable": true
+        },
+        {
+          "scenario": "Tests fail or typecheck is not clean while the judge defers an approval check",
+          "detection": "results.tests.ok / results.typecheck.ok, unchanged",
+          "response": "passed is false whatever the deferrals, as today",
+          "userImpact": "technical failures still fail the Task (ac2)",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "A check whose technical part is met and whose wording also says 'presented and approved by the user'",
+          "expected": "the judge may defer it (wording matches); the Task passes on its technical evidence and the check is listed in deferredChecks for the approver"
+        },
+        {
+          "input": "A check whose technical part is NOT met and whose wording also names approval",
+          "expected": "the prompt says to defer only the approval part and judge the rest; a judge that marks it satisfied:false without deferring fails the Task, as it should"
+        },
+        {
+          "input": "A verdict with no deferredTo on any check",
+          "expected": "passed equals scopeRespected && all checks satisfied && tests && typecheck, which matches today's rule for a consistent judge; no deferredChecks field appears"
+        },
+        {
+          "input": "A judge passed:false whose only unsatisfied checks are accepted deferrals and scope is respected",
+          "expected": "passed is true; deferredChecks lists them"
+        },
+        {
+          "input": "A standalone (no-plan) build",
+          "expected": "the same boundary section and the same daemon computation apply"
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "A failing daemon test or typecheck result fails the Task whatever the judge says (passed && testsPassed && typecheckClean in runValidateTurn).",
+          "source": "c1"
+        },
+        {
+          "text": "Validation never approves or presents anything: the BUILD record is persisted as a side effect and approval stays with approveArtifactByJsonPath via insrc_workflow_approve after insrc_present.",
+          "source": "c3"
+        },
+        {
+          "text": "The judge verdict shape (taskId, passed, checks[check, satisfied, evidence], scopeRespected, reason) stays readable: deferredTo is optional and older verdicts parse unchanged.",
+          "source": "c1"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test with node:assert/strict, run through tsx (as the existing build-step tests)",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "The judge prompts carry the Task boundary section and the deferredTo field; the rest of each prompt is unchanged",
+          "subjects": [
+            "src/daemon/steps/build-step/__tests__/render.test.ts: renderValidatePrompt and renderStandaloneValidatePrompt include the Task boundary section and deferredTo in the verdict example"
+          ],
+          "fixturesNeeded": []
+        },
+        {
+          "level": "integration",
+          "purpose": "The daemon's verdict combination: deferrals accepted or refused, passed recomputed, deferredChecks recorded, technical failures still failing",
+          "subjects": [
+            "src/daemon/steps/build-step/__tests__/validate-deferred-checks.test.ts: handleValidate with a scripted judge: an approval-worded deferral passes the Task and is listed in deferredChecks and the task round",
+            "src/daemon/steps/build-step/__tests__/validate-deferred-checks.test.ts: a deferral of a technical check is refused and fails the Task; failing tests or typecheck fail it whatever the deferrals; judge passed:true with an unsatisfied check fails; an unknown deferredTo is unparseable-verdict"
+          ],
+          "fixturesNeeded": [
+            "the stub judge provider (_setBuildValidateProviderForTests) and check runner (_setBuildValidateCheckRunnerForTests) the existing validate tests use"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "On the installed daemon, a real Task whose acceptance wording names the Story's approval validates on its own technical evidence, and its BUILD is still presented and approved by the user",
+          "subjects": [
+            "Validate this Story's last Task (whose acceptance wording names the BUILD approval) on the installed daemon; then present and approve BUILD-s7 with the user's yes; end ISSUE-e6fb9375e217de64 as superseded"
+          ],
+          "fixturesNeeded": []
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "src/daemon/steps/build-step/__tests__/validate-deferred-checks.test.ts: an approval-worded deferral passes the Task and is listed in deferredChecks and the task round",
+            "src/daemon/steps/build-step/__tests__/render.test.ts: both validate prompts include the Task boundary section"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "src/daemon/steps/build-step/__tests__/validate-deferred-checks.test.ts: a deferral of a technical check is refused and fails the Task; failing tests or typecheck fail it whatever the deferrals; judge passed:true with an unsatisfied check fails"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "src/daemon/steps/build-step/__tests__/validate-deferred-checks.test.ts: a passing verdict leaves the BUILD record pending (not approved) and insrc_present lists it",
+            "smoke: BUILD-s7 is presented and approved only on the user's yes"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "smoke: ISSUE-e6fb9375e217de64 is ended as superseded by STORY-e1bfe4a4e63b6e95-s7 through insrc_workflow_end after insrc_present and the user's yes"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "Per the s1 bundle on src/daemon/steps/build-step/phases/validate.ts and src/prompts/build/validate-task.md: the judge is told every acceptance check must be objectively satisfied, and runValidateTurn takes judge.passed as given (passed = judge.passed && tests && typecheck). A check naming the Story's later presentation or human approval fails the Task while that approval is pending.",
+      "stateAfter": "Both validate prompts carry a Task boundary section; a check naming the Story's BUILD presentation or a person's approval may be marked deferredTo 'story-approval'. runValidateTurn computes passed from scopeRespected, the non-deferred checks and its own tests and typecheck, refuses a deferral whose check names no presentation or approval, and records accepted deferrals as deferredChecks on the verdict and the task round. BUILD presentation and approval are unchanged.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the optional deferredTo field to the judge verdict schema and shape check, and compute passed in the daemon from the checks, scope, tests and typecheck, with the wording test for deferrals and deferredChecks on the verdict and the task round",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Add the Task boundary section and the deferredTo field in the verdict example to src/prompts/build/validate-task.md and renderStandaloneValidatePrompt",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Live check on the installed daemon with this Story's last Task, then end ISSUE-e6fb9375e217de64 with the user's yes",
+          "rollbackable": false
+        }
+      ],
+      "backwardCompat": "Internal surface only. deferredTo and deferredChecks are optional and additive; verdicts and task rounds written before s7 read unchanged. A consistent judge verdict with no deferrals yields the same passed value as before; only an inconsistent verdict (judge passed:true with an unsatisfied check or scope not respected) now fails where it used to pass.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Prompt boundary only",
+        "oneLineSummary": "Tell the judge, in both validate prompts, that a check about the Story's later BUILD presentation or human approval is not judged at Task validation and does not fail the Task.",
+        "approach": "Add a 'Task boundary' section to src/prompts/build/validate-task.md and to renderStandaloneValidatePrompt: Task validation judges the Task's own code, tests and technical checks; presenting the Story's BUILD and a person's approval of it happen after every Task is validated and are not this judge's to assess. A check whose only unmet part is that later approval is reported satisfied with evidence naming the pending approval. No schema or daemon change; passed stays judge.passed && tests && typecheck.",
+        "pros": [
+          "Smallest change: two prompt texts",
+          "No new verdict field or record shape"
+        ],
+        "cons": [
+          "The daemon cannot tell a check the judge set aside from one it found satisfied; the BUILD record and the reviewer see 'satisfied' for something nobody checked",
+          "Relies entirely on the judge following prose; a judge that over-applies it could set aside a technical check and nothing catches it"
+        ],
+        "costEstimate": "XS",
+        "reasonRejected": "Smallest, but it writes 'satisfied' for checks it did not judge (k4 violates) and leaves ac2 to the judge's reading (partial)."
+      },
+      {
+        "id": "a2",
+        "name": "Typed deferred check, daemon recomputes passed",
+        "oneLineSummary": "The judge marks a check about the Story's later presentation or approval as deferred; the daemon computes passed from the non-deferred checks, scope and its own results, and records the deferred checks for the human approval.",
+        "approach": "Extend JUDGE_VERDICT_SCHEMA's check item with an optional deferredTo: 'story-approval' and a reason in evidence. Both validate prompts gain a 'Task boundary' section explaining when to use it: only for a check, or the part of a check, that names the Story's BUILD presentation or a person's approval of it. runValidateTurn recomputes passed = scopeRespected && every non-deferred check satisfied && tests && typecheck, rather than trusting judge.passed; a deferred check is accepted only when its text names presentation or approval (a fixed wording test), otherwise it counts as unsatisfied, so a judge cannot defer a technical check. The verdict carries the deferred checks apart (deferredChecks), and the BUILD record/TESTS render lists them as 'left to the Story's approval' so the person approving sees them. Approval, presentation and completion paths are unchanged.",
+        "pros": [
+          "The deferral is explicit and visible on the verdict and to the approver (ac3)",
+          "The daemon, not the judge's prose reading, decides passed, and refuses to defer a check that does not name presentation or approval (ac2)",
+          "Reuses the existing judge session, schema and record; no new call or tool"
+        ],
+        "cons": [
+          "A schema field and a wording test to maintain",
+          "The wording test can refuse a legitimately deferred check phrased unusually; that fails safe (the Task fails and the user sees why)"
+        ],
+        "costEstimate": "S"
+      },
+      {
+        "id": "a3",
+        "name": "Strip approval clauses before the judge sees them",
+        "oneLineSummary": "The daemon removes acceptance-check text that mentions later presentation or approval before building the judge prompt.",
+        "approach": "In renderValidatePrompt, filter or rewrite each acceptance check, dropping clauses that match presentation/approval wording, so the judge only ever sees technical checks; the dropped clauses are listed nowhere.",
+        "pros": [
+          "The judge never sees the approval wording, so it cannot fail on it"
+        ],
+        "cons": [
+          "A regex rewriting acceptance criteria can drop or mangle technical requirements in the same sentence, silently weakening validation (breaks ac2)",
+          "The dropped parts disappear from the verdict and the record, so nobody sees them at approval"
+        ],
+        "costEstimate": "S",
+        "reasonRejected": "Violates ac2 and k4 by silently rewriting acceptance wording."
+      }
+    ],
+    "chosenAlternative": "a2",
+    "openQuestions": [],
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6"
+      ],
+      "findings": "None of s1-s6 changed the validate judge prompt or the verdict combination in src/daemon/steps/build-step/phases/validate.ts. s3 added designDeviations handling to validate (checkDesignDeviations) and to BUILD approval; s7 must keep it. s2 made the approval of a BUILD record an override-reasoned human gate; s7 must keep the BUILD presented and approved by a person (ac3). s6 touched src/daemon/steps/build-step/render.ts only in the implement prompt (definition notes via storyDefinitionNotes), not the validate prompt; s7's render change must leave that intact. s1, s4 and s5 do not touch validation. Observed during s1-s6: several validations failed on checks phrased as 'with the user's yes' or 'presented and approved', which is the defect s7 fixes.",
+      "sources": [
+        "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s3.json",
+        "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s6.json",
+        "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s2.json",
+        "src/daemon/steps/build-step/phases/validate.ts",
+        "src/daemon/steps/build-step/render.ts"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/daemon/steps/build-step/phases/validate.ts"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/prompts/build/validate-task.md"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/gates.ts"
+    },
+    {
+      "id": "c4",
+      "kind": "step-output",
+      "ref": "s1 context.assemble"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "ISSUE-e6fb9375e217de64 (Separate task validation from cumulative BUILD approval)"
+    }
+  ]
+}

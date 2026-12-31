@@ -64,4 +64,24 @@ describe('legacy-view', () => {
 		assert.doesNotMatch(source, /from 'node:(fs|path)/, 'the module imports no file system');
 		assert.doesNotMatch(source, /readFileSync|readdirSync|existsSync/);
 	});
+	it('legacy-view.test.ts: a head already in the new shape is read from its lifecycle, and a legacy stamp still wins over it', () => {
+		const lc = (status: string, number = 4) => ({ status, revision: { number, contentHash: 'h', at, by: { id: 'x', kind: 'system', properties: {} } }, signoffs: [] });
+		const completed = head(`LLD-${H}-s1`, { lifecycle: lc('completed'), envelope: {} });
+		const draft = head(`LLD-${H}-s2`, { lifecycle: lc('draft', 2), envelope: {} });
+		const mixed = head(`LLD-${H}-s3`, { lifecycle: lc('draft'), envelope: {}, approvedAt: at, revision: 1 });
+		const heads = [completed, draft, mixed];
+		assert.deepEqual(view(heads, `LLD-${H}-s1`), { artifactId: `LLD-${H}-s1`, kind: 'LLD', approval: 'approved', revision: 4, review: null, openFeedback: 0, fromLifecycle: true });
+		assert.deepEqual([view(heads, `LLD-${H}-s2`)?.approval, view(heads, `LLD-${H}-s2`)?.revision], ['pending', 2]);
+		const m = view(heads, `LLD-${H}-s3`);
+		assert.equal(m?.approval, 'approved', 'the approval stamp wins over a draft lifecycle, as the head migration decides');
+		assert.equal(m?.revision, 4, 'the head migration keeps the existing lifecycle revision');
+		assert.equal(m?.fromLifecycle, undefined, 'a head with a legacy field left is still compared in full');
+		// a head already migrated that kept a plain meta.status is not migrated again: its lifecycle stands
+		const kept = head(`LLD-${H}-s4`, { lifecycle: lc('approved'), envelope: {}, status: 'rejected' });
+		assert.equal(view([kept], `LLD-${H}-s4`)?.approval, 'approved');
+		const cr = head(`CR-${H}-s1`, { lifecycle: lc('approved'), envelope: {} }, { verdict: 'warn', counts: { high: 0, med: 1, low: 0 } });
+		const crView = view([cr], `CR-${H}-s1`);
+		assert.equal(crView?.review?.verdict, 'warn');
+		assert.equal(crView?.fromLifecycle, undefined, 'a code-review record keeps its verdict in its body, so it is still compared');
+	});
 });

@@ -16,7 +16,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import type { Services } from './services/index.js';
-import { ServicesContext, UiContext, CaptureContext, useServices, type Ui } from './ui/context.js';
+import { ServicesContext, UiContext, CaptureContext, ApprovalPendingContext, useServices, type Ui } from './ui/context.js';
 import { appendMessage, clearMessages, clearTransient, dismissMessage, MAX_MESSAGES } from './ui/messages.js';
 import type { MsgKind, MsgLine } from './ui/messages.js';
 import { KeyHints } from './ui/widgets.js';
@@ -140,6 +140,7 @@ function AppBody(props: { pollMs?: number | undefined; initialPane?: number | un
 	return (
 		<UiContext.Provider value={ui}>
 			<CaptureContext.Provider value={captured || prompting}>
+			<ApprovalPendingContext.Provider value={prompting}>
 				<Box flexDirection="column" paddingX={1}>
 					<Header pane={pane} daemon={daemon} />
 					<Box flexGrow={1} flexDirection="column">
@@ -168,6 +169,7 @@ function AppBody(props: { pollMs?: number | undefined; initialPane?: number | un
 						<KeyHints hints={[[':', 'command'], ['1-6/Tab', 'switch'], ['r', 'refresh'], ['C', 'clear messages'], ['q', 'quit']]} />
 					)}
 				</Box>
+			</ApprovalPendingContext.Provider>
 			</CaptureContext.Provider>
 		</UiContext.Provider>
 	);

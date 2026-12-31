@@ -19,6 +19,7 @@ import { createRoleRouter } from '../../../../analyze/context/role-router.js';
 import { familyProvider, runWithRoutingContext, currentRoutingContext } from '../../../../analyze/context/shaper-provider.js';
 import { getModelRegistry } from '../../../model-registry.js';
 import { loadAnalyzeConfig } from '../../../../config/analyze.js';
+import { readFileSync, statSync } from 'node:fs';
 import { relative } from 'node:path';
 
 import { getLogger } from '../../../../shared/logger.js';
@@ -39,11 +40,12 @@ import {
 import { collectBuildChangeLog } from '../../../../workflow/runners/build/changed-files.js';
 import { mergeInProgress } from '../../../../workflow/runners/build/story-commits.js';
 import { readLldArtifact } from '../../../../workflow/gates.js';
-import { MissingAnchorError, type PathIntent } from '../../../../workflow/artifact-ids.js';
+import { ArtifactIds, MissingAnchorError, type PathIntent } from '../../../../workflow/artifact-ids.js';
+import { decodeArtifactHead } from '../../../../workflow/artifact-core/decode.js';
 const BUILD_VALIDATE_SILENCE_MS = 300_000;
-import { inheritedStoryStandalone, lldMdRel, readEpicDefinitionCore, workItemAnchorCreatedAt, workItemKindOf } from '../../../../workflow/storage.js';
+import { artifactJsonPath, inheritedStoryStandalone, lldMdRel, readEpicDefinitionCore, workItemAnchorCreatedAt, workItemKindOf } from '../../../../workflow/storage.js';
 import { checkTestMapping, oneLine, usableStoredMapping, type NamedTest, type TestMappingEntry } from '../test-mapping.js';
-import type { BuildStandaloneContext, BuildStepDone, BuildStepError, BuildStepInputValidate } from '../types.js';
+import type { BuildStandaloneContext, BuildStepDone, BuildStepError, BuildStepInputValidate, DesignDeviation } from '../types.js';
 import {
 	resolveCommandProfile,
 	namesOwnTestFiles,
@@ -112,7 +114,7 @@ const JUDGE_VERDICT_SCHEMA: StructuredSchema = {
 			items: {
 				type: 'object',
 				required: ['check', 'satisfied', 'evidence'],
-				properties: { check: { type: 'string' }, satisfied: { type: 'boolean' }, evidence: { type: 'string' } },
+				properties: { check: { type: 'string' }, satisfied: { type: 'boolean' }, evidence: { type: 'string' }, deferredTo: { type: 'string', enum: ['story-approval'] } },
 			},
 		},
 		scopeRespected: { type: 'boolean' },
@@ -123,9 +125,48 @@ const JUDGE_VERDICT_SCHEMA: StructuredSchema = {
 interface JudgeVerdict {
 	readonly taskId:         string;
 	readonly passed:         boolean;
-	readonly checks:         readonly { readonly check: string; readonly satisfied: boolean; readonly evidence: string }[];
+	readonly checks:         readonly JudgeCheck[];
 	readonly scopeRespected: boolean;
 	readonly reason:         string;
+}
+
+/** One acceptance check as the judge reports it. `deferredTo` sets the check aside for the Story's later BUILD approval. */
+interface JudgeCheck {
+	readonly check:       string;
+	readonly satisfied:   boolean;
+	readonly evidence:    string;
+	readonly deferredTo?: 'story-approval' | undefined;
+}
+
+/** A check may be left to the Story's approval only when its own text names that presentation or a person's approval. */
+export const DEFERRABLE_WORDING = /\b(presented|presentation|presenting|insrc_present|approv(?:e|ed|al|es|ing)|user'?s yes|sign-?off)\b/i;
+
+/** Check text compared the way a judge may quote it: case, surrounding space, runs of space and a trailing full stop ignored. */
+const sameCheck = (c: string): string => c.trim().replace(/\s+/g, ' ').replace(/\.$/, '').toLowerCase();
+
+/** The Task's result from the judge's verdict and the daemon's own checks: an approval-worded check the judge set aside does not
+ *  count against the Task, a deferral of any other check is refused and counts as unsatisfied, and the judge's own `passed:false`
+ *  stands unless accepted deferrals are what explain it. With `acceptanceChecks` (a plan Task), a deferral is accepted only for
+ *  one of the Task's own checks, so a judge cannot invent an approval check to defer. */
+function combineVerdict(judge: JudgeVerdict, testsPassed: boolean, typecheckClean: boolean, acceptanceChecks?: readonly string[]): {
+	readonly passed: boolean;
+	readonly deferredChecks: readonly { readonly check: string; readonly evidence: string }[];
+	readonly refused: readonly string[];
+	readonly unmet: readonly string[];
+} {
+	const deferredChecks: { check: string; evidence: string }[] = [];
+	const refused: string[] = [];
+	const unmet: string[] = [];
+	const own = acceptanceChecks === undefined ? undefined : new Set(acceptanceChecks.map(sameCheck));
+	for (const c of judge.checks) {
+		if (c.deferredTo === 'story-approval') {
+			if (DEFERRABLE_WORDING.test(c.check) && (own === undefined || own.has(sameCheck(c.check)))) deferredChecks.push({ check: c.check, evidence: c.evidence });
+			else refused.push(c.check);
+		} else if (!c.satisfied) unmet.push(c.check);
+	}
+	const judgeOk = judge.passed || deferredChecks.length > 0;
+	const passed = judge.scopeRespected && unmet.length === 0 && refused.length === 0 && judgeOk && testsPassed && typecheckClean;
+	return { passed, deferredChecks, refused, unmet };
 }
 
 /** The judge object's shape, checked here because runReadOnlySession does not. Returns the failing field, or undefined. */
@@ -134,6 +175,12 @@ function judgeShapeError(v: unknown): string | undefined {
 	const o = v as Record<string, unknown>;
 	if (typeof o['passed'] !== 'boolean') return '`passed` is missing or not a boolean';
 	if (!Array.isArray(o['checks'])) return '`checks` is missing or not an array';
+	for (const [i, c] of (o['checks'] as unknown[]).entries()) {
+		if (typeof c !== 'object' || c === null) return `\`checks[${i}]\` is not an object`;
+		const item = c as Record<string, unknown>;
+		if (typeof item['check'] !== 'string' || typeof item['satisfied'] !== 'boolean') return `\`checks[${i}]\` needs a string \`check\` and a boolean \`satisfied\``;
+		if (item['deferredTo'] !== undefined && item['deferredTo'] !== 'story-approval') return `\`checks[${i}].deferredTo\` must be absent or 'story-approval'`;
+	}
 	if (typeof o['scopeRespected'] !== 'boolean') return '`scopeRespected` is missing or not a boolean';
 	if (typeof o['reason'] !== 'string') return '`reason` is missing or not a string';
 	return undefined;
@@ -230,13 +277,15 @@ export async function handleValidate(input: BuildStepInputValidate): Promise<Bui
 	// the SAME verdict session + persist-on-verdict path and lands a BUILD record for
 	// the completion gate to approve. The plan-driven path below is untouched.
 	if (input.standalone !== undefined) {
-		return handleStandaloneValidate(repoPath, profile, input.standalone, input.summary, input.tests);
+		return handleStandaloneValidate(repoPath, profile, input.standalone, input.summary, input.tests, input.designDeviations);
 	}
 
 	const resolved = resolveTaskRef(repoPath, input.target, input.epicHash);
 	if (!resolved.ok) return err('unresolved-target', resolved.message);
 
 	const ref = resolved.ref;
+	const deviationFault = checkDesignDeviations(repoPath, ref.epicHash, input.designDeviations);
+	if (deviationFault !== undefined) return deviationFault;
 	await assertMayBuild(repoPath, ref);   // team gate: before any check runs or record is written
 	const mapping = await resolveMapping(repoPath, profile, input.tests, ref.task.tests, { epicHash: ref.epicHash, storyId: ref.storyId, taskId: ref.taskId });
 	if (!mapping.ok) return mapping.error;
@@ -244,10 +293,46 @@ export async function handleValidate(input: BuildStepInputValidate): Promise<Bui
 		epicHash: ref.epicHash,
 		storyId:  ref.storyId,
 		taskId:   ref.taskId,
+		...(input.designDeviations !== undefined ? { designDeviations: input.designDeviations } : {}),
+		acceptanceChecks: ref.task.acceptanceChecks,
 	}, await planTaskCheckPlan(repoPath, ref.task, mapping.entries, profile), input.summary, mapping.note);
 	if (done.next !== 'done') return done;
 	const commentSync = await runTaskCommentSync(repoPath, ref.epicHash, ref.storyId, ref.taskId);
 	return commentSync === undefined ? done : { ...done, commentSync };
+}
+
+/** The heads a BUILD may name as design deviations (Story e1bfe4a4 s3). */
+const DEVIATION_KINDS: ReadonlySet<string> = new Set(['HLD', 'LLD', 'DEF']);
+
+/**
+ * Refuse a `designDeviations` list unless every entry names, by `artifactId`, an existing and readable HLD, LLD or DEF
+ * head of the Epic `epicHash`, and says what changed in a non-empty `change`: checked before any check runs, so nothing
+ * is run, judged or written. Undefined when the list is absent or every entry is valid.
+ */
+function checkDesignDeviations(repoPath: string, epicHash: string, entries: readonly DesignDeviation[] | undefined): BuildStepError | undefined {
+	if (entries === undefined) return undefined;
+	const faults: string[] = [];
+	if (!Array.isArray(entries)) faults.push('it is not a list');
+	else for (const [i, entry] of entries.entries()) {
+		const id = (entry as { artifactId?: unknown } | null)?.artifactId;
+		const change = (entry as { change?: unknown } | null)?.change;
+		const key = typeof id === 'string' ? ArtifactIds.parse(id) : undefined;
+		if (typeof change !== 'string' || change.trim().length === 0) faults.push(`entry ${i + 1} says no \`change\``);
+		if (key === undefined || !DEVIATION_KINDS.has(key.kind)) { faults.push(`${typeof id === 'string' && id.length > 0 ? id : `entry ${i + 1}`} is not an HLD, LLD or DEF id`); continue; }
+		if (key.epicHash !== epicHash) { faults.push(`${id as string} belongs to another Epic (${key.epicHash}), not ${epicHash}`); continue; }
+		if (!isReadableHead(id as string, artifactJsonPath(repoPath, id as string))) faults.push(`${id as string} has no readable record in this repository`);
+	}
+	return faults.length === 0 ? undefined : err('invalid-design-deviation',
+		`insrc_build_step[validate]: \`designDeviations\` is wrong, so nothing was run: ${faults.join('; ')}.`);
+}
+
+/** Whether `path` is a file the artifact store's own decoder reads as the head `id`. */
+function isReadableHead(id: string, path: string): boolean {
+	try {
+		if (!statSync(path).isFile()) return false;
+		decodeArtifactHead(id, readFileSync(path, 'utf8'));
+		return true;
+	} catch { return false; }
 }
 
 /**
@@ -341,6 +426,7 @@ async function handleStandaloneValidate(
 	ctx:      BuildStandaloneContext,
 	summary?: string,
 	suppliedTests?: readonly TestMappingEntry[],
+	designDeviations?: readonly DesignDeviation[],
 ): Promise<BuildStepDone | BuildStepError> {
 	const sizeClass = ctx.sizeClass ?? 'small';
 	const producesLld = sizeClass !== 'trivial';
@@ -351,6 +437,8 @@ async function handleStandaloneValidate(
 			: `insrc_build_step[validate]: a build with no design requires \`standalone.epicHash\`, the hash of its approved ISSUE.`);
 	}
 	const storyId = ctx.storyId ?? 's1';
+	const deviationFault = checkDesignDeviations(repoPath, epicHash, designDeviations);
+	if (deviationFault !== undefined) return deviationFault;
 	await assertMayBuild(repoPath, { epicHash, storyId });   // team gate: before any check runs or record is written
 	if (!producesLld) {
 		// As at implement: a build with no design runs only under its approved ISSUE.
@@ -397,6 +485,7 @@ async function handleStandaloneValidate(
 	// selects a prompt and must not be stamped on a record as if it had been declared.
 	return runValidateSession(repoPath, prompt, {
 		epicHash, storyId, taskId: storyId,
+		...(designDeviations !== undefined ? { designDeviations } : {}),
 		standalone: {
 			...(ctx.sizeClass !== undefined && ctx.sizeClass.length > 0 ? { sizeClass: ctx.sizeClass } : {}),
 			...(ctx.triageRationale !== undefined && ctx.triageRationale.length > 0 ? { triageRationale: ctx.triageRationale } : {}),
@@ -426,8 +515,12 @@ async function runValidateTurn(
 	prompt:   (evidence: string) => string,
 	ident:    {
 		readonly epicHash: string; readonly storyId: string; readonly taskId: string;
+		/** The design records this build deviated from, when the turn named any (already checked). */
+		readonly designDeviations?: readonly DesignDeviation[] | undefined;
 		/** Present ONLY on the standalone branch: the route the caller declared. */
 		readonly standalone?: { readonly sizeClass?: string; readonly triageRationale?: string } | undefined;
+		/** A plan Task's acceptance checks: a deferral is accepted only for one of these. Absent on the standalone branch. */
+		readonly acceptanceChecks?: readonly string[] | undefined;
 	},
 	/** The typecheck and test files the daemon runs before the judge. */
 	checks:   ValidationCheckPlan,
@@ -539,16 +632,22 @@ async function runValidateTurn(
 		await recheckGate();
 		const testsPassed = results.tests.ok;
 		const typecheckClean = results.typecheck.ok;
-		const passed = judge.passed && testsPassed && typecheckClean;
+		const combined = combineVerdict(judge, testsPassed, typecheckClean, ident.acceptanceChecks);
+		const passed = combined.passed;
+		const daemonFindings = [
+			...(combined.refused.length > 0 ? [`a deferral to the Story's approval was refused because the check names no presentation or approval${ident.acceptanceChecks !== undefined ? ', or is not one of the Task\'s acceptance checks' : ''}: ${combined.refused.map(c => `"${c}"`).join('; ')}`] : []),
+			...(judge.passed && combined.unmet.length > 0 ? [`the judge passed it with unsatisfied checks: ${combined.unmet.map(c => `"${c}"`).join('; ')}`] : []),
+			...(judge.passed && !judge.scopeRespected ? ['the judge passed it with scope not respected'] : []),
+			...((judge.passed || combined.deferredChecks.length > 0) && (!typecheckClean || !testsPassed) ? [`the daemon's checks failed: ${[typecheckClean ? undefined : 'typecheck', testsPassed ? undefined : 'tests'].filter(x => x !== undefined).join(' and ')}`] : []),
+		];
 		const verdict = {
 			...judge,
 			taskId: ident.taskId,
 			passed,
 			testsPassed,
 			typecheckClean,
-			...(passed || judge.passed === false ? {} : {
-				reason: `${judge.reason} — but the daemon's checks failed: ${[typecheckClean ? undefined : 'typecheck', testsPassed ? undefined : 'tests'].filter(x => x !== undefined).join(' and ')}.`,
-			}),
+			...(combined.deferredChecks.length > 0 ? { deferredChecks: combined.deferredChecks } : {}),
+			...(passed || daemonFindings.length === 0 ? {} : { reason: `${judge.reason} — but ${daemonFindings.join('; ')}.` }),
 			evidence: {
 				...results,
 				...(testRecordMd() !== undefined ? { testRecord: testRecordMd() } : {}),
@@ -628,6 +727,8 @@ async function runValidateTurn(
 					body: {
 						tasks: [{ id: taskId, passed }],
 						...(narrative !== undefined && narrative.length > 0 ? { summary: narrative } : {}),
+						// the last turn that names any wins; a turn that names none keeps the earlier list
+						...(ident.designDeviations !== undefined ? { designDeviations: ident.designDeviations.map(d => ({ artifactId: d.artifactId, change: d.change.trim() })) } : {}),
 						// A LINK only, and only when a test record is on disk: the
 						// results are in the test record, each with its own run's commit.
 						...(testRecordMd() !== undefined ? { testRecord: { md: testRecordMd()! } } : {}),
@@ -667,7 +768,7 @@ async function runValidateTurn(
 		// The round also goes into the Task's own log (a Task that has an artifact); a failure is named in the evidence, never an error.
 		let taskRoundNote: string | undefined;
 		if (epicHash.length > 0 && storyId.length > 0 && ident.standalone === undefined) {
-			taskRoundNote = await recordTaskRound(repoPath, epicHash, storyId, taskId, { passed, summary: typeof verdict.reason === 'string' && verdict.reason.length > 0 ? verdict.reason : passed ? 'passed' : 'failed', data: { testsPassed, typecheckClean } });
+			taskRoundNote = await recordTaskRound(repoPath, epicHash, storyId, taskId, { passed, summary: typeof verdict.reason === 'string' && verdict.reason.length > 0 ? verdict.reason : passed ? 'passed' : 'failed', data: { testsPassed, typecheckClean, ...(combined.deferredChecks.length > 0 ? { deferredChecks: combined.deferredChecks } : {}) } });
 			if (taskRoundNote !== undefined) log.warn({ storyId, taskId }, `insrc_build_step[validate]: ${taskRoundNote}`);
 		}
 		const notes = { ...(buildRecordNote !== undefined ? { buildRecordNote } : {}), ...(taskRoundNote !== undefined ? { taskRoundNote } : {}) };

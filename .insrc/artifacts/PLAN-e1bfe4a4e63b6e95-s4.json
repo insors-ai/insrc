@@ -1,0 +1,532 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1798467983768-n004wv",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T14:29:30.294Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 184481,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "storyId": "s4",
+    "lldRunId": "wf-1798466308400-fbwodi",
+    "lldEffectiveHash": "a43a397fc83e836657eda04efcfd7c54ad33592b895195a3ce05fce068274c8e",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "ea5d2d72da8adc71c7ffb2718ed5bb349d61a3bdceb76ed4baa7250b8385fcbe",
+        "at": "2026-12-29T06:47:07.949Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T06:48:13.664Z"
+      }
+    },
+    "revision": 2,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "6582e201545f5a4c7ea5513903dbe9af51c04509"
+  },
+  "body": {
+    "summary": {
+      "audience": "technical",
+      "prose": "Building s4 is mostly converter work: accept flat 'applied' amendments, convert empty and already new-shape repositories, and undo a failed conversion from git. Around it, the schema gate admits repositories with no records (the store writes their marker with the first record), repo.add reports the record format without writing anything, and the three clients turn an 'offered' report into a Convert action that runs the existing repo.convert. A live check on throwaway repositories closes the Story. A tenth task lets an already-registered repository be converted from the IDE, with progress, and makes the refusal and failure messages point at it."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Convert flat 'applied' amendments",
+        "summary": "flatToHead accepts status 'applied' as approved: approval time from appliedAt when present, the applied note kept as the approval reason, approver the migration actor, never driftTargeted. Any other unknown status is still a plan problem. repairFlatAmendments inherits it through convertAll.",
+        "size": "S",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "A flat amendment with status 'applied' and appliedAt converts to an approved head whose approval time is appliedAt and whose approver is the migration actor",
+          "A flat 'applied' amendment with only appliedNote converts with the note kept and no approval time invented",
+          "No converted amendment carries driftTargeted",
+          "A status such as 'maybe' is still reported as 'has the unknown status'"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "src/workflow/convert/__tests__/convert-amendments.test.ts: 'applied' with appliedAt, 'applied' with only a note, unknown status still refused"
+          },
+          {
+            "level": "integration",
+            "name": "src/workflow/convert/__tests__/convert-amendments.test.ts: apply on a legacy repository with flat 'applied' amendments; amendment readers and staleness read them without driftTargeted"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Convert empty and already new-shape repositories",
+        "summary": "applyConversion treats a missing .insrc/artifacts as an empty conversion and writes the marker; the before-snapshot reads a head's lifecycle when it has one, so lifecycle-shaped heads without a marker pass the sweep.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "apply on a git repository with no .insrc writes .insrc/schema.json version 2 and nothing else",
+          "apply on a repository holding approved lifecycle-shaped heads and no marker succeeds and writes the marker",
+          "The existing convert-apply, convert-verify and legacy-view tests pass unchanged"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "src/workflow/convert/__tests__/convert-apply.test.ts: no .insrc writes only the marker"
+          },
+          {
+            "level": "integration",
+            "name": "src/workflow/convert/__tests__/convert-apply.test.ts: lifecycle-shaped heads with no marker convert"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Roll back a conversion that fails part-way",
+        "summary": "When applyConversion fails after writing began, restore the protected paths to the committed state from git, remove files the apply created there and .insrc/convert-progress.json, write no marker, and report each record that could not be converted. If the restore itself fails, report both and name the manual undo. handleRepoConvert returns { error, failures }. Rollback replaces resuming a stopped run: a progress file left by an older build with a dirty tree is refused with a message to restore or commit first.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "A step forced to throw after writes leaves `git status --porcelain` empty under the protected paths, no progress file and no marker",
+          "The error lists each record that could not be converted with its reason",
+          "repo.convert apply returns { error, failures } with paths relative to the repository",
+          "A failing restore is reported together with the conversion failure and names the manual undo command",
+          "A leftover progress file with a dirty tree is refused with a message to restore or commit first",
+          "The resume tests in convert-repeat.test.ts are updated to the rollback behaviour, each change stated in the task summary"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "src/workflow/convert/__tests__/convert-apply.test.ts: forced part-way failure restores the committed state, removes the progress file and names each record"
+          },
+          {
+            "level": "integration",
+            "name": "src/workflow/convert/__tests__/convert-apply.test.ts: failing restore reports both errors and the manual undo"
+          },
+          {
+            "level": "integration",
+            "name": "src/workflow/convert/__tests__/convert-repeat.test.ts: leftover progress file with a dirty tree is refused"
+          },
+          {
+            "level": "integration",
+            "name": "src/daemon/__tests__/repo-convert.test.ts: failed apply returns { error, failures }"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Admit repositories with no workflow records",
+        "summary": "RepoSchemaGate.read reads a repository with no marker and no workflow record head as the current version; the artifact store writes the version-2 marker when it writes the first head into a repository with neither. A repository with heads and no marker is still refused; the refusal text also names the conversion offered at registration.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "repoSchemaRefusal returns undefined for a repository with no .insrc and for one whose .insrc/artifacts holds no head",
+          "repoSchemaRefusal still refuses a repository with a head and no marker",
+          "Writing the first head into such a repository also writes .insrc/schema.json version 2",
+          "A repository that already has heads gets no marker from the store",
+          "The existing store, workflow and daemon tests pass unchanged, apart from fixtures that list .insrc contents, which are updated explicitly"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "src/workflow/artifact-core/__tests__/repo-schema.test.ts: no marker and no heads reads as current; a head and no marker reads as 1"
+          },
+          {
+            "level": "unit",
+            "name": "src/workflow/artifact-core/__tests__/store-write.test.ts: first head writes the marker; a repository with heads gets none"
+          },
+          {
+            "level": "integration",
+            "name": "src/daemon/__tests__/repo-schema-entry-points.test.ts: a repository with no heads is admitted; a head with no marker is refused"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Report the conversion status from repo.add",
+        "summary": "After registering, repo.add classifies the record format and, for an older repository, runs the read-only preview, returning the sc5 `conversion` field (current/none not-needed; older offered with changes, or failed with failures). A classification error is reported as failed, never thrown. repo.add writes no repository file and its audit row stays unchanged. docs/daemon.md describes the field and the failed-apply failures.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t2",
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "repo.add on a version-2 repository returns conversion { schema: 'current', conversion: 'not-needed' } without running the preview",
+          "repo.add on a repository with no records returns schema 'none', 'not-needed'",
+          "repo.add on an older repository returns 'offered' with changes and leaves `git status` unchanged",
+          "A preview with problems or a refusal (not git, uncommitted changes) returns 'failed' with failures; registration still succeeds",
+          "repo.add's audit row still says it writes no repository file",
+          "docs/daemon.md describes the conversion field and repo.convert's failures"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "src/daemon/__tests__/repo-add-conversion.test.ts (new): current, none, older-offered, older-failed with failures, preview throwing reported as failed"
+          },
+          {
+            "level": "unit",
+            "name": "src/daemon/__tests__/repo-call-audit.test.ts: repo.add row unchanged"
+          },
+          {
+            "level": "integration",
+            "name": "src/daemon/__tests__/repo-schema-entry-points.test.ts: after apply the gate admits the repository and repo.add reports current/not-needed"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Offer conversion in VS Code",
+        "summary": "After the consent-gated register command succeeds, the VS Code extension reads `conversion`: for 'offered' it shows a notification with Convert, which calls repo.convert preview then apply and reports converted or the failures; for 'failed' it shows the failures. Nothing is converted without the user pressing Convert.",
+        "size": "M",
+        "order": 6,
+        "dependsOn": [
+          "t3",
+          "t5"
+        ],
+        "acceptanceChecks": [
+          "An 'offered' result shows a notification with a Convert action",
+          "Convert calls repo.convert preview and then apply; dismissing calls neither",
+          "A failed apply shows each failure",
+          "'current', 'none' and a missing field show nothing extra"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/workspace/__tests__/registrar.test.ts: register returns the conversion field"
+          },
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/workspace/__tests__/commands.test.ts: offer shown, Convert calls preview then apply, dismiss calls nothing, failures shown"
+          }
+        ]
+      },
+      {
+        "id": "t7",
+        "title": "Offer conversion in the TUI",
+        "summary": "The TUI add flow reads `conversion` from addRepo; for 'offered' it asks whether to convert and on yes calls repo.convert apply, showing the result or failures; for 'failed' it shows the failures.",
+        "size": "S",
+        "order": 7,
+        "dependsOn": [
+          "t3",
+          "t5"
+        ],
+        "acceptanceChecks": [
+          "addRepo returns the conversion field",
+          "An 'offered' result prompts before any repo.convert call; declining calls nothing",
+          "Accepting calls repo.convert apply and shows converted or the failures"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "src/cli tests for the repos pane add flow: conversion surfaced, prompt before repo.convert, decline calls nothing"
+          }
+        ]
+      },
+      {
+        "id": "t8",
+        "title": "Show the conversion status in JetBrains",
+        "summary": "After the onboarding accept or the Register repo dialog registers the project, the JetBrains plugin reads `conversion` and shows a notice for 'offered' (with a Convert action that calls repo.convert preview then apply) or 'failed' (with the failures).",
+        "size": "S",
+        "order": 8,
+        "dependsOn": [
+          "t3",
+          "t5"
+        ],
+        "acceptanceChecks": [
+          "An 'offered' result shows a notice with Convert; Convert calls repo.convert preview then apply",
+          "A 'failed' result shows the failures",
+          "The plugin's onboarding Gradle tests pass"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c2",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/onboarding/OnboardingLifecycleTest.kt: offered notice with Convert, failed notice"
+          }
+        ]
+      },
+      {
+        "id": "t9",
+        "title": "Live check on throwaway repositories",
+        "summary": "Rebuild and restart the daemon, then under ~/work/tmp: register an older-format repository (with a flat 'applied' amendment) and see the offer, convert it with the user's yes and call insrc_triage on it; register an empty repository and triage it without converting; force a part-way failure on a third and confirm git shows no change. Unregister and delete all three.",
+        "size": "S",
+        "order": 9,
+        "dependsOn": [
+          "t1",
+          "t2",
+          "t3",
+          "t4",
+          "t5",
+          "t6",
+          "t7",
+          "t8"
+        ],
+        "acceptanceChecks": [
+          "repo.add on the older repository returns 'offered' and writes nothing",
+          "After conversion, insrc_triage on it is not refused and the 'applied' amendment reads as approved",
+          "insrc_triage on the empty repository is not refused",
+          "The forced failure leaves `git status --porcelain` empty and reports the failures"
+        ],
+        "derivedFrom": [
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "Live daemon: older repository offered then converted and triaged; empty repository triaged; forced failure leaves git clean"
+          }
+        ]
+      },
+      {
+        "id": "t10",
+        "title": "Convert an already-registered repository from the IDE",
+        "summary": "Add an 'insrc: Convert workflow records' command in VS Code and a 'Convert insrc Workflow Records' action in JetBrains for the open, registered repository. It runs the repo.convert preview: with nothing to convert it says so; with problems it lists them with repository-relative paths and applies nothing; otherwise it asks Convert and, on yes, runs apply under a progress indicator and reports converted or each failure. The Convert offered at registration also shows progress. The daemon's refusal of an unconverted repository names these commands and the TUI's Repos add instead of 'registering it offers the conversion, or run repo.convert', and a preview refused for uncommitted changes says to commit or stash first and then convert instead of 'cannot be converted'.",
+        "size": "M",
+        "order": 10,
+        "dependsOn": [
+          "t6",
+          "t8",
+          "t9"
+        ],
+        "acceptanceChecks": [
+          "VS Code: the command on an older-format registered repository runs the preview, asks Convert, and on yes runs apply with a progress notification; declining applies nothing",
+          "JetBrains: the action does the same with a background progress indicator",
+          "On a current repository the command says there is nothing to convert; preview problems are listed with repository-relative paths and no apply runs",
+          "The registration-time Convert in VS Code and JetBrains shows progress while converting",
+          "The daemon's refusal of an unconverted repository names the VS Code command, the JetBrains action and the TUI Repos add; a preview refused for uncommitted changes tells the user to commit or stash first",
+          "Live: on a throwaway older-format repository that is already registered, the VS Code command converts it with the user's yes"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "vscode-plugin/src/workspace/__tests__/commands.test.ts: convert command previews, asks, applies on yes, nothing on decline, current repository, preview problems"
+          },
+          {
+            "level": "unit",
+            "name": "jetbrains-plugin ConvertRecordsActionTest (new, run through the Gradle bridge): preview, ask, apply with progress on yes, nothing on decline"
+          },
+          {
+            "level": "unit",
+            "name": "src/workflow/artifact-core/__tests__/repo-schema.test.ts: the refusal names the IDE commands and the TUI Repos add"
+          },
+          {
+            "level": "smoke",
+            "name": "Live: an already-registered older-format throwaway repository converted from the VS Code command with the user's yes"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "flatToHead / convertAll with status 'applied' (appliedAt, note only), and an unknown status still refused (src/workflow/convert/__tests__/convert-amendments.test.ts)",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "RepoSchemaGate.read: no marker and no heads reads as current; any head and no marker reads as 1 (src/workflow/artifact-core/__tests__/repo-schema.test.ts)",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "The store writes the version-2 marker with the first head of a repository with neither (src/workflow/artifact-core/__tests__/store-write.test.ts)",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "repo.add's conversion classification: current, none, older-offered, older-failed with failures, preview throwing reported as failed (src/daemon/__tests__/repo-add-conversion.test.ts, new)",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "apply on a repository with no .insrc writes only the marker (src/workflow/convert/__tests__/convert-apply.test.ts)",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "apply on a repository with lifecycle-shaped heads and no marker succeeds (convert-apply.test.ts)",
+        "coveredByTaskIds": [
+          "t2"
+        ]
+      },
+      {
+        "lldStrategyItem": "apply on a legacy repository with flat 'applied' amendments converts them, and the amendment readers and staleness read them without driftTargeted (convert-amendments.test.ts)",
+        "coveredByTaskIds": [
+          "t1"
+        ]
+      },
+      {
+        "lldStrategyItem": "apply failing part-way (a step forced to throw after writes) leaves `git status --porcelain` empty under the protected paths, no progress file and no marker, and its error lists the records (convert-apply.test.ts)",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "handleRepoConvert returns { error, failures } for that failure (src/daemon/__tests__/repo-convert.test.ts)",
+        "coveredByTaskIds": [
+          "t3"
+        ]
+      },
+      {
+        "lldStrategyItem": "After apply, repoSchemaRefusal admits the repository and re-running repo.add reports current/not-needed (src/daemon/__tests__/repo-schema-entry-points.test.ts)",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "repo.add audit row unchanged (daemon-store, writes no repository file) and its result includes conversion (src/daemon/__tests__/repo-call-audit.test.ts)",
+        "coveredByTaskIds": [
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "VS Code registrar shows the offer and calls repo.convert preview then apply only on the user's Convert (vscode-plugin registrar tests)",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      },
+      {
+        "lldStrategyItem": "TUI addRepo surfaces conversion and asks before calling repo.convert (src/cli tests)",
+        "coveredByTaskIds": [
+          "t7"
+        ]
+      },
+      {
+        "lldStrategyItem": "JetBrains onboarding reads conversion and shows the notice (jetbrains-plugin onboarding tests)",
+        "coveredByTaskIds": [
+          "t8"
+        ]
+      },
+      {
+        "lldStrategyItem": "Register a throwaway older repository under ~/work/tmp, see the offer, convert on yes, then call insrc_triage on it successfully; register a throwaway empty repository and call triage without converting",
+        "coveredByTaskIds": [
+          "t9"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "findings": "None of s1-s3 touched the converter, repo.add, the schema gate or the clients' registration flow. Keep working: s3's driftTargeted mark (staleness counts only amendments without it), so converted legacy amendments must not carry it; s1-s3's daemon method rows in src/daemon/repo-call-audit.ts and src/daemon/threads/method-class.ts (repo.add's row stays 'writes no file'); s2's approval check-in, which conversion does not trigger. s1's and s2's live checks both had to copy a schema-2 marker by hand into throwaway repositories, which this Story removes the need for.",
+      "sources": [
+        "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s1.json",
+        "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s2.json",
+        "/home/subho/work/dev/insors/insrc/.insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s3.json",
+        "/home/subho/work/dev/insors/insrc/.insrc/artifacts/LLD-e1bfe4a4e63b6e95-s4.json"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "LLD s4 storyContract"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "LLD s4 dataModel"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "LLD s4 errorPaths"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "LLD s4 testStrategy"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "LLD s4 migration"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "LLD s4 sequence"
+    }
+  ]
+}

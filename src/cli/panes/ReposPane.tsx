@@ -11,13 +11,13 @@
  */
 
 import { Box, Text, useInput } from 'ink';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import type { RegisteredRepo } from '../../shared/types.js';
 import type { DaemonState } from '../hooks/useDaemonStatus.js';
-import { useServices, useUi, useCaptured } from '../ui/context.js';
-import { formatMcpOutcome } from '../services/repo.js';
+import { useServices, useUi, useCaptured, useApprovalPending } from '../ui/context.js';
+import { formatConversionFailures, formatMcpOutcome } from '../services/repo.js';
 import { Panel, KeyHints, TextPrompt, ConfirmPrompt } from '../ui/widgets.js';
 import { formatWhen } from '../ui/format.js';
 import { describeDocRelations } from '../../shared/doc-relations-status.js';
@@ -30,7 +30,22 @@ const STATUS_COLOR: Record<RegisteredRepo['status'], string> = {
 	ready: 'green', indexing: 'yellow', pending: 'gray', error: 'red',
 };
 
-type Modal = 'none' | 'add' | 'steer-claude' | 'steer-agents' | 'steer-vibe' | 'confirm-remove' | 'tracker' | 'settings' | 'models';
+/** A conversion offer waiting for the user's answer. */
+interface ConvertOffer { readonly path: string; readonly changes: number | undefined }
+
+/**
+ * The offers waiting for an answer, shared by every mount of the Repos pane: an add's result can arrive
+ * after the pane that started it was left (and a new one opened), so offers live here, not in the pane,
+ * and the pane on screen is told whenever the list changes. The first offer is the one being asked.
+ */
+const offerQueue = {
+	items: [] as ConvertOffer[],
+	listeners: new Set<() => void>(),
+	push(offer: ConvertOffer): void { this.items.push(offer); for (const l of this.listeners) l(); },
+	shift(): void { this.items.shift(); for (const l of this.listeners) l(); },
+};
+
+type Modal = 'none' | 'add' | 'steer-claude' | 'steer-agents' | 'steer-vibe' | 'convert' | 'confirm-remove' | 'tracker' | 'settings' | 'models';
 
 export function ReposPane(props: {
 	daemon: DaemonState;
@@ -54,14 +69,41 @@ export function ReposPane(props: {
 	// report if it threw).
 	const [running, setRunning] = useState(false);
 	const [report, setReport] = useState<TrackerSetupReport | null>(null);
+	// Story e1bfe4a4 s4: a repository added with older-format records is offered a conversion; nothing converts before the user's yes.
+	// Offers wait in a queue and are asked one at a time, whenever no other prompt is open.
+	const [offers, setOffers] = useState<readonly ConvertOffer[]>(() => [...offerQueue.items]);
+	useEffect(() => {
+		const sync = (): void => setOffers([...offerQueue.items]);
+		offerQueue.listeners.add(sync); sync();
+		return () => { offerQueue.listeners.delete(sync); };
+	}, []);
+	const convertOffer = offers[0] ?? null;
+	// The add is awaited after the prompt closes; the pane may be gone (another tab) when its result arrives.
+	const mounted = useRef(true);
+	useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+	// The app-wide approval prompt owns y/n while it is open: an offer waits for it, and an open offer stops listening.
+	const approvalPending = useApprovalPending();
+	useEffect(() => {
+		if (modal === 'none' && offers.length > 0 && !approvalPending) { setModal('convert'); ui.capture(true); }
+	}, [modal, offers.length, approvalPending]);
 
 	const finishAdd = (claude: boolean, agents: boolean, vibe: boolean): void => {
 		setModal('none'); ui.capture(false);
 		const picks = [claude ? 'CLAUDE.md' : null, agents ? 'AGENTS.md' : null].filter(Boolean).join(' + ');
 		act('add', async () => {
-			const { path: registered, mcp } = await svc.repo.add(addPath, { claude, agents, vibe });
+			const { path: registered, mcp, conversion } = await svc.repo.add(addPath, { claude, agents, vibe });
 			const mcpLine = formatMcpOutcome(mcp);
-			return `registered ${registered} — indexing started${picks ? ` · steering → ${picks}` : ''}${mcpLine ? ` · mcp: ${mcpLine}` : ''}`;
+			const line = `registered ${registered} — indexing started${picks ? ` · steering → ${picks}` : ''}${mcpLine ? ` · mcp: ${mcpLine}` : ''}`;
+			if (conversion?.conversion === 'offered') {
+				// Queued: the Repos pane on screen asks it when no other prompt is open; a pane that was left asks it when it opens again.
+				offerQueue.push({ path: registered, changes: conversion.changes });
+				return mounted.current
+					? `${line} · its workflow records are in an older format`
+					: `${line} · its workflow records are in an older format: open the Repos pane to convert them`;
+			} else if (conversion?.conversion === 'failed') {
+				return `${line} · its workflow records are in an older format and cannot be converted: ${formatConversionFailures(conversion.failures ?? [])}`;
+			}
+			return line;
 		});
 	};
 
@@ -163,6 +205,31 @@ export function ReposPane(props: {
 					label="register the insrc MCP server with Mistral Vibe (vibe mcp add)?"
 					onYes={() => finishAdd(steerClaude, steerAgents, true)}
 					onNo={()  => finishAdd(steerClaude, steerAgents, false)}
+				/>
+			</Panel>
+		);
+	}
+
+	if (modal === 'convert' && convertOffer !== null) {
+		const changes = convertOffer.changes !== undefined ? ` (${convertOffer.changes} change${convertOffer.changes === 1 ? '' : 's'})` : '';
+		// The next queued offer, if any, is asked once this prompt closes (the effect above reopens it).
+		const close = (): void => { offerQueue.shift(); setModal('none'); ui.capture(false); };
+		return (
+			<Panel title="Repos · add · convert" active>
+				<ConfirmPrompt
+					active={!approvalPending}
+					label={`${convertOffer.path}: its workflow records are in an older format${changes} — convert them to the current format now?`}
+					onNo={() => { close(); ui.toast(`not converted: ${convertOffer.path} keeps its older-format records`); }}
+					onYes={() => {
+						const target = convertOffer.path;
+						close();
+						act('convert', async () => {
+							const result = await svc.repo.convert(target);
+							if (result.ok) return `converted the workflow records of ${target}`;
+							const failures = formatConversionFailures(result.failures);
+							return `✗ convert: ${result.error}${failures ? ` — ${failures}` : ''}`;
+						});
+					}}
 				/>
 			</Panel>
 		);

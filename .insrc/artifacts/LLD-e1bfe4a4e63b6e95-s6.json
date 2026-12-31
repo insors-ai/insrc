@@ -1,0 +1,866 @@
+{
+  "meta": {
+    "workflow": "design.story",
+    "runId": "wf-1798540025053-4qvwzf",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T10:32:49.037Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 343165,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "epicHash": "e1bfe4a4e63b6e95",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "storyId": "s6",
+    "hldBaseRunId": "wf-1797921684890-qs7qhd",
+    "hldEffectiveHash": "a43a397fc83e836657eda04efcfd7c54ad33592b895195a3ce05fce068274c8e",
+    "hldAmendmentsApplied": [
+      "AMD-e1bfe4a4e63b6e95-1",
+      "AMD-e1bfe4a4e63b6e95-2",
+      "AMD-e1bfe4a4e63b6e95-3"
+    ],
+    "storyTitle": "Note a changed or retired definition constraint or criterion",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "73cd4c360d07351226fb6ac36705d023cd2f411fd7b9704ed624b581068dca0b",
+        "at": "2026-12-29T10:32:49.397Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T10:39:30.658Z"
+      },
+      "stale": {
+        "upstream": {
+          "entityId": "BUILD-e1bfe4a4e63b6e95-s6",
+          "type": "BUILD",
+          "relation": "deviated-by",
+          "quote": "A definition.supersede amendment also stores the noted item's wording at proposal (optional amendment.originalText). Approval refuses a note whose Define is not approved, whose item is gone, or whose item was reworded since (definition-changed); readers mark a note whose item was reworded since ('Written against an earlier wording of this item'), falling back to the Define's content hash for a note with no recorded wording. Build reads the Story notes from the approved Define directly (storyDefinitionNotes), not through the plan upstream, so a stale LLD or HLD does not hide them."
+        },
+        "upstreamRevision": 30,
+        "since": "2026-12-30T15:05:36.231Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "questionResolutions": {
+      "q68487446": {
+        "question": "cd1 (partial): the daemon call workflow.proposeDefinitionNote and the MCP tool insrc_definition_note are new names not in the HLD; s6 owns no shared contract, so they are treated as s6's internal scope. Confirm, or name them in an HLD amendment.",
+        "status": "resolved",
+        "choice": "Confirm s6 scope",
+        "rationale": "User chose: both names are internal to s6, kept in the s6 LLD; no HLD change.",
+        "resolvedAt": "2026-12-29T11:01:16.321Z"
+      },
+      "q4dee7a8b": {
+        "question": "sbdry5 (partial): adding the re-rendered DEF page to a note approval's check-in uses s2's approval check-in (s2 owns its widened file set). The design adds one entry for the new AMD kind and does not change s2's rule for other kinds.",
+        "status": "resolved",
+        "choice": "Add the AMD entry in s2",
+        "rationale": "User chose: one definition-note entry in s2's existing check-in rule, built under s6; the rule for other kinds is unchanged.",
+        "resolvedAt": "2026-12-29T11:01:34.700Z"
+      }
+    }
+  },
+  "body": {
+    "summary": {
+      "audience": "product",
+      "prose": "A person can approve a typed note that rewords or retires one constraint or acceptance criterion of an approved Epic definition, with a reason. The note is an amendment of a new kind: a session proposes it through a new tool, it is presented and approved like any other amendment, and once approved every stage that reads the definition, and the definition page, shows the original text with the note beside it. Notes never touch the HLD, so approving one changes no HLD hash and marks no design stale."
+    },
+    "hldContextSlice": {
+      "frameworkSummary": "Extend the existing lifecycle surfaces per story (alternative a1). Story s1 adds a human-gated record-ending tool and daemon call modelled on insrc_workflow_correct, and owns the confirmation-binding rule that later human-gated actions in s2 and s3 reuse. Story s2 extends the existing review-decision call with an optional override reason, widens the approval check-in to every file the approval changed, and adds a supported revision path. Story s3 drives the existing mark-stale and ack-stale operations from the points where amendments, build deviations and bugfix approvals complete. Story s4 makes repository registration detect the older format and run or offer the existing converter, extended for flat legacy amendments. Story s5 places a daemon-owned durable store behind the existing shared step-state interface, keeping tokens and the LRU and idle TTL rules.",
+      "ownedContracts": [],
+      "consumedContracts": [],
+      "boundary": {
+        "storyId": "s6",
+        "owns": [],
+        "depends": [],
+        "internal": "Private implementation of s6: Note a changed or retired definition constraint or criterion"
+      },
+      "adjacentBoundaries": [
+        {
+          "storyId": "s1",
+          "owns": [
+            "sc1",
+            "sc2"
+          ],
+          "depends": [],
+          "internal": "The MCP tool's argument validation and description text, the new handler module, its audit and thread-routing rows, and the rewrite of the insrc_workflow_step tool description so it names only insrc_workflow_approve and supported tools. Closing the four named ISSUE records with the new tool, each on the user's confirmation, is the story's last step."
+        },
+        {
+          "storyId": "s2",
+          "owns": [
+            "sc3"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "The review-pane rendering of the blocked state and the override control in the VS Code and JetBrains clients, the widened file set the approve follow-on commits, and how the supported revision path reuses the correction tool's draft-return behaviour."
+        },
+        {
+          "storyId": "s3",
+          "owns": [
+            "sc4"
+          ],
+          "depends": [
+            "sc1"
+          ],
+          "internal": "How a later approved change determines which earlier records it contradicts, where the flag is shown, and the acknowledgement flow, which applies the existing ack-stale operation only on the user's confirmation."
+        },
+        {
+          "storyId": "s4",
+          "owns": [
+            "sc5"
+          ],
+          "depends": [],
+          "internal": "Older-format detection during repo.add, the converter extension for flat legacy amendments, and leaving original records intact when conversion fails part-way."
+        },
+        {
+          "storyId": "s5",
+          "owns": [
+            "sc6"
+          ],
+          "depends": [],
+          "internal": "The on-disk layout and write path of the durable store under the daemon's own directory, reload on start, and pruning by the existing 100-entry LRU and 1-hour idle TTL."
+        },
+        {
+          "storyId": "s7",
+          "owns": [],
+          "depends": [],
+          "internal": "Private implementation of s7: Judge a Task on its own work, not the Story's later approval"
+        }
+      ],
+      "rolloutPhase": "<not in any phase>",
+      "nonFunctional": {
+        "performance": "Ending a record, overriding a review block and flagging drift are single lifecycle writes per record. Durable step state adds one small daemon-local write per step turn, bounded by the existing 100-entry cap per kind.",
+        "security": "Every agent-initiated lifecycle change binds to a record the user was shown in the same turn (sc1). No new approval path: approval remains only insrc_workflow_approve and the existing review-decision call. Only the daemon reads and writes the durable step store.",
+        "observability": "Each refusal returns a structured error naming the reason. Ending, overriding and drift flagging each leave a lifecycle history entry with actor and reason.",
+        "durability": "Ended records are never deleted. A failed conversion leaves original records untouched. In-progress step runs survive a daemon restart until their existing TTL."
+      }
+    },
+    "contractDetails": {
+      "surfaceLevel": "internal-shared",
+      "api": [
+        {
+          "name": "proposeDefinitionAmendment",
+          "signature": "proposeDefinitionAmendment(repoPath: string, input: { epicHash: string; target: DefinitionTarget; effect: DefinitionEffect; reason: string; decidingRecord?: string | undefined; proposedBy: AmendmentRecord['proposedBy'] }): Promise<{ readonly amendmentId: string } | { readonly error: 'definition-not-approved' | 'definition-target-absent' | 'invalid-definition-note'; readonly detail: string }>",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "Registered repository the Epic belongs to",
+              "optional": false
+            },
+            {
+              "name": "input.epicHash",
+              "type": "string",
+              "purpose": "Epic whose approved DEF the note targets",
+              "optional": false
+            },
+            {
+              "name": "input.target",
+              "type": "DefinitionTarget",
+              "purpose": "{kind:'constraint', constraintId, storyId?} for a global or Story-local constraint, or {kind:'criterion', storyId, criterionId}",
+              "optional": false
+            },
+            {
+              "name": "input.effect",
+              "type": "DefinitionEffect",
+              "purpose": "{kind:'replaced', text} to reword, or {kind:'retired'} to retire",
+              "optional": false
+            },
+            {
+              "name": "input.reason",
+              "type": "string",
+              "purpose": "Why the item no longer holds; non-blank",
+              "optional": false
+            },
+            {
+              "name": "input.decidingRecord",
+              "type": "string",
+              "purpose": "Artifact id of the record that decided the change, shown beside the note",
+              "optional": true
+            },
+            {
+              "name": "input.proposedBy",
+              "type": "AmendmentRecord['proposedBy']",
+              "purpose": "Workflow/run/step that proposed it, as for HLD amendments",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "Promise<{ amendmentId } | { error, detail }>",
+            "meaning": "The id of the pending AMD written, or a refusal naming why; a refusal writes nothing"
+          },
+          "errors": [
+            {
+              "type": "definition-not-approved",
+              "condition": "The Epic has no approved DEF (draft, pending, rejected, ended or missing)"
+            },
+            {
+              "type": "definition-target-absent",
+              "condition": "The named constraint, Story or criterion is not in the approved DEF; detail names the missing id (ac4)"
+            },
+            {
+              "type": "invalid-definition-note",
+              "condition": "Blank reason, blank replacement text, or a decidingRecord that is not an artifact id"
+            }
+          ],
+          "preconditions": [
+            "The Epic's DEF is approved"
+          ],
+          "postconditions": [
+            "On success exactly one new AMD head exists with status pending, amendment.type 'definition.supersede', hldBaseRunId '' and definitionBaseHash = the approved DEF's content hash",
+            "On refusal no file is written"
+          ]
+        },
+        {
+          "name": "approvedInApplyOrder",
+          "signature": "approvedInApplyOrder(records: readonly AmendmentRecord[]): AmendmentRecord[]",
+          "parameters": [
+            {
+              "name": "records",
+              "type": "readonly AmendmentRecord[]",
+              "purpose": "Every amendment record of an Epic",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "AmendmentRecord[]",
+            "meaning": "The approved HLD amendments in apply order; definition notes are now excluded"
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "No returned record has amendment.type 'definition.supersede', so getEffectiveHld, getEffectiveHash, scanLldStaleness, the plan gate (src/workflow/gates.ts:458), effectiveDriftHld and src/workflow/delivery/currency.ts never see a note (ac3)"
+          ]
+        },
+        {
+          "name": "getEffectiveDefinition",
+          "signature": "getEffectiveDefinition(repoPath: string, epicHash: string, define: DefineArtifact): DefineArtifact & { readonly definitionNotes: readonly DefinitionNoteView[] }",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "Repository",
+              "optional": false
+            },
+            {
+              "name": "epicHash",
+              "type": "string",
+              "purpose": "Epic",
+              "optional": false
+            },
+            {
+              "name": "define",
+              "type": "DefineArtifact",
+              "purpose": "The approved DEF as stored; never modified",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "DefineArtifact & { definitionNotes }",
+            "meaning": "The stored definition unchanged, plus one view per approved note (target, original text, effect, reason, decidingRecord, amendmentId, approvedAt); the latest approved note on an item wins and earlier ones are listed as replaced; a note whose target is no longer in the DEF is returned with orphaned: true"
+          },
+          "errors": [],
+          "preconditions": [
+            "define is the Epic's approved DEF"
+          ],
+          "postconditions": [
+            "The original constraint and criterion text is never altered (k4)"
+          ]
+        },
+        {
+          "name": "requireApprovedEpic",
+          "signature": "requireApprovedEpic(repoPath: string, epicHash: string): DefineArtifact & { readonly definitionNotes: readonly DefinitionNoteView[] }",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "Repository",
+              "optional": false
+            },
+            {
+              "name": "epicHash",
+              "type": "string",
+              "purpose": "Epic",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "DefineArtifact & { definitionNotes }",
+            "meaning": "The approved DEF read through getEffectiveDefinition, so design.story, design.epic, readPlanUpstream (plan and build) and the tracker context all receive the notes (ac2)"
+          },
+          "errors": [
+            {
+              "type": "ArtifactNotApprovedError",
+              "condition": "Unchanged: the DEF is not approved"
+            }
+          ],
+          "preconditions": [],
+          "postconditions": [
+            "Callers that ignore definitionNotes behave as before"
+          ]
+        },
+        {
+          "name": "renderDefinePage",
+          "signature": "renderDefinePage(artifact: DefineArtifact & { readonly definitionNotes?: readonly DefinitionNoteView[] | undefined }): string",
+          "parameters": [
+            {
+              "name": "artifact",
+              "type": "DefineArtifact & { definitionNotes? }",
+              "purpose": "Definition, optionally with its notes",
+              "optional": false
+            }
+          ],
+          "returns": {
+            "type": "string",
+            "meaning": "The DEF page; each noted constraint or criterion keeps its original text and gains a 'Note (AMD-…)' line with the new wording or 'Retired', the reason and the deciding record (ac2)"
+          },
+          "errors": [],
+          "preconditions": [],
+          "postconditions": [
+            "A definition with no notes renders byte-for-byte as before"
+          ]
+        },
+        {
+          "name": "approveAmendment",
+          "signature": "approveAmendment(repoPath: string, amendmentId: string, approvedBy: string, opts?: AmendmentDecisionOptions): Promise<AmendmentRecord>",
+          "parameters": [
+            {
+              "name": "repoPath",
+              "type": "string",
+              "purpose": "Repository",
+              "optional": false
+            },
+            {
+              "name": "amendmentId",
+              "type": "string",
+              "purpose": "Pending AMD",
+              "optional": false
+            },
+            {
+              "name": "approvedBy",
+              "type": "string",
+              "purpose": "Approver",
+              "optional": false
+            },
+            {
+              "name": "opts",
+              "type": "AmendmentDecisionOptions",
+              "purpose": "Lifecycle options",
+              "optional": true
+            }
+          ],
+          "returns": {
+            "type": "Promise<AmendmentRecord>",
+            "meaning": "The approved record"
+          },
+          "errors": [
+            {
+              "type": "AmendmentImmutabilityError",
+              "condition": "Unchanged: the amendment is not pending"
+            }
+          ],
+          "preconditions": [
+            "Called only from the insrc_workflow_approve pipeline"
+          ],
+          "postconditions": [
+            "A definition note is approved without driftTargeted and without flagApprovedAmendment, so no record is flagged (ac3); the approval check-in re-renders the DEF page and commits it with the AMD head"
+          ]
+        }
+      ]
+    },
+    "dataModelChanges": [
+      {
+        "entity": "Amendment (union)",
+        "change": "field-add",
+        "details": "New member DefinitionSupersede { type: 'definition.supersede'; target: DefinitionTarget; effect: DefinitionEffect; reason: string; decidingRecord?: string | undefined }. DefinitionTarget = { kind: 'constraint'; constraintId: string; storyId?: string | undefined } | { kind: 'criterion'; storyId: string; criterionId: string }. DefinitionEffect = { kind: 'replaced'; text: string } | { kind: 'retired' }. Exhaustive switches (applyOne in src/workflow/amendments/applier.ts:58, driftTargetStories) handle it: applyOne throws if a note ever reaches it, driftTargetStories returns [].",
+        "callSites": [
+          "src/workflow/amendments/types.ts:43",
+          "src/workflow/amendments/applier.ts:58",
+          "src/workflow/amendments/drift-targets.ts:48"
+        ]
+      },
+      {
+        "entity": "AmendmentRecord",
+        "change": "field-add",
+        "details": "Optional definitionBaseHash: the content hash of the approved DEF the note was proposed against. Invariant: a definition note has hldBaseRunId '' and a non-empty definitionBaseHash; every other kind has a non-empty hldBaseRunId and no definitionBaseHash. The record validator refuses any other combination.",
+        "callSites": [
+          "src/workflow/amendments/types.ts:177",
+          "src/workflow/amendments/store.ts:130"
+        ]
+      },
+      {
+        "entity": "DefinitionNoteView",
+        "change": "new",
+        "details": "Read-side view, never stored: { amendmentId, target, originalText, effect, reason, decidingRecord?, approvedAt, orphaned?: true, replacedBy?: string }. Produced by getEffectiveDefinition from approved notes; consumed by the definition readers and renderDefinePage.",
+        "callSites": [
+          "src/workflow/gates.ts:245",
+          "src/workflow/record-pages.ts:49"
+        ]
+      }
+    ],
+    "interactionWithShared": [],
+    "errorPaths": {
+      "errorCases": [
+        {
+          "scenario": "A note names a constraint, Story or criterion id that the approved DEF does not have (ac4)",
+          "detection": "proposeDefinitionAmendment reads the approved DEF and looks the target up: a constraint id in body.constraints (or in the named Story's local constraints), a Story id in body.stories, a criterion id in that Story's acceptanceCriteria",
+          "response": "Returns { error: 'definition-target-absent', detail } naming the missing id and where it was looked for; no AMD id is allocated and no file is written",
+          "userImpact": "The session sees which id is wrong and can propose again with the right one",
+          "recoverable": true
+        },
+        {
+          "scenario": "The Epic's DEF is not approved (draft, pending, rejected, ended or missing)",
+          "detection": "proposeDefinitionAmendment reads the DEF lifecycle status before checking the target",
+          "response": "Returns { error: 'definition-not-approved', detail } with the current status; nothing is written",
+          "userImpact": "A note can only qualify an approved definition; a draft one is revised instead",
+          "recoverable": true
+        },
+        {
+          "scenario": "Blank reason, blank replacement text, or a decidingRecord that is not an artifact id",
+          "detection": "Input validation in the daemon call before any read of the store; decidingRecord checked with ArtifactIds.parse",
+          "response": "Returns { error: 'invalid-definition-note', detail } naming the field; nothing is written",
+          "userImpact": "The caller fixes the field and retries",
+          "recoverable": true
+        },
+        {
+          "scenario": "A definition note reaches an HLD path (applyAmendments, driftTargetStories) through a caller that bypasses approvedInApplyOrder",
+          "detection": "applyOne's switch has an explicit 'definition.supersede' case",
+          "response": "applyOne throws AmendmentApplyError naming the note as not an HLD amendment, rather than silently changing the HLD; driftTargetStories returns []",
+          "userImpact": "A future caller that forgets the filter fails loudly in tests instead of staling designs",
+          "recoverable": false
+        },
+        {
+          "scenario": "The DEF page cannot be re-rendered after a note is approved (write error)",
+          "detection": "The approval check-in's page write throws",
+          "response": "The approval stands (the AMD is approved); the failure is logged and reported in the approval result like s2's other check-in failures, and the next DEF page render (tracker link, revise) shows the note",
+          "userImpact": "The page shows the note after the next re-render; readers that use getEffectiveDefinition already see it",
+          "recoverable": true
+        },
+        {
+          "scenario": "A stored AMD record has a definition.supersede amendment with a non-empty hldBaseRunId, or an HLD kind with definitionBaseHash set",
+          "detection": "isAmendmentRecord / amendmentOfHead validation",
+          "response": "The record is treated as malformed and skipped by listAmendments with a warning, as other malformed records are",
+          "userImpact": "A hand-edited or corrupt note never reaches the HLD or the definition view",
+          "recoverable": true
+        }
+      ],
+      "edgeCases": [
+        {
+          "input": "Two approved notes on the same criterion",
+          "expected": "getEffectiveDefinition shows the later approved one as current and lists the earlier with replacedBy naming the later AMD id; both stay readable"
+        },
+        {
+          "input": "A note whose target was later removed from the DEF (the DEF was revised after the note)",
+          "expected": "Returned with orphaned: true and shown in a separate 'Notes on removed items' list on the DEF page; never attached to another item"
+        },
+        {
+          "input": "A Story-local constraint (constraint with storyId)",
+          "expected": "Looked up in that Story's local constraints; a global constraint with the same id is not matched"
+        },
+        {
+          "input": "A retired criterion",
+          "expected": "Readers show the original text struck as 'Retired' with the reason; the criterion id stays in the DEF so existing 'operationalizes' and validate mappings still resolve"
+        },
+        {
+          "input": "A pending note that the user decides against",
+          "expected": "Ended with insrc_workflow_end (withdraw) after insrc_present and the user's yes, as any pending AMD; it never reaches the definition view"
+        },
+        {
+          "input": "A DEF with no notes",
+          "expected": "requireApprovedEpic returns definitionNotes: [] and renderDefinePage output is byte-for-byte unchanged"
+        },
+        {
+          "input": "An Epic whose HLD has approved amendments and also approved notes",
+          "expected": "getEffectiveHash and the staleness scan give the same values as with the notes absent"
+        }
+      ],
+      "invariantsToPreserve": [
+        {
+          "text": "Approving a definition note changes no HLD effective hash and flags no record: notes are excluded at approvedInApplyOrder and approved without driftTargeted or flagApprovedAmendment",
+          "source": "c12"
+        },
+        {
+          "text": "The approved DEF's stored text is never modified by a note; notes are read-side views",
+          "source": "c12"
+        },
+        {
+          "text": "Approval of a note happens only through insrc_workflow_approve after insrc_present; proposing writes a pending record and never approves",
+          "source": "c4"
+        },
+        {
+          "text": "A refused proposal writes nothing",
+          "source": "c12"
+        },
+        {
+          "text": "An ended note keeps its content and history readable",
+          "source": "c2"
+        }
+      ]
+    },
+    "testStrategy": {
+      "testFramework": "node:test via tsx (npx tsx --test), as the existing src/workflow/amendments/__tests__ suites use",
+      "testLevels": [
+        {
+          "level": "unit",
+          "purpose": "Note record shape, validation, target lookup and the HLD exclusion",
+          "subjects": [
+            "src/workflow/amendments/__tests__/definition-notes.test.ts: proposeDefinitionAmendment success writes one pending AMD with hldBaseRunId '' and definitionBaseHash; each refusal (not-approved, target-absent for constraint / story / criterion / Story-local constraint, invalid note) writes nothing",
+            "src/workflow/amendments/__tests__/definition-notes.test.ts: approvedInApplyOrder excludes notes; getEffectiveHash and scanLldStaleness equal with and without an approved note; applyOne throws on a note; driftTargetStories returns []",
+            "src/workflow/amendments/__tests__/definition-notes.test.ts: getEffectiveDefinition latest-wins with replacedBy, orphaned notes, no-notes identity",
+            "src/workflow/amendments/__tests__/definition-notes.test.ts: record validator refuses a note with hldBaseRunId set and an HLD kind with definitionBaseHash"
+          ],
+          "fixturesNeeded": [
+            "temp repo with an approved DEF (global and Story-local constraints, two Stories with criteria), an approved HLD with one approved HLD amendment, and an approved LLD"
+          ]
+        },
+        {
+          "level": "integration",
+          "purpose": "Daemon call, MCP tool, approval pipeline and every definition reader",
+          "subjects": [
+            "src/daemon/__tests__/workflow-definition-note.test.ts: the daemon call refuses an unregistered repo, forwards refusals, and writes a pending AMD that insrc_present lists as presented",
+            "src/daemon/__tests__/workflow-definition-note.test.ts: approving the note through the approve pipeline flags no record, leaves every LLD's staleness unchanged, and commits the re-rendered DEF page with the AMD head",
+            "src/workflow/__tests__/definition-notes-readers.test.ts: requireApprovedEpic, readPlanUpstream, the design.story and design.epic contexts, the tracker context and renderDefinePage all show the original text with the note",
+            "src/mcp/__tests__/definition-note-tool.test.ts: insrc_definition_note validates arguments and forwards to the daemon call; tool-list snapshot and steering catalog rows"
+          ]
+        },
+        {
+          "level": "smoke",
+          "purpose": "Live end to end on a throwaway repository under /home/subho/work/tmp",
+          "subjects": [
+            "Propose a note through the MCP tool, present it, approve it with the user's yes, confirm the DEF page and a design.story start show it and no LLD is flagged; propose a note on a missing criterion and confirm the refusal",
+            "End EPIC-a9c381c41406d482 in this repository as superseded by STORY-e1bfe4a4e63b6e95-s6 after the BUILD is approved, with insrc_present and the user's yes (ac5)"
+          ]
+        }
+      ],
+      "acceptanceMapping": [
+        {
+          "criterionId": "ac1",
+          "provingTests": [
+            "definition-notes.test.ts: proposeDefinitionAmendment writes one pending AMD",
+            "workflow-definition-note.test.ts: the pending note is presented and approved only through the approve pipeline",
+            "smoke: propose, present, approve with the user's yes"
+          ]
+        },
+        {
+          "criterionId": "ac2",
+          "provingTests": [
+            "definition-notes-readers.test.ts: every reader and the DEF page show the original text with the note",
+            "definition-notes.test.ts: getEffectiveDefinition latest-wins and orphaned"
+          ]
+        },
+        {
+          "criterionId": "ac3",
+          "provingTests": [
+            "definition-notes.test.ts: getEffectiveHash and scanLldStaleness unchanged by an approved note",
+            "workflow-definition-note.test.ts: approving the note flags no record"
+          ]
+        },
+        {
+          "criterionId": "ac4",
+          "provingTests": [
+            "definition-notes.test.ts: target-absent refusals name the missing id and write nothing",
+            "smoke: a note on a missing criterion is refused"
+          ]
+        },
+        {
+          "criterionId": "ac5",
+          "provingTests": [
+            "smoke: EPIC-a9c381c41406d482 ended as superseded by STORY-e1bfe4a4e63b6e95-s6 through insrc_workflow_end"
+          ]
+        }
+      ]
+    },
+    "migration": {
+      "stateBefore": "The Amendment union has 11 HLD kinds and every approved amendment counts toward the effective HLD, its hash and staleness (src/workflow/amendments/types.ts:43, src/workflow/amendments/store.ts:294, src/workflow/amendments/effective.ts:50). There is no way to qualify an approved definition's constraint or criterion: the only changes are revising the DEF back to draft (s2) or a separate epic (EPIC-a9c381c41406d482, still a draft). Definition readers read the stored DEF as-is (src/workflow/gates.ts:245) and the DEF page renders it unchanged (src/workflow/record-pages.ts:49).",
+      "stateAfter": "A 'definition.supersede' amendment kind exists, proposed through the new insrc_definition_note tool and workflow.proposeDefinitionNote daemon call, presented and approved like any AMD. approvedInApplyOrder excludes notes, so no HLD hash, staleness or drift path sees them. requireApprovedEpic returns the definition with its approved notes, and the DEF page shows each note beside its item. EPIC-a9c381c41406d482 is ended as superseded by STORY-e1bfe4a4e63b6e95-s6.",
+      "migrationSteps": [
+        {
+          "order": 1,
+          "action": "Add the DefinitionSupersede member to the Amendment union and the optional definitionBaseHash to AmendmentRecord; widen the record validator with the exactly-one-base rule",
+          "rollbackable": true
+        },
+        {
+          "order": 2,
+          "action": "Filter notes out of approvedInApplyOrder and give applyOne and driftTargetStories explicit note cases",
+          "rollbackable": true
+        },
+        {
+          "order": 3,
+          "action": "Add proposeDefinitionAmendment, the daemon call, its repo-gate and audit rows, and the MCP tool with its steering and snapshot rows",
+          "rollbackable": true
+        },
+        {
+          "order": 4,
+          "action": "Approve notes without drift flagging and re-render and commit the DEF page in the approval check-in",
+          "rollbackable": true
+        },
+        {
+          "order": 5,
+          "action": "Add getEffectiveDefinition, return it from requireApprovedEpic, and render notes on the DEF page",
+          "rollbackable": true
+        },
+        {
+          "order": 6,
+          "action": "After the BUILD is approved, end EPIC-a9c381c41406d482 as superseded by STORY-e1bfe4a4e63b6e95-s6 with insrc_present and the user's yes",
+          "rollbackable": false
+        }
+      ],
+      "backwardCompat": "Existing AMD records are unchanged and keep their hldBaseRunId; the new field is optional and absent on them, so the effective HLD, its hash and every LLD's staleness stay identical. requireApprovedEpic's return type gains a field, so existing callers compile and behave as before. renderDefinePage output is byte-for-byte unchanged for a definition with no notes. An older daemon reading a repository that holds a note would see an unknown amendment kind: applyAmendments would throw for it, so a repository with approved notes needs this daemon version.",
+      "zeroDowntime": true,
+      "dataRewriteRequired": false
+    },
+    "alternativesConsidered": [
+      {
+        "id": "a1",
+        "name": "Note as an AMD kind, kept out of the HLD list at the choke point, proposed through a dedicated MCP tool",
+        "oneLineSummary": "definition.supersede joins the Amendment union and AMD store; approvedInApplyOrder returns HLD kinds only; a new listApprovedDefinitionNotes and getEffectiveDefinition feed every definition reader; insrc_definition_note proposes.",
+        "approach": "Add DefinitionSupersede ({type:'definition.supersede', target: {kind:'constraint', constraintId, storyId?} | {kind:'criterion', storyId, criterionId}, effect: {kind:'replaced', text} | {kind:'retired'}, reason, decidingRecord?}) to the Amendment union and an optional definitionBaseHash to AmendmentRecord (exactly one of hldBaseRunId / definitionBaseHash non-empty). approvedInApplyOrder, the single choke point listApprovedAmendments and delivery/currency.ts use, keeps only HLD kinds, so the effective HLD, its hash, the staleness scan, the plan gate and s3's drift replay never see a note (ac3). A new listApprovedDefinitionNotes and getEffectiveDefinition(define, notes) return the stored definition with each item's latest approved note attached (and orphaned notes); requireApprovedEpic's callers (design.story, design.epic, readPlanUpstream, the build implement prompt via the plan upstream, the tracker context) and renderDefinePage read through it (ac2). A note is proposed through a new daemon call workflow.proposeDefinitionNote and MCP tool insrc_definition_note that check the target against the approved DEF and write a pending AMD, never an approval (ac1, ac4); it is presented and approved by the existing insrc_present and insrc_workflow_approve. Approving a note skips s3's drift flagging and its check-in re-renders and commits the DEF page.",
+        "pros": [
+          "Reuses the AMD store, its lifecycle, insrc_present, insrc_workflow_approve, insrc_workflow_end and the approval check-in unchanged in shape",
+          "One choke-point filter keeps every HLD hash, staleness and drift path blind to notes, including delivery/currency.ts which rebuilds records itself",
+          "A dedicated propose tool makes the human gate explicit: proposing never approves"
+        ],
+        "cons": [
+          "Every exhaustive switch over Amendment kinds must handle or exclude the new kind",
+          "A new MCP tool and daemon call add steering, schema-registry and audit rows"
+        ],
+        "costEstimate": "M"
+      },
+      {
+        "id": "a2",
+        "name": "Separate NOTE record kind outside the AMD store",
+        "oneLineSummary": "A new artifact kind (DNOTE-<epicHash>-<n>) with its own store and lifecycle, never seen by amendment code.",
+        "approach": "Introduce a new artifact kind with its own id scheme, codec, lifecycle rows, pending-list entry, present/approve support, check-in rule, converter entry and page renderer. The HLD amendment code is untouched because it never lists the new kind. Definition readers read the notes through getEffectiveDefinition as in a1.",
+        "pros": [
+          "No risk of a note leaking into HLD hash or staleness: the amendment code never sees it",
+          "No change to the Amendment union or its exhaustive switches"
+        ],
+        "cons": [
+          "Duplicates the amendment lifecycle: a new kind needs rows in the artifact-id registry, codecs, lifecycle tables, pending, present, approve, end, check-in and the converter, each a place s1-s4 already wired for AMD",
+          "ac1 says the note is recorded as a pending amendment; a separate kind departs from that wording"
+        ],
+        "costEstimate": "L",
+        "reasonRejected": "Safe for ac3 but partial on ac1, k2 and k6 and the largest cost: it re-wires every lifecycle surface for a new kind."
+      },
+      {
+        "id": "a3",
+        "name": "Note as an AMD kind proposed by design.story/plan synthesize only",
+        "oneLineSummary": "As a1, but with no new tool: notes are proposed only as amendment proposals emitted by a design.story or plan run.",
+        "approach": "Same data model and choke-point filter as a1. Instead of a dedicated tool, the design.story (and plan) synthesize schemas accept definitionNoteProposals alongside amendmentProposals; the orchestrator writes them as pending AMDs after checking the target.",
+        "pros": [
+          "No new MCP tool or daemon call",
+          "Notes arise where designers notice the definition is out of date"
+        ],
+        "cons": [
+          "A note can only be proposed during a design.story or plan run; a build, tracker or plain review session that finds an out-of-date criterion cannot propose one without starting a design run",
+          "Widens two synthesize schemas that every LLD and PLAN run must satisfy"
+        ],
+        "costEstimate": "M",
+        "reasonRejected": "Same data model as a1 but ac1 is only partial: a build or review session cannot propose a note without starting a design run."
+      }
+    ],
+    "chosenAlternative": "a1",
+    "openQuestions": [
+      "cd1 (partial): the daemon call workflow.proposeDefinitionNote and the MCP tool insrc_definition_note are new names not in the HLD; s6 owns no shared contract, so they are treated as s6's internal scope. Confirm, or name them in an HLD amendment.",
+      "sbdry5 (partial): adding the re-rendered DEF page to a note approval's check-in uses s2's approval check-in (s2 owns its widened file set). The design adds one entry for the new AMD kind and does not change s2's rule for other kinds."
+    ],
+    "sequenceDefinition": {
+      "id": "s6-definition-note",
+      "narrative": "How a definition note is proposed, presented, approved and then read: the note is a pending amendment until a person approves it, approval flags nothing and re-renders the DEF page, and every definition reader sees the note beside the original text.",
+      "participants": [
+        {
+          "id": "agent",
+          "label": "Session",
+          "description": "The agent session that finds an out-of-date constraint or criterion"
+        },
+        {
+          "id": "mcp",
+          "label": "insrc_definition_note",
+          "description": "New MCP tool that forwards to the daemon"
+        },
+        {
+          "id": "daemon",
+          "label": "workflow.proposeDefinitionNote",
+          "description": "Daemon call that checks the target and writes the pending AMD"
+        },
+        {
+          "id": "store",
+          "label": "AMD store",
+          "description": "src/workflow/amendments/store.ts"
+        },
+        {
+          "id": "user",
+          "label": "Person",
+          "description": "Reviews the presented note and says yes in chat"
+        },
+        {
+          "id": "approve",
+          "label": "insrc_workflow_approve",
+          "description": "Existing approval pipeline"
+        },
+        {
+          "id": "readers",
+          "label": "Definition readers",
+          "description": "requireApprovedEpic callers and renderDefinePage"
+        }
+      ],
+      "messages": [
+        {
+          "from": "agent",
+          "to": "mcp",
+          "label": "propose note (target, effect, reason)",
+          "kind": "call",
+          "description": "The session names the item and the new wording or retirement"
+        },
+        {
+          "from": "mcp",
+          "to": "daemon",
+          "label": "workflow.proposeDefinitionNote",
+          "kind": "call",
+          "description": "Forwarded with the repo; the daemon owns all writes"
+        },
+        {
+          "from": "daemon",
+          "to": "store",
+          "label": "proposeDefinitionAmendment",
+          "kind": "call",
+          "description": "Checks the DEF is approved and the target exists; a refusal writes nothing"
+        },
+        {
+          "from": "store",
+          "to": "daemon",
+          "label": "pending AMD id",
+          "kind": "return",
+          "description": "Status pending, hldBaseRunId '', definitionBaseHash set"
+        },
+        {
+          "from": "agent",
+          "to": "user",
+          "label": "insrc_present + summary",
+          "kind": "call",
+          "description": "The note is presented and the person is asked"
+        },
+        {
+          "from": "user",
+          "to": "approve",
+          "label": "explicit yes",
+          "kind": "call",
+          "description": "Only the approval tool approves"
+        },
+        {
+          "from": "approve",
+          "to": "store",
+          "label": "approveAmendment (no drift flagging)",
+          "kind": "call",
+          "description": "The note is approved without driftTargeted; no record is flagged; the check-in commits the AMD head and the re-rendered DEF page"
+        },
+        {
+          "from": "readers",
+          "to": "store",
+          "label": "getEffectiveDefinition",
+          "kind": "call",
+          "description": "Readers get the stored DEF plus approved notes; approvedInApplyOrder keeps notes out of every HLD path"
+        }
+      ]
+    },
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "findings": "s1: insrc_workflow_end already ends a pending AMD (pending-review is endable), so a proposed note can be withdrawn with no change; ac5 uses it to end EPIC-a9c381c41406d482 as superseded by STORY-e1bfe4a4e63b6e95-s6. s2: the approval check-in commits an AMD's head and flagged records but not a re-rendered DEF page; a note approval must re-render and commit the DEF page so the definition page shows it (ac2). insrc_workflow_revise excludes AMD, which is consistent: a note is changed by proposing another note, not revised. s3: approveAmendment always sets driftTargeted and runs flagApprovedAmendment; driftTargetStories returns [] for an unlisted kind, but effectiveDriftHld replays all approved amendments onto the HLD, so a note must be kept out of that list (and out of the hash and staleness paths) or applyAmendments throws and the note would hash-stale every LLD, breaking ac3. s4: the converter reads legacy flat AMD records without inspecting the kind; a note is only ever written in the current shape, so no converter change is needed beyond not rejecting the kind. s5: no interaction (step-state store).",
+      "sources": [
+        ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s1.json",
+        ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s2.json",
+        ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s3.json",
+        ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s4.json",
+        ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s5.json"
+      ]
+    },
+    "companions": [
+      {
+        "kind": "diagram-mermaid",
+        "relPath": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S006/sequence-diagram.html",
+        "title": "Sequence diagram"
+      }
+    ]
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "step-output",
+      "ref": "s1 context.assemble"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "DEF-e1bfe4a4e63b6e95 capability c2 (ended records stay readable)"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/workflow/amendments/store.ts:294"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "DEF-e1bfe4a4e63b6e95 capability c4 (approval only through the approval tool)"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "docs/standalone/definition-amendments-constraints-acceptance-criteria-E20261222a9c381c4/S001/LLD.md"
+    },
+    {
+      "id": "c6",
+      "kind": "step-output",
+      "ref": "s8 checklist.verify"
+    },
+    {
+      "id": "c7",
+      "kind": "step-output",
+      "ref": "s3 alternatives.judge"
+    },
+    {
+      "id": "c8",
+      "kind": "code",
+      "ref": "src/workflow/gates.ts:245"
+    },
+    {
+      "id": "c12",
+      "kind": "prior-artifact",
+      "ref": "DEF-e1bfe4a4e63b6e95 capability c12 (daemon owns storage; accuracy first)"
+    }
+  ]
+}

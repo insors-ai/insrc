@@ -15,7 +15,9 @@
  * a blob through the outer LLM.
  */
 
-import { getStepStateStore } from '../../threads/step-state.js';
+import { getStepStateStore, isStepLookupMiss } from '../../threads/step-state.js';
+import { stepLookupMissMessage } from '../step-lookup-messages.js';
+import { STATE_VERSION, WorkflowStateDecodeError } from './state.js';   // read at call time (state.ts imports this module)
 import type { WorkflowStepStatePayload } from './state.js';
 import type { RunEntryMeta, UpstreamRevision } from '../../../workflow/team/run-meta.js';
 
@@ -37,13 +39,16 @@ export function saveState(payload: WorkflowStepStatePayload, meta?: RunEntryMeta
 
 export async function loadState(token: string): Promise<WorkflowStepStatePayload> {
 	const entry = await getStepStateStore().read<RunEnvelope>('workflow', token);
-	if (entry === undefined) {
-		throw new StateTokenNotFound(
-			`workflow state token '${token}' not found: the insrc daemon was restarted (runs are held in its memory and a restart loses them), ` +
-			`the token went unused for an hour, or the run was already completed. Start the run again with phase='start'.`,
-		);
+	if (entry === undefined || isStepLookupMiss(entry)) {
+		throw new StateTokenNotFound(stepLookupMissMessage('workflow', token, entry));
 	}
-	return entry.payload.payload;
+	const payload = entry.payload.payload;
+	// A run saved by another insrc version (step state survives a daemon restart) is refused, never misread.
+	if (payload.version !== STATE_VERSION) throw new WorkflowStateDecodeError(
+		'wrong-version',
+		`workflow state token '${token}' was saved by another insrc version (state version ${String(payload.version)}, expected ${STATE_VERSION}). Start the run again with phase='start'.`,
+	);
+	return payload;
 }
 
 export function releaseState(token: string): Promise<void> {
@@ -63,7 +68,8 @@ export function releaseState(token: string): Promise<void> {
 export async function replaceState(previousToken: string | undefined, payload: WorkflowStepStatePayload): Promise<string> {
 	// The replacement keeps the run's meta (its owner and upstream snapshot).
 	const store = getStepStateStore();
-	const meta = previousToken !== undefined ? (await store.read<RunEnvelope>('workflow', previousToken))?.payload.meta : undefined;
+	const previous = previousToken !== undefined ? await store.read<RunEnvelope>('workflow', previousToken) : undefined;
+	const meta = previous !== undefined && !isStepLookupMiss(previous) ? previous.payload.meta : undefined;
 	const envelope: RunEnvelope = { payload, meta };
 	return store.update('workflow', previousToken, envelope);
 }

@@ -4,6 +4,7 @@ import ai.insors.insrc.jetbrains.daemon.DaemonGatewayService
 import ai.insors.insrc.jetbrains.daemon.DaemonUnavailableException
 import ai.insors.insrc.jetbrains.daemon.RegistrationResult
 import ai.insors.insrc.jetbrains.daemon.SteeringSelection
+import ai.insors.insrc.jetbrains.onboarding.ConversionReporter
 import com.intellij.notification.NotificationGroupManager
 import com.intellij.notification.NotificationType
 import com.intellij.openapi.application.ApplicationManager
@@ -32,6 +33,7 @@ import javax.swing.JTextField
 class RegisterRepoDialog(
     private val project: Project,
     private val projectRootPath: String,
+    private val conversionReporter: () -> ConversionReporter = ConversionReporter::production,
 ) : DialogWrapper(project, false) {
 
     private val claudeToggle = JCheckBox("Add insrc steering to CLAUDE.md (Claude Code)")
@@ -109,6 +111,8 @@ class RegisterRepoDialog(
                 if (outcome.result.registered) {
                     notifySuccess()
                     close(OK_EXIT_CODE)
+                    // Story e1bfe4a4 s4: offer the conversion of older-format workflow records, as the onboarding Enable does.
+                    conversionReporter().report(projectRootPath, outcome.result.conversion)
                 } else {
                     // A rejection is NOT a success: keep the dialog open with the reason.
                     isOKActionEnabled = true

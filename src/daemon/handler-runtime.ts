@@ -1,3 +1,5 @@
+import { classifyConversion } from './repo-add-conversion.js';
+import type { ConversionPreview } from './repo-add-conversion.js';
 import { reviewUnavailable } from '../workflow/review-unavailable.js';
 import { assertNoSessionEmbedding } from '../shared/connection-provider.js';
 import { ConnectionExecutionError } from '../shared/step-context.js';
@@ -154,6 +156,8 @@ export interface RuntimeIndexer {
 }
 
 export interface HandlerRuntimeDeps {
+ /** repo.add's read-only conversion preview; tests replace it (for example with one that throws). */
+ readonly conversionPreview?: ConversionPreview | undefined;
  readonly scratchpadList?: ScratchpadListServices | undefined;
  readonly reviewThreads?:(()=>NonNullable<DaemonStatus['threads']>)|undefined;
   readonly progressRuntime?: (() => Promise<ProgressRuntime<AllTaskDetails>>) | undefined;
@@ -420,11 +424,15 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 			if (!buildDefaults.applied && buildDefaults.reason === 'write-failed') {
 				log.warn({ repo: normalisedPath, note: buildDefaults.note }, 'build defaults not stored; repo registered regardless');
 			}
+			// The record format (sc5): current, none, or older with the read-only preview's offer or failures. Writes no file in the
+			// repository and never fails the add (classifyConversion never throws).
+			const conversion = await classifyConversion(normalisedPath, deps.conversionPreview);
 			return {
 				ok: true,
 				...(steering !== undefined ? { steering } : {}),
 				...(mcp !== undefined ? { mcp } : {}),
 				buildDefaults,
+				conversion,
 			};
 		},
 
@@ -574,11 +582,56 @@ export function buildHandlerRuntime(deps: HandlerRuntimeDeps): HandlerRuntime {
 			return handleWorkflowCorrect(params);
 		},
 
+		// Ends one open record as withdrawn or superseded (Story e1bfe4a4e63b6e95/s1). Gated by its 'modifying'
+		// repo-call-audit.ts entry like workflow.correct; bound to the head digest insrc_present returned.
+		'workflow.end': async (params) => {
+			const { handleWorkflowEnd } = await import('./workflow-end.js');
+			return handleWorkflowEnd(params);
+		},
+		// Acknowledges one record's drift flag with a reason (Story e1bfe4a4e63b6e95/s3). Gated by its 'modifying'
+		// repo-call-audit.ts entry; bound to the head digest insrc_present returned. The status never changes.
+		'workflow.ackDrift': async (params) => {
+			const { handleWorkflowAckDrift } = await import('./workflow-ack-drift.js');
+			return handleWorkflowAckDrift(params);
+		},
+		// Proposes one definition note as a pending AMD (Story e1bfe4a4e63b6e95/s6). Gated by its 'modifying'
+		// repo-call-audit.ts entry. Never approves: the note is presented and approved like any amendment.
+		'workflow.proposeDefinitionNote': async (params) => {
+			const { handleWorkflowProposeDefinitionNote } = await import('./workflow-definition-note.js');
+			return handleWorkflowProposeDefinitionNote(params);
+		},
+		// Revises an authored record's content back to draft (Story e1bfe4a4e63b6e95/s2). Gated by its 'modifying'
+		// repo-call-audit.ts entry; bound to the head digest insrc_present returned. Never approves.
+		'workflow.revise': async (params) => {
+			const { handleWorkflowRevise } = await import('./workflow-revise.js');
+			return handleWorkflowRevise(params);
+		},
+		// Clears a deferred ISSUE's deferral and runs the bugfix advance its approval skipped (Story e1bfe4a4e63b6e95/s1).
+		// Parent inference is bound to this daemon's graph handle, as approveFollowOn binds it.
+		'workflow.resumeDeferred': async (params) => {
+			const { handleWorkflowResumeDeferred } = await import('./workflow-end.js');
+			const { advanceResumedIssue } = await import('../workflow/bugfix/mount.js');
+			return handleWorkflowResumeDeferred(params, {
+				advance: (jsonPath, repoPath) => advanceResumedIssue(jsonPath, {
+					repoPath,
+					inferCandidates: async (req: InferParentsRequest) =>
+						inferParentCandidates(daemonInferencePorts(db, req.repoPath), buildOwnershipIndex(req.repoPath), req),
+				}),
+			});
+		},
+
 		// Read-only: which of insrc_present's declared names identify a hash-mismatched artifact, for a
 		// name its own pending-approval list does not recognize (a TASK, or an already-approved head).
 		'workflow.correctionPresentable': async (params) => {
 			const { handleWorkflowCorrectionPresentable } = await import('./workflow-correct.js');
 			return handleWorkflowCorrectionPresentable(params);
+		},
+
+		// Read-only (Story e1bfe4a4 s2): which of insrc_present's declared names identify an APPROVED record
+		// workflow.revise accepts, with its digest and the content that digest covers.
+		'workflow.revisionPresentable': async (params) => {
+			const { handleWorkflowRevisionPresentable } = await import('./workflow-revise.js');
+			return handleWorkflowRevisionPresentable(params);
 		},
 
 		// Story s10: the terminal's team and review operations, run here so the tracker and git are reached through the registry only.

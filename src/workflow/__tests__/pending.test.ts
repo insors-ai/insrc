@@ -187,7 +187,7 @@ test('lifecycle-backed AMD decisions take precedence over stale flat status fiel
 	} finally { cleanup(repo); }
 });
 
-test('ISSUE-16b8d3d50f14fc1d: a standalone BUILD record is listed WITHOUT a CR sibling, and resolves its BUILD.md path; the CR-sibling gate still binds non-standalone BUILDs', () => {
+test('ISSUE-16b8d3d50f14fc1d: a standalone BUILD record is listed WITHOUT a CR sibling, and resolves its BUILD.md path; ISSUE-b977a6ac8c921cd5: so is a tracked-epic one', () => {
 	// Standalone, no CR sibling: listed, with its md path resolved via the marker.
 	const solo = fixtureRepo({
 		[`BUILD-${HASH}-s1.json`]: buildRecord({ storyId: 's1', standalone: true }),
@@ -207,21 +207,21 @@ test('ISSUE-16b8d3d50f14fc1d: a standalone BUILD record is listed WITHOUT a CR s
 	try {
 		assert.deepEqual(listPendingArtifacts(done), [], 'an approved standalone BUILD is not pending');
 	} finally { cleanup(done); }
-	// Non-standalone with no CR sibling: still gated out (the tracked-epic rule is intact).
+	// ISSUE-b977a6ac8c921cd5: a tracked-epic BUILD with no CR sibling is listed too (code review no longer writes one).
 	const epic = fixtureRepo({ [`${BUILD_ID}.json`]: buildRecord() });
 	try {
-		assert.deepEqual(listPendingArtifacts(epic), [], 'a non-standalone BUILD without a CR sibling stays unlisted');
+		assert.deepEqual(listPendingArtifacts(epic).map(a => a.artifactId), [BUILD_ID], 'a tracked-epic BUILD without a CR sibling is listed');
 	} finally { cleanup(epic); }
 });
 
-test('listPendingArtifacts leaves out a tracked-epic BUILD record with no code review record, an approved or a rejected one, and EXT, STUB and AMD records as before', () => {
-	// No code review record: a Story still being built.
+test('listPendingArtifacts lists a tracked-epic BUILD record with no code review record, and leaves out an approved or a rejected one, and STUB and TESTS records', () => {
+	// ISSUE-b977a6ac8c921cd5: no code review record is written any more, so a pending BUILD is listed beside the LLD.
 	const building = fixtureRepo({
 		[`${BUILD_ID}.json`]: buildRecord(),
 		'LLD-238917216d8fd532-s1.json': pendingLld(),
 	});
 	try {
-		assert.deepEqual(listPendingArtifacts(building).map(a => a.kind), ['LLD']);
+		assert.deepEqual(listPendingArtifacts(building).map(a => a.kind), ['BUILD', 'LLD']);
 	} finally { cleanup(building); }
 	// Approved, and rejected: not pending, code review or not.
 	for (const stamp of [approvedMeta(), rejectedMeta()]) {
@@ -440,7 +440,7 @@ test('deriveMdPath resolves a SPEC artifact under docs/standalone/ with no stand
 });
 
 // ---------------------------------------------------------------------------
-// headHash (Story make-insrc-present-host-independent-cli, t1): the pending
+// documentHash (Story make-insrc-present-host-independent-cli, t1): the pending
 // payload binds the exact document version it scanned, so a presentation
 // descriptor can disclose a change before approval (CR1/CR8).
 // ---------------------------------------------------------------------------
@@ -453,27 +453,27 @@ function writeLldMd(repo: string, content: string): void {
 	writeFileSync(md, content);
 }
 
-test("PendingArtifact.headHash equals headHashOf of the scanned mdPath bytes; it is '' exactly when mdPath is '' and 'absent' when its file cannot be read", () => {
+test("PendingArtifact.documentHash equals headHashOf of the scanned mdPath bytes; it is '' exactly when mdPath is '' and 'absent' when its file cannot be read", () => {
 	const content = '# LLD\n\nReviewed content, exactly as scanned.\n';
 	const repo = fixtureRepo({
 		'LLD-238917216d8fd532-s1.json': pendingLld(),          // mdPath derives; the file is written below
 		'LLD-238917216d8fd532-s2.json': {                      // mdPath derives; the file is NOT written -> 'absent'
 			meta: { epicHash: HASH, epicCreatedAt: CREATED, storyId: 's2' }, body: { title: 'No document on disk' },
 		},
-		'AMD-238917216d8fd532-9.json': { status: 'pending', rationale: 'flat amendment' },  // mdPath '' -> headHash ''
+		'AMD-238917216d8fd532-9.json': { status: 'pending', rationale: 'flat amendment' },  // mdPath '' -> documentHash ''
 	});
 	try {
 		writeLldMd(repo, content);
 		const byId = new Map(listPendingArtifacts(repo).map(a => [a.artifactId, a]));
-		assert.equal(byId.get('LLD-238917216d8fd532-s1')?.headHash, headHashOf(content));
-		assert.equal(byId.get('LLD-238917216d8fd532-s2')?.headHash, 'absent', "a derived path whose file cannot be read hashes to 'absent', not ''");
-		assert.equal(byId.get('AMD-238917216d8fd532-9')?.headHash, '', "a document-less record (mdPath '') hashes to ''");
+		assert.equal(byId.get('LLD-238917216d8fd532-s1')?.documentHash, headHashOf(content));
+		assert.equal(byId.get('LLD-238917216d8fd532-s2')?.documentHash, 'absent', "a derived path whose file cannot be read hashes to 'absent', not ''");
+		assert.equal(byId.get('AMD-238917216d8fd532-9')?.documentHash, '', "a document-less record (mdPath '') hashes to ''");
 	} finally {
 		cleanup(repo);
 	}
 });
 
-test('handleWorkflowPending: a pending artifact with its document on disk carries headHash matching the stored bytes', () => {
+test('handleWorkflowPending: a pending artifact with its document on disk carries documentHash matching the stored bytes', () => {
 	const content = '# LLD\n\nThe stored document bytes the integration scan reads.\n';
 	const repo = fixtureRepo({ 'LLD-238917216d8fd532-s1.json': pendingLld() });
 	try {
@@ -483,8 +483,54 @@ test('handleWorkflowPending: a pending artifact with its document on disk carrie
 		const [d] = res.artifacts;
 		assert.ok(d);
 		assert.equal(d.artifactId, 'LLD-238917216d8fd532-s1');
-		assert.equal(d.headHash, headHashOf(content), 'the payload binds the exact bytes on disk at scan time');
+		assert.equal(d.documentHash, headHashOf(content), 'the payload binds the exact bytes on disk at scan time');
 	} finally {
 		cleanup(repo);
 	}
+});
+
+test('pending list: entries carry headHash; deferred approved ISSUE listed with deferred:true; undeferred approved ISSUE absent', async () => {
+	const { createHash } = await import('node:crypto');
+	const deferredMeta = (): Record<string, unknown> => {
+		const meta = approvedMeta() as { lifecycle: { approval: Record<string, unknown> } };
+		return { ...meta, lifecycle: { ...meta.lifecycle, approval: { ...meta.lifecycle.approval, deferral: { reason: 'not now' } } } };
+	};
+	const files: Record<string, unknown> = {
+		'LLD-238917216d8fd532-s1.json': pendingLld(),
+		'ISSUE-1111111111111111.json': { meta: { issueHash: '1111111111111111', ...deferredMeta() }, body: { title: 'Deferred defect' } },
+		'ISSUE-2222222222222222.json': { meta: { issueHash: '2222222222222222', ...approvedMeta() }, body: { title: 'Approved defect' } },
+	};
+	const repo = fixtureRepo(files);
+	try {
+		const list = listPendingArtifacts(repo);
+		assert.deepEqual(list.map(a => a.artifactId), ['ISSUE-1111111111111111', 'LLD-238917216d8fd532-s1']);
+		for (const entry of list) {
+			const bytes = JSON.stringify(files[`${entry.artifactId}.json`]);
+			assert.equal(entry.headHash, createHash('sha256').update(bytes, 'utf8').digest('hex'), `${entry.artifactId}: headHash of its head file`);
+		}
+		assert.equal(list[0]?.deferred, true);
+		assert.equal(list[1]?.deferred, undefined, 'an ordinary pending entry is not marked deferred');
+	} finally {
+		cleanup(repo);
+	}
+});
+
+test('pending list (Story e1bfe4a4 s3): a flagged record carries drift (cause, kind, revision, since, quote); an unflagged one carries none', () => {
+	const flagged = { meta: { epicHash: HASH, epicCreatedAt: CREATED, storyId: 's1', ...lifecycleMeta({ status: 'draft', stale: { upstream: { entityId: `BUILD-${HASH}-s2`, type: 'BUILD', relation: 'deviated-by', quote: 'the retry moved' } as never, upstreamRevision: 3 } }) }, body: { title: 'flagged' }, citations: [] };
+	const legacy = { meta: { epicHash: HASH, epicCreatedAt: CREATED, storyId: 's3', ...lifecycleMeta({ status: 'draft', stale: { upstream: { entityId: `HLD-${HASH}`, type: 'HLD' } as never, upstreamRevision: 2 } }) }, body: { title: 'legacy' }, citations: [] };
+	const repo = fixtureRepo({
+		[`LLD-${HASH}-s1.json`]: flagged,
+		[`LLD-${HASH}-s2.json`]: { ...(pendingLld() as object), meta: { epicHash: HASH, epicCreatedAt: CREATED, storyId: 's2', ...draftMeta() } },
+		[`LLD-${HASH}-s3.json`]: legacy,
+	});
+	try {
+		const byId = new Map(listPendingArtifacts(repo).map(a => [a.artifactId, a]));
+		const d = byId.get(`LLD-${HASH}-s1`)?.drift;
+		assert.deepEqual(d?.causedBy, { artifactId: `BUILD-${HASH}-s2`, kind: 'build-deviation', revision: 3 });
+		assert.equal(typeof d?.since, 'string');
+		assert.equal(d?.quote, 'the retry moved');
+		assert.equal(byId.get(`LLD-${HASH}-s2`)?.drift, undefined, 'an unflagged record carries no drift field');
+		assert.equal('drift' in byId.get(`LLD-${HASH}-s2`)!, false);
+		assert.equal(byId.get(`LLD-${HASH}-s3`)?.drift?.causedBy.kind, 'upstream-change', 'a flag with no relation (set before s3) is an upstream change');
+	} finally { cleanup(repo); }
 });

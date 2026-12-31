@@ -20,6 +20,7 @@ import { mkdirSync, existsSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { runBootSteeringRefresh } from './steering-inject.js';
 import { PATHS } from '../shared/paths.js';
+import { LocalStepStateStore } from './threads/step-state.js';
 import { moveLegacyRepoConfig } from '../workflow/config/repo-config-store.js';
 import { runSchemaMigrations } from './repo-settings.js';
 import { openProgressRuntime } from './task-progress/runtime.js';
@@ -289,13 +290,15 @@ async function main(): Promise<void> {
 	//     any store is used, and the hub each worker is served over.
 	// Idle maintenance (graph compaction), made once the workers are (below).
 	let maintenance: MaintenanceController | undefined;
+	// Step state is kept in files under PATHS.stepState so an in-progress workflow, analysis or security
+	// review continues across a daemon restart (Epic e1bfe4a4 s5). Only this construction is durable.
 	const workerServices = new ThreadServices(async () => ({
 			startedAt,
 			modelState: getModelState(),
 			installedCommit: await readPublicInstalledCommit(),
 			lmdbFileSizeMb: currentLmdbFileSizeMb(),
 			maintenance: maintenance?.status(),
-		}));
+		}), new LocalStepStateStore(undefined, undefined, PATHS.stepState));
  const threadServices=threadsEnabled()?workerServices:undefined;
  const {onToolSettingsChange}=await import('./tools/config.js');
  onToolSettingsChange(settings=>workerServices.setToolSettings(settings));

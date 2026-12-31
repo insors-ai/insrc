@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-504f4f52-bf11-4788-8bfa-d5ceb4b040c3",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T11:10:29.694Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Notes on the DEF page and its re-renders",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s6-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "5f5ad5d97726db0744cbdd8f17ac8baa4287c0d7735f5bfa6c56ddc98adecec3",
+        "at": "2026-12-29T11:10:29.694Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T11:10:29.696Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Notes on the DEF page and its re-renders",
+    "summary": "renderDefinePage renders each note beside its item and a 'Notes on removed items' list. Its other callers (tracker-auto, tracker link, questions, revise) pass the notes so any re-render keeps them.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "The DEF page shows each noted item's original text with the note, its reason and deciding record",
+      "Every re-render path keeps the notes",
+      "A definition with no notes renders byte-for-byte as before"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "src/workflow/__tests__/definition-notes-readers.test.ts: renderDefinePage and each re-render path show the note; no-notes output is unchanged"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

@@ -19,7 +19,38 @@ enum class DaemonState {
 data class RegistrationResult(
     val registered: Boolean,
     val reason: String? = null,
+    /** repo.add's report of the repository's workflow-record format (s4 / sc5); null from an older daemon. */
+    val conversion: RepoConversion? = null,
 )
+
+/** One record the conversion could not convert, or a refusal: a path relative to the repository and why. */
+data class ConversionFailure(val path: String, val reason: String)
+
+/**
+ * repo.add's `conversion` field (s4 / sc5): [schema] is `current`, `older` or `none`; [conversion] is
+ * `not-needed`, `offered` (older records the user may convert) or `failed` (with [failures]).
+ * [changes] counts the changes a conversion would make, when known.
+ */
+data class RepoConversion(
+    val schema: String,
+    val conversion: String,
+    val failures: List<ConversionFailure> = emptyList(),
+    val changes: Int? = null,
+)
+
+/** The outcome of [DaemonGateway.convertRepo]. */
+sealed class ConvertOutcome {
+    object Converted : ConvertOutcome()
+    data class Failed(val error: String, val failures: List<ConversionFailure>) : ConvertOutcome()
+}
+
+/** What `repo.convert`'s preview says about a registered repository (Story e1bfe4a4 s4 / t10); paths are repository-relative. */
+sealed class ConversionPreview {
+    object Current : ConversionPreview()
+    data class Ready(val changes: Int) : ConversionPreview()
+    data class Problems(val failures: List<ConversionFailure>) : ConversionPreview()
+    data class Refused(val error: String) : ConversionPreview()
+}
 
 /**
  * One pending-approval artifact descriptor, forwarded VERBATIM from the daemon's
@@ -80,6 +111,8 @@ data class ArtifactReviewViewDto(
     val reviewProgress: ReviewWorkerProgressDto? = null,
     val designReview: Map<String, Any?>? = null,
     val designFindings: List<Map<String, Any?>>? = null,
+    /** Story e1bfe4a4 s2 (sc3): when not [approvable], whether an approval with a recorded reason passes the withhold. */
+    val overridable: Boolean = false,
 )
 
 /**
@@ -670,6 +703,18 @@ interface DaemonGateway {
     fun registerProject(projectRootPath: String, steering: SteeringSelection? = null): RegistrationResult
 
     /**
+     * Convert [projectRootPath]'s older-format workflow records (s4): `repo.convert` preview, then apply
+     * only when the preview lists no problem. Runs only on the user's explicit Convert. Never throws.
+     * The default reports the conversion unsupported, so a gateway that does not convert keeps compiling.
+     */
+    fun convertRepo(projectRootPath: String): ConvertOutcome =
+        ConvertOutcome.Failed("conversion is not supported here", emptyList())
+
+    /** `repo.convert` preview only (writes nothing), for the Convert action (t10). Never throws. */
+    fun previewConversion(projectRootPath: String): ConversionPreview =
+        ConversionPreview.Refused("conversion is not supported here")
+
+    /**
      * The combined per-repo index stats for [projectRootPath] (Story
      * jetbrains-plugin-add-insrc-entry-project / S001) over the read-only
      * `repo.stats` IPC — mirrors [settingsCatalog]/[registeredRepos]. Read-only;
@@ -1005,11 +1050,78 @@ class DaemonGatewayImpl(private val rpc: DaemonRpc) : DaemonGateway {
         }
         val r = rpc.call(METHOD_REPO_ADD, params)
         return if (r.ok) {
-            RegistrationResult(registered = true)
+            RegistrationResult(registered = true, conversion = conversionOf(r.data["conversion"]))
         } else {
             RegistrationResult(registered = false, reason = r.error ?: "registration rejected")
         }
     }
+
+    override fun previewConversion(projectRootPath: String): ConversionPreview =
+        try {
+            val preview = rpc.call(METHOD_REPO_CONVERT, mapOf(PARAM_REPO to projectRootPath, "mode" to "preview"))
+            val plan = preview.data["plan"] as? Map<*, *>
+            val problems = failuresOf(plan?.get("problems"), pathKey = "file").map { it.relativeTo(projectRootPath) }
+            val changes = (plan?.get("changes") as? List<*>)?.size ?: 0
+            when {
+                !preview.ok -> ConversionPreview.Refused(preview.error ?: "the conversion preview failed")
+                problems.isNotEmpty() -> ConversionPreview.Problems(problems)
+                // zero planned changes is current only when the daemon does not say an upgrade is still needed
+                changes == 0 && preview.data["needed"] != true -> ConversionPreview.Current
+                else -> ConversionPreview.Ready(changes)
+            }
+        } catch (e: DaemonUnavailableException) {
+            ConversionPreview.Refused(e.message ?: "daemon unavailable")
+        } catch (e: RuntimeException) {
+            ConversionPreview.Refused(e.message ?: "unexpected daemon fault")
+        }
+
+    override fun convertRepo(projectRootPath: String): ConvertOutcome =
+        try {
+            // Preview first: an apply runs only when the preview lists no problem.
+            val preview = rpc.call(METHOD_REPO_CONVERT, mapOf(PARAM_REPO to projectRootPath, "mode" to "preview"))
+            val problems = failuresOf((preview.data["plan"] as? Map<*, *>)?.get("problems"), pathKey = "file").map { it.relativeTo(projectRootPath) }
+            when {
+                !preview.ok -> ConvertOutcome.Failed(preview.error ?: "the conversion preview failed", emptyList())
+                problems.isNotEmpty() -> ConvertOutcome.Failed("the preview lists records that cannot be converted", problems)
+                else -> {
+                    // A failed apply answers { error, failures }: read it whole so the failures are kept.
+                    val applied = rpc.call(METHOD_REPO_CONVERT, mapOf(PARAM_REPO to projectRootPath, "mode" to "apply"), resultErrorIsFailure = false)
+                    val error = applied.error ?: (applied.data["error"] as? String)?.takeIf { it.isNotEmpty() }
+                    if (!applied.ok || error != null) {
+                        ConvertOutcome.Failed(error ?: "the conversion failed", failuresOf(applied.data["failures"]).map { it.relativeTo(projectRootPath) })
+                    } else {
+                        ConvertOutcome.Converted
+                    }
+                }
+            }
+        } catch (e: DaemonUnavailableException) {
+            ConvertOutcome.Failed(e.message ?: "daemon unavailable", emptyList())
+        } catch (e: RuntimeException) {
+            ConvertOutcome.Failed(e.message ?: "unexpected daemon fault", emptyList())
+        }
+
+    private fun conversionOf(value: Any?): RepoConversion? {
+        val m = value as? Map<*, *> ?: return null
+        val schema = m["schema"] as? String ?: return null
+        val conversion = m["conversion"] as? String ?: return null
+        if (schema !in setOf("current", "older", "none")) return null
+        if (conversion !in setOf("not-needed", "offered", "failed")) return null
+        return RepoConversion(schema, conversion, failuresOf(m["failures"]), (m["changes"] as? Number)?.toInt())
+    }
+
+    /** An absolute path inside [root] made repository-relative; any other path is kept. */
+    private fun ConversionFailure.relativeTo(root: String): ConversionFailure {
+        val prefix = root.trimEnd('/') + "/"
+        return if (path.startsWith(prefix)) copy(path = path.removePrefix(prefix)) else this
+    }
+
+    private fun failuresOf(value: Any?, pathKey: String = "path"): List<ConversionFailure> =
+        (value as? List<*>)?.mapNotNull { f ->
+            val m = f as? Map<*, *> ?: return@mapNotNull null
+            val path = m[pathKey] as? String ?: return@mapNotNull null
+            val reason = m["reason"] as? String ?: return@mapNotNull null
+            ConversionFailure(path, reason)
+        } ?: emptyList()
 
     override fun repoStats(projectRootPath: String): RepoStatsResult =
         try {
@@ -1528,6 +1640,7 @@ class DaemonGatewayImpl(private val rpc: DaemonRpc) : DaemonGateway {
         const val METHOD_UPDATE_OUTCOME = "daemon.updateOutcome"
         const val METHOD_REPO_LIST = "repo.list"
         const val METHOD_REPO_ADD = "repo.add"
+        const val METHOD_REPO_CONVERT = "repo.convert"
         const val METHOD_WORKFLOW_PENDING = "workflow.pending"
         const val METHOD_WORKFLOW_ARTIFACT_CONTENT = "workflow.artifactContent"
         const val METHOD_WORKFLOW_RESOLVE_COMMENT = "workflow.resolveComment"
@@ -1919,6 +2032,8 @@ class DaemonGatewayImpl(private val rpc: DaemonRpc) : DaemonGateway {
                 designReview = data["designReview"] as? Map<String, Any?>,
                 designFindings = (data["designFindings"] as? List<*>)?.mapNotNull { it as? Map<String, Any?> },
                 blockReason = (data["blockReason"] as? String)?.takeIf { it.isNotEmpty() },
+                // Story e1bfe4a4 s2 (sc3): absent (an older daemon) reads false -- no override offered.
+                overridable = data["overridable"] as? Boolean ?: false,
             )
         }
     }

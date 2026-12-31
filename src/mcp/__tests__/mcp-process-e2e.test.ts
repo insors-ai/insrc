@@ -113,10 +113,11 @@ test('ac2 restart: an analyze step and a workflow step continue through a new MC
 		const workflowNext = body(await b.client.callTool({ name: 'insrc_workflow_step', arguments: { phase: 'plan', plan: WORKFLOW_PLAN, state: workflowStart['state'] } }));
 		assert.equal(workflowNext['next'], 'emit_step', JSON.stringify(workflowNext).slice(0, 500));
 
-		// Control: a token the daemon never minted is a miss naming a daemon restart.
+		// Control: a token the daemon never minted is a miss naming it not known to this daemon (step state survives restarts, so no restart is blamed).
 		const miss = body(await b.client.callTool({ name: 'insrc_workflow_step', arguments: { phase: 'plan', plan: WORKFLOW_PLAN, state: 'never-minted-token' } }));
 		assert.equal(miss['next'], 'error');
-		assert.match(JSON.stringify(miss), /the insrc daemon was restarted/);
+		assert.match(JSON.stringify(miss), /is not known to this daemon/);
+		assert.doesNotMatch(JSON.stringify(miss), /restart/);
 	} finally { await b.close(); }
 });
 

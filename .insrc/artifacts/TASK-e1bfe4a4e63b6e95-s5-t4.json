@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-af5f7576-aa69-41af-8d74-ea9b521e399f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T08:36:22.431Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s5",
+    "envelope": {
+      "description": "Plain miss messages and version check in the three loaders",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s5",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s5",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s5-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "d8921cb01595a9e71e9393b0f86f3f36b9087e072d8dc1406fea3930e25f7219",
+        "at": "2026-12-29T08:36:22.431Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T08:36:22.433Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Plain miss messages and version check in the three loaders",
+    "summary": "Workflow, analyze and security-review loadState turn a StepLookupMiss or undefined into a message naming finished, expired (with touchedAt) or not known to this daemon (never issued here, superseded by a later turn, or removed because more than 100 newer runs were held), with how to start again and no mention of a restart. Analyze decodeState gets a 'not-found' code. Workflow and analyze check the stored payload's version on load and raise their 'wrong-version' error. Update the e2e test that asserted the old wording.",
+    "size": "M",
+    "order": 4,
+    "acceptanceChecks": [
+      "each loader's finished, expired and not-known messages name that case and do not contain 'restart'",
+      "the not-known message names its three causes and says to start again with phase='start'",
+      "a security-review confirm_wait token used twice reports already used",
+      "analyze decodeState maps a miss to 'not-found'",
+      "a stored payload with another version raises wrong-version",
+      "src/mcp/__tests__/mcp-process-e2e.test.ts asserts the new wording"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "src/daemon/steps/__tests__/step-lookup-messages.test.ts: workflow, analyze and security-review miss messages"
+      },
+      {
+        "level": "unit",
+        "name": "src/daemon/steps/__tests__/step-lookup-messages.test.ts: version check on load and analyze 'not-found'"
+      },
+      {
+        "level": "integration",
+        "name": "src/mcp/__tests__/mcp-process-e2e.test.ts (updated wording)"
+      }
+    ],
+    "planTaskId": "t4"
+  },
+  "citations": []
+}

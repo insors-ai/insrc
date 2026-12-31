@@ -126,6 +126,14 @@ export async function catFileText(cwd: string, rev: string, path: string, opts?:
 	return object !== undefined && object.exists ? object.content ?? '' : undefined;
 }
 
+/** The exact bytes of the blob `<rev>:<path>` (lossless, up to `maxBytes`), or undefined when it does not exist. */
+export async function catFileBytes(cwd: string, rev: string, path: string, maxBytes: number, opts?: GitCallOptions): Promise<Buffer | undefined> {
+	const data = await gitCall(gitCatFileTool, { rev, path, encoding: 'base64', maxBytes, stdoutLimit: Math.ceil(maxBytes * 1.4) + 4096 }, cwd, opts);
+	if (!('objects' in data)) throw new GitCallFailed('git_cat_file', 'schema-mismatch', 'git_cat_file answered a read with another form');
+	const object = data.objects[0];
+	return object !== undefined && object.exists ? Buffer.from(object.contentBase64 ?? '', 'base64') : undefined;
+}
+
 /** The files `git ls-files` lists: tracked (`cached`), untracked and not ignored (`others`), limited to `paths`. */
 export async function lsFiles(cwd: string, flags: { cached?: boolean; others?: boolean; paths?: readonly string[]; maxBytes?: number } = {}, opts?: GitCallOptions): Promise<string[]> {
 	const { paths, ...rest } = flags;

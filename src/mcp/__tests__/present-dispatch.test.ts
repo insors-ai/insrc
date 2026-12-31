@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 
-import { handleInsrcPresent, PRESENT_MAX_DOCUMENTS } from '../server.js';
+import { handleInsrcPresent, handleInsrcWorkflowAckDrift, PRESENT_MAX_DOCUMENTS } from '../server.js';
 import { handleWorkflowPending } from '../../workflow/pending.js';
 import { proposeAmendment, approveAmendment, rejectAmendment } from '../../workflow/amendments/store.js';
 import { mkAmendmentRepo } from '../../workflow/amendments/__tests__/epic-head.js';
@@ -83,7 +83,9 @@ test('writer-created AMD heads are presented only while their lifecycle is pendi
 		try {
 			const result = await handleInsrcPresent({ documents: ids }, { connect: daemon.connect, resolveRepo: repoIs(repo) });
 			assert.ok(!result.isError, text(result));
-			assert.deepEqual(JSON.parse(text(result)), { presented: [ids[0]], notPending: ids.slice(1) });
+			const amdHash = pending.artifacts.find(a => a.artifactId === ids[0])?.headHash;
+			assert.ok(amdHash, 'the pending AMD carries the digest of its head file');
+			assert.deepEqual(JSON.parse(text(result)), { presented: [ids[0]], notPending: ids.slice(1), headDigests: { [ids[0]!]: amdHash } });
 		} finally { await daemon.close(); }
 	} finally { rmSync(repo, { recursive: true, force: true }); }
 });
@@ -220,7 +222,8 @@ test('insrc_present falls back to workflow.correctionPresentable for a name the 
 			correctionDigests: { 'TASK-abc-s1-t1': 'deadbeef' },
 			correctionContent: { 'TASK-abc-s1-t1': { description: '', body: {}, citations: [] } },
 		});
-		assert.deepEqual(daemon.seen, ['workflow.pending', 'workflow.correctionPresentable']);
+		// the name still unresolved (TASK-abc-s1-t9) is also checked as an approved revisable record (Story e1bfe4a4 s2)
+		assert.deepEqual(daemon.seen, ['workflow.pending', 'workflow.correctionPresentable', 'workflow.revisionPresentable']);
 	} finally { await daemon.close(); }
 });
 
@@ -294,12 +297,12 @@ async function withPendingDocRepo(
 	}
 }
 
-/** A pending LLD artifact whose document exists on disk, carrying a headHash. */
+/** A pending LLD artifact whose document exists on disk, carrying a documentHash. */
 function docArtifact(repo: string, content = '# doc\n'): Record<string, unknown> {
 	const md = join(repo, 'docs/standalone/x/S005/LLD.md');
 	mkdirSync(join(md, '..'), { recursive: true });
 	writeFileSync(md, content);
-	return { artifactId: 'LLD-abc-s5', kind: 'LLD', title: 'lld', mdPath: md, openQuestionCount: 0, state: 'pending', headHash: 'a'.repeat(64) };
+	return { artifactId: 'LLD-abc-s5', kind: 'LLD', title: 'lld', mdPath: md, openQuestionCount: 0, state: 'pending', documentHash: 'a'.repeat(64) };
 }
 
 const jsonOf = async (args: Parameters<typeof handleInsrcPresent>[0], deps: Parameters<typeof handleInsrcPresent>[1]) => {
@@ -358,7 +361,7 @@ test('documents[]: hint mapping table — cli+desktop -> browser, cli+remote -> 
 	});
 });
 
-test('documents[]: a resolved document carries the complete descriptor — status, canonical identity, kind, both paths, review state and the payload headHash', async () => {
+test('documents[]: a resolved document carries the complete descriptor — status, canonical identity, kind, both paths, review state and the payload documentHash', async () => {
 	await withPendingDocRepo((repo) => [docArtifact(repo, '# the doc\n')], async (repo, daemon) => {
 		const out = await jsonOf({ documents: ['LLD-abc-s5'], invoker: 'cli-vibe', mode: 'desktop' }, { connect: daemon.connect, resolveRepo: repoIs(repo) });
 		assert.deepEqual(out['documents'], [{
@@ -368,7 +371,7 @@ test('documents[]: a resolved document carries the complete descriptor — statu
 			title: 'lld',
 			kind: 'LLD',
 			reviewState: 'pending',
-			headHash: 'a'.repeat(64),
+			documentHash: 'a'.repeat(64),
 			repoRelativePath: join('docs', 'standalone', 'x', 'S005', 'LLD.md'),
 			absolutePath: join(repo, 'docs', 'standalone', 'x', 'S005', 'LLD.md'),
 			presentationHint: 'browser',
@@ -399,12 +402,12 @@ test('documents[] statuses: not-pending (artifact-id form), unknown (unrecognize
 	writeFileSync(unreadable, '# locked\n');
 	chmodSync(unreadable, 0o000);
 	const artifacts = [
-		{ artifactId: 'LLD-abc-s5', kind: 'LLD', title: 'a', mdPath: md, openQuestionCount: 0, state: 'pending', headHash: 'b'.repeat(64) },
-		{ artifactId: 'LLD-def-s5', kind: 'LLD', title: 'gone', mdPath: join(repo, 'docs/S007/LLD.md'), openQuestionCount: 0, state: 'pending', headHash: 'absent' },
-		{ artifactId: 'LLD-locked-s5', kind: 'LLD', title: 'locked', mdPath: unreadable, openQuestionCount: 0, state: 'pending', headHash: 'c'.repeat(64) },
-		{ artifactId: 'AMD-abc-s5-9', kind: 'AMD', title: 'amendment', mdPath: '', openQuestionCount: 0, state: 'pending', headHash: '' },
-		{ artifactId: 'PLAN-aaa-s1', kind: 'PLAN', title: 'p1', mdPath: join(repo, 'docs/epics/a/S001/PLAN.md'), openQuestionCount: 0, state: 'pending', headHash: 'd'.repeat(64) },
-		{ artifactId: 'PLAN-bbb-s1', kind: 'PLAN', title: 'p2', mdPath: join(repo, 'docs/epics/b/S001/PLAN.md'), openQuestionCount: 0, state: 'pending', headHash: 'e'.repeat(64) },
+		{ artifactId: 'LLD-abc-s5', kind: 'LLD', title: 'a', mdPath: md, openQuestionCount: 0, state: 'pending', documentHash: 'b'.repeat(64) },
+		{ artifactId: 'LLD-def-s5', kind: 'LLD', title: 'gone', mdPath: join(repo, 'docs/S007/LLD.md'), openQuestionCount: 0, state: 'pending', documentHash: 'absent' },
+		{ artifactId: 'LLD-locked-s5', kind: 'LLD', title: 'locked', mdPath: unreadable, openQuestionCount: 0, state: 'pending', documentHash: 'c'.repeat(64) },
+		{ artifactId: 'AMD-abc-s5-9', kind: 'AMD', title: 'amendment', mdPath: '', openQuestionCount: 0, state: 'pending', documentHash: '' },
+		{ artifactId: 'PLAN-aaa-s1', kind: 'PLAN', title: 'p1', mdPath: join(repo, 'docs/epics/a/S001/PLAN.md'), openQuestionCount: 0, state: 'pending', documentHash: 'd'.repeat(64) },
+		{ artifactId: 'PLAN-bbb-s1', kind: 'PLAN', title: 'p2', mdPath: join(repo, 'docs/epics/b/S001/PLAN.md'), openQuestionCount: 0, state: 'pending', documentHash: 'e'.repeat(64) },
 	];
 	const daemon = await fakeDaemon({ artifacts });
 	try {
@@ -433,7 +436,7 @@ test('documents[] statuses: not-pending (artifact-id form), unknown (unrecognize
 		assert.equal(amd['repoRelativePath'], undefined);
 		assert.equal(amd['absolutePath'], join(repo, '.insrc', 'artifacts', 'AMD-abc-s5-9.json'));
 		assert.equal(amd['presentationHint'], 'path-only');
-		assert.equal(amd['headHash'], '', "a document-less record carries the scan's own empty headHash");
+		assert.equal(amd['documentHash'], '', "a document-less record carries the scan's own empty documentHash");
 		// a well-formed name that is not pending vs an unrecognized form.
 		assert.equal(byName.get('LLD-nope-S001')!['status'], 'not-pending');
 		assert.match(String(byName.get('LLD-nope-S001')!['reason']), /not on the pending-approval list/);
@@ -453,9 +456,9 @@ test('documents[]: an ambiguous multi-match carries a reason and no guess, and a
 	mkdirSync(join(html, '..'), { recursive: true });
 	writeFileSync(html, '<html></html>');
 	const artifacts = [
-		{ artifactId: 'PLAN-aaa-s1', kind: 'PLAN', title: 'p1', mdPath: join(repo, 'docs/epics/a/S001/PLAN.md'), openQuestionCount: 0, state: 'pending', headHash: 'f'.repeat(64) },
-		{ artifactId: 'PLAN-bbb-s1', kind: 'PLAN', title: 'p2', mdPath: join(repo, 'docs/epics/b/S001/PLAN.md'), openQuestionCount: 0, state: 'pending', headHash: '0'.repeat(64) },
-		{ artifactId: 'EXT-abc-s4', kind: 'EXT', title: 'ext', mdPath: html, openQuestionCount: 0, state: 'pending', headHash: '1'.repeat(64) },
+		{ artifactId: 'PLAN-aaa-s1', kind: 'PLAN', title: 'p1', mdPath: join(repo, 'docs/epics/a/S001/PLAN.md'), openQuestionCount: 0, state: 'pending', documentHash: 'f'.repeat(64) },
+		{ artifactId: 'PLAN-bbb-s1', kind: 'PLAN', title: 'p2', mdPath: join(repo, 'docs/epics/b/S001/PLAN.md'), openQuestionCount: 0, state: 'pending', documentHash: '0'.repeat(64) },
+		{ artifactId: 'EXT-abc-s4', kind: 'EXT', title: 'ext', mdPath: html, openQuestionCount: 0, state: 'pending', documentHash: '1'.repeat(64) },
 	];
 	const daemon = await fakeDaemon({ artifacts });
 	try {
@@ -548,7 +551,7 @@ test('documents[]: an older daemon without workflow.correctionPresentable falls 
 	mkdirSync(join(md, '..'), { recursive: true });
 	writeFileSync(md, '# doc\n');
 	const daemon = await fakeDaemonByMethod({
-		'workflow.pending': { artifacts: [{ artifactId: 'LLD-abc-s5', kind: 'LLD', title: 'lld', mdPath: md, openQuestionCount: 0, state: 'pending', headHash: 'a'.repeat(64) }] },
+		'workflow.pending': { artifacts: [{ artifactId: 'LLD-abc-s5', kind: 'LLD', title: 'lld', mdPath: md, openQuestionCount: 0, state: 'pending', documentHash: 'a'.repeat(64) }] },
 		'workflow.correctionPresentable': { error: 'unknown method' },
 	});
 	try {
@@ -559,7 +562,7 @@ test('documents[]: an older daemon without workflow.correctionPresentable falls 
 			title: 'lld',
 			kind: 'LLD',
 			reviewState: 'pending',
-			headHash: 'a'.repeat(64),
+			documentHash: 'a'.repeat(64),
 			status: 'resolved',
 			repoRelativePath: join('docs', 'S005', 'LLD.md'),
 			absolutePath: md,
@@ -570,3 +573,181 @@ test('documents[]: an older daemon without workflow.correctionPresentable falls 
 		rmSync(repo, { recursive: true, force: true });
 	}
 });
+
+test('insrc_present: headDigests present for pending and deferred entries, absent when the daemon sends no headHash', async () => {
+	const withDigests = {
+		artifacts: [
+			{ artifactId: 'LLD-abc-s5', kind: 'LLD', title: 'lld', mdPath: '/repo/docs/standalone/x/S005/LLD.md', openQuestionCount: 0, state: 'pending', headHash: 'aaaa' },
+			{ artifactId: 'ISSUE-1111111111111111', kind: 'ISSUE', title: 'deferred', mdPath: '', openQuestionCount: 0, state: 'pending', headHash: 'bbbb', deferred: true },
+		],
+	};
+	const daemon = await fakeDaemonByMethod({ 'workflow.pending': withDigests, 'workflow.correctionPresentable': { presentable: [] } });
+	try {
+		const out = await handleInsrcPresent(
+			{ documents: ['LLD-abc-s5', 'ISSUE-1111111111111111', 'PLAN-abc-s9'] },
+			{ connect: daemon.connect, resolveRepo: repoIs('/repo') },
+		);
+		assert.deepEqual(JSON.parse(text(out)), {
+			presented: ['LLD-abc-s5', 'ISSUE-1111111111111111'], notPending: ['PLAN-abc-s9'],
+			headDigests: { 'LLD-abc-s5': 'aaaa', 'ISSUE-1111111111111111': 'bbbb' },
+		});
+	} finally { await daemon.close(); }
+
+	const older = await fakeDaemonByMethod({ 'workflow.pending': PENDING, 'workflow.correctionPresentable': { presentable: [] } });
+	try {
+		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5'] }, { connect: older.connect, resolveRepo: repoIs('/repo') });
+		assert.deepEqual(JSON.parse(text(out)), { presented: ['LLD-abc-s5'], notPending: [] }, 'no headHash from the daemon: no headDigests map');
+	} finally { await older.close(); }
+});
+
+test('insrc_present (Story e1bfe4a4 s2): an approved record insrc_workflow_revise accepts is listed as revisable with revisionDigests and revisionContent, never as presented; an unresolved name stays notPending', async () => {
+	const content = { artifactId: 'DEF-abc', status: 'approved', description: 'the define', body: { problem: 'p', stories: [] }, citations: ['c1'] };
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': PENDING,
+		'workflow.correctionPresentable': { presentable: [] },
+		'workflow.revisionPresentable': { presentable: [{ requestedName: 'DEF-abc', headHash: 'cafe', ...content }] },
+	});
+	try {
+		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5', 'DEF-abc', 'PLAN-abc-s9'] }, { connect: daemon.connect, resolveRepo: repoIs('/repo') });
+		assert.deepEqual(JSON.parse(text(out)), {
+			presented: ['LLD-abc-s5'], notPending: ['PLAN-abc-s9'],
+			revisable: ['DEF-abc'],
+			revisionDigests: { 'DEF-abc': 'cafe' },
+			revisionContent: { 'DEF-abc': content },
+		});
+		assert.deepEqual(daemon.seen, ['workflow.pending', 'workflow.correctionPresentable', 'workflow.revisionPresentable'], 'only the names left unresolved are sent to the revision check');
+	} finally { await daemon.close(); }
+
+	const none = await fakeDaemonByMethod({ 'workflow.pending': PENDING, 'workflow.correctionPresentable': { presentable: [] } });
+	try {
+		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5'] }, { connect: none.connect, resolveRepo: repoIs('/repo') });
+		assert.deepEqual(JSON.parse(text(out)), { presented: ['LLD-abc-s5'], notPending: [] }, 'nothing left unresolved: no revision check, no revisable fields');
+		assert.deepEqual(none.seen, ['workflow.pending', 'workflow.correctionPresentable']);
+	} finally { await none.close(); }
+
+	const proto = await fakeDaemonByMethod({ 'workflow.pending': PENDING, 'workflow.correctionPresentable': { presentable: [] }, 'workflow.revisionPresentable': { presentable: [] } });
+	try {
+		const out = await handleInsrcPresent({ documents: ['constructor', 'toString', '__proto__'] }, { connect: proto.connect, resolveRepo: repoIs('/repo') });
+		assert.deepEqual(JSON.parse(text(out)), { presented: [], notPending: ['constructor', 'toString', '__proto__'] }, 'a name matching an inherited object member is never revisable');
+	} finally { await proto.close(); }
+});
+
+test('insrc_present (Story e1bfe4a4 s3): drift map for presented and revisable names; a flagged completed record is acknowledgeable with driftDigests, never revisable', async () => {
+	const flagP = { causedBy: { artifactId: 'BUILD-abc-s2', kind: 'build-deviation', revision: 2 }, since: '2026-12-28T00:00:00.000Z' };
+	const flagR = { causedBy: { artifactId: 'AMD-abc-1', kind: 'amendment', revision: 1 }, since: '2026-12-28T00:00:01.000Z', quote: 'q' };
+	const flagC = { causedBy: { artifactId: 'ISSUE-def', kind: 'bugfix', revision: 1 }, since: '2026-12-28T00:00:02.000Z' };
+	const content = { artifactId: 'LLD-abc-s1', status: 'approved', description: 'd', body: {}, citations: [] };
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': { artifacts: [
+			{ artifactId: 'LLD-abc-s5', kind: 'LLD', title: 'lld', mdPath: '/repo/docs/x/S005/LLD.md', openQuestionCount: 0, state: 'pending', headHash: 'p5', drift: flagP },
+			{ artifactId: 'LLD-abc-s6', kind: 'LLD', title: 'lld', mdPath: '/repo/docs/x/S006/LLD.md', openQuestionCount: 0, state: 'pending', headHash: 'p6' },
+		] },
+		'workflow.correctionPresentable': { presentable: [] },
+		'workflow.revisionPresentable': { presentable: [
+			{ requestedName: 'LLD-abc-s1', headHash: 'r1', ...content, drift: flagR },
+			{ requestedName: 'LLD-abc-s2', headHash: 'c2', ...content, artifactId: 'LLD-abc-s2', status: 'completed', drift: flagC, revisable: false },
+		] },
+	});
+	try {
+		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5', 'LLD-abc-s6', 'LLD-abc-s1', 'LLD-abc-s2', 'PLAN-abc-s9'] }, { connect: daemon.connect, resolveRepo: repoIs('/repo') });
+		const r = JSON.parse(text(out)) as Record<string, unknown>;
+		assert.deepEqual(r['presented'], ['LLD-abc-s5', 'LLD-abc-s6']);
+		assert.deepEqual(r['revisable'], ['LLD-abc-s1']);
+		assert.deepEqual(r['acknowledgeable'], ['LLD-abc-s2']);
+		assert.deepEqual(r['notPending'], ['PLAN-abc-s9']);
+		assert.deepEqual(r['driftDigests'], { 'LLD-abc-s2': 'c2' });
+		assert.equal(Object.hasOwn(r['revisionDigests'] as object, 'LLD-abc-s2'), false, 'a completed record never gets a revision digest');
+		assert.deepEqual(r['drift'], { 'LLD-abc-s5': flagP, 'LLD-abc-s1': flagR, 'LLD-abc-s2': flagC }, 'unflagged names carry no drift entry');
+	} finally { await daemon.close(); }
+
+	// with no flags anywhere the answer gains no drift fields
+	const plain = await fakeDaemonByMethod({ 'workflow.pending': PENDING, 'workflow.correctionPresentable': { presentable: [] } });
+	try {
+		const r = JSON.parse(text(await handleInsrcPresent({ documents: ['LLD-abc-s5'] }, { connect: plain.connect, resolveRepo: repoIs('/repo') }))) as Record<string, unknown>;
+		assert.equal('drift' in r, false);
+		assert.equal('acknowledgeable' in r, false);
+	} finally { await plain.close(); }
+});
+
+test('insrc_workflow_ack_drift: a missing digest or blank reason is refused without calling the daemon; otherwise the answer is relayed', async () => {
+	const silent = await fakeDaemonByMethod({});
+	try {
+		const deps = { connect: silent.connect, resolveRepo: repoIs('/repo') };
+		const base = { artifactPath: 'LLD-1111111111111111-s1', reason: 'accepted', expectedHeadHash: 'h' };
+		const noDigest = await handleInsrcWorkflowAckDrift({ ...base, expectedHeadHash: undefined }, deps);
+		assert.equal(noDigest.isError, true);
+		assert.match(text(noDigest), /^insrc_workflow_ack_drift: `expectedHeadHash` is required/);
+		for (const reason of [undefined, '', '   ']) {
+			const out = await handleInsrcWorkflowAckDrift({ ...base, reason }, deps);
+			assert.equal(out.isError, true);
+			assert.match(text(out), /`reason` is required/);
+		}
+		assert.equal((await handleInsrcWorkflowAckDrift({ ...base, artifactPath: '' }, deps)).isError, true);
+		assert.deepEqual(silent.seen, [], 'nothing reached the daemon');
+	} finally { await silent.close(); }
+
+	const resolution = { flaggedArtifactId: 'LLD-1111111111111111-s1', resolution: 'acknowledged', reason: 'accepted', resolvedAt: 't', status: 'approved' };
+	const ok = await fakeDaemonByMethod({ 'workflow.ackDrift': resolution });
+	try {
+		const out = await handleInsrcWorkflowAckDrift({ artifactPath: 'LLD-1111111111111111-s1', reason: 'accepted', expectedHeadHash: 'h1' }, { connect: ok.connect, resolveRepo: repoIs('/repo') });
+		assert.equal(out.isError, undefined);
+		assert.deepEqual(JSON.parse(text(out)), resolution);
+		assert.deepEqual(ok.seen, ['workflow.ackDrift']);
+	} finally { await ok.close(); }
+
+	const refused = await fakeDaemonByMethod({ 'workflow.ackDrift': { error: 'not-flagged', detail: 'no flag' } });
+	try {
+		const out = await handleInsrcWorkflowAckDrift({ artifactPath: 'LLD-1111111111111111-s1', reason: 'r', expectedHeadHash: 'h1' }, { connect: refused.connect, resolveRepo: repoIs('/repo') });
+		assert.equal(out.isError, true, 'a refusal is an error result');
+		assert.equal((JSON.parse(text(out)) as { error: string }).error, 'not-flagged');
+	} finally { await refused.close(); }
+});
+
+test('insrc_present (Story e1bfe4a4 s3): a flagged record presented through the correction path keeps its drift entry', async () => {
+	const flag = { causedBy: { artifactId: 'AMD-abc-1', kind: 'amendment', revision: 1 }, since: '2026-12-28T00:00:00.000Z' };
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': PENDING,
+		'workflow.correctionPresentable': { presentable: [
+			{ requestedName: 'LLD-abc-s7', artifactId: 'LLD-abc-s7', mdPath: '', headHash: 'm7', description: 'd', body: {}, citations: [], drift: flag },
+			{ requestedName: 'LLD-abc-s8', artifactId: 'LLD-abc-s8', mdPath: '', headHash: 'm8', description: 'd', body: {}, citations: [] },
+		] },
+	});
+	try {
+		const r = JSON.parse(text(await handleInsrcPresent({ documents: ['LLD-abc-s7', 'LLD-abc-s8'] }, { connect: daemon.connect, resolveRepo: repoIs('/repo') }))) as Record<string, unknown>;
+		assert.deepEqual(r['presented'], ['LLD-abc-s7', 'LLD-abc-s8']);
+		assert.deepEqual(r['drift'], { 'LLD-abc-s7': flag }, 'the unflagged correction target carries no drift entry');
+	} finally { await daemon.close(); }
+});
+
+test('insrc_present (ISSUE-e6fe1bd40fa2d434): an open Epic or Story unit record is listed as endable with endableDigests and endableContent, never as presented, revisable or notPending', async () => {
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': PENDING,
+		'workflow.correctionPresentable': { presentable: [] },
+		'workflow.revisionPresentable': { presentable: [{ requestedName: 'EPIC-abc', artifactId: 'EPIC-abc', headHash: 'beef', status: 'draft', description: 'an empty epic', body: {}, citations: [], endOnly: true }] },
+	});
+	try {
+		const out = await handleInsrcPresent({ documents: ['LLD-abc-s5', 'EPIC-abc', 'PLAN-abc-s9'] }, { connect: daemon.connect, resolveRepo: repoIs('/repo') });
+		assert.deepEqual(JSON.parse(text(out)), {
+			presented: ['LLD-abc-s5'], notPending: ['PLAN-abc-s9'],
+			endable: ['EPIC-abc'],
+			endableDigests: { 'EPIC-abc': 'beef' },
+			endableContent: { 'EPIC-abc': { artifactId: 'EPIC-abc', status: 'draft', description: 'an empty epic' } },
+		});
+	} finally { await daemon.close(); }
+});
+
+test('insrc_present (ISSUE-e6fe1bd40fa2d434): a hash-mismatched open unit record is presented for correction first (the end call refuses a hash mismatch), not endable', async () => {
+	const content = { artifactId: 'EPIC-abc', mdPath: '', headHash: 'f00d', description: 'an epic', body: {}, citations: [] };
+	const daemon = await fakeDaemonByMethod({
+		'workflow.pending': PENDING,
+		'workflow.correctionPresentable': { presentable: [{ requestedName: 'EPIC-abc', ...content }] },
+		'workflow.revisionPresentable': { presentable: [] },
+	});
+	try {
+		const out = JSON.parse(text(await handleInsrcPresent({ documents: ['EPIC-abc'] }, { connect: daemon.connect, resolveRepo: repoIs('/repo') }))) as Record<string, unknown>;
+		assert.deepEqual(out['presented'], ['EPIC-abc']);
+		assert.deepEqual(out['correctionDigests'], { 'EPIC-abc': 'f00d' });
+		assert.equal(out['endable'], undefined);
+	} finally { await daemon.close(); }
+});
+

@@ -319,7 +319,7 @@ export function managedTempCall<T = unknown>(operation: ManagedTempOperation, ar
  *  (single artifact by path, or batch by epicHash). Pure forward — approval
  *  logic lives daemon-side in approveWorkflowTarget. */
 export function approveWorkflow(
-	req: { repo: string; artifactPath?: string; epicHash?: string; overrideReview?: string },
+	req: { repo: string; artifactPath?: string; epicHash?: string; overrideReview?: string; defer?: string },
 	deps: UnaryRpcDeps = {},
 ): Promise<WorkflowApproveResult> {
 	return unaryRpc<WorkflowApproveResult>('workflow.approve', req, deps);
@@ -332,6 +332,51 @@ export function correctWorkflow(
 	deps: UnaryRpcDeps = {},
 ): Promise<WorkflowCorrectResult | { error: string }> {
 	return unaryRpc<WorkflowCorrectResult | { error: string }>('workflow.correct', req, deps);
+}
+
+/** Forward an end-record request to the daemon `workflow.end` IPC (Story e1bfe4a4e63b6e95/s1). Pure forward -- the
+ *  daemon's handleWorkflowEnd answers the record's end or a structured refusal (`{ error, detail, ... }`). */
+export function endWorkflowRecord(
+	req: { repo: string; artifactPath: string; expectedHeadHash: string; op: 'withdraw' | 'supersede'; reason?: string; supersededBy?: string },
+	deps: UnaryRpcDeps = {},
+): Promise<Record<string, unknown>> {
+	return unaryRpc<Record<string, unknown>>('workflow.end', req, deps);
+}
+
+/** Forward a revise request to the daemon `workflow.revise` IPC (Story e1bfe4a4e63b6e95/s2). Pure forward -- the daemon's
+ *  handleWorkflowRevise answers the record's new draft revision or a structured refusal (`{ error, detail, ... }`). */
+export function reviseWorkflowRecord(
+	req: { repo: string; artifactPath: string; expectedHeadHash: string; body: Record<string, unknown>; citations?: unknown[]; reason: string },
+	deps: UnaryRpcDeps = {},
+): Promise<Record<string, unknown>> {
+	return unaryRpc<Record<string, unknown>>('workflow.revise', req, deps);
+}
+
+/** Forward a definition note to the daemon `workflow.proposeDefinitionNote` IPC (Story e1bfe4a4e63b6e95/s6). Pure forward --
+ *  the daemon answers `{ amendmentId }` for the pending AMD or a coded refusal (`{ error, detail }`). It never approves. */
+export function proposeDefinitionNoteWorkflow(
+	req: { repo: string; epicHash: string; target: Record<string, unknown>; effect: Record<string, unknown>; reason: string; decidingRecord?: string; rationale?: string },
+	deps: UnaryRpcDeps = {},
+): Promise<Record<string, unknown>> {
+	return unaryRpc<Record<string, unknown>>('workflow.proposeDefinitionNote', req, deps);
+}
+
+/** Forward an acknowledgement to the daemon `workflow.ackDrift` IPC (Story e1bfe4a4e63b6e95/s3). Pure forward -- the daemon's
+ *  handleWorkflowAckDrift answers the DriftResolution or a structured refusal (`{ error, detail, ... }`). */
+export function ackDriftWorkflow(
+	req: { repo: string; artifactPath: string; expectedHeadHash: string; reason: string },
+	deps: UnaryRpcDeps = {},
+): Promise<Record<string, unknown>> {
+	return unaryRpc<Record<string, unknown>>('workflow.ackDrift', req, deps);
+}
+
+/** Forward a resume request to the daemon `workflow.resumeDeferred` IPC (Story e1bfe4a4e63b6e95/s1). Pure forward --
+ *  the daemon clears the deferral and answers the bugfix advance's followOn and nextCall, or a structured refusal. */
+export function resumeDeferredWorkflow(
+	req: { repo: string; artifactPath: string; expectedHeadHash: string },
+	deps: UnaryRpcDeps = {},
+): Promise<Record<string, unknown>> {
+	return unaryRpc<Record<string, unknown>>('workflow.resumeDeferred', req, deps);
 }
 
 /** Forward a pending-list request to the daemon `workflow.pending` IPC: the
@@ -358,7 +403,8 @@ export interface CorrectionPresentable {
 	/** The exact content this headHash was computed from -- the WHOLE of what the lifecycle hash covers. */
 	readonly description:   string;
 	readonly body:          Readonly<Record<string, unknown>>;
-	readonly citations:     readonly unknown[];
+	readonly citations:     readonly unknown[];	/** Story e1bfe4a4 s3: the record's drift flag, when it carries one. */
+	readonly drift?:        Readonly<Record<string, unknown>> | undefined;
 }
 
 /** Forward a request to the daemon `workflow.correctionPresentable` IPC: which of `names` identify a
@@ -369,6 +415,33 @@ export function correctionPresentableWorkflow(
 	deps: UnaryRpcDeps = {},
 ): Promise<{ presentable: readonly CorrectionPresentable[] } | { error: string }> {
 	return unaryRpc<{ presentable: readonly CorrectionPresentable[] } | { error: string }>('workflow.correctionPresentable', req, deps);
+}
+
+/** One declared name resolved to an APPROVED record workflow.revise accepts (Story e1bfe4a4 s2): its digest and
+ *  the exact content that digest covers, so insrc_workflow_revise's caller can bind to what the user was shown. */
+export interface RevisionPresentable {
+	readonly requestedName: string;
+	readonly artifactId:    string;
+	readonly headHash:      string;
+	readonly status:        string;
+	readonly description:   string;
+	readonly body:          Readonly<Record<string, unknown>>;
+	readonly citations:     readonly unknown[];
+	/** Story e1bfe4a4 s3: the record's drift flag, when it carries one. */
+	readonly drift?:        Readonly<Record<string, unknown>> | undefined;
+	/** false for a flagged completed record: acknowledgeable, never revisable. */
+	readonly revisable?:    false | undefined;
+	/** true for an open Epic or Story unit record: endable (insrc_workflow_end) only. */
+	readonly endOnly?:      true | undefined;
+}
+
+/** Forward to the daemon `workflow.revisionPresentable` IPC: which of `names` are approved revisable records
+ *  (insrc_present's fallback for a name neither the pending list nor the correction check resolves). Read-only. */
+export function revisionPresentableWorkflow(
+	req: { repo: string; names: readonly string[] },
+	deps: UnaryRpcDeps = {},
+): Promise<{ presentable: readonly RevisionPresentable[] } | { error: string }> {
+	return unaryRpc<{ presentable: readonly RevisionPresentable[] } | { error: string }>('workflow.revisionPresentable', req, deps);
 }
 
 /** Abort a detached run mid-flight. */

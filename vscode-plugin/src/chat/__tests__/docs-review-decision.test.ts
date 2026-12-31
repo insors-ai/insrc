@@ -66,7 +66,7 @@ const COMPANIONS = [
 /** The path a document is read by: an id from the pending list, or a docs/ path. */
 const pathOf = (idOrPath: string): string => (idOrPath === LLD.id ? LLD_PATH : idOrPath === PLAN.id ? `${DIR}/PLAN.md` : idOrPath);
 
-interface DecideCall { path: string; decision: string; comments: readonly ReviewDecisionComment[] }
+interface DecideCall { path: string; decision: string; comments: readonly ReviewDecisionComment[]; overrideReason?: string }
 interface Harness {
   readonly fc: FakeChannel;
   readonly host: ReturnType<typeof createDocsReviewHost>;
@@ -110,8 +110,8 @@ function harness(o: {
       const path = pathOf(idOrPath);
       return { markdown: `# body of ${path}`, openQuestions: [], blocked: false, docPath: path, companions: COMPANIONS, ...(o.content?.(path) ?? {}) };
     },
-    async decide(path, decision, comments) {
-      const call = { path, decision, comments };
+    async decide(path, decision, comments, overrideReason) {
+      const call = { path, decision, comments, ...(overrideReason !== undefined ? { overrideReason } : {}) };
       decide.push(call);
       const base: ReviewDecisionResult = {
         artifactId: path === LLD_PATH ? LLD.id : path === BUILD_PATH ? 'BUILD-abc-s7' : 'X',
@@ -323,6 +323,8 @@ test('docs review host: a withheld approval and a commentsError are each reporte
   assert.deepEqual(withheld.results(), [{
     type: 'docs-decision-result', artifactId: LLD.id, ok: true, outcome: 'withheld', recorded: 2,
     message: 'Not approved: Review blocks approval: 1 HIGH, 0 MED. 2 comments saved as feedback. Sent to the chat; it waits its turn in the outbox.',
+    // Story e1bfe4a4 s2 (sc3): the withhold's reason and whether a recorded reason passes it (the daemon said nothing: no).
+    reason: 'Review blocks approval: 1 HIGH, 0 MED.', overridable: false,
   }]);
   assert.deepEqual(withheld.chat, [[
     `Review decision: the approval of ${WHAT} by Rev Iewer was withheld: Review blocks approval: 1 HIGH, 0 MED.`,
@@ -794,4 +796,32 @@ test('docs review host: docs-content carries reveal for a list-row open and for 
   await settle();
   assert.match(String(later.contents().at(-1)!['markdown']), /^unavailable: gone/);
   assert.equal('reveal' in later.contents().at(-1)!, false);
+});
+
+test('docs review host: Approve with reason sends the reason to decide, the content posts the withhold reason, and Ask in chat hands the chat the document and its reason', async () => {
+  const reason = 'the BUILD summary has no Epic impact paragraph';
+  const h = await openOnLld({ content: () => ({ blocked: true, blockReason: reason, overridable: true }) });
+  const shown = h.contents().at(-1)!;
+  assert.equal(shown['blocked'], true);
+  assert.equal(shown['blockReason'], reason);
+  assert.equal(shown['overridable'], true);
+
+  h.fc.send('docs-decision', { artifactId: LLD.id, decision: 'approve', comments: [], overrideReason: 'code review is unavailable' });
+  await settle();
+  assert.deepEqual(h.decide.at(-1), { path: LLD_PATH, decision: 'approve', comments: [], overrideReason: 'code review is unavailable' });
+
+  // A blank reason, or a reason on a reject, records nothing.
+  const before = h.decide.length;
+  h.fc.send('docs-decision', { artifactId: LLD.id, decision: 'approve', comments: [], overrideReason: '  ' });
+  h.fc.send('docs-decision', { artifactId: LLD.id, decision: 'reject', comments: [], overrideReason: 'why' });
+  await settle();
+  assert.equal(h.decide.length, before, 'nothing reached decide');
+
+  const c = await openOnLld({ content: () => ({ blocked: true, blockReason: 'a HIGH review finding stands', overridable: false }) });
+  c.fc.send('docs-ask-chat', { artifactId: LLD.id });
+  await settle();
+  assert.equal(c.decide.length, 0, 'Ask in chat records no decision');
+  assert.match(c.chat.at(-1) ?? '', /LLD-abc-s7 \(.*LLD\.md\) is withheld: a HIGH review finding stands/);
+  assert.equal(c.results().at(-1)?.['message'], 'Sent to the chat.');
+
 });

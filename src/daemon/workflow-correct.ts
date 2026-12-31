@@ -10,6 +10,7 @@
  * `insrc:approval` otherwise) -- the same convention `workflow.approve` already uses.
  */
 
+import type { DriftView } from '../workflow/amendments/staleness.js';
 import { correctWorkflowTarget, hashMismatchedArtifact } from '../workflow/gates.js';
 import type { WorkflowCorrectResult } from '../workflow/gates.js';
 import type { LifecycleService } from '../workflow/artifact-core/lifecycle-service.js';
@@ -89,6 +90,8 @@ export interface CorrectionPresentable {
 	readonly description:   string;
 	readonly body:          Readonly<Record<string, unknown>>;
 	readonly citations:     readonly unknown[];
+	/** Story e1bfe4a4 s3: the record's drift flag, when it carries one. */
+	readonly drift?:        DriftView | undefined;
 }
 
 /**
@@ -115,6 +118,7 @@ export function handleWorkflowCorrectionPresentable(params: unknown): { readonly
 			presentable.push({
 				requestedName: name, artifactId: found.artifactId, mdPath: '', headHash: found.headHash,
 				description: found.description, body: found.body, citations: found.citations,
+				...(found.drift !== undefined ? { drift: found.drift } : {}),
 			});
 		}
 	}

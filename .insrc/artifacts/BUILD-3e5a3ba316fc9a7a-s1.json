@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 4,
+        "contentHash": "b1f37bcbec59c8c08523f6088ffd3fc284506974a3026cce3f2ab9666bd97e27",
+        "at": "2026-12-29T04:55:58.749Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 4,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T04:58:28.079Z",
+        "override": {
+          "reason": "Automated code review is unavailable; known limits accepted by the user: the gate runs only touched test files for a no-design build, so repo-call-audit.test.ts and repo-call-table.test.ts were run by the builder, not the gate (the new test repeats their checks); the missing workflow.correct row in docs/daemon.md was added outside the issue's scope so daemon-doc-repo-table.test.ts passes."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-e2b72f68-d0cd-4079-a114-4786f442ba67",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T04:51:01.759Z",
+    "epicCreatedAt": "2026-12-29T04:48:57.311Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "3e5a3ba316fc9a7a",
+    "storyId": "s1",
+    "revision": 4,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "triageRationale": "Small bugfix: a missing inventory/audit row plus a one-entry gate-table addition; reuses the existing repo gate.",
+    "epicSlug": "audit-gate-security-review-step-repository",
+    "updatedAt": "2026-12-29T04:55:10.900Z"
+  },
+  "body": {
+    "focus": "List insrc_security_review_step in the step-phase inventory (accepting a single literal phase) and in the repo-call audit as a modifying call whose repository is its repoPath argument. Have the step host apply the existing repository gate to it, so a fresh call naming a missing, relative or unregistered repository is refused before the review runs. A resumed call (state + proceed only) passes through unchanged. repo-call-audit.test.ts and repo-call-table.test.ts pass; a test shows the refusal and the pass-through.",
+    "producesLld": false,
+    "commit": "93cf905d7",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": false
+      }
+    ],
+    "summary": "Listed insrc_security_review_step in the step-phase inventory (handling its single literal phase) and in the repo-call audit as modifying with repo param repoPath; the step host now gates a fresh call and passes a resumed one through. security-review-repo-gate.test.ts covers refusal (unregistered, relative, missing repoPath), pass-through, and the same inventory-equals-audit and table-row assertions the two audit suites make (it fails 2 of 3 with the audit row removed). docs/daemon.md gained the security-review-step.start row and, outside the issue's wording, the missing workflow.correct row that daemon-doc-repo-table.test.ts required. Run by me, not by the gate: repo-call-audit, repo-call-table, daemon-doc-repo-table, repo-call-gate and step-host all pass; typecheck clean. Not run: the full suite.",
+    "testRecord": {
+      "md": "docs/standalone/audit-gate-security-review-step-repository-E202612293e5a3ba3/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "docs/daemon.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T04:55:10.900Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/helpers/call-inventory.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T04:55:10.900Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/repo-call-audit.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T04:55:10.900Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/__tests__/security-review-repo-gate.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T04:55:10.900Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/host.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T04:55:10.900Z"
+      }
+    ]
+  },
+  "citations": []
+}

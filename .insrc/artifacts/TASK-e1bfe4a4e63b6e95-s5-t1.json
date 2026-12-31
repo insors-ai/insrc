@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-d112950d-f674-4571-abfd-f91ac4a5a70c",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T08:36:22.422Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s5",
+    "envelope": {
+      "description": "Miss records and StepLookupMiss in the store",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s5",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s5",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "b138e9fb08ad26191273ee9fd2b1ca3729711bd64710cae30c86a4ef5b9ddeb2",
+        "at": "2026-12-29T08:36:22.422Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T08:36:22.424Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Miss records and StepLookupMiss in the store",
+    "summary": "Widen read/take to return StepEntry | StepLookupMiss | undefined. The in-memory store keeps finished records (release, take) and expired records (TTL sweep) per kind, retained 7 days and at most 1,000 per kind; LRU eviction keeps no record. The hub passes the value through unchanged. Memory-only behaviour is otherwise unchanged.",
+    "size": "M",
+    "order": 1,
+    "acceptanceChecks": [
+      "release then read returns { error: 'step-finished' }; a second take returns step-finished",
+      "an entry swept past the TTL reads as { error: 'step-expired', touchedAt }",
+      "an LRU-evicted token reads as undefined",
+      "miss records older than 7 days or beyond 1,000 per kind are pruned",
+      "a worker-side HubStepStateStore read of a released token returns the same step-finished miss as the main-thread store",
+      "the existing step-state tests pass unchanged"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "src/daemon/threads/__tests__/step-state-misses.test.ts: finished, expired, evicted and pruned lookups"
+      },
+      {
+        "level": "unit",
+        "name": "src/daemon/threads/__tests__/step-state-misses.test.ts: hub round trip returns the same miss"
+      },
+      {
+        "level": "unit",
+        "name": "src/daemon/threads/__tests__/step-state.test.ts (existing, unchanged)"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

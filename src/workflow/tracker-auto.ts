@@ -33,7 +33,7 @@ import { getLogger } from '../shared/logger.js';
 import { readDefineArtifact, readHldArtifact } from './gates.js';
 import { readLldArtifact } from './artifacts/lld-io.js';
 import type { DefineArtifact } from './artifacts/define.js';
-import { renderDefinePage, renderHldPage, renderLldPage } from './record-pages.js';
+import { renderDefinePageWithNotes, renderHldPage, renderLldPage } from './record-pages.js';
 import type { PlanArtifact, PlanTask } from './artifacts/plan.js';
 import { MissingAnchorError } from './artifact-ids.js';
 import { defineArtifactPaths, hldArtifactPaths, lldArtifactPaths, requireEpicAnchor, writeAtomic } from './storage.js';
@@ -253,7 +253,7 @@ async function pushEpic(hldJsonPath: string, meta: MetaShape, deps: AutoPushDeps
 	// the issue is bound on the Epic's head; the documents are re-rendered with its link
 	const definePaths = defineArtifactPaths(repoPath, epicHash, anchor, 'epic', epicSlug);
 	relink(hldArtifactPaths(repoPath, epicHash, anchor, 'epic', epicSlug).md, () => renderHldPage(readHldArtifact(repoPath, epicHash)));
-	relink(definePaths.md, () => renderDefinePage(readDefineArtifact(repoPath, epicHash)));
+	relink(definePaths.md, () => renderDefinePageWithNotes(repoPath, readDefineArtifact(repoPath, epicHash)));
 
 	const ops = port.issueOps;
 	const designMarker = await postMarker(unit, 'designComment');

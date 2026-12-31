@@ -29,7 +29,7 @@ import type { AutoPushResult } from '../../workflow/tracker-auto.js';
 import {
 	listAmendments,
 	readAmendment,
-	approveAmendment,
+	amendmentPath,
 	rejectAmendment,
 } from '../../workflow/amendments/store.js';
 import { scanLldStaleness, type StaleLldEntry } from '../../workflow/amendments/staleness.js';
@@ -288,8 +288,14 @@ export function showAmendment(repoPath: string, amendmentId: string): AmendmentR
 	return readAmendment(repoPath, amendmentId);
 }
 
-export function approveAmendmentById(repoPath: string, amendmentId: string, approvedBy: string): Promise<AmendmentRecord> {
-	return approveAmendment(repoPath, amendmentId, approvedBy);
+/**
+ * Approve an amendment through the daemon's approve pipeline, like every other record the terminal approves: the daemon
+ * flags the LLDs it alters and checks them in with it (Story e1bfe4a4 s3). The approval is recorded under the daemon's
+ * approval actor, as the terminal's other approvals are; `_approvedBy` is kept for the services interface.
+ */
+export async function approveAmendmentById(repoPath: string, amendmentId: string, _approvedBy: string, connect?: () => Socket): Promise<AmendmentRecord> {
+	await approve(amendmentPath(repoPath, amendmentId), true, undefined, connect);
+	return readAmendment(repoPath, amendmentId);
 }
 
 export function rejectAmendmentById(repoPath: string, amendmentId: string, reason: string): Promise<AmendmentRecord> {

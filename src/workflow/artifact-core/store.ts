@@ -20,6 +20,7 @@ import { join, resolve, relative } from 'node:path';
 import { ArtifactIds, InvalidArtifactKeyError, isArtifactIdKind } from '../artifact-ids.js';
 import type { ArtifactKey } from '../artifact-ids.js';
 import { ARTIFACTS_DIR, artifactJsonPath, prepareArtifactWrite, writeAtomic } from '../storage.js';
+import { markFirstHead } from './repo-schema.js';
 import { getLogger } from '../../shared/logger.js';
 import { codecFor, creationContextProvider } from './codecs.js';
 import type { CreationContextProvider, HeadFile, HeadPayload } from './codecs.js';
@@ -203,6 +204,16 @@ export class ArtifactStore {
 		if (ArtifactIds.parse(id) === undefined) throw new InvalidArtifactKeyError(`'${id}' is not an artifact id`);
 		return this.enqueue(id, async () => {
 			await this.completePending(id, artifactJsonPath(this.deps.repoPath, id));
+			// A caller bound to the head bytes it was shown is refused before `mutate` judges the head, so a head that moved
+			// on (already resumed, ended by someone else) reads as head-changed rather than as an illegal transition.
+			// Checked after completePending on purpose: recovery finishes an earlier writer's already-logged write, never
+			// this caller's, and the caller's binding must be judged against the head that recovery leaves.
+			if (options.expectedHeadHash !== undefined) {
+				const path = artifactJsonPath(this.deps.repoPath, id);
+				if (headHashOf(existsSync(path) ? readFileSync(path, 'utf8') : undefined) !== options.expectedHeadHash) {
+					throw new LifecycleConflictError(id, 'head-changed-after-stage', 'Head changed before the prepared write');
+				}
+			}
 			let head: Artifact<HeadPayload>;
 			try { head = await this.read(id); }
 			catch (error) { if (!(error instanceof ArtifactNotFoundError) || !create) throw error; head = create(); }
@@ -376,6 +387,7 @@ export class ArtifactStore {
 		try {
    if (options.expectedHeadHash !== undefined && headHashOf(existsSync(path)?readFileSync(path,'utf8'):undefined) !== options.expectedHeadHash) throw new LifecycleConflictError(a.id,'head-changed-after-stage','Head changed during journal/log awaits; pending publication retained');
    this.checkDocument(a.id,options.expectedDocument);
+   markFirstHead(this.deps.repoPath);
    (this.deps.writeHead ?? writeAtomic)(path, prepared.bytes);
    this.deps.headReplaced?.(path);
   }
@@ -444,7 +456,7 @@ export class ArtifactStore {
 		if (replace) {
    const latest=existsSync(path)?readFileSync(path,'utf8'):undefined;
    if(latest!==op.bytes&&headHashOf(latest)!==op.priorHeadHash)throw new LifecycleConflictError(id,'head-changed-after-stage','Head changed during journal recovery; pending operation retained');
-   if(latest!==op.bytes){this.checkDocument(id,op.expectedDocument);(this.deps.writeHead ?? writeAtomic)(path, op.bytes);this.deps.headReplaced?.(path);}
+   if(latest!==op.bytes){this.checkDocument(id,op.expectedDocument);markFirstHead(this.deps.repoPath);(this.deps.writeHead ?? writeAtomic)(path, op.bytes);this.deps.headReplaced?.(path);}
   }
 		await this.clearQuietly(id, op.operationId);
 	}

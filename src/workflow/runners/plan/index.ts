@@ -19,6 +19,7 @@
  * unapproved / stale LLD aborts the run before any Task is enumerated.
  */
 
+import { definitionNoteLines } from '../../amendments/effective-definition.js';
 import { registerRunner } from '../../executor.js';
 import { readPlanUpstream } from '../../gates.js';
 import { ANTI_OVERREACH_RULE } from '../scope-prompts.js';
@@ -87,7 +88,7 @@ function llmPauseRunner(spec: {
 const contextAssemble = llmPauseRunner({
 	id: 'context.assemble',
 	buildPrompt: (ctx) => {
-		const { lld, hldSlice, storyDependsOn } = upstream(ctx);
+		const { lld, hldSlice, storyDependsOn, definitionNotes } = upstream(ctx);
 		const impact = epicImpactPromptParts(ctx.intent.repoPath, epicHashFrom(ctx), storyIdFrom(ctx));   // ISSUE-1b3caadf04023d33
 		return {
 			prompt: [
@@ -115,6 +116,7 @@ const contextAssemble = llmPauseRunner({
 				JSON.stringify(storyDependsOn, null, 2),
 				'```',
 				'',
+				...definitionNoteLines(definitionNotes),
 				...(hldSlice !== null
 					? ['HLD context slice (for cross-cutting context):', '```json', JSON.stringify(hldSlice, null, 2), '```', '']
 					: []),
@@ -138,7 +140,7 @@ const contextAssemble = llmPauseRunner({
 const tasksEnumerate = llmPauseRunner({
 	id: 'tasks.enumerate',
 	buildPrompt: (ctx) => {
-		const { lld, storyDependsOn } = upstream(ctx);
+		const { lld, storyDependsOn, definitionNotes } = upstream(ctx);
 		return {
 			prompt: [
 				'You are running the `tasks.enumerate` step of the `plan` workflow.',
@@ -164,6 +166,7 @@ const tasksEnumerate = llmPauseRunner({
 				JSON.stringify(storyDependsOn, null, 2),
 				'```',
 				'',
+				...definitionNoteLines(definitionNotes),
 				'Approved LLD handoff:',
 				'```json',
 				JSON.stringify(lld.body, null, 2),

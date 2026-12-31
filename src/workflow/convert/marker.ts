@@ -43,7 +43,7 @@ export async function writeMarkerIfClean(repo: string, history: History, now: ()
 			report.problems.map(p => ({ artifactId: p.artifactId, reason: p.reason })),
 		);
 	}
-	if (RepoSchemaGate.read(repo).version < CONVERTED_VERSION) writeRepoSchema(repo, { version: CONVERTED_VERSION, convertedAt: now().toISOString() });
+	if ((RepoSchemaGate.marker(repo)?.version ?? 1) < CONVERTED_VERSION) writeRepoSchema(repo, { version: CONVERTED_VERSION, convertedAt: now().toISOString() });
 	rmSync(join(repo, PROGRESS_FILE), { force: true });
 	return report;
 }

@@ -13,6 +13,7 @@
  */
 
 import { renderDefineMarkdown, type DefineArtifact } from './artifacts/define.js';
+import { getEffectiveDefinition, notedBody, noteLine, orphanedNotes, replacedByText, targetLabel, type EffectiveDefinition, type ItemNote } from './amendments/effective-definition.js';
 import { renderHldMarkdown, type HldArtifact } from './artifacts/hld.js';
 import { renderLldMarkdown, type LldArtifact } from './artifacts/lld.js';
 import { renderCitationBlock } from './synthesizer.js';
@@ -46,8 +47,34 @@ function pageTail(artifact: {
 	return renderResolvedQuestionsSection(artifact.meta.questionResolutions ?? {}) + renderCitationBlock(artifact.citations);
 }
 
-export function renderDefinePage(artifact: DefineArtifact): string {
-	return renderDefineMarkdown(artifact) + pageTail(artifact);
+/**
+ * The Define page. A Define carrying approved definition notes (Story e1bfe4a4 s6; see `getEffectiveDefinition`)
+ * shows each note beside its item's original text, with its reason and deciding record, and lists notes on items no
+ * longer in the Define under "Notes on removed items". With no notes the page is exactly as before.
+ */
+export function renderDefinePage(define: DefineArtifact | EffectiveDefinition): string {
+	const artifact: EffectiveDefinition = define;
+	const notes = artifact.definitionNotes ?? [];
+	if (notes.length === 0) return renderDefineMarkdown(artifact) + pageTail(artifact);
+	const noteOf = (item: object): string | undefined => {
+		const note = (item as { note?: ItemNote }).note;
+		return note === undefined ? undefined : noteLine(note);
+	};
+	const removed = orphanedNotes(artifact);
+	const removedSection = removed.length === 0 ? '' : [
+		'', '## Notes on removed items', '',
+		...removed.map(n => `- ${targetLabel(n.target)}: ${noteLine(n, [])}${replacedByText(n)}`),
+		'',
+	].join('\n');
+	return renderDefineMarkdown({ ...artifact, body: notedBody(artifact) }, { noteOf }) + removedSection + pageTail(artifact);
+}
+
+/** The Define page with the repository's approved definition notes; every writer that re-renders a Define page uses
+ *  this so the notes are kept. */
+export function renderDefinePageWithNotes(repoPath: string, artifact: DefineArtifact): string {
+	const epicHash = artifact.meta.epicHash;
+	if (typeof epicHash !== 'string' || epicHash.length === 0) return renderDefinePage(artifact);
+	return renderDefinePage(getEffectiveDefinition(repoPath, epicHash, artifact));
 }
 
 export function renderHldPage(artifact: HldArtifact): string {

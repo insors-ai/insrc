@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-76f51961-afa8-4248-9fba-76871412c3c2",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T11:10:29.690Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s6",
+    "envelope": {
+      "description": "getEffectiveDefinition and the definition readers",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s6-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "2eee23d83517e8781c2d0f8ceb5e9d3bca0d2b9b77399bf7df6e6b3c03b68631",
+        "at": "2026-12-29T11:10:29.690Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T11:10:29.692Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "getEffectiveDefinition and the definition readers",
+    "summary": "getEffectiveDefinition attaches approved notes to the stored DEF (latest wins, earlier marked replacedBy, orphaned notes listed apart). requireApprovedEpic returns it, and the prompt builders of design.story, design.epic, plan (readPlanUpstream), build (via the plan upstream) and the tracker show each note beside its item.",
+    "size": "M",
+    "order": 5,
+    "acceptanceChecks": [
+      "Each reader shows the original text with the note's new wording or 'Retired' and its reason",
+      "Two notes on one item show the later as current and the earlier as replaced; a note on a removed item is listed apart",
+      "A definition with no notes reads exactly as before"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "src/workflow/amendments/__tests__/definition-notes.test.ts: getEffectiveDefinition latest-wins with replacedBy, orphaned notes, no-notes identity"
+      },
+      {
+        "level": "integration",
+        "name": "src/workflow/__tests__/definition-notes-readers.test.ts: requireApprovedEpic, readPlanUpstream, the design.story and design.epic contexts and the tracker context show the original text with the note"
+      }
+    ],
+    "planTaskId": "t5"
+  },
+  "citations": []
+}

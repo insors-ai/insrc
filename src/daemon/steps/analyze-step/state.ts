@@ -106,7 +106,7 @@ export interface StepStatePayload {
 // ---------------------------------------------------------------------------
 
 export class StepStateDecodeError extends Error {
-	readonly code: 'malformed' | 'wrong-version' | 'wrong-stage';
+	readonly code: 'malformed' | 'wrong-version' | 'wrong-stage' | 'not-found';
 	constructor(code: StepStateDecodeError['code'], msg: string) {
 		super(msg);
 		this.code = code;
@@ -162,8 +162,9 @@ export async function reencodeState(previousToken: string, payload: StepStatePay
 /**
  * Look up the payload for a state token. Returns the STORED payload
  * verbatim -- no re-parsing, no re-decompressing. Throws
- * StepStateDecodeError on unknown tokens (the daemon was restarted,
- * the token expired, malformed token shape).
+ * StepStateDecodeError: 'not-found' for a finished, expired or unknown
+ * token, 'malformed' for a bad token shape, 'wrong-version' for a run
+ * saved by another insrc version.
  */
 export async function decodeState(token: string, execution?: ConnectionExecutionContext): Promise<StepStatePayload> {
  await assertSessionReuse(execution);
@@ -176,14 +177,16 @@ export async function decodeState(token: string, execution?: ConnectionExecution
 			}).`,
 		);
 	}
+	let payload: StepStatePayload;
 	try {
-		return await loadState(token, execution);
+		payload = await loadState(token, execution);
 	} catch (err) {
 		if (err instanceof StateTokenNotFound) {
-			throw new StepStateDecodeError('malformed', err.message);
+			throw new StepStateDecodeError('not-found', err.message);
 		}
 		throw err;
 	}
+	return payload;
 }
 
 // ---------------------------------------------------------------------------

@@ -28,8 +28,17 @@ import { approvalOverrideReasonOf, approvalStateOf, lifecycleReviewOf } from './
 import { createCompletionEvidence } from './artifact-core/completion-evidence.js';
 import { staleAckOf } from './artifact-core/stale-ack.js';
 import { getEffectiveHld } from './amendments/effective.js';
-import { listApprovedAmendments } from './amendments/store.js';
-import { renderDefinePage } from './record-pages.js';
+import { driftFlagOf, driftReasonOf, driftViewOf, hashedAmendmentsFor, type DriftView } from './amendments/staleness.js';
+import { flagApprovedAmendment, listApprovedAmendments, readAmendment } from './amendments/store.js';
+import { isDefinitionNote } from './amendments/types.js';
+import { flagRecords } from './amendments/drift-targets.js';
+import { definitionNoteApprovalRefusal } from './amendments/definition-notes.js';
+import { getEffectiveDefinition, storyNotes } from './amendments/effective-definition.js';
+import type { DefinitionNoteView, EffectiveDefinition } from './amendments/effective-definition.js';
+import { isDesignImpact } from './artifacts/issue.js';
+import type { DriftFlagFailure, DriftFlagOutcome } from './amendments/drift-targets.js';
+import { renderDefinePageWithNotes } from './record-pages.js';
+import { getLogger } from '../shared/logger.js';
 import type { DefineArtifact, DefineStory } from './artifacts/define.js';
 import type { HldArtifact }    from './artifacts/hld.js';
 import { computeHldEffectiveHash, extractHldContextSlice } from './artifacts/lld.js';
@@ -93,6 +102,8 @@ export class ArtifactNotApprovedError extends Error {
 	}
 }
 
+const log = getLogger('workflow-gates');
+
 /** Thrown when approval is refused because the artifact's post-stage
  *  review verdict is `block` (unresolved HIGH/MED findings) and no
  *  override reason was supplied. Carries the findings summary so callers
@@ -101,6 +112,15 @@ export class ReviewBlockedError extends Error {
 	constructor(msg: string, readonly summary: string) {
 		super(msg);
 		this.name = 'ReviewBlockedError';
+	}
+}
+
+/** Thrown when a definition note (Story e1bfe4a4 s6) is approved but its Define is no longer at the approved content
+ *  the note was proposed against. The message begins 'definition-changed:'. Nothing is written. */
+export class DefinitionChangedError extends Error {
+	constructor(message: string) {
+		super(message);
+		this.name = 'DefinitionChangedError';
 	}
 }
 
@@ -232,13 +252,15 @@ export function appendStoryToDefine(repoPath: string, epicHash: string, story: D
 	// content: the extend path changes body.stories of a Define a signoff may cover.
 	const revision = writeArtifact(jsonPath, next, 'content');
 	// raw-write: markdown render of the Define just written.
-	writeAtomic(mdPath, renderDefinePage(next));
+	writeAtomic(mdPath, renderDefinePageWithNotes(repoPath, next));
 	return { ...next, meta: { ...next.meta, revision } };
 }
 
 /** Same as `readDefineArtifact` but refuses when the artifact is
- *  not approved. Downstream runners (`design.epic` s1) call this. */
-export function requireApprovedEpic(repoPath: string, epicHash: string): DefineArtifact {
+ *  not approved. Downstream runners (`design.epic` s1) call this. The answer is
+ *  the effective definition (Story e1bfe4a4 s6): the stored Define unchanged plus
+ *  its approved definition notes, which the readers show beside each item. */
+export function requireApprovedEpic(repoPath: string, epicHash: string): EffectiveDefinition {
 	const define = readDefineArtifact(repoPath, epicHash);
 	const label  = define.meta.epicSlug ?? epicHash;
 	if (approvalStateOf(define.meta) === 'rejected') {
@@ -254,7 +276,7 @@ export function requireApprovedEpic(repoPath: string, epicHash: string): DefineA
 			`Run \`insrc workflow approve ${path}\` before starting design.epic.`,
 		);
 	}
-	return define;
+	return getEffectiveDefinition(repoPath, epicHash, define);
 }
 
 /** The work item's head artifact plus which kind answered: `DEF-<hash>.json`
@@ -433,6 +455,15 @@ export function requireApprovedLld(repoPath: string, epicHash: string, storyId: 
 			`Run \`insrc workflow approve ${path}\` before starting plan.`,
 		);
 	}
+	// A stored drift flag (Story e1bfe4a4 s3), on an Epic or a standalone LLD: stale until the LLD is updated or the flag acknowledged.
+	const drift = driftFlagOf(lld.meta);
+	if (drift !== undefined) {
+		throw new ArtifactNotApprovedError(
+			`LLD for Story '${storyId}' of Epic '${label}' (${epicHash}) is stale (${driftReasonOf(drift)}): ` +
+			`a later approved change altered what it designs against. Update it with insrc_workflow_revise, ` +
+			`or acknowledge the drift with insrc_workflow_ack_drift and a reason, before plan.`,
+		);
+	}
 	// Standalone LLDs (triage-routed non-Epic features) have no parent HLD, so
 	// there is nothing to be stale against — skip the HLD-staleness check.
 	if (lld.meta.standalone === true) {
@@ -442,7 +473,7 @@ export function requireApprovedLld(repoPath: string, epicHash: string, storyId: 
 	// `scanLldStaleness` does, and compare to the LLD's stored value.
 	if (staleAckOf(repoPath, lldArtifactId(epicHash, storyId)) === undefined) {
 		const baseHld = readBaseHld(repoPath, epicHash);
-		const amendmentIds = listApprovedAmendments(repoPath, epicHash).map(a => a.id);
+		const amendmentIds = hashedAmendmentsFor(listApprovedAmendments(repoPath, epicHash), lld.meta.hldAmendmentsApplied).map(a => a.id);
 		const currentEffective = computeHldEffectiveHash(baseHld.meta.runId, amendmentIds);
 		if (lld.meta.hldEffectiveHash !== currentEffective) {
 			const reason = lld.meta.hldBaseRunId !== baseHld.meta.runId ? 'hld-rerun' : 'hld-amended';
@@ -466,6 +497,25 @@ export interface PlanUpstream {
 	 *  standalone (no-HLD) story — the HLD read is skipped in that case. */
 	readonly hldSlice:       HldContextSlice | null;
 	readonly storyDependsOn: readonly string[];
+	/** Approved definition notes bearing on this Story (its criteria and local constraints, and the global
+	 *  constraints), Story e1bfe4a4 s6. Absent when there are none, so a Story with no notes reads as before. */
+	readonly definitionNotes?: readonly DefinitionNoteView[];
+}
+
+/** The approved definition notes bearing on one Story (Story e1bfe4a4 s6), for build's implement prompt, read from the
+ *  approved Define. Empty when the work item has no approved Define (a standalone or ISSUE-anchored build) or no notes.
+ *  A stale LLD or HLD does not hide them. */
+export function storyDefinitionNotes(repoPath: string, epicHash: string, storyId: string): readonly DefinitionNoteView[] {
+	// read from the Define itself, not through the plan upstream: a stale LLD or HLD (which the build admission does not
+	// re-check) must not make an admitted build lose the approved notes. Only a work item with no approved Define (a
+	// standalone or ISSUE-anchored build) has none; any other read failure is raised, never turned into "no notes".
+	let define: EffectiveDefinition;
+	try { define = requireApprovedEpic(repoPath, epicHash); }
+	catch (err) {
+		if (err instanceof ArtifactMissingError || err instanceof ArtifactNotApprovedError) return [];
+		throw err;
+	}
+	return storyNotes(define, storyId);
 }
 
 /** Compose the plan's upstream inputs: `requireApprovedLld` (gates the
@@ -488,7 +538,8 @@ export function readPlanUpstream(repoPath: string, epicHash: string, storyId: st
 	const define = requireApprovedEpic(repoPath, epicHash);
 	const story = define.body.stories.find(s => s.id === storyId);
 	const storyDependsOn = story?.dependsOn ?? [];
-	return { lld, hldSlice, storyDependsOn };
+	const notes = storyNotes(define, storyId);
+	return { lld, hldSlice, storyDependsOn, ...(notes.length > 0 ? { definitionNotes: notes } : {}) };
 }
 
 // ---------------------------------------------------------------------------
@@ -655,6 +706,13 @@ export interface ApprovalResult {
 	readonly path:      string;
 	readonly approvedAt: string;
 	readonly cleanup?: CleanupResult | undefined;
+	/** The records this approval flagged as drifted (Story e1bfe4a4 s3); the check-in commits them with the approval. */
+	readonly driftFlagged?: readonly string[] | undefined;
+	/** Drift flags that could not be written; the approval stands. */
+	readonly driftFlagFailures?: readonly DriftFlagFailure[] | undefined;
+	/** A definition note's approval (Story e1bfe4a4 s6) re-renders the Define page with its notes; why that write failed.
+	 *  The note's approval stands. */
+	readonly definitionPageFailure?: string | undefined;
 }
 
 /**
@@ -713,6 +771,8 @@ export async function headFullSha(cwd: string): Promise<string | undefined> {
 export interface ApproveOptions {
 	readonly afterBuildApproval?: ((repo: string, hash: string, story: string) => Promise<CleanupResult>) | undefined;
 	readonly overrideReview?: string | undefined;
+	/** For a single ISSUE: approve it but hold its bugfix chain until a confirmed resume (lifecycle.approval.deferral). */
+	readonly defer?:          string | undefined;
 	readonly lifecycle:       LifecycleService;
 	/** The actor the service records; the approval gate itself when absent. */
 	readonly actor?:          Actor | undefined;
@@ -767,6 +827,12 @@ export async function approveArtifactByJsonPath(jsonPath: string, opts: ApproveO
 		: stampsRangeBase(artifact.meta) ? (await headFullSha(dirname(jsonPath))) : undefined;
 
 	let approvedAt: string;
+	let driftOf: Pick<ApprovalResult, 'driftFlagged' | 'driftFlagFailures'> = {};
+	const isNote = isDefinitionNoteAt(jsonPath, id);
+	const defer = opts.defer;
+	if (defer !== undefined && seen !== undefined && seen.status !== 'draft') {
+		throw new IllegalTransitionError(`${id} cannot be approved and deferred from ${seen.status}`);
+	}
 	if (seen !== undefined && APPROVED_OR_BEYOND.includes(seen.status)) {
 		// A later override of a standing BUILD approval is recorded on that approval, so it outlives this request.
 		if (overridden && override.trim().length > 0 && ArtifactIds.parse(id)?.kind === 'BUILD' && seen.lifecycle.approval?.override?.reason !== override) {
@@ -775,16 +841,84 @@ export async function approveArtifactByJsonPath(jsonPath: string, opts: ApproveO
 		approvedAt = seen.lifecycle.approval?.at ?? new Date().toISOString();   // approved already: it stays as it is
 	} else {
 		if (seen !== undefined && seen.status !== 'draft') throw new IllegalTransitionError(`${id} cannot be approved from ${seen.status}`);
+		// a definition note is approved only against the very Define revision it was proposed for (Story e1bfe4a4 s6)
+		if (isNote) {
+			const record = readAmendment(repoOfHead(jsonPath), id);
+			const refusal = isDefinitionNote(record.amendment) ? definitionNoteApprovalRefusal(repoOfHead(jsonPath), { ...record, amendment: record.amendment }) : undefined;
+			if (refusal !== undefined) throw new DefinitionChangedError(refusal);
+		}
 		// an override the caller gave is recorded on the approval, whether or not this artifact needed it
-		const done = await lifecycle.apply(id, 'approve', actor, overridden ? { override: { reason: override as string } } : {}, { overrideReview: overridden ? override : undefined });
+		// a definition note (Story e1bfe4a4 s6) changes no HLD: it is approved without drift targeting and flags nothing
+		const isAmendment = ArtifactIds.parse(id)?.kind === 'AMD' && !isNote;
+		const done = await lifecycle.apply(id, 'approve', actor, {
+			...(overridden ? { override: { reason: override as string } } : {}),
+			...(defer !== undefined ? { defer: { reason: defer } } : {}),
+			...(isAmendment ? { driftTargeted: true } : {}),
+		}, { overrideReview: overridden ? override : undefined });
 		approvedAt = done.lifecycle.approval?.at ?? new Date().toISOString();
+		if (isAmendment) {
+			const repoPath = dirname(dirname(dirname(jsonPath)));   // <repo>/.insrc/artifacts/<id>.json
+			let drift: DriftFlagOutcome;
+			try { drift = await flagApprovedAmendment(repoPath, readAmendment(repoPath, id), lifecycle, actor); }
+			catch (err) {
+				// an amendment head the reader does not understand: nothing is flagged, and the approval stands
+				drift = { flagged: [], failures: [{ artifactId: id, causedBy: id, reason: err instanceof Error ? err.message : String(err) }] };
+			}
+			driftOf = { ...(drift.flagged.length > 0 ? { driftFlagged: drift.flagged } : {}), ...(drift.failures.length > 0 ? { driftFlagFailures: drift.failures } : {}) };
+		} else if (ArtifactIds.parse(id)?.kind === 'BUILD') {
+			// Story e1bfe4a4 s3: the design records the build deviated from are flagged, naming the BUILD; failures never undo the approval
+			const deviations = (artifact as { body?: { designDeviations?: unknown } }).body?.designDeviations;
+			const entries = (Array.isArray(deviations) ? deviations : [])
+				.filter((d): d is { artifactId: string; change?: unknown } => typeof (d as { artifactId?: unknown } | null)?.artifactId === 'string');
+			const flagged: string[] = [];
+			const failures: DriftFlagFailure[] = [];
+			if (entries.length > 0) {
+				// each record's flag quotes what the build changed in it
+				const quotes = new Map(entries.map(d => [d.artifactId, typeof d.change === 'string' ? d.change : undefined]));
+				const drift = await flagRecords(lifecycle, entries.map(d => d.artifactId), { entityId: id, type: 'BUILD', relation: 'deviated-by' }, done.lifecycle.revision.number, actor, quotes);
+				flagged.push(...drift.flagged); failures.push(...drift.failures);
+			}
+			// the BUILD of a bugfix: the design records its ISSUE says the fix changes are flagged, naming the ISSUE
+			const issue = await flagIssueDesignImpact(dirname(dirname(dirname(jsonPath))), ArtifactIds.parse(id)!.epicHash, lifecycle, actor);
+			flagged.push(...issue.flagged); failures.push(...issue.failures);
+			driftOf = { ...(flagged.length > 0 ? { driftFlagged: flagged } : {}), ...(failures.length > 0 ? { driftFlagFailures: failures } : {}) };
+		}
 	}
+	// an approved definition note is shown on the Define page: re-render it (also on a retried approval); a failed write is
+	// reported and the approval stands
+	const pageOf: Pick<ApprovalResult, 'definitionPageFailure'> = isNote ? rerenderDefinePage(jsonPath, id) : {};
 	if (rangeBase !== undefined && priorBase !== rangeBase) {
 		// raw patch of the one field: the lifecycle has taken the head to approved, and a meta-only write moves no revision
 		const current = JSON.parse(readFileSync(jsonPath, 'utf8')) as { meta: Record<string, unknown> };
 		writeArtifact(jsonPath, { ...current, meta: { ...current.meta, [RANGE_BASE_KEY]: rangeBase } }, 'meta-only');
 	}
-	return { workflow: artifact.meta.workflow ?? 'unknown', path: jsonPath, approvedAt };
+	return { workflow: artifact.meta.workflow ?? 'unknown', path: jsonPath, approvedAt, ...driftOf, ...pageOf };
+}
+
+/** The repository of an artifact head at `<repo>/.insrc/artifacts/<id>.json`. */
+const repoOfHead = (jsonPath: string): string => dirname(dirname(dirname(jsonPath)));
+
+/** Whether the AMD head at `jsonPath` is a definition note (Story e1bfe4a4 s6); false for any other head or an unreadable one. */
+function isDefinitionNoteAt(jsonPath: string, id: string): boolean {
+	if (ArtifactIds.parse(id)?.kind !== 'AMD') return false;
+	try { return isDefinitionNote(readAmendment(repoOfHead(jsonPath), id).amendment); } catch { return false; }
+}
+
+/** Re-render the Define page of a definition note's Epic with its approved notes; why it failed, or nothing. */
+function rerenderDefinePage(jsonPath: string, id: string): Pick<ApprovalResult, 'definitionPageFailure'> {
+	const repoPath = repoOfHead(jsonPath);
+	try {
+		const epicHash = ArtifactIds.parse(id)!.epicHash;
+		const define = readDefineArtifact(repoPath, epicHash);
+		const md = defineArtifactPaths(repoPath, epicHash, workItemAnchorCreatedAt(define.meta), workItemKindOf(define.meta), define.meta.epicSlug).md;
+		// raw-write: markdown render of the Define, whose notes changed with this approval
+		writeAtomic(md, renderDefinePageWithNotes(repoPath, define));
+		return {};
+	} catch (err) {
+		const reason = err instanceof Error ? err.message : String(err);
+		log.warn({ id, err: reason }, 'definition note approved; the Define page could not be re-rendered');
+		return { definitionPageFailure: `the Define page could not be re-rendered: ${reason}` };
+	}
 }
 
 function readJsonOrUndefined(path: string): unknown {
@@ -813,6 +947,8 @@ export interface WorkflowApproveRequest {
 	readonly artifactPath?:  string;
 	readonly epicHash?:      string;
 	readonly overrideReview?: string;
+	/** A defer reason for a single ISSUE `artifactPath` (the daemon handler refuses it otherwise). */
+	readonly defer?:         string | undefined;
 	/** Name the cause of a review block or a team refusal on each skipped entry (`kind`); absent, the entries are exactly as before. */
 	readonly skipKinds?:     boolean | undefined;
 	/**
@@ -851,7 +987,7 @@ export interface CodeReviewApprovalOutcome {
  *  seam AFTER this function returns and attaches the outcomes here. */
 export interface FollowOnOutcome {
 	/** `tracker-push`, `artifact-commit`, `document-attach` and `attach-commit` are the steps of the approve pipeline after the Task reconciliation (Story s10). */
-	readonly kind:        'bugfix-advance' | 'bugfix-complete' | 'tracker-attach' | 'tasks-sync' | 'tracker-push' | 'artifact-commit' | 'document-attach' | 'attach-commit' | 'story-completion';
+	readonly kind:        'bugfix-advance' | 'bugfix-deferred' | 'bugfix-complete' | 'tracker-attach' | 'tasks-sync' | 'tracker-push' | 'artifact-commit' | 'document-attach' | 'attach-commit' | 'story-completion';
 	readonly artifactPath: string;
 	readonly ok:          boolean;
 	readonly note?:       string;
@@ -884,6 +1020,8 @@ export interface WorkflowApproveResult {
 	readonly skipped:  readonly { readonly path: string; readonly reason: string; readonly kind?: 'review-blocked' | 'team-refused' | 'epic-impact-missing' }[];
 	readonly codeReview: readonly CodeReviewApprovalOutcome[];
 	readonly followOn?: readonly FollowOnOutcome[];
+	/** Drift flags an approval could not write (Story e1bfe4a4 s3); each approval stands. Absent when there were none. */
+	readonly driftFlagFailures?: readonly DriftFlagFailure[];
 }
 
 // ---------------------------------------------------------------------------
@@ -947,7 +1085,11 @@ export interface HashMismatchedArtifact {
 	readonly description: string;
 	readonly body:         Readonly<Record<string, unknown>>;
 	readonly citations:    readonly unknown[];
+	/** Story e1bfe4a4 s3: the record's drift flag, when it carries one (a correction target can be flagged too). */
+	readonly drift?:       DriftView | undefined;
 }
+
+const driftOfHead = (lifecycle: unknown): DriftView | undefined => driftViewOf({ lifecycle });
 
 export function hashMismatchedArtifact(repoPath: string, name: string): HashMismatchedArtifact | undefined {
 	let jsonPath: string;
@@ -991,6 +1133,7 @@ export function hashMismatchedArtifact(repoPath: string, name: string): HashMism
 		return {
 			artifactId: id, jsonPath, headHash: headHashOf(rawBytes),
 			description: decoded.artifact.description, body: decoded.artifact.payload.body, citations: decoded.artifact.payload.citations,
+			...(driftOfHead(decoded.artifact.lifecycle) !== undefined ? { drift: driftOfHead(decoded.artifact.lifecycle) } : {}),
 		};
 	} catch { return undefined; }
 }
@@ -1146,6 +1289,28 @@ function pendingArtifactJsonPaths(repoPath: string, epicHash: string): string[] 
 }
 
 const GATE_ACTOR: Actor = { id: 'insrc:approval', kind: 'system', properties: {} };
+/**
+ * Story e1bfe4a4 s3: when the BUILD of the bugfix whose ISSUE is `issueHash` is approved, mark each design record the
+ * ISSUE's `designImpact` names as drifted, upstream = the ISSUE at its current revision. No ISSUE, or one without
+ * designImpact, flags nothing; an unreadable ISSUE is reported as a failure and never undoes the approval.
+ */
+async function flagIssueDesignImpact(repoPath: string, issueHash: string, lifecycle: LifecycleService, actor: Actor): Promise<DriftFlagOutcome> {
+	const issueId = issueArtifactId(issueHash);
+	const path = artifactJsonPath(repoPath, issueId);
+	if (!existsSync(path)) return { flagged: [], failures: [] };
+	try {
+		const impact = (JSON.parse(readFileSync(path, 'utf8')) as { body?: { designImpact?: unknown } }).body?.designImpact;
+		if (impact === undefined) return { flagged: [], failures: [] };
+		if (!isDesignImpact(impact)) throw new Error(`the designImpact of ${issueId} is not a list of { artifactId, change }`);
+		if (impact.length === 0) return { flagged: [], failures: [] };
+		const revision = (await lifecycle.inspect(issueId))?.lifecycle.revision.number ?? 0;
+		const quotes = new Map(impact.map(d => [d.artifactId, d.change]));
+		return await flagRecords(lifecycle, impact.map(d => d.artifactId), { entityId: issueId, type: 'ISSUE', relation: 'fixed-by' }, revision, actor, quotes);
+	} catch (err) {
+		return { flagged: [], failures: [{ artifactId: issueId, causedBy: issueId, reason: err instanceof Error ? err.message : String(err) }] };
+	}
+}
+
 const artifactIdOf = (jsonPath: string): string => basename(jsonPath).replace(/\.json$/, '');
 const REVIEWED_KINDS: readonly string[] = ['DEF', 'HLD', 'LLD'];
 const APPROVED_OR_BEYOND: readonly string[] = ['approved', 'in-signoff', 'changes-requested', 'signed-off', 'completed'];
@@ -1160,7 +1325,9 @@ const APPROVED_OR_BEYOND: readonly string[] = ['approved', 'in-signoff', 'change
 export async function approveWorkflowTarget(
 	req: WorkflowApproveRequest,
 ): Promise<WorkflowApproveResult> {
-	const approveOpts = req.overrideReview !== undefined ? { overrideReview: req.overrideReview } : undefined;
+	const approveOpts = req.overrideReview !== undefined || req.defer !== undefined
+		? { ...(req.overrideReview !== undefined ? { overrideReview: req.overrideReview } : {}), ...(req.defer !== undefined ? { defer: req.defer } : {}) }
+		: undefined;
 	const approved:   { path: string; result: ApprovalResult }[] = [];
 	const skipped:    { path: string; reason: string; kind?: 'review-blocked' | 'team-refused' | 'epic-impact-missing' }[] = [];
 	const codeReview: CodeReviewApprovalOutcome[] = [];
@@ -1308,7 +1475,8 @@ export async function approveWorkflowTarget(
 	} else {
 		throw new Error('approveWorkflowTarget: exactly one of artifactPath | epicHash is required');
 	}
-	return { approved, skipped, codeReview, ...(followOn.length > 0 ? { followOn } : {}) };
+	const driftFlagFailures = approved.flatMap(a => a.result.driftFlagFailures ?? []);
+	return { approved, skipped, codeReview, ...(followOn.length > 0 ? { followOn } : {}), ...(driftFlagFailures.length > 0 ? { driftFlagFailures } : {}) };
 }
 
 /** Read `{ epicHash, storyId }` off an artifact JSON's meta. Returns undefined

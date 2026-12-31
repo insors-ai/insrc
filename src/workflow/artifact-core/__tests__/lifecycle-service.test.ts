@@ -85,3 +85,77 @@ describe('LifecycleService.apply integrity', () => {
 		} finally { k.done(); }
 	});
 });
+
+describe('LifecycleService.updateContent drift flags', () => {
+	it("updateContent clears the flag with resolution 'updated'; identical content leaves it", async () => {
+		const k = kit();
+		try {
+			const svc = service(k, stubEvidence([]));
+			await k.store.write(artifact(`DEF-${H}`), alice);
+			await k.store.write(artifact(ID), alice);
+			const amd = { entityId: `AMD-${H}-1`, type: 'AMD', relation: 'derived-from' as const };
+			await svc.apply(ID, 'mark-stale', alice, { upstream: { upstream: amd, upstreamRevision: 1 } });
+			const flagged = await k.store.read(ID);
+			assert.ok(flagged.lifecycle.stale);
+
+			// Identical content: nothing is written and the flag stays.
+			const logBefore = (await k.store.readWithHistory(ID)).changeLog.length;
+			await svc.updateContent(ID, alice, flagged.payload);
+			assert.equal((await k.store.readWithHistory(ID)).changeLog.length, logBefore);
+			assert.deepEqual((await k.store.read(ID)).lifecycle.stale, flagged.lifecycle.stale);
+
+			// The same content with its keys in another order is canonically identical: nothing is written and the flag stays.
+			const body = flagged.payload.body as Record<string, unknown>;
+			const reordered = Object.fromEntries(Object.entries({ ...body, zz: 1 }).reverse());
+			await svc.updateContent(ID, alice, { body: { ...body, zz: 1 }, citations: [] });
+			const reflagged = await k.store.read(ID);
+			assert.equal(reflagged.lifecycle.stale, undefined, 'a real change clears the flag');
+			await svc.apply(ID, 'mark-stale', alice, { upstream: { upstream: amd, upstreamRevision: 1 } });
+			const logAgain = (await k.store.readWithHistory(ID)).changeLog.length;
+			await svc.updateContent(ID, alice, { body: reordered, citations: [] });
+			assert.equal((await k.store.readWithHistory(ID)).changeLog.length, logAgain);
+			assert.ok((await k.store.read(ID)).lifecycle.stale, 'key order alone leaves the flag');
+
+			// A head stored with other JSON formatting but the same content is not rewritten either.
+			const path = artifactJsonPath(k.repo, ID);
+			writeFileSync(path, JSON.stringify(JSON.parse(readFileSync(path, 'utf8'))) + '\n');
+			const compact = readFileSync(path, 'utf8');
+			await svc.updateContent(ID, alice, { body: reordered, citations: [] });
+			assert.equal(readFileSync(path, 'utf8'), compact);
+			assert.equal((await k.store.readWithHistory(ID)).changeLog.length, logAgain);
+
+			// A content change clears it and the update entry carries resolution 'updated' with the cleared cause, kept beside a caller's outcome.
+			await svc.updateContent(ID, alice, { body: { text: 'revised' }, citations: [] }, { outcome: { result: 'revised', summary: 'why' } });
+			const { changeLog, ...head } = await k.store.readWithHistory(ID);
+			assert.equal(head.lifecycle.stale, undefined);
+			const entry = changeLog[changeLog.length - 1];
+			assert.equal(entry?.operation, 'update');
+			assert.equal(entry?.outcome?.result, 'revised');
+			const resolution = (entry?.outcome?.data as { driftResolution?: { resolution: string; flaggedArtifactId: string; cleared: { upstream: { entityId: string } } } }).driftResolution;
+			assert.equal(resolution?.resolution, 'updated');
+			assert.equal(resolution?.flaggedArtifactId, ID);
+			assert.equal(resolution?.cleared.upstream.entityId, amd.entityId);
+		} finally { k.done(); }
+	});
+
+	it('updateContent on an unflagged record writes reordered but canonically identical content as before', async () => {
+		const k = kit();
+		try {
+			const svc = service(k, stubEvidence([]));
+			await k.store.write(artifact(`DEF-${H}`), alice);
+			await k.store.write(artifact(ID), alice);
+			await svc.updateContent(ID, alice, { body: { a: 1, b: 2 }, citations: [] });
+			const before = await k.store.readWithHistory(ID);
+			assert.equal(before.lifecycle.stale, undefined);
+			// the same body with its keys in another order: an unflagged record is written and logged with its outcome, as before
+			// Story e1bfe4a4 s3 (only a drift-flagged record skips canonically identical content)
+			const wrote = await svc.updateContent(ID, alice, { body: { b: 2, a: 1 }, citations: [] }, { outcome: { result: 'passed', summary: 'round 2' } });
+			assert.equal(wrote, true);
+			const after = await k.store.readWithHistory(ID);
+			assert.equal(after.changeLog.length, before.changeLog.length + 1);
+			const entry = after.changeLog[after.changeLog.length - 1];
+			assert.equal(entry?.operation, 'update');
+			assert.equal(entry?.outcome?.summary, 'round 2');
+		} finally { k.done(); }
+	});
+});

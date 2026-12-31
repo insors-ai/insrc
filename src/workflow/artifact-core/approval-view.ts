@@ -47,6 +47,16 @@ export function lifecycleReviewOf(meta: unknown): Obj | undefined {
 	return isObj(review) ? review : undefined;
 }
 
+/** The reason an approved ISSUE's bugfix chain is held (lifecycle.approval.deferral), while the head is still exactly 'approved'. */
+export function approvalDeferralReasonOf(meta: unknown): string | undefined {
+	const lc = lifecycleOfMeta(meta);
+	if (lc?.['status'] !== 'approved') return undefined;
+	const approval = lc['approval'];
+	const deferral = isObj(approval) ? approval['deferral'] : undefined;
+	const reason = isObj(deferral) ? deferral['reason'] : undefined;
+	return typeof reason === 'string' && reason.trim().length > 0 ? reason : undefined;
+}
+
 /** The reason an approval was given over a blocking review (lifecycle.approval.override), when it carries one. */
 export function approvalOverrideReasonOf(meta: unknown): string | undefined {
 	const approval = lifecycleOfMeta(meta)?.['approval'];

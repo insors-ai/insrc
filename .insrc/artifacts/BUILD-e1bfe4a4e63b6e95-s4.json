@@ -1,0 +1,626 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 39,
+        "contentHash": "21d5a56049b3d79e2806a58a71fa8b20b931b32e173fe82a218fb399766be95b",
+        "at": "2026-12-29T07:23:51.472Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 39,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T07:40:34.029Z",
+        "override": {
+          "reason": "Automated code review is unavailable; known limits accepted by the user: t1 approval-time and approvedBy precedence; t2 verify skips the review/feedback comparison for heads already in the new shape, plus scope; t3 file modes not restored and step-level failures name the step, not the record; t4 existing-suite check unmet because of pre-existing failures and a partial daemon run; t8 scope (Register dialog fix, covered by PLAN revision 2); t9 a t3 task-log line in a pushed t9 commit; t10 scope: the repo.convert preview also answers 'nothing to convert' for an admitted empty non-git directory (apply still refuses it)."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-f53cc99c-d14d-4dde-b688-a91c18f80fa0",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T14:43:50.285Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s4",
+    "revision": 39,
+    "updatedAt": "2026-12-29T07:22:11.927Z",
+    "authoredBy": "controller",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": false
+      },
+      {
+        "id": "t2",
+        "passed": false
+      },
+      {
+        "id": "t3",
+        "passed": false
+      },
+      {
+        "id": "t4",
+        "passed": false
+      },
+      {
+        "id": "t5",
+        "passed": false
+      },
+      {
+        "id": "t6",
+        "passed": true
+      },
+      {
+        "id": "t7",
+        "passed": true
+      },
+      {
+        "id": "t8",
+        "passed": false
+      },
+      {
+        "id": "t9",
+        "passed": false
+      },
+      {
+        "id": "t10",
+        "passed": false
+      }
+    ],
+    "summary": "Epic impact: covers s1, s2 and s3. None of s1-s3 touched the converter, the schema gate's refusal text, repo.add or the IDE registration flow. t10 adds to files s2/t7 changed (jetbrains-plugin DaemonGateway.kt: a previewConversion method with a default implementation and a ConversionPreview type; the approve members are untouched) and keeps s1-s3's daemon method rows unchanged (no new daemon method; repo.convert's preview reply gains an optional `needed` field).\n\nt10 (round 5): VS Code 'insrc: Convert workflow records' and JetBrains Tools > Convert insrc Workflow Records check the project is registered, run repo.convert preview, then say nothing to convert, list problems with repository-relative paths and apply nothing, pass a refusal through, or ask Convert and on yes convert under a progress indicator; the registration-time Convert uses the same progress. The preview reports `needed`, so a version-1 marker with no record is offered and its apply upgrades the marker. Every apply keeps its clean-tree check (a marker-only apply with an uncommitted document is refused without touching it). The preview answers an empty plan early only when the gate already admits the repository AND reading the heads finds no problem; round 5 (this fix) adds that second condition, so an unreadable entry (a broken .json link, tested) still reaches the planner and is listed as a problem. The early answer also covers an admitted non-git or dirty directory, by design: the commands only run for a registered repository, and for a repository the gate already admits there is genuinely nothing to convert; an apply on a non-git directory is still refused. The entry-point refusal names the VS Code command, the JetBrains action and the TUI Repos add with no raw repo.convert instruction. Pre-existing failures outside t10: packaging.test.ts's qa-maintenance.js bundle check, the convert-preview 'git not found' leak (its subtests pass), repo-completeness.test.ts, 5 JetBrains suite failures. Live: the user converted an already-registered older-format throwaway from the VS Code command (t10-smoke.md).",
+    "testRecord": {
+      "md": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S004/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/workflow/convert/__tests__/convert-amendments.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/convert/amendments.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/convert/backfill.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/convert/legacy-view.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-e1bfe4a4e63b6e95-s4.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/convert/__tests__/convert-apply.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/convert/sweep.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/convert/types.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/convert/verify.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/convert/__tests__/legacy-view.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/convert/apply.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/convert/plan.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/repo-convert.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/repo-convert.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/convert/__tests__/convert-repeat.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/convert/rollback.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/convert/run.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/git-calls.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/repo-schema-entry-points.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/__tests__/repo-schema.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/__tests__/store-write.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/repo-schema.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/convert/marker.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S004/evidence/t4-sweep.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "docs/daemon.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/repo-add-conversion.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/repo-call-audit.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/handler-runtime.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/repo-add-conversion.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/helpers/repo-add.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/extension.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/onboarding/__tests__/activation.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/onboarding/__tests__/onboarding.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/onboarding/onboarding.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/vscode.d.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/workspace/__tests__/activation.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/workspace/__tests__/commands.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/workspace/__tests__/registrar.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/workspace/commands.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/workspace/registrar.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/workspace/types.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/cli/__tests__/command.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/cli/__tests__/helpers/fake-services.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/cli/__tests__/repos-add-conversion.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/cli/panes/ReposPane.tsx"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/cli/services/index.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/cli/services/repo.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/cli/app.tsx"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/cli/ui/context.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/cli/ui/widgets.tsx"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/__tests__/onboarding-conversion-gradle.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGateway.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGatewayService.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/onboarding/OnboardingLifecycle.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/onboarding/OnboardingOffer.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/onboarding/OnboardingLifecycleTest.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S004/evidence/t9-smoke.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/actions/RegisterRepoDialog.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/onboarding/ConversionReporter.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/actions/ShowOrRegisterRepoActionTest.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/PLAN-e1bfe4a4e63b6e95-s4.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/PLAN-e1bfe4a4e63b6e95-s4.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-e1bfe4a4e63b6e95-s4.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S004/PLAN.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/__tests__/convert-records-gradle.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/actions/ConvertRecordsAction.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/resources/META-INF/plugin.xml"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/actions/ConvertRecordsActionTest.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/package.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/__tests__/packaging.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/surfaces/command-registry.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S004/evidence/t10-smoke.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/repo-schema-guard.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/repo-schema-guard.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-29T07:22:11.927Z"
+      }
+    ],
+    "commit": "f00de68e4"
+  },
+  "citations": []
+}

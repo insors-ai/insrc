@@ -25,7 +25,7 @@
     "kind": "defect",
     "authoredBy": "controller",
     "lifecycle": {
-      "status": "draft",
+      "status": "superseded",
       "revision": {
         "number": 1,
         "contentHash": "686b6d0b665685c7104b1d873c5e3fb7a8ea4989059797d6f0fe61bd41a5cd26",
@@ -38,7 +38,18 @@
       },
       "signoffs": []
     },
-    "revision": 1
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [
+        {
+          "entityId": "STORY-e1bfe4a4e63b6e95-s2",
+          "type": "STORY",
+          "relation": "supersedes"
+        }
+      ],
+      "attachments": []
+    }
   },
   "body": {
     "title": "Check in every approved artifact's files and attached companions before attaching",

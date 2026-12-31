@@ -42,3 +42,11 @@ test('audit coverage detects missing and stale registrations independently', () 
  assert.deepEqual([...audited, 'brand.newMethod'].filter(name => !registered.includes(name)), ['brand.newMethod']);
  assert.ok(registered.includes('daemon.update') && registered.includes('progress.subscribe'), 'spread unary and stream registrations are covered');
 });
+
+test('repo-call-audit.test.ts: repo.add stays a daemon-store call that writes no repository file', () => {
+	// Story e1bfe4a4 s4 t5: repo.add now reports the record format and runs the read-only conversion preview; its row is unchanged
+	assert.deepEqual(RPC_AUDIT['repo.add'], {
+		kind: 'daemon-store',
+		evidence: 'changes the daemon\'s registry, graph and index queue for a repository; it writes no file in the repository (repo.add)',
+	});
+});

@@ -51,7 +51,8 @@ export type Amendment =
 	| NonFunctionalRetarget
 	| RolloutReorder
 	| RolloutSplitPhase
-	| RolloutMergePhases;
+	| RolloutMergePhases
+	| DefinitionSupersede;
 
 // ---------------------------------------------------------------------------
 // sharedContract.*
@@ -161,6 +162,31 @@ export interface RolloutMergePhases {
 }
 
 // ---------------------------------------------------------------------------
+// definition.* (Story e1bfe4a4 s6): a note on the approved Define, never applied to the HLD
+// ---------------------------------------------------------------------------
+
+/** The Define item a note rewords or retires. */
+export type DefinitionTarget =
+	| { readonly kind: 'constraint'; readonly constraintId: string; readonly storyId?: string | undefined }
+	| { readonly kind: 'criterion'; readonly storyId: string; readonly criterionId: string };
+
+/** What the note does to its item. */
+export type DefinitionEffect =
+	| { readonly kind: 'replaced'; readonly text: string }
+	| { readonly kind: 'retired' };
+
+export interface DefinitionSupersede {
+	readonly type:            'definition.supersede';
+	readonly target:          DefinitionTarget;
+	readonly effect:          DefinitionEffect;
+	readonly reason:          string;
+	readonly decidingRecord?: string | undefined;
+	/** The item's stored wording when the note was proposed, so a later Define revision that rewords the item is told
+	 *  apart from one that leaves it as it was. Absent on notes proposed before it was recorded. */
+	readonly originalText?:   string | undefined;
+}
+
+// ---------------------------------------------------------------------------
 // On-disk record
 // ---------------------------------------------------------------------------
 
@@ -178,7 +204,9 @@ export interface AmendmentRecord {
 	readonly id:           string;                  // 'AMD-<epicHash>-<n>'
 	readonly epicHash:     string;                  // canonical Epic hash
 	readonly epicSlug:     string;                  // display slug (from Define)
-	readonly hldBaseRunId: string;                  // base HLD this applies to
+	readonly hldBaseRunId: string;                  // base HLD this applies to; '' for a definition note
+	/** A definition note's base: the content hash of the approved Define it was proposed against. Absent for every HLD kind. */
+	readonly definitionBaseHash?: string | undefined;
 	readonly amendment:    Amendment;
 	readonly rationale:    string;
 	readonly citations:    readonly Citation[];
@@ -193,6 +221,8 @@ export interface AmendmentRecord {
 	readonly status:       AmendmentStatus;
 	readonly approvedAt?:  string;
 	readonly approvedBy?:  string;
+	/** Approved with targeted drift flags (Story e1bfe4a4 s3): its altered LLDs were flagged, so the hash staleness check skips it. */
+	readonly driftTargeted?: boolean;
 	readonly rejectedAt?:  string;
 	readonly rejectedReason?: string;
 }
@@ -213,12 +243,41 @@ const AMENDMENT_TYPES = new Set<Amendment['type']>([
 	'rollout.reorder',
 	'rollout.splitPhase',
 	'rollout.mergePhases',
+	'definition.supersede',
 ]);
 
 export function isAmendment(v: unknown): v is Amendment {
 	if (typeof v !== 'object' || v === null) return false;
 	const r = v as Record<string, unknown>;
-	return typeof r['type'] === 'string' && AMENDMENT_TYPES.has(r['type'] as Amendment['type']);
+	if (typeof r['type'] !== 'string' || !AMENDMENT_TYPES.has(r['type'] as Amendment['type'])) return false;
+	return r['type'] !== 'definition.supersede' || isDefinitionSupersede(r);
+}
+
+/** True for an amendment that is a definition note rather than an HLD delta. */
+export function isDefinitionNote(a: Amendment): a is DefinitionSupersede {
+	return a.type === 'definition.supersede';
+}
+
+const nonBlank = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
+
+function isDefinitionSupersede(r: Record<string, unknown>): boolean {
+	const t = r['target'];
+	if (typeof t !== 'object' || t === null) return false;
+	const target = t as Record<string, unknown>;
+	if (target['kind'] === 'constraint') {
+		if (!nonBlank(target['constraintId'])) return false;
+		if (target['storyId'] !== undefined && !nonBlank(target['storyId'])) return false;
+	} else if (target['kind'] === 'criterion') {
+		if (!nonBlank(target['storyId']) || !nonBlank(target['criterionId'])) return false;
+	} else return false;
+	const e = r['effect'];
+	if (typeof e !== 'object' || e === null) return false;
+	const effect = e as Record<string, unknown>;
+	if (effect['kind'] === 'replaced') { if (!nonBlank(effect['text'])) return false; }
+	else if (effect['kind'] !== 'retired') return false;
+	if (!nonBlank(r['reason'])) return false;
+	if (r['originalText'] !== undefined && typeof r['originalText'] !== 'string') return false;
+	return r['decidingRecord'] === undefined || nonBlank(r['decidingRecord']);
 }
 
 export function isAmendmentRecord(v: unknown): v is AmendmentRecord {
@@ -234,5 +293,9 @@ export function isAmendmentRecord(v: unknown): v is AmendmentRecord {
 	if (typeof r['proposedBy']   !== 'object' || r['proposedBy']   === null) return false;
 	if (typeof r['proposedAt']   !== 'string') return false;
 	if (typeof r['status']       !== 'string') return false;
-	return true;
+	// Exactly one base: a definition note has no HLD base and a Define base; every HLD kind the reverse.
+	const note = (r['amendment'] as Amendment).type === 'definition.supersede';
+	const defBase = r['definitionBaseHash'];
+	if (note) return r['hldBaseRunId'] === '' && nonBlank(defBase);
+	return r['hldBaseRunId'] !== '' && defBase === undefined;
 }

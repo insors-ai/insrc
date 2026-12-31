@@ -1,0 +1,435 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 30,
+        "contentHash": "ed788bb655aab240145048ed7ce15ddaba8004ef4b100400749e9bdb7d118544",
+        "at": "2026-12-30T14:53:41.318Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 30,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-30T15:05:36.224Z",
+        "override": {
+          "reason": "Automated code review is unavailable; known limits accepted by the user: the self-review fix (item wording recorded at proposal, definition-changed refusal, marks on reworded items, build reading notes from the Define) spans t3/t5/t7 and is recorded as a design deviation on LLD-e1bfe4a4e63b6e95-s6; t1 convert-preview pre-existing failure and the applier note case landed in t1; t6 shared note formatter; t7 check-in tested through the stubbed commit, DEF feedback file included via addHead, TUI check-in through the daemon pipeline; t8 live evidence kept only in t8-smoke.md (throwaways deleted), refusal inventory not a strict before/after snapshot, LLD-a9c381c41406d482-s1 superseded with the EPIC at the user's request; a note and an HLD amendment proposed at the same moment can collide on an AMD number (the second is refused, nothing overwritten)."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-54703f41-a887-45d4-b7fa-33e46805c18b",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T11:12:29.304Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s6",
+    "revision": 30,
+    "updatedAt": "2026-12-30T14:52:48.625Z",
+    "authoredBy": "controller",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": false
+      },
+      {
+        "id": "t2",
+        "passed": true
+      },
+      {
+        "id": "t3",
+        "passed": false
+      },
+      {
+        "id": "t4",
+        "passed": true
+      },
+      {
+        "id": "t5",
+        "passed": false
+      },
+      {
+        "id": "t6",
+        "passed": false
+      },
+      {
+        "id": "t7",
+        "passed": false
+      },
+      {
+        "id": "t8",
+        "passed": false
+      }
+    ],
+    "summary": "Epic impact: covers s1, s2, s3, s4 and s5. Self-review fix (2786fccc1): approveArtifactByJsonPath now refuses a definition note with DefinitionChangedError ('definition-changed: ...', nothing written, the note stays pending) when its Define is not at an approved revision, the noted item is gone, or the item was reworded since the note was proposed. A Define change that leaves the item as it was (an extend, another item) does not block it. New tests in src/daemon/__tests__/workflow-definition-note.test.ts pin both cases and the reader mark; they fail without the fix. The earlier t7 behaviour (no drift flagging, DEF page re-render and check-in) is unchanged.",
+    "testRecord": {
+      "md": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S006/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/workflow/amendments/__tests__/definition-notes.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/amendments/applier.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/amendments/types.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-e1bfe4a4e63b6e95-s6.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/amendments/drift-targets.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/amendments/store.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/amendments/definition-notes.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "AGENTS.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "CLAUDE.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "docs/daemon.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/handler-runtime.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/workflow-definition-note.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/handler-runtime.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/repo-call-audit.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/method-class.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/workflow-definition-note.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/definition-note-tool.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/fixtures/tool-surface.golden.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/forward-step.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/schema-registry.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/daemon-stream.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/server.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/prompts/steering-block.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/amendments/__tests__/define-fixture.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/__tests__/definition-notes-readers.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/amendments/effective-definition.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/gates.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/runners/design-epic/index.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/runners/design-story/index.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/runners/design-story/standalone.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/runners/plan/index.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/runners/tracker/context.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/tracker/conventions.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/steps/build-step/render.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/runners/tracker/index.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/runners/tracker/schemas.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/workflow-revise.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifacts/define.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/questions.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/record-pages.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/tracker-auto.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/tracker/link.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/approve-pipeline.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S006/evidence/t8-smoke.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/EPIC-a9c381c41406d482.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/EPIC-a9c381c41406d482.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/LLD-a9c381c41406d482-s1.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/LLD-a9c381c41406d482-s1.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-30T14:52:48.625Z"
+      }
+    ],
+    "commit": "7292f154b",
+    "designDeviations": [
+      {
+        "artifactId": "LLD-e1bfe4a4e63b6e95-s6",
+        "change": "A definition.supersede amendment also stores the noted item's wording at proposal (optional amendment.originalText). Approval refuses a note whose Define is not approved, whose item is gone, or whose item was reworded since (definition-changed); readers mark a note whose item was reworded since ('Written against an earlier wording of this item'), falling back to the Define's content hash for a note with no recorded wording. Build reads the Story notes from the approved Define directly (storyDefinitionNotes), not through the plan upstream, so a stale LLD or HLD does not hide them."
+      }
+    ]
+  },
+  "citations": []
+}

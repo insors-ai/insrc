@@ -39,6 +39,13 @@ export interface DocsContent {
   readonly markdown: string;
   readonly openQuestions: readonly string[];
   readonly blocked: boolean;
+  /**
+   * Story e1bfe4a4 s2 (sc3): why the approval is withheld, when the daemon said so. Absent on an
+   * approvable document and on a load failure or correction preview (blocked with no reason).
+   */
+  readonly blockReason?: string;
+  /** Story e1bfe4a4 s2 (sc3): with blockReason, whether an approval with a recorded reason passes the withhold. */
+  readonly overridable?: boolean;
   // sc1 (Epic build-vs-code-plugin-ui-integration, S001/t2) — the artifact's
   // STRUCTURED body records, carried through from ArtifactReviewView UNCHANGED:
   // no reshaping, no validation, no defaulting. s1 consumes none of them; they
@@ -66,6 +73,27 @@ export interface DocsContent {
    * round 6 finding 1 and finding 3).
    */
   readonly correctionHeadHash?: string;
+}
+
+/**
+ * Story e1bfe4a4 s2 (sc3): the approval control the pane offers for a document.
+ * - 'approve': the plain approve button.
+ * - 'reason':  the withhold reason, a reason field and Approve with reason (an override the daemon records).
+ * - 'chat':    the withhold reason and Ask in chat; no reason field, as a reason cannot pass this withhold.
+ * - 'blocked': no approval at all and no reason field: the reviewer never saw the body (a load failure)
+ *              or the document is a correction preview.
+ */
+export type ApprovalControl =
+  | { readonly kind: 'approve' }
+  | { readonly kind: 'reason'; readonly reason: string }
+  | { readonly kind: 'chat'; readonly reason: string }
+  | { readonly kind: 'blocked' };
+
+export function approvalControl(c: Pick<DocsContent, 'blocked' | 'blockReason' | 'overridable'>): ApprovalControl {
+  if (!c.blocked) return { kind: 'approve' };
+  const reason = typeof c.blockReason === 'string' ? c.blockReason.trim() : '';
+  if (reason === '') return { kind: 'blocked' };
+  return c.overridable === true ? { kind: 'reason', reason } : { kind: 'chat', reason };
 }
 
 /** The button the reviewer pressed. */
@@ -106,7 +134,7 @@ export interface DocsReviewClient {
    * only, never an id (so it works for a document that is no longer pending). An approval
    * the review gate withheld is not an error: it comes back as outcome 'withheld'.
    */
-  decide(mdPath: string, decision: ReviewDecision, comments: readonly ReviewDecisionComment[]): Promise<ReviewDecisionResult>;
+  decide(mdPath: string, decision: ReviewDecision, comments: readonly ReviewDecisionComment[], overrideReason?: string): Promise<ReviewDecisionResult>;
 }
 
 export interface DocsReviewClientOptions {
@@ -245,6 +273,9 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
         ...(res.designFindings!==undefined?{designFindings:res.designFindings}:{}),
         openQuestions: res.openQuestions.map((q) => q.text),
         blocked: !res.approvable,
+        // Story e1bfe4a4 s2 (sc3): the withhold's reason and whether a recorded reason passes it, only on a withheld document.
+        ...(!res.approvable && typeof res.blockReason === 'string' && res.blockReason.trim() !== ''
+          ? { blockReason: res.blockReason, overridable: res.overridable === true } : {}),
         // Strict pass-through (t2): each record is forwarded byte-identical, and an
         // absent one stays an ABSENT KEY rather than a key holding undefined, so a
         // consumer's `=== undefined` check behaves the same on both sides of the IPC.
@@ -261,12 +292,14 @@ export function createDocsReviewClient(client: IpcClient, opts: DocsReviewClient
       };
     },
 
-    async decide(mdPath: string, decision: ReviewDecision, comments: readonly ReviewDecisionComment[]): Promise<ReviewDecisionResult> {
+    async decide(mdPath: string, decision: ReviewDecision, comments: readonly ReviewDecisionComment[], overrideReason?: string): Promise<ReviewDecisionResult> {
       // The path as given: the id map is not consulted, so a document that is no
       // longer in the pending list can still be sent feedback.
+      // Story e1bfe4a4 s2 (sc3): an override reason rides an approval only, and only when it is not blank.
+      const reason = decision === 'approve' && typeof overrideReason === 'string' && overrideReason.trim() !== '' ? overrideReason.trim() : undefined;
       const res = await client.rpc<ReviewDecisionResult | DaemonError>(
         'workflow.reviewDecision',
-        { ...where(), mdPath, decision, comments: [...comments] },
+        { ...where(), mdPath, decision, comments: [...comments], ...(reason !== undefined ? { overrideReason: reason } : {}) },
       );
       if (isError(res)) throw new Error(res.error);
       return res;

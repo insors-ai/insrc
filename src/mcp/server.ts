@@ -43,7 +43,8 @@ import { errorEnvelope, forwardStep } from './forward-step.js';
 import type { StepMcpEnvelope } from './forward-step.js';
 import { mcpProgressSink } from './progress-forward.js';
 import type { ProgressEvent } from '../shared/types.js';
-import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, correctionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
+import { ArtifactIds } from '../workflow/artifact-ids.js';
+import { startRun, pollRun, abortRun, approveWorkflow, correctWorkflow, endWorkflowRecord, reviseWorkflowRecord, resumeDeferredWorkflow, ackDriftWorkflow, proposeDefinitionNoteWorkflow, correctionPresentableWorkflow, revisionPresentableWorkflow, pendingWorkflow, resolveProjectTemp, managedTempCall, type UnaryRpcDeps } from './daemon-stream.js';
 import { ARTIFACTS_DIR } from '../workflow/storage.js';
 import type { WorkflowPendingError, WorkflowPendingResult } from '../workflow/pending.js';
 import { MANAGED_TEMP_INPUT, MANAGED_TEMP_READINESS_INPUT } from '../shared/managed-temp-ipc.js';
@@ -546,10 +547,12 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'  - `tracker.post`  — post HLD/LLD/amendment summary as issue comment\n' +
 				'  - `stub`          — Phase A test workflow (echo/echo/echo)\n\n' +
 				'Chain: define → design.epic → design.story (per Story) → tracker.*.\n' +
-				'Each gate requires human approval via `insrc workflow approve <path>`.\n' +
-				'Amendments to the HLD are typed proposals from downstream steps; ' +
-				'review with `insrc workflow amend <slug> --list`. Use `insrc workflow ' +
-				'chain <slug>` at any time to see status + the exact next command.\n\n' +
+				'Each gate requires human approval: declare the documents with `insrc_present`, ask the user, ' +
+				'and only on their explicit yes call `insrc_workflow_approve` (pass `defer` to approve an ISSUE ' +
+				'without starting its bugfix chain; `insrc_workflow_resume` starts it later). End a record that ' +
+				'will not proceed with `insrc_workflow_end` (withdraw or supersede), after the same present-and-ask. ' +
+				'Amendments to the HLD are typed proposals from downstream steps, presented and approved the same way. ' +
+				'For a workflow\'s full procedure call `insrc_guide`.\n\n' +
 				'Multi-turn loop:\n\n' +
 				'  1. phase=\'start\' with { workflow, focus, params? }. Server returns\n' +
 				'     { next: \'emit_plan\', prompt, schema, state }.\n' +
@@ -742,6 +745,10 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 					}).strict().optional().describe('Only for a `live` or `smoke` test the gate cannot run: the result you observed. Recorded as reported by the builder, not run by the gate.'),
 				}).strict())
 					.describe('Only for phase=validate. The mapping from the Task\'s named tests to the test cases that carry them. The daemon runs each mapped file itself, reads a result per case (pass / fail / skipped / not found) and writes them to the Story\'s test record (TESTS.md beside BUILD.md); a case that failed, was skipped or was not found fails the tests check. Omit it to reuse the mapping stored for the Task by an earlier validate turn; with neither, only a test name that begins with `<file>.test.ts:` can be run. A wrong mapping is refused with `invalid-test-mapping` and nothing is run. Ignored for a Trivial standalone build.')
+					.optional(),
+				// deliberately untyped: the daemon checks the whole value and refuses a bad one as invalid-design-deviation
+				designDeviations: z.unknown()
+					.describe('Only for phase=validate. OPTIONAL: a list of `{ artifactId, change }` entries (both strings) naming the design records of the same Epic this build deviated from, each with what changed. Each must be an existing record of that Epic, else the turn is refused with `invalid-design-deviation` and nothing is run. Recorded on the BUILD record (the last turn that names any wins); approving the BUILD flags each as drifted, naming the BUILD.')
 					.optional(),
 			},
 		},
@@ -965,7 +972,9 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'`approved[]` — relay both arrays to the user. An ISSUE, SPEC or PLAN needs no ' +
 				'review. Approval only: it does NOT ' +
 				'gh-push or commit (that stays with the TUI approve). Pass `overrideReview` ' +
-				'to approve past a missing, same-party or blocking review with a recorded reason. `repo` falls back ' +
+				'to approve past a missing, same-party or blocking review with a recorded reason. Pass `defer` with a reason ' +
+				'to approve a single ISSUE without starting its bugfix chain: the deferral is recorded on the approval, and ' +
+				'insrc_workflow_resume starts the chain later. `defer` is refused with `epicHash`. `repo` falls back ' +
 				'to the registered repo that contains the session workspace and is always sent to the daemon as an absolute path; the daemon ' +
 				'refuses an approval whose repo is missing, not registered, or whose artifactPath is outside it. A relative `artifactPath` is ' +
 				'taken relative to the repo.',
@@ -987,9 +996,209 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				overrideReview: z.string()
 					.describe('Optional review-override reason — approves past a HIGH/MED review block and records the reason on the artifact.')
 					.optional(),
+				defer: z.string()
+					.describe('Optional deferral reason for a single ISSUE: approves it without starting its bugfix chain. Refused with epicHash or for any other kind.')
+					.optional(),
 			},
 		},
 		async (rawArgs) => handleWorkflowApprove(rawArgs),
+	);
+
+	registerAndRecord(
+		'insrc_workflow_end',
+		{
+			title: 'insrc workflow end (withdraw or supersede an open record)',
+			description:
+				'End ONE open record (draft, pending-review or rejected) that will not proceed: `op: \'withdraw\'` with a ' +
+				'`reason`, or `op: \'supersede\'` naming the replacing artifact id in `supersededBy`. The record stays ' +
+				'readable and says why it ended; nothing follows (no approval, commit or chain advance). Call this ONLY ' +
+				'after insrc_present has opened the record and the user gave an explicit in-chat yes naming this end. ' +
+				'REQUIRED: `expectedHeadHash`, the record\'s entry in insrc_present\'s `headDigests` answer (an open Epic or ' +
+				'Story unit record: its `endableDigests` entry); the daemon ' +
+				'refuses if the record changed since it was shown. Refusals come back as `{ error, detail, ... }`: ' +
+				'`confirmation-required`, `head-changed` (with `currentHeadHash`), `not-endable` (with `currentStatus`), ' +
+				'`replacement-not-found` or `invalid-request`. `repo` falls back to the registered repo that contains the ' +
+				'session workspace. A relative `artifactPath` is taken relative to the repo; a bare artifact id is accepted.',
+			annotations: {
+				readOnlyHint:   false,   // ends the record in its lifecycle
+				idempotentHint: true,    // a second end of an ended record is refused not-endable
+				openWorldHint:  false,
+			},
+			inputSchema: {
+				artifactPath: z.string().min(1)
+					.describe('The record to end: an artifact id, or its .md/.json path.'),
+				op: z.enum(['withdraw', 'supersede'])
+					.describe('withdraw (needs reason) or supersede (needs supersededBy).'),
+				reason: z.string()
+					.describe('Why the record ends. Required for withdraw; recorded in the change log.')
+					.optional(),
+				supersededBy: z.string()
+					.describe('For supersede: the artifact id of the record that replaces this one.')
+					.optional(),
+				expectedHeadHash: z.string().min(1)
+					.describe('REQUIRED: the headDigests entry insrc_present returned for this record.'),
+				repo: z.string()
+					.describe('Absolute path of a registered repo; defaults to the registered repo that contains the session workspace.')
+					.optional(),
+			},
+		},
+		async (rawArgs) => handleInsrcWorkflowEnd(rawArgs),
+	);
+
+	registerAndRecord(
+		'insrc_workflow_resume',
+		{
+			title: 'insrc workflow resume (start a deferred ISSUE\'s bugfix chain)',
+			description:
+				'Resume ONE approved ISSUE whose approval was deferred: clears the deferral and starts the bugfix chain ' +
+				'its approval skipped, returning the advance\'s `followOn` and, when admitted, the `nextCall` to drive. ' +
+				'Call this ONLY after insrc_present has opened the deferred ISSUE and the user gave an explicit in-chat yes ' +
+				'to resume it. REQUIRED: `expectedHeadHash`, the ISSUE\'s entry in insrc_present\'s `headDigests` answer. ' +
+				'Refusals come back as `{ error, detail, ... }`: `confirmation-required`, `head-changed`, `not-deferred` ' +
+				'(not a deferred approved ISSUE, or already resumed) or `invalid-request`. An advance failure after the ' +
+				'deferral is cleared is reported in `followOn` (ok:false); the deferral stays cleared. `repo` falls back ' +
+				'to the registered repo that contains the session workspace.',
+			annotations: {
+				readOnlyHint:   false,   // clears the deferral and runs the bugfix advance
+				idempotentHint: true,    // a second resume is refused not-deferred
+				openWorldHint:  false,
+			},
+			inputSchema: {
+				artifactPath: z.string().min(1)
+					.describe('The deferred ISSUE: an artifact id, or its .md/.json path.'),
+				expectedHeadHash: z.string().min(1)
+					.describe('REQUIRED: the headDigests entry insrc_present returned for this ISSUE.'),
+				repo: z.string()
+					.describe('Absolute path of a registered repo; defaults to the registered repo that contains the session workspace.')
+					.optional(),
+			},
+		},
+		async (rawArgs) => handleInsrcWorkflowResume(rawArgs),
+	);
+
+	registerAndRecord(
+		'insrc_workflow_revise',
+		{
+			title: 'insrc workflow revise (revise an authored record back to draft)',
+			description:
+				'Revise ONE authored record (Define, HLD, LLD, PLAN, ISSUE, extension or spec) with its complete new ' +
+				'`body` (and optionally `citations`) and a `reason`. The body is checked as the stage that writes the ' +
+				'kind checks it; the record returns to draft with a new revision, the reason goes in its change log, and ' +
+				'its page is re-rendered. It NEVER approves: the revised record needs insrc_present and the user\'s yes ' +
+				'again, then insrc_workflow_approve. Call this ONLY after insrc_present has opened the record and the user ' +
+				'gave an explicit in-chat yes naming this revision. REQUIRED: `expectedHeadHash`, the record\'s entry in ' +
+				'insrc_present\'s `headDigests` answer (a draft) or `revisionDigests` answer (an approved record). Refusals come back as `{ error, detail, ... }`: ' +
+				'`confirmation-required`, `head-changed` (with `currentHeadHash`), `not-revisable` (a generated kind, or ' +
+				'an ended, completed or signoff-held record), `invalid-body`, `integrity` (repair with ' +
+				'insrc_workflow_correct first), `no-change` or `invalid-request`; `page-render-failed` means the revision ' +
+				'was stored but its page is stale. `repo` falls back to the registered repo that contains the session ' +
+				'workspace. A relative `artifactPath` is taken relative to the repo; a bare artifact id is accepted.',
+			annotations: {
+				readOnlyHint:   false,   // writes a new draft revision
+				idempotentHint: false,   // a second identical revise is refused no-change, a different one writes again
+				openWorldHint:  false,
+			},
+			inputSchema: {
+				artifactPath: z.string().min(1)
+					.describe('The record to revise: an artifact id, or its .md/.json path.'),
+				body: z.record(z.string(), z.unknown())
+					.describe('The record\'s complete new body (not a patch).'),
+				citations: z.array(z.unknown())
+					.describe('Optional complete new citations; the current ones are kept when omitted.')
+					.optional(),
+				reason: z.string().min(1)
+					.describe('Why the record is revised; recorded in its change log.'),
+				expectedHeadHash: z.string().min(1)
+					.describe('REQUIRED: the headDigests entry insrc_present returned for this record.'),
+				repo: z.string()
+					.describe('Absolute path of a registered repo; defaults to the registered repo that contains the session workspace.')
+					.optional(),
+			},
+		},
+		async (rawArgs) => handleInsrcWorkflowRevise(rawArgs),
+	);
+
+	registerAndRecord(
+		'insrc_workflow_ack_drift',
+		{
+			title: 'insrc workflow ack drift (accept a design record\'s drift with a reason)',
+			description:
+				'Clear ONE design record\'s drift flag with a `reason`, when a later approved amendment, build deviation or ' +
+				'bugfix changed what the record says and the user accepts the record as it stands. The record\'s status and ' +
+				'content do not change; the reason and the actor go in its change log. To bring the record up to date ' +
+				'instead, revise it with insrc_workflow_revise (which also clears the flag). Call this ONLY after ' +
+				'insrc_present has opened the record and the user gave an explicit in-chat yes naming this acknowledgement. ' +
+				'insrc_present reports each flagged name in its `drift` map. REQUIRED: `expectedHeadHash`, the record\'s ' +
+				'entry in insrc_present\'s `headDigests` (a pending record), `revisionDigests` (an approved record) or ' +
+				'`driftDigests` (a completed record) answer. Refusals come back as `{ error, detail, ... }`: ' +
+				'`confirmation-required`, `head-changed` (with `currentHeadHash`), `not-flagged` or `invalid-request`. `repo` ' +
+				'falls back to the registered repo that contains the session workspace. A relative `artifactPath` is taken ' +
+				'relative to the repo; a bare artifact id is accepted.',
+			annotations: {
+				readOnlyHint:   false,   // clears the flag and logs the acknowledgement
+				idempotentHint: false,   // a second acknowledgement is refused not-flagged
+				openWorldHint:  false,
+			},
+			inputSchema: {
+				artifactPath: z.string().min(1)
+					.describe('The flagged record: an artifact id, or its .md/.json path.'),
+				reason: z.string()
+					.describe('REQUIRED: why the drift is accepted; recorded on the acknowledgement.'),
+				expectedHeadHash: z.string()
+					.describe('REQUIRED: the headDigests, revisionDigests or driftDigests entry insrc_present returned for this record.'),
+				repo: z.string()
+					.describe('Absolute path of a registered repo; defaults to the registered repo that contains the session workspace.')
+					.optional(),
+			},
+		},
+		async (rawArgs) => handleInsrcWorkflowAckDrift(rawArgs),
+	);
+
+	registerAndRecord(
+		'insrc_definition_note',
+		{
+			title: 'insrc definition note (propose rewording or retiring a Define constraint or criterion)',
+			description:
+				'Propose ONE definition note for an APPROVED Epic definition: reword (`effect: {kind:\'replaced\', text}`) or ' +
+				'retire (`effect: {kind:\'retired\'}`) one constraint (`target: {kind:\'constraint\', constraintId, storyId?}`) ' +
+				'or one Story acceptance criterion (`target: {kind:\'criterion\', storyId, criterionId}`), with a `reason`. ' +
+				'The stored definition text never changes; the note is shown beside the item wherever the definition is read. ' +
+				'Proposing NEVER approves: it writes one PENDING amendment and returns its `amendmentId`. To take effect the ' +
+				'note must be declared with insrc_present and approved with insrc_workflow_approve on the user\'s explicit ' +
+				'in-chat yes for that amendment, like any other amendment. A note changes no HLD and flags no design record. ' +
+				'Refusals come back as `{ error, detail }`: `definition-not-approved` (no approved, unchanged definition for ' +
+				'that Epic), `definition-target-absent` (the detail names the missing id) or `invalid-definition-note`. ' +
+				'`decidingRecord` optionally names the artifact id whose decision the note records. `repo` falls back to the ' +
+				'registered repo that contains the session workspace.',
+			annotations: {
+				readOnlyHint:   false,   // writes one pending AMD
+				idempotentHint: false,   // each call proposes a new note
+				openWorldHint:  false,
+			},
+			inputSchema: {
+				epicHash: z.string().min(1)
+					.describe('The Epic whose approved definition the note qualifies.'),
+				target: z.object({
+					kind:         z.enum(['constraint', 'criterion']),
+					constraintId: z.string().optional(),
+					storyId:      z.string().optional(),
+					criterionId:  z.string().optional(),
+				}).describe('The item: {kind:\'constraint\', constraintId, storyId? (for a Story-local constraint)} or {kind:\'criterion\', storyId, criterionId}.'),
+				effect: z.object({
+					kind: z.enum(['replaced', 'retired']),
+					text: z.string().optional(),
+				}).describe('{kind:\'replaced\', text} rewords the item; {kind:\'retired\'} retires it.'),
+				reason: z.string()
+					.describe('REQUIRED: why the item is reworded or retired; shown with the note.'),
+				decidingRecord: z.string()
+					.describe('Optional artifact id of the record whose decision this note carries out.')
+					.optional(),
+				repo: z.string()
+					.describe('Absolute path of a registered repo; defaults to the registered repo that contains the session workspace.')
+					.optional(),
+			},
+		},
+		async (rawArgs) => handleInsrcDefinitionNote(rawArgs),
 	);
 
 	registerAndRecord(
@@ -1076,7 +1285,20 @@ export function buildInsrcMcpServerWithRegistry(options: { review?: ConstructorP
 				'the complete document in bounded sections in the chat -- the terminal\'s native ' +
 				'markdown is the viewer), or `path-only` (print the full absolute path; no handler ' +
 				'matched). Presentation is host-owned: this tool resolves the hint, it never opens, ' +
-				'renders or approves anything itself. Changes nothing and approves nothing. `repo` falls back ' +
+				'renders or approves anything itself. ' +
+				'A name that is an APPROVED record insrc_workflow_revise ' +
+				'accepts is listed in `revisable` instead (never in `presented`: it is not up for approval), ' +
+				'with a `revisionDigests` map (its `headHash`, insrc_workflow_revise\'s `expectedHeadHash`) and a ' +
+				'`revisionContent` map (`artifactId`, `status`, `description`, `body`, `citations`, the same read ' +
+				'the digest covers); build the summary of a proposed revision from that content. ' +
+				'A name whose record carries a drift flag (a later approved amendment, build deviation or bugfix changed what ' +
+				'it says) is also in a `drift` map: its `causedBy` (`artifactId`, `kind`, `revision`), `since` and, when given, ' +
+				'`quote` (what changed). A flagged COMPLETED record is listed in `acknowledgeable`, with a `driftDigests` map ' +
+				'(insrc_workflow_ack_drift\'s `expectedHeadHash`); it can be acknowledged, never revised or approved. ' +
+				'An open Epic or Story unit record (draft, pending-review or rejected; it has no document) named explicitly is ' +
+				'listed in `endable`, with an `endableDigests` map (insrc_workflow_end\'s `expectedHeadHash`) and an ' +
+				'`endableContent` map (`artifactId`, `status`, `description`); it can be ended, never approved. ' +
+				'Changes nothing and approves nothing. `repo` falls back ' +
 				'to the session workspace / INSRC_REPO.',
 			annotations: {
 				readOnlyHint:   true,
@@ -1236,6 +1458,8 @@ export interface WorkflowApproveArgs {
 	readonly epicHash?:      string | undefined;
 	readonly repo?:          string | undefined;
 	readonly overrideReview?: string | undefined;
+	/** A deferral reason: approve a single ISSUE without starting its bugfix chain (Story e1bfe4a4e63b6e95/s1). */
+	readonly defer?:          string | undefined;
 }
 
 /** Normalize the flat tool input to exactly-one-of target, resolve the repo,
@@ -1257,6 +1481,12 @@ export async function handleWorkflowApprove(
 	if (hasPath === hasEpic) {   // neither, or both
 		return err('insrc_workflow_approve: exactly one of `artifactPath` or `epicHash` is required.');
 	}
+	if (args.defer !== undefined && hasEpic) {
+		return err('insrc_workflow_approve: `defer` applies only to a single ISSUE `artifactPath`, never to an `epicHash` batch.');
+	}
+	if (args.defer !== undefined && args.defer.trim().length === 0) {
+		return err('insrc_workflow_approve: `defer` needs a non-blank reason.');
+	}
 	// The daemon is always told an absolute repo and an absolute path: it never resolves either against its own directory or environment.
 	const repo = await (deps.resolveRepo ?? resolveRepoPath)(args.repo);
 	if (repo === undefined || !isAbsolute(repo)) {
@@ -1270,6 +1500,7 @@ export async function handleWorkflowApprove(
 			...(hasPath ? { artifactPath: isAbsolute(args.artifactPath!) ? args.artifactPath! : join(repo, args.artifactPath!) } : {}),
 			...(hasEpic ? { epicHash: args.epicHash } : {}),
 			...(args.overrideReview !== undefined ? { overrideReview: args.overrideReview } : {}),
+			...(args.defer !== undefined ? { defer: args.defer } : {}),
 		}, deps);
 		return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
 	} catch (e) {
@@ -1336,6 +1567,185 @@ export async function handleWorkflowCorrect(
 }
 
 // ---------------------------------------------------------------------------
+// insrc_workflow_end / insrc_workflow_resume dispatch (Story e1bfe4a4e63b6e95/s1).
+// ---------------------------------------------------------------------------
+
+export interface WorkflowEndArgs {
+	readonly artifactPath:      string;
+	readonly op:                'withdraw' | 'supersede';
+	readonly reason?:           string | undefined;
+	readonly supersededBy?:     string | undefined;
+	readonly expectedHeadHash?: string | undefined;
+	readonly repo?:             string | undefined;
+}
+
+export interface WorkflowResumeArgs {
+	readonly artifactPath:      string;
+	readonly expectedHeadHash?: string | undefined;
+	readonly repo?:             string | undefined;
+}
+
+export interface WorkflowEndDeps extends UnaryRpcDeps {
+	/** Test seam: the repo resolver (default: the session-aware resolveRepoPath). */
+	readonly resolveRepo?: ((explicit: string | undefined) => Promise<string | undefined>) | undefined;
+}
+
+type ToolEnvelope = { content: { type: 'text'; text: string }[]; isError?: boolean };
+
+/** Resolve the repo and target shared by both tools; refuse before any daemon call when the digest or repo is missing. */
+async function endTarget(tool: string, args: { artifactPath?: unknown; expectedHeadHash?: unknown; repo?: string | undefined }, deps: WorkflowEndDeps): Promise<{ repo: string; artifactPath: string; expectedHeadHash: string } | ToolEnvelope> {
+	const err = (msg: string): ToolEnvelope => ({ content: [{ type: 'text', text: `${tool}: ${msg}` }], isError: true });
+	if (typeof args.artifactPath !== 'string' || args.artifactPath.length === 0) return err('`artifactPath` is required.');
+	if (typeof args.expectedHeadHash !== 'string' || args.expectedHeadHash.length === 0) {
+		return err('`expectedHeadHash` is required -- call insrc_present first and pass the headDigests entry it returned for this record.');
+	}
+	const repo = await (deps.resolveRepo ?? resolveRepoPath)(args.repo);
+	if (repo === undefined || !isAbsolute(repo)) {
+		return err('no absolute repo (pass `repo` as an absolute path of a registered repository, or run in a registered repo).');
+	}
+	const refusal = repoSchemaRefusal(repo);
+	if (refusal !== undefined) return err(refusal);
+	// A bare artifact id becomes its record's head path in the repo: the daemon's repo gate treats artifactPath as a path inside the
+	// repo, so a bare id would be joined to the repo and no longer read as an id. A path is made absolute against the repo.
+	const target = ArtifactIds.parse(args.artifactPath) !== undefined ? join(repo, '.insrc', 'artifacts', `${args.artifactPath}.json`)
+		: isAbsolute(args.artifactPath) ? args.artifactPath : join(repo, args.artifactPath);
+	return { repo, artifactPath: target, expectedHeadHash: args.expectedHeadHash };
+}
+
+/** Relay the daemon's answer verbatim; a structured refusal (`{ error }`) is marked as an error result. */
+function relay(result: Record<string, unknown>): ToolEnvelope {
+	return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], ...(typeof result['error'] === 'string' ? { isError: true } : {}) };
+}
+
+export async function handleInsrcWorkflowEnd(args: WorkflowEndArgs, deps: WorkflowEndDeps = {}): Promise<ToolEnvelope> {
+	const target = await endTarget('insrc_workflow_end', args, deps);
+	if ('content' in target) return target;
+	try {
+		return relay(await endWorkflowRecord({
+			...target,
+			op: args.op,
+			...(args.reason !== undefined ? { reason: args.reason } : {}),
+			...(args.supersededBy !== undefined ? { supersededBy: args.supersededBy } : {}),
+		}, deps));
+	} catch (e) {
+		return { content: [{ type: 'text', text: `insrc_workflow_end: ${e instanceof Error ? e.message : String(e)}` }], isError: true };
+	}
+}
+
+export interface WorkflowReviseArgs {
+	readonly artifactPath:      string;
+	readonly expectedHeadHash?: string | undefined;
+	readonly body?:             unknown;
+	readonly citations?:        unknown;
+	readonly reason?:           string | undefined;
+	readonly repo?:             string | undefined;
+}
+
+/** insrc_workflow_revise (Story e1bfe4a4e63b6e95/s2): the record's whole new body back to draft, bound like insrc_workflow_end. */
+export async function handleInsrcWorkflowRevise(args: WorkflowReviseArgs, deps: WorkflowEndDeps = {}): Promise<ToolEnvelope> {
+	const err = (msg: string): ToolEnvelope => ({ content: [{ type: 'text', text: `insrc_workflow_revise: ${msg}` }], isError: true });
+	if (typeof args.body !== 'object' || args.body === null || Array.isArray(args.body)) return err('`body` is required: the record\'s complete new body, an object.');
+	if (args.citations !== undefined && !Array.isArray(args.citations)) return err('`citations` must be an array when given.');
+	if (typeof args.reason !== 'string' || args.reason.trim().length === 0) return err('`reason` is required: why the record is revised (recorded in its change log).');
+	const target = await endTarget('insrc_workflow_revise', args, deps);
+	if ('content' in target) return target;
+	try {
+		return relay(await reviseWorkflowRecord({
+			...target,
+			body: args.body as Record<string, unknown>,
+			...(Array.isArray(args.citations) ? { citations: args.citations as unknown[] } : {}),
+			reason: args.reason,
+		}, deps));
+	} catch (e) {
+		return err(e instanceof Error ? e.message : String(e));
+	}
+}
+
+export interface WorkflowAckDriftArgs {
+	readonly artifactPath:      string;
+	readonly expectedHeadHash?: string | undefined;
+	readonly reason?:           string | undefined;
+	readonly repo?:             string | undefined;
+}
+
+/** insrc_workflow_ack_drift (Story e1bfe4a4e63b6e95/s3): clear one record's drift flag with a reason, bound like insrc_workflow_end. */
+export async function handleInsrcWorkflowAckDrift(args: WorkflowAckDriftArgs, deps: WorkflowEndDeps = {}): Promise<ToolEnvelope> {
+	const err = (msg: string): ToolEnvelope => ({ content: [{ type: 'text', text: `insrc_workflow_ack_drift: ${msg}` }], isError: true });
+	if (typeof args.reason !== 'string' || args.reason.trim().length === 0) return err('`reason` is required: why the drift is accepted (recorded on the acknowledgement).');
+	if (typeof args.expectedHeadHash !== 'string' || args.expectedHeadHash.length === 0) {
+		return err('`expectedHeadHash` is required -- call insrc_present first and pass its headDigests, revisionDigests or driftDigests entry for this record.');
+	}
+	const target = await endTarget('insrc_workflow_ack_drift', args, deps);
+	if ('content' in target) return target;
+	try {
+		return relay(await ackDriftWorkflow({ ...target, reason: args.reason }, deps));
+	} catch (e) {
+		return err(e instanceof Error ? e.message : String(e));
+	}
+}
+
+export interface DefinitionNoteArgs {
+	readonly epicHash?:       string | undefined;
+	readonly target?:         Record<string, unknown> | undefined;
+	readonly effect?:         Record<string, unknown> | undefined;
+	readonly reason?:         string | undefined;
+	readonly decidingRecord?: string | undefined;
+	readonly repo?:           string | undefined;
+}
+
+/** insrc_definition_note (Story e1bfe4a4e63b6e95/s6): propose one definition note as a pending AMD. Never approves. */
+export async function handleInsrcDefinitionNote(args: DefinitionNoteArgs, deps: WorkflowEndDeps = {}): Promise<ToolEnvelope> {
+	const err = (msg: string): ToolEnvelope => ({ content: [{ type: 'text', text: `insrc_definition_note: ${msg}` }], isError: true });
+	if (typeof args.epicHash !== 'string' || args.epicHash.trim().length === 0) return err('`epicHash` is required.');
+	if (ArtifactIds.parse(`DEF-${args.epicHash}`) === undefined) return err(`\`epicHash\` '${args.epicHash}' is not an Epic hash.`);
+	const t = args.target;
+	if (typeof t !== 'object' || t === null) return err('`target` is required: {kind:\'constraint\', constraintId, storyId?} or {kind:\'criterion\', storyId, criterionId}.');
+	if (t['kind'] === 'constraint') {
+		if (typeof t['constraintId'] !== 'string' || t['constraintId'].trim() === '') return err('a constraint target needs `constraintId`.');
+		if (t['storyId'] !== undefined && (typeof t['storyId'] !== 'string' || t['storyId'].trim() === '')) return err('a Story-local constraint target needs a non-blank `storyId` (omit it for a global constraint).');
+	} else if (t['kind'] === 'criterion') {
+		if (typeof t['storyId'] !== 'string' || t['storyId'].trim() === '' || typeof t['criterionId'] !== 'string' || t['criterionId'].trim() === '') {
+			return err('a criterion target needs `storyId` and `criterionId`.');
+		}
+	} else return err('`target.kind` must be \'constraint\' or \'criterion\'.');
+	const e = args.effect;
+	if (typeof e !== 'object' || e === null || (e['kind'] !== 'replaced' && e['kind'] !== 'retired')) return err('`effect` is required: {kind:\'replaced\', text} or {kind:\'retired\'}.');
+	if (e['kind'] === 'replaced' && (typeof e['text'] !== 'string' || e['text'].trim() === '')) return err('a replaced effect needs non-blank `text`.');
+	if (typeof args.reason !== 'string' || args.reason.trim().length === 0) return err('`reason` is required: why the item is reworded or retired.');
+	if (args.decidingRecord !== undefined && (typeof args.decidingRecord !== 'string' || ArtifactIds.parse(args.decidingRecord) === undefined)) {
+		return err(`\`decidingRecord\` must be an artifact id (for example DEF-<hash> or ISSUE-<hash>).`);
+	}
+	// an explicit repo is used as given: only an omitted one falls back to the session workspace
+	if (args.repo !== undefined && (typeof args.repo !== 'string' || !isAbsolute(args.repo))) {
+		return err('`repo`, when given, must be the absolute path of a registered repository; omit it to use the session workspace.');
+	}
+	const repo = await (deps.resolveRepo ?? resolveRepoPath)(args.repo);
+	if (repo === undefined || !isAbsolute(repo)) {
+		return err('no absolute repo (pass `repo` as an absolute path of a registered repository, or run in a registered repo).');
+	}
+	const refusal = repoSchemaRefusal(repo);
+	if (refusal !== undefined) return err(refusal);
+	try {
+		return relay(await proposeDefinitionNoteWorkflow({
+			repo, epicHash: args.epicHash, target: t, effect: e, reason: args.reason,
+			...(typeof args.decidingRecord === 'string' ? { decidingRecord: args.decidingRecord } : {}),
+		}, deps));
+	} catch (ex) {
+		return err(ex instanceof Error ? ex.message : String(ex));
+	}
+}
+
+export async function handleInsrcWorkflowResume(args: WorkflowResumeArgs, deps: WorkflowEndDeps = {}): Promise<ToolEnvelope> {
+	const target = await endTarget('insrc_workflow_resume', args, deps);
+	if ('content' in target) return target;
+	try {
+		return relay(await resumeDeferredWorkflow(target, deps));
+	} catch (e) {
+		return { content: [{ type: 'text', text: `insrc_workflow_resume: ${e instanceof Error ? e.message : String(e)}` }], isError: true };
+	}
+}
+
+// ---------------------------------------------------------------------------
 // insrc_present dispatch — the controller declares the documents a turn shows.
 // ---------------------------------------------------------------------------
 
@@ -1388,6 +1798,9 @@ export interface InsrcPresentDocument {
 	readonly repoRelativePath?: string;
 	readonly absolutePath?: string;
 	readonly reviewState?: string;
+	/** Hash of the document file the pending scan read. Ordinary entries only. */
+	readonly documentHash?: string;
+	/** Hash of the record itself, set only for a correction entry: what insrc_workflow_correct binds to. */
 	readonly headHash?: string;
 	readonly presentationHint?: 'browser' | 'conversation' | 'path-only';
 }
@@ -1489,7 +1902,7 @@ export async function handleInsrcPresent(
 		// below, so the summary the controller presents for approval is bound to the exact content the
 		// eventual correction call will certify -- not a separate, differently-timed read of its own.
 		const correctionContent: Record<string, { description: string; body: Readonly<Record<string, unknown>>; citations: readonly unknown[] }> = {};
-		let mismatched: { presentable: readonly { requestedName: string; artifactId: string; mdPath: string; headHash: string; description: string; body: Readonly<Record<string, unknown>>; citations: readonly unknown[] }[] } | { error: string };
+		let mismatched: { presentable: readonly { requestedName: string; artifactId: string; mdPath: string; headHash: string; description: string; body: Readonly<Record<string, unknown>>; citations: readonly unknown[]; drift?: Readonly<Record<string, unknown>> | undefined }[] } | { error: string };
 		try { mismatched = await correctionPresentableWorkflow({ repo, names }, deps); }
 		catch { mismatched = { error: 'unreachable' }; }
 		const corrected = !('error' in mismatched) && Array.isArray(mismatched.presentable) ? mismatched.presentable : [];
@@ -1498,22 +1911,90 @@ export async function handleInsrcPresent(
 			correctionContent[p.requestedName] = { description: p.description, body: p.body, citations: p.citations };
 		}
 		const correctedNames = new Set(corrected.map((p) => p.requestedName));
+		const correctionDrift = new Map(corrected.filter((p) => p.drift !== undefined).map((p) => [p.requestedName, p.drift!] as const));
 		// A name that matches more than one document (a bare `PLAN.md` among several Stories') is
 		// ambiguous: it is reported as not presented rather than guessed at. A name the correction check
 		// already resolved is presented through THAT answer and never re-matched against the primary list.
 		const presented = names.filter((n) => correctedNames.has(n) || openable.filter((a) => namesPending(n, a)).length === 1);
-		const notPending = names.filter((n) => !presented.includes(n));
+		// Story e1bfe4a4 s2: a name still unresolved may be an APPROVED record insrc_workflow_revise accepts. It is
+		// reported apart, as `revisable`, with the digest and the content that digest covers -- never as
+		// `presented`, so nothing reads it as up for approval. Tolerant of an older daemon or an error reply.
+		const leftover = names.filter((n) => !presented.includes(n));
+		const revisionDigests: Record<string, string> = Object.create(null) as Record<string, string>;
+		const revisionContent = Object.create(null) as Record<string, { artifactId: string; status: string; description: string; body: Readonly<Record<string, unknown>>; citations: readonly unknown[] }>;
+		// Story e1bfe4a4 s3: name -> the record's drift flag, for every presented or revisable (or acknowledge-only) name
+		// that carries one; and name -> digest for a flagged COMPLETED record, which insrc_workflow_ack_drift binds to.
+		const drift = Object.create(null) as Record<string, Readonly<Record<string, unknown>>>;
+		const driftDigests: Record<string, string> = Object.create(null) as Record<string, string>;
+		// ISSUE-e6fe1bd40fa2d434: an open Epic or Story unit record named explicitly -- no document, never approvable --
+		// is listed as `endable` with the digest insrc_workflow_end binds to; never as presented, revisable or approvable.
+		const endableDigests: Record<string, string> = Object.create(null) as Record<string, string>;
+		const endableContent = Object.create(null) as Record<string, { artifactId: string; status: string; description: string }>;
+		if (leftover.length > 0) {
+			let revisions: Awaited<ReturnType<typeof revisionPresentableWorkflow>>;
+			try { revisions = await revisionPresentableWorkflow({ repo, names: leftover }, deps); }
+			catch { revisions = { error: 'unreachable' }; }
+			const found = !('error' in revisions) && Array.isArray(revisions.presentable) ? revisions.presentable : [];
+			for (const r of found) {
+				if (!leftover.includes(r.requestedName)) continue;
+				if (r.endOnly === true) {
+					endableDigests[r.requestedName] = r.headHash;
+					endableContent[r.requestedName] = { artifactId: r.artifactId, status: r.status, description: r.description };
+					continue;
+				}
+				if (r.drift !== undefined) drift[r.requestedName] = r.drift;
+				if (r.revisable === false) {
+					// a flagged completed record: its digest binds an acknowledgement only, never a revision
+					if (r.drift !== undefined) driftDigests[r.requestedName] = r.headHash;
+					continue;
+				}
+				revisionDigests[r.requestedName] = r.headHash;
+				revisionContent[r.requestedName] = { artifactId: r.artifactId, status: r.status, description: r.description, body: r.body, citations: r.citations };
+			}
+		}
+		// Own keys only: a declared name such as `constructor` must not match an inherited Object.prototype member.
+		const revisable = leftover.filter((n) => Object.hasOwn(revisionDigests, n));
+		const acknowledgeable = leftover.filter((n) => Object.hasOwn(driftDigests, n));
+		const endable = leftover.filter((n) => Object.hasOwn(endableDigests, n));
+		const notPending = leftover.filter((n) => !Object.hasOwn(revisionDigests, n) && !Object.hasOwn(driftDigests, n) && !Object.hasOwn(endableDigests, n));
+		// name -> the headHash the daemon read for a name presented through the pending list (a pending
+		// record or a deferred ISSUE): what insrc_workflow_end / insrc_workflow_resume bind to. Additive and
+		// absent when no such entry carries a digest (an older daemon sends none).
+		const headDigests: Record<string, string> = {};
+		for (const n of presented) {
+			if (correctedNames.has(n)) {
+				// a correction-presented record keeps its drift flag (the correction answer carries it)
+				const flag = correctionDrift.get(n);
+				if (flag !== undefined) drift[n] = flag;
+				continue;
+			}
+			const entry = openable.find((a) => namesPending(n, a));
+			const hash = entry?.headHash;
+			if (typeof hash === 'string' && hash.length > 0) headDigests[n] = hash;
+			const flag = (entry as { drift?: Readonly<Record<string, unknown>> } | undefined)?.drift;
+			if (flag !== undefined) drift[n] = flag;
+		}
 		// The additive per-name records: only a caller that declared an invoker receives
-		// them, so an IDE-pane turn or legacy caller keeps today's exact answer (CR10).
+		// them, so an IDE-pane turn or legacy caller keeps the answer without them (CR10).
+		// A name answered by the revisable / acknowledgeable / endable maps is not up for
+		// approval, but it is not misspelt either, so its record says where to look.
+		const elsewhere = new Set([...revisable, ...acknowledgeable, ...endable]);
 		const documents = invoker === undefined ? undefined
-			: names.map((name) => presentDocumentFor(name, { repo, openable, corrected, invoker, mode }));
+			: names.map((name): InsrcPresentDocument => elsewhere.has(name)
+				? { requestedName: name, status: 'not-pending', reason: 'not up for approval — see revisable, acknowledgeable or endable in this answer' }
+				: presentDocumentFor(name, { repo, openable, corrected, invoker, mode }));
 		return {
 			content: [{
 				type: 'text',
 				text: JSON.stringify({
 					presented, notPending,
 					...(documents !== undefined ? { documents } : {}),
+					...(Object.keys(headDigests).length > 0 ? { headDigests } : {}),
 					...(Object.keys(correctionDigests).length > 0 ? { correctionDigests, correctionContent } : {}),
+					...(revisable.length > 0 ? { revisable, revisionDigests, revisionContent } : {}),
+					...(acknowledgeable.length > 0 ? { acknowledgeable, driftDigests } : {}),
+					...(endable.length > 0 ? { endable, endableDigests, endableContent } : {}),
+					...(Object.keys(drift).length > 0 ? { drift } : {}),
 				}),
 			}],
 		};
@@ -1544,7 +2025,7 @@ function presentDocumentFor(
 	name: string,
 	ctx: {
 		repo:      string;
-		openable:  readonly { artifactId: string; kind: string; title: string; mdPath: string; state?: string; headHash?: string }[];
+		openable:  readonly { artifactId: string; kind: string; title: string; mdPath: string; state?: string; documentHash?: string }[];
 		corrected: readonly { requestedName: string; artifactId: string; headHash: string; description?: string; body?: Readonly<Record<string, unknown>> }[];
 		invoker:   PresentInvoker;
 		mode:      PresentMode | undefined;
@@ -1589,10 +2070,10 @@ function presentDocumentFor(
 		title: doc.title,
 		kind: doc.kind,
 		reviewState: doc.state ?? 'pending',
-		// The payload's headHash is carried even when '' (a document-less record): it is
+		// The payload's documentHash is carried even when '' (a document-less record): it is
 		// the t1-scan's own value and the version binding's honest state. Only an older
 		// daemon that omits the field entirely leaves it out.
-		...(typeof doc.headHash === 'string' ? { headHash: doc.headHash } : {}),
+		...(typeof doc.documentHash === 'string' ? { documentHash: doc.documentHash } : {}),
 	};
 
 	if (doc.mdPath === '') {

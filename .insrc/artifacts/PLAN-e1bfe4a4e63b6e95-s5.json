@@ -1,0 +1,359 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "wf-1798531936572-smdkcf",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T08:14:33.589Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-opus-5-5"
+        }
+      ]
+    },
+    "elapsedMs": 135457,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "storyId": "s5",
+    "lldRunId": "wf-1798531079452-4gesyo",
+    "lldEffectiveHash": "a43a397fc83e836657eda04efcfd7c54ad33592b895195a3ce05fce068274c8e",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "322ec098a73df9134f209c3cd81297a2be52a3018cb853bae68e1025f3419fc4",
+        "at": "2026-12-29T08:14:34.151Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T08:36:21.693Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "rangeBase": "5fea50e65e9925b012e96c6bd30eae011fefcd17"
+  },
+  "body": {
+    "summary": {
+      "audience": "product",
+      "prose": "Building s5 makes the daemon keep in-progress workflow, analysis and security-review runs in small files under ~/.insrc/step-state, written before each token is handed back and read back when the daemon starts, so a restart no longer loses a run. The store also remembers runs that finished or expired, so a stale token gets a plain answer instead of a message blaming a restart, and a run saved by another insrc version is refused rather than misread. Tests keep the memory-only store; only the daemon turns the files on."
+    },
+    "tasks": [
+      {
+        "id": "t1",
+        "title": "Miss records and StepLookupMiss in the store",
+        "summary": "Widen read/take to return StepEntry | StepLookupMiss | undefined. The in-memory store keeps finished records (release, take) and expired records (TTL sweep) per kind, retained 7 days and at most 1,000 per kind; LRU eviction keeps no record. The hub passes the value through unchanged. Memory-only behaviour is otherwise unchanged.",
+        "size": "M",
+        "order": 1,
+        "dependsOn": [],
+        "acceptanceChecks": [
+          "release then read returns { error: 'step-finished' }; a second take returns step-finished",
+          "an entry swept past the TTL reads as { error: 'step-expired', touchedAt }",
+          "an LRU-evicted token reads as undefined",
+          "miss records older than 7 days or beyond 1,000 per kind are pruned",
+          "a worker-side HubStepStateStore read of a released token returns the same step-finished miss as the main-thread store",
+          "the existing step-state tests pass unchanged"
+        ],
+        "derivedFrom": [
+          "c1",
+          "c3"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "src/daemon/threads/__tests__/step-state-misses.test.ts: finished, expired, evicted and pruned lookups"
+          },
+          {
+            "level": "unit",
+            "name": "src/daemon/threads/__tests__/step-state-misses.test.ts: hub round trip returns the same miss"
+          },
+          {
+            "level": "unit",
+            "name": "src/daemon/threads/__tests__/step-state.test.ts (existing, unchanged)"
+          }
+        ]
+      },
+      {
+        "id": "t2",
+        "title": "Durable write path",
+        "summary": "Add PATHS.stepState and an optional durableDir to LocalStepStateStore. With it set, mint/update write <kind>/<token>.json ({ format: 1, entry, supersedes? }) by temp file ('.tmp-' prefix), fsync and rename before returning the token; update deletes the superseded file after the rename; release, take and the TTL sweep rewrite the file as a finished or expired miss with no payload; LRU eviction deletes the file; reads persist touchedAt at most once a minute per token. A JSON-safety walker keeps an unsafe payload in memory only with a warning naming the kind and first offending path; a failed write keeps the entry in memory and logs the error. Without durableDir nothing touches disk.",
+        "size": "M",
+        "order": 2,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "mint and update leave exactly one entry file per live run, written before the token is returned, and the update's file names the token it supersedes",
+          "release, take and a TTL sweep rewrite the file as a miss with no payload; an LRU eviction deletes it",
+          "touchedAt is written to the file at most once a minute per token",
+          "a non-JSON-safe payload and a failed write keep the entry in memory, write no file, and log a warning or error",
+          "a store built without durableDir never touches the filesystem"
+        ],
+        "derivedFrom": [
+          "c2",
+          "c4",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "src/daemon/threads/__tests__/step-state-durable.test.ts: write path (files, supersedes, miss rewrites, eviction, touchedAt throttle)"
+          },
+          {
+            "level": "unit",
+            "name": "src/daemon/threads/__tests__/step-state-durable.test.ts: unsafe payload and failed write stay in memory"
+          },
+          {
+            "level": "unit",
+            "name": "src/daemon/threads/__tests__/step-state-durable.test.ts: no durableDir writes nothing"
+          }
+        ]
+      },
+      {
+        "id": "t3",
+        "title": "Reload on start",
+        "summary": "With durableDir set, the LocalStepStateStore constructor synchronously reads every <kind>/*.json: deletes '.tmp-' leftovers, drops a file another file supersedes, ages out active entries past the TTL (rewritten as expired), loads finished and expired miss records, prunes miss records past 7 days or 1,000 per kind, and skips an unreadable, unparsable, wrong-format or mismatched file with a warning naming its path. A missing directory is fine.",
+        "size": "M",
+        "order": 3,
+        "dependsOn": [
+          "t2"
+        ],
+        "acceptanceChecks": [
+          "an entry minted and updated by one store is read with the same token by a new store over the same directory, payload and meta intact",
+          "a '.tmp-' leftover is removed and a superseded file is dropped at reload without a miss record",
+          "a file aged past the TTL loads as expired; finished files load as finished",
+          "a corrupt, wrong-format or mismatched file is skipped with a warning and left in place",
+          "miss records past 7 days or 1,000 per kind are pruned at reload",
+          "a missing directory loads nothing and throws nothing"
+        ],
+        "derivedFrom": [
+          "c2",
+          "c5"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "src/daemon/threads/__tests__/step-state-durable.test.ts: reload (same token in a new store, leftovers, supersedes, ageing, bad files, pruning, missing directory)"
+          }
+        ]
+      },
+      {
+        "id": "t4",
+        "title": "Plain miss messages and version check in the three loaders",
+        "summary": "Workflow, analyze and security-review loadState turn a StepLookupMiss or undefined into a message naming finished, expired (with touchedAt) or not known to this daemon (never issued here, superseded by a later turn, or removed because more than 100 newer runs were held), with how to start again and no mention of a restart. Analyze decodeState gets a 'not-found' code. Workflow and analyze check the stored payload's version on load and raise their 'wrong-version' error. Update the e2e test that asserted the old wording.",
+        "size": "M",
+        "order": 4,
+        "dependsOn": [
+          "t1"
+        ],
+        "acceptanceChecks": [
+          "each loader's finished, expired and not-known messages name that case and do not contain 'restart'",
+          "the not-known message names its three causes and says to start again with phase='start'",
+          "a security-review confirm_wait token used twice reports already used",
+          "analyze decodeState maps a miss to 'not-found'",
+          "a stored payload with another version raises wrong-version",
+          "src/mcp/__tests__/mcp-process-e2e.test.ts asserts the new wording"
+        ],
+        "derivedFrom": [
+          "c3",
+          "c6"
+        ],
+        "tests": [
+          {
+            "level": "unit",
+            "name": "src/daemon/steps/__tests__/step-lookup-messages.test.ts: workflow, analyze and security-review miss messages"
+          },
+          {
+            "level": "unit",
+            "name": "src/daemon/steps/__tests__/step-lookup-messages.test.ts: version check on load and analyze 'not-found'"
+          },
+          {
+            "level": "integration",
+            "name": "src/mcp/__tests__/mcp-process-e2e.test.ts (updated wording)"
+          }
+        ]
+      },
+      {
+        "id": "t5",
+        "title": "Daemon wiring and restart integration tests",
+        "summary": "main.ts builds ThreadServices with a durable LocalStepStateStore over PATHS.stepState. Integration tests drive real workflow (stub) and analyze turns, rebuild the store over the same directory, and continue with the same token.",
+        "size": "M",
+        "order": 5,
+        "dependsOn": [
+          "t3",
+          "t4"
+        ],
+        "acceptanceChecks": [
+          "main.ts passes PATHS.stepState and no other ThreadServices construction does",
+          "a stub workflow run continues with the same token after the store is rebuilt",
+          "an analysis part-way through (after plan) continues after the store is rebuilt",
+          "a session-memory analysis writes no file",
+          "the real workflow, analyze and security-review payloads produced in the tests pass the JSON-safety walker (no in-memory-only warning)"
+        ],
+        "derivedFrom": [
+          "c2",
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "integration",
+            "name": "src/daemon/steps/__tests__/workflow-step-restart.test.ts"
+          },
+          {
+            "level": "integration",
+            "name": "src/daemon/steps/__tests__/analyze-step-restart.test.ts"
+          }
+        ]
+      },
+      {
+        "id": "t6",
+        "title": "Live restart check",
+        "summary": "On the installed daemon: start a workflow stage and an analysis on a throwaway repository under ~/work/tmp, restart the daemon with daemon-ctl.sh, continue both with their tokens, and replay a finished token. Record the evidence, then unregister and delete the throwaway.",
+        "size": "S",
+        "order": 6,
+        "dependsOn": [
+          "t5"
+        ],
+        "acceptanceChecks": [
+          "a workflow stage continues after daemon-ctl.sh restart",
+          "an analysis continues after daemon-ctl.sh restart",
+          "replaying a finished workflow token reports it finished"
+        ],
+        "derivedFrom": [
+          "c7"
+        ],
+        "tests": [
+          {
+            "level": "smoke",
+            "name": "live restart check on the installed daemon (evidence t6-smoke.md)"
+          }
+        ]
+      }
+    ],
+    "testStrategyCoverage": [
+      {
+        "lldStrategyItem": "src/daemon/threads/step-state.ts",
+        "coveredByTaskIds": [
+          "t1",
+          "t2",
+          "t3",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "src/daemon/steps/workflow-step/state-store.ts",
+        "coveredByTaskIds": [
+          "t4",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "src/daemon/steps/workflow-step/state.ts",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "src/daemon/steps/analyze-step/state-store.ts",
+        "coveredByTaskIds": [
+          "t4",
+          "t5"
+        ]
+      },
+      {
+        "lldStrategyItem": "src/daemon/steps/analyze-step/state.ts",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "src/workflow/security-review/handle-security-review-step.ts",
+        "coveredByTaskIds": [
+          "t4"
+        ]
+      },
+      {
+        "lldStrategyItem": "installed daemon",
+        "coveredByTaskIds": [
+          "t6"
+        ]
+      }
+    ],
+    "epicImpact": {
+      "applies": true,
+      "storiesCovered": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "findings": "s1-s4 did not touch the step-state store, its three loaders, the codecs or main.ts's ThreadServices construction. Their daemon calls are single-shot and hold no step state. s4's lesson carries over: tests must never write under ~/.insrc, so the durable directory is opt-in and only main.ts passes it. The audit tables s2-s4 edited (handler-runtime, repo-call-audit, docs/daemon.md) need no change because s5 adds no daemon call.",
+      "sources": [
+        ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s1.json",
+        ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s2.json",
+        ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s3.json",
+        ".insrc/artifacts/BUILD-e1bfe4a4e63b6e95-s4.json",
+        ".insrc/artifacts/LLD-e1bfe4a4e63b6e95-s5.json"
+      ]
+    }
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "prior-artifact",
+      "ref": "LLD s5 contractDetails: SharedStepStateStore.read/take/release (StepLookupMiss)"
+    },
+    {
+      "id": "c2",
+      "kind": "prior-artifact",
+      "ref": "LLD s5 dataModelChanges: DurableStepEntry file envelope and PATHS.stepState"
+    },
+    {
+      "id": "c3",
+      "kind": "prior-artifact",
+      "ref": "LLD s5 dataModelChanges: StepLookupMiss on read/take"
+    },
+    {
+      "id": "c4",
+      "kind": "prior-artifact",
+      "ref": "LLD s5 contractDetails: LocalStepStateStore durableDir, mint and update"
+    },
+    {
+      "id": "c5",
+      "kind": "prior-artifact",
+      "ref": "LLD s5 errorPaths: crash leftovers, supersedes, failed write, unsafe payload, bad file"
+    },
+    {
+      "id": "c6",
+      "kind": "prior-artifact",
+      "ref": "LLD s5 contractDetails: loadState and decodeState messages and version check"
+    },
+    {
+      "id": "c7",
+      "kind": "prior-artifact",
+      "ref": "LLD s5 migration and testStrategy: main.ts wiring, integration and smoke checks"
+    }
+  ]
+}

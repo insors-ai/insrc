@@ -29,7 +29,8 @@ export function repoSchemaRefusal(repo: string | undefined): string | undefined 
 	if (repo === undefined || repo.length === 0 || !existsSync(repo) || !statSync(repo).isDirectory()) return undefined;
 	try {
 		const gate = RepoSchemaGate.require(repo, REQUIRED_REPO_SCHEMA);
-		return gate.ok ? undefined : `${gate.message} (call repo.convert for ${repo}: a preview first, then mode 'apply')`;
+		// the gate's message names the places a user converts from; no raw daemon call is suggested (Story e1bfe4a4 s4 / t10)
+		return gate.ok ? undefined : gate.message;
 	} catch (err) {
 		return `the schema marker of ${repo} is not valid: ${(err as Error).message}`;
 	}

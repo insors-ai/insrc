@@ -28,6 +28,8 @@
  * Wiring the tracker create leg + the build→issue linkage is a tracked follow-up.
  */
 
+import { artifactJsonPath } from '../storage.js';
+import { approvalDeferralReasonOf } from '../artifact-core/approval-view.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 
@@ -38,7 +40,7 @@ import type { FollowOnOutcome } from '../gates.js';
 import { advanceBugfixAfterIssue, completeBugfixTracker } from './advance.js';
 import { defaultStampDeps } from './stamp.js';
 import { defaultTrackerCloseDeps, type TrackerCloseDeps } from './tracker.js';
-import type { StampDeps } from './types.js';
+import type { BugfixNextCall, StampDeps } from './types.js';
 
 /** The thresholds the tiered locator clears a graph / semantic candidate at.
  *  Mirrors the value the locate tests exercise; a graph match needs ≥2 signals,
@@ -51,6 +53,7 @@ const LOCATE_THRESHOLDS = { graph: 2, semantic: 0.75 } as const;
 interface ApprovedMetaLite {
 	readonly workflow?:  string;
 	readonly issueHash?: string;
+	readonly lifecycle?: unknown;
 }
 
 /** Injected collaborators. `inferCandidates` is the only REQUIRED one (the daemon
@@ -104,22 +107,8 @@ export async function advanceApprovedBugfixes(
 	opts: { readonly repoPath: string } & AdvanceApprovedDeps,
 ): Promise<FollowOnOutcome[]> {
 	const { repoPath } = opts;
-	const runAdvance  = opts.advance  ?? advanceBugfixAfterIssue;
 	const runComplete = opts.complete ?? completeBugfixTracker;
 	const seamOpts = opts.bugfixCategory !== undefined ? { bugfixCategory: opts.bugfixCategory } : undefined;
-
-	const stampDeps: StampDeps = opts.stampDeps ?? defaultStampDeps(
-		(input) => locateParent(
-			{ touchedPaths: input.touchedPaths, defectDescription: input.defectDescription },
-			{
-				repoPath,
-				resolveRef:      resolveWorkflowRef,
-				inferCandidates: opts.inferCandidates,
-				promptForRef:    async () => null,   // non-interactive daemon run — defer to standalone
-				thresholds:      LOCATE_THRESHOLDS,
-			},
-		),
-	);
 	const closeDeps: TrackerCloseDeps = opts.closeDeps ?? defaultTrackerCloseDeps();
 
 	const out: FollowOnOutcome[] = [];
@@ -130,22 +119,17 @@ export async function advanceApprovedBugfixes(
 		if (meta === null) continue;
 
 		// --- post-issue advance -------------------------------------------------
+		// A deferred ISSUE is approved but its chain waits on a confirmed resume: nothing is located, stamped or advanced.
+		// Checked before the issueHash guard, so every deferred ISSUE reports its deferral (only an ISSUE can carry one).
+		// Read from the record's canonical head, never from the copy the caller named, which may be stale.
+		const issueId = basename(path).startsWith('ISSUE-') ? basename(path).replace(/\.json$/, '') : undefined;
+		const deferral = issueId !== undefined ? approvalDeferralReasonOf(readMeta(artifactJsonPath(repoPath, issueId))) : undefined;
+		if (deferral !== undefined) {
+			out.push({ kind: 'bugfix-deferred', artifactPath: path, ok: true, note: deferral });
+			continue;
+		}
 		if (meta.workflow === 'issue' && typeof meta.issueHash === 'string' && meta.issueHash.length > 0) {
-			try {
-				const res = await runAdvance(
-					{ repoPath, issueHash: meta.issueHash, repo: repoPath },
-					stampDeps,
-					seamOpts,
-				);
-				out.push({
-					kind: 'bugfix-advance',
-					artifactPath: path,
-					ok: true,
-					...(res.skipped !== undefined ? { note: res.skipped } : {}),
-				});
-			} catch (err) {
-				out.push({ kind: 'bugfix-advance', artifactPath: path, ok: false, note: errMessage(err) });
-			}
+			out.push((await runIssueAdvance(path, meta.issueHash, opts)).followOn);
 			continue;
 		}
 
@@ -169,6 +153,63 @@ export async function advanceApprovedBugfixes(
 	}
 
 	return out;
+}
+
+/**
+ * The advance of one approved, undeferred ISSUE: the same locate, stamp, admit and route the approval follow-on runs, with
+ * its routed next call. A throw becomes an `ok:false` outcome and never propagates.
+ */
+async function runIssueAdvance(
+	path: string,
+	issueHash: string,
+	opts: { readonly repoPath: string } & AdvanceApprovedDeps,
+	strict = false,
+): Promise<{ readonly followOn: FollowOnOutcome; readonly nextCall?: BugfixNextCall | undefined }> {
+	const { repoPath } = opts;
+	const runAdvance = opts.advance ?? advanceBugfixAfterIssue;
+	const seamOpts = opts.bugfixCategory !== undefined ? { bugfixCategory: opts.bugfixCategory } : undefined;
+	const stampDeps: StampDeps = opts.stampDeps ?? defaultStampDeps(
+		(input) => locateParent(
+			{ touchedPaths: input.touchedPaths, defectDescription: input.defectDescription },
+			{
+				repoPath,
+				resolveRef:      resolveWorkflowRef,
+				inferCandidates: opts.inferCandidates,
+				promptForRef:    async () => null,   // non-interactive daemon run — defer to standalone
+				thresholds:      LOCATE_THRESHOLDS,
+			},
+		),
+	);
+	try {
+		const res = await runAdvance({ repoPath, issueHash, repo: repoPath }, stampDeps, seamOpts);
+		// A strict caller (a resume) is told when the advance stopped short: the gate refused, or the seam skipped it.
+		if (strict && res.nextCall === undefined) {
+			const why = res.admission?.admitted === false ? `advance not admitted: ${res.admission.reason ?? 'no reason given'}` : (res.skipped ?? 'the advance produced no next call');
+			return { followOn: { kind: 'bugfix-advance', artifactPath: path, ok: false, note: why } };
+		}
+		return {
+			followOn: { kind: 'bugfix-advance', artifactPath: path, ok: true, ...(res.skipped !== undefined ? { note: res.skipped } : {}) },
+			...(res.nextCall !== undefined ? { nextCall: res.nextCall } : {}),
+		};
+	} catch (err) {
+		return { followOn: { kind: 'bugfix-advance', artifactPath: path, ok: false, note: errMessage(err) } };
+	}
+}
+
+/**
+ * The advance a resumed ISSUE gets (Story e1bfe4a4e63b6e95/s1): the one its approval skipped while it was deferred. Called
+ * after the deferral is cleared; a failure (a throw, a refused admission, a skipped advance) is reported with `ok: false` and
+ * never restores the deferral. An ISSUE that is not a bugfix issue has nothing to advance and says so.
+ */
+export async function advanceResumedIssue(
+	path: string,
+	opts: { readonly repoPath: string } & AdvanceApprovedDeps,
+): Promise<{ readonly followOn: FollowOnOutcome; readonly nextCall?: BugfixNextCall | undefined }> {
+	const meta = (opts.readMeta ?? readApprovedMeta)(path);
+	if (meta?.workflow !== 'issue' || typeof meta.issueHash !== 'string' || meta.issueHash.length === 0) {
+		return { followOn: { kind: 'bugfix-advance', artifactPath: path, ok: true, note: 'not a bugfix issue: nothing to advance' } };
+	}
+	return runIssueAdvance(path, meta.issueHash, opts, true);
 }
 
 function errMessage(v: unknown): string {

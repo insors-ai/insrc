@@ -13,6 +13,8 @@
  * daemon session (validate) executes it.
  */
 
+import { definitionNoteLines } from '../../../workflow/amendments/effective-definition.js';
+import { storyDefinitionNotes } from '../../../workflow/gates.js';
 import { readFileSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -257,9 +259,12 @@ export function mergeInProgressError(phase: 'implement' | 'validate'): BuildStep
 /** `profile` is the one the phase resolved at its entry; it is read from the repo only when a caller supplies none. */
 export function renderImplementPrompt(repoPath: string, ref: ResolvedTask, resolvedDecisions: string, profile: CommandProfile = commandProfileOf(repoPath)): string {
 	const template = loadTemplate(IMPLEMENT_TEMPLATE_REL);
-	const decisions = resolvedDecisions.trim().length > 0
+	const resolved = resolvedDecisions.trim().length > 0
 		? resolvedDecisions
 		: '_No design decisions were resolved for this Task; use your judgment within the stated scope._';
+	// Story e1bfe4a4 s6: the Story's approved definition notes, after the decisions; nothing added when there are none.
+	const notes = definitionNoteLines(storyDefinitionNotes(repoPath, ref.epicHash, ref.storyId));
+	const decisions = notes.length > 0 ? `${resolved}\n\n${notes.join('\n').trimEnd()}` : resolved;
 	return fill(template, {
 		...baseVars(ref, profile), resolvedDecisions: decisions, mergeRule: MERGE_RULE, smallestChangeRule: SMALLEST_CHANGE_RULE,
 		storyTrailerRule: storyTrailerRule(ref.epicHash, ref.storyId),
@@ -387,6 +392,14 @@ export function renderStandaloneValidatePrompt(spec: StandaloneValidateSpec): st
 		'## Check results (run by the daemon)',
 		evidence,
 		'',
+		'## Task boundary',
+		'Judge this build\'s own work: its code, its tests and its technical checks. Its BUILD record is presented to a ' +
+		'person and approved only after the build, so a check (or the part of one) that names that presentation or a ' +
+		'person\'s approval cannot hold yet. Report such a check with `"deferredTo": "story-approval"` and `satisfied: false`, ' +
+		'and say so in its evidence; it does not count against the build. Never defer a technical check: the daemon refuses ' +
+		'a deferral whose check names no presentation or approval and fails the build. For a mixed check, judge its ' +
+		'technical part and report it without `deferredTo`.',
+		'',
 		'## What to judge',
 		'1. **What actually changed** — read the files the build touched and confirm the change is real.',
 		'2. **Contract** — judge the change against the LLD\'s contract (or, for a trivial build, its stated scope).',
@@ -399,7 +412,7 @@ export function renderStandaloneValidatePrompt(spec: StandaloneValidateSpec): st
 		'{',
 		`  "taskId": "${spec.storyId}",`,
 		'  "passed": false,',
-		'  "checks": [ { "check": "<what you checked>", "satisfied": true, "evidence": "<what you observed>" } ],',
+		'  "checks": [ { "check": "<what you checked>", "satisfied": true, "evidence": "<what you observed>" }, { "check": "<an approval-worded check>", "satisfied": false, "evidence": "<why it waits for the approval>", "deferredTo": "story-approval" } ],',
 		'  "scopeRespected": false,',
 		'  "reason": "<one line: why passed is true or false>"',
 		'}',

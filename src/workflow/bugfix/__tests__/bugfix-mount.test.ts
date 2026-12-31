@@ -37,7 +37,7 @@ interface AdvanceCall { readonly input: { repoPath: string; issueHash: string; r
 interface CompleteCall { readonly input: { repoPath: string; issueHash: string }; readonly opts: unknown }
 
 function harness(over: Partial<AdvanceApprovedDeps> & {
-	readonly meta: Record<string, { workflow?: string; issueHash?: string } | null>;
+	readonly meta: Record<string, { workflow?: string; issueHash?: string; lifecycle?: unknown } | null>;
 }): {
 	deps: { repoPath: string } & AdvanceApprovedDeps;
 	advanceCalls: AdvanceCall[];
@@ -157,4 +157,56 @@ test('an unreadable / meta-less artifact is skipped (no seam, no throw)', async 
 	const { deps } = harness({ meta: { [p]: null } });
 	const out = await advanceApprovedBugfixes([{ path: p }], deps);
 	assert.deepEqual(out, []);
+});
+
+test("deferred ISSUE yields one 'bugfix-deferred' outcome and no advance spy call; undeferred ISSUE unchanged", async () => {
+	const held = '/repo/.insrc/artifacts/ISSUE-1111111111111111.json';
+	const plain = '/repo/.insrc/artifacts/ISSUE-2222222222222222.json';
+	const approval = { revision: 1, by: { id: 'github:alice', kind: 'person', properties: {} }, at: '2026-12-23T00:00:00.000Z' };
+	const bare = '/repo/.insrc/artifacts/ISSUE-3333333333333333.json';
+	const { deps, advanceCalls } = harness({ meta: {
+		[held]:  { workflow: 'issue', issueHash: '1111111111111111', lifecycle: { status: 'approved', approval: { ...approval, deferral: { reason: 'not now' } } } },
+		[plain]: { workflow: 'issue', issueHash: '2222222222222222', lifecycle: { status: 'approved', approval } },
+		// a deferred ISSUE whose meta carries no issueHash still reports its deferral
+		[bare]:  { lifecycle: { status: 'approved', approval: { ...approval, deferral: { reason: 'parked' } } } },
+	} });
+	const out = await advanceApprovedBugfixes([{ path: held }, { path: plain }, { path: bare }], deps);
+	assert.deepEqual(out, [
+		{ kind: 'bugfix-deferred', artifactPath: held, ok: true, note: 'not now' },
+		{ kind: 'bugfix-advance', artifactPath: plain, ok: true },
+		{ kind: 'bugfix-deferred', artifactPath: bare, ok: true, note: 'parked' },
+	]);
+	assert.equal(advanceCalls.length, 1, 'only the undeferred ISSUE advances');
+	assert.equal(advanceCalls[0]!.input.issueHash, '2222222222222222');
+});
+
+test('the deferral is read from the canonical ISSUE head, not from a stale copy the caller named', async () => {
+	const copy = '/repo/docs/elsewhere/ISSUE-4444444444444444.json';
+	const canonical = '/repo/.insrc/artifacts/ISSUE-4444444444444444.json';
+	const approval = { revision: 1, by: { id: 'github:alice', kind: 'person', properties: {} }, at: '2026-12-23T00:00:00.000Z' };
+	const { deps, advanceCalls } = harness({ meta: {
+		[copy]:      { workflow: 'issue', issueHash: '4444444444444444' },
+		[canonical]: { workflow: 'issue', issueHash: '4444444444444444', lifecycle: { status: 'approved', approval: { ...approval, deferral: { reason: 'held' } } } },
+	} });
+	const out = await advanceApprovedBugfixes([{ path: copy }], deps);
+	assert.deepEqual(out, [{ kind: 'bugfix-deferred', artifactPath: copy, ok: true, note: 'held' }]);
+	assert.equal(advanceCalls.length, 0);
+});
+
+test('advanceResumedIssue reports an advance that stops short as a failure with its reason, and returns the nextCall when admitted', async () => {
+	const { advanceResumedIssue } = await import('../mount.js');
+	const meta = () => ({ workflow: 'issue', issueHash: 'abc' });
+	const base = { repoPath: '/repo', inferCandidates: async () => { throw new Error('unused'); }, stampDeps: {} as never, readMeta: meta };
+	const denied = await advanceResumedIssue('/repo/.insrc/artifacts/ISSUE-abc.json', {
+		...base, advance: async () => ({ admission: { admitted: false, reason: 'parent not resolved' } }),
+	});
+	assert.deepEqual(denied, { followOn: { kind: 'bugfix-advance', artifactPath: '/repo/.insrc/artifacts/ISSUE-abc.json', ok: false, note: 'advance not admitted: parent not resolved' } });
+	const skipped = await advanceResumedIssue('/x.json', { ...base, advance: async () => ({ skipped: 'bugfixCategory flag is disabled' }) });
+	assert.equal(skipped.followOn.ok, false);
+	assert.equal(skipped.followOn.note, 'bugfixCategory flag is disabled');
+	const nextCall = { tool: 'insrc_workflow_step' as const, params: { workflow: 'design.story' } };
+	const admitted = await advanceResumedIssue('/x.json', { ...base, advance: async () => ({ admission: { admitted: true }, nextCall }) });
+	assert.deepEqual(admitted, { followOn: { kind: 'bugfix-advance', artifactPath: '/x.json', ok: true }, nextCall });
+	const notBugfix = await advanceResumedIssue('/x.json', { ...base, readMeta: () => ({ workflow: 'define' }), advance: async () => assert.fail('must not advance') });
+	assert.deepEqual(notBugfix.followOn, { kind: 'bugfix-advance', artifactPath: '/x.json', ok: true, note: 'not a bugfix issue: nothing to advance' });
 });

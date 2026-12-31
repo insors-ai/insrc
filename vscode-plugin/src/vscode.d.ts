@@ -60,6 +60,12 @@ declare module 'vscode' {
     hide(): void;
   }
 
+  export enum ProgressLocation {
+    SourceControl = 1,
+    Window = 10,
+    Notification = 15,
+  }
+
   export enum StatusBarAlignment {
     Left = 1,
     Right = 2,
@@ -173,8 +179,9 @@ declare module 'vscode' {
     export const tabGroups: TabGroups;
     export function createStatusBarItem(alignment?: StatusBarAlignment, priority?: number): StatusBarItem;
     export function showInformationMessage(message: string, options: MessageOptions, ...items: string[]): PromiseLike<string | undefined>;
+    export function withProgress<R>(options: { location: ProgressLocation; title?: string; cancellable?: boolean }, task: (progress: { report(value: { message?: string; increment?: number }): void }) => PromiseLike<R>): PromiseLike<R>;
     /** Surface a non-blocking error toast (sc8 Notifier — a rejected config write). */
-    export function showErrorMessage(message: string): PromiseLike<string | undefined>;
+    export function showErrorMessage(message: string, ...items: string[]): PromiseLike<string | undefined>;
     /** Show a document in an editor (the approval prompt's full call). */
     export function showTextDocument(document: unknown, options?: { readonly preview?: boolean | undefined; readonly preserveFocus?: boolean | undefined }): PromiseLike<unknown>;
     /** Surface a non-blocking warning toast (S006 edit-governance notes, e.g. non-git revert). */

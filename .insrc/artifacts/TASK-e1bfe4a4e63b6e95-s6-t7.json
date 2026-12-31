@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-cdc843ba-e330-429f-853c-2305794fb6aa",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T11:10:29.698Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Approve a note without drift flagging and commit the DEF page",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s6-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s6-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "fc847330627d606d9b71da84a0e83a1accab9521334ca989ec7d1119afc6f448",
+        "at": "2026-12-29T11:10:29.698Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T11:10:29.700Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Approve a note without drift flagging and commit the DEF page",
+    "summary": "In approveArtifactByJsonPath (src/workflow/gates.ts) and approveAmendment, a note is approved without driftTargeted and without flagApprovedAmendment. The daemon approval re-renders the DEF page with the notes, and one definition-note entry in s2's check-in file-set rule (src/daemon/approve-pipeline.ts) adds the Define's json, md and log to the commit; the TUI path commits nothing, as today. Other kinds are unchanged. A failed page write leaves the approval standing and is reported.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "Approving a note through insrc_workflow_approve flags no record and leaves every LLD's staleness unchanged",
+      "approveAmendment skips drift flagging for a note",
+      "The approval commit contains the AMD head and the re-rendered DEF page, json and log; other AMD approvals commit the same files as before",
+      "A page write failure leaves the note approved and is reported in the approval result"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "src/daemon/__tests__/workflow-definition-note.test.ts: approving the note through the approve pipeline flags no record, leaves every LLD's staleness unchanged, and commits the re-rendered DEF page with the AMD head"
+      },
+      {
+        "level": "unit",
+        "name": "src/workflow/amendments/__tests__/definition-notes.test.ts: approveAmendment approves a note without driftTargeted or flagging"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

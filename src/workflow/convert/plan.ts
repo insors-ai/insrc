@@ -63,7 +63,7 @@ export interface PlanOptions {
 	readonly anySchema?: boolean | undefined;
 }
 
-const PROTECTED_PATHS = ['.insrc/artifacts', 'docs/epics'] as const;
+export const PROTECTED_PATHS = ['.insrc/artifacts', 'docs/epics'] as const;
 
 /** Refuses a repository that is mid-merge or has uncommitted changes under the artifacts and the epics' documents. */
 export async function assertCleanTree(repo: string): Promise<void> {
@@ -81,10 +81,10 @@ export async function assertCleanTree(repo: string): Promise<void> {
 		if (!(err instanceof GitCallFailed)) throw err;
 		throw new ConversionRefused(`git status failed: ${failure(err)}`);
 	}
-	if (dirty.length > 0) throw new ConversionRefused(`uncommitted changes under ${PROTECTED_PATHS.join(' and ')}: commit or stash them first (${dirty.slice(0, 5).join(', ')}${dirty.length > 5 ? `, and ${dirty.length - 5} more` : ''})`, dirty);
+	if (dirty.length > 0) throw new ConversionRefused(`uncommitted changes under ${PROTECTED_PATHS.join(' and ')}: commit or stash them first, then convert (${dirty.slice(0, 5).join(', ')}${dirty.length > 5 ? `, and ${dirty.length - 5} more` : ''})`, dirty);
 }
 
-const EMPTY_PLAN: ConversionPlan = {
+export const EMPTY_PLAN: ConversionPlan = {
 	changes: [], renames: [], unmapped: [], problems: [], proseReferences: [], unboundReviews: [], legacyAttachComments: [], snapshot: [],
 };
 
@@ -122,12 +122,15 @@ const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 export async function planConversion(repo: string, options: PlanOptions = {}): Promise<ConversionPlan> {
 	let version: number;
-	try { version = RepoSchemaGate.read(repo).version; }
+	try { version = RepoSchemaGate.marker(repo)?.version ?? 1; }
 	catch (err) { throw new ConversionRefused(`the repository marker cannot be read: ${(err as Error).message}`); }
 	if (version >= 2 && options.anySchema !== true) return EMPTY_PLAN;
 	if (options.resume !== true) await assertCleanTree(repo);
 
 	const read = readRawHeads(repo);
+	// a repository with no workflow record has nothing to convert: no rule runs, so prose that merely mentions an old id is left alone (Story e1bfe4a4 s4)
+	// (the repair tool, which plans with anySchema and its own rules, still runs them)
+	if (read.heads.length === 0 && read.problems.length === 0 && options.anySchema !== true) return EMPTY_PLAN;
 	const ctx: PlanContext = { repo, heads: read.heads, tracker: options.tracker };
 	const parts: RulePlan[] = [{ problems: read.problems }, await migrateHeads(ctx)];
 	for (const rule of options.rules ?? []) parts.push(await rule(ctx));

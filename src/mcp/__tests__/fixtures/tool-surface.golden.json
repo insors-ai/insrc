@@ -444,6 +444,9 @@
             "additionalProperties": false
           },
           "description": "Only for phase=validate. The mapping from the Task's named tests to the test cases that carry them. The daemon runs each mapped file itself, reads a result per case (pass / fail / skipped / not found) and writes them to the Story's test record (TESTS.md beside BUILD.md); a case that failed, was skipped or was not found fails the tests check. Omit it to reuse the mapping stored for the Task by an earlier validate turn; with neither, only a test name that begins with `<file>.test.ts:` can be run. A wrong mapping is refused with `invalid-test-mapping` and nothing is run. Ignored for a Trivial standalone build."
+        },
+        "designDeviations": {
+          "description": "Only for phase=validate. OPTIONAL: a list of `{ artifactId, change }` entries (both strings) naming the design records of the same Epic this build deviated from, each with what changed. Each must be an existing record of that Epic, else the turn is refused with `invalid-design-deviation` and nothing is run. Recorded on the BUILD record (the last turn that names any wins); approving the BUILD flags each as drifted, naming the BUILD."
         }
       },
       "required": [
@@ -1396,6 +1399,84 @@
     }
   },
   {
+    "name": "insrc_definition_note",
+    "title": "insrc definition note (propose rewording or retiring a Define constraint or criterion)",
+    "description": "Propose ONE definition note for an APPROVED Epic definition: reword (`effect: {kind:'replaced', text}`) or retire (`effect: {kind:'retired'}`) one constraint (`target: {kind:'constraint', constraintId, storyId?}`) or one Story acceptance criterion (`target: {kind:'criterion', storyId, criterionId}`), with a `reason`. The stored definition text never changes; the note is shown beside the item wherever the definition is read. Proposing NEVER approves: it writes one PENDING amendment and returns its `amendmentId`. To take effect the note must be declared with insrc_present and approved with insrc_workflow_approve on the user's explicit in-chat yes for that amendment, like any other amendment. A note changes no HLD and flags no design record. Refusals come back as `{ error, detail }`: `definition-not-approved` (no approved, unchanged definition for that Epic), `definition-target-absent` (the detail names the missing id) or `invalid-definition-note`. `decidingRecord` optionally names the artifact id whose decision the note records. `repo` falls back to the registered repo that contains the session workspace.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "epicHash": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The Epic whose approved definition the note qualifies."
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "constraint",
+                "criterion"
+              ]
+            },
+            "constraintId": {
+              "type": "string"
+            },
+            "storyId": {
+              "type": "string"
+            },
+            "criterionId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "description": "The item: {kind:'constraint', constraintId, storyId? (for a Story-local constraint)} or {kind:'criterion', storyId, criterionId}."
+        },
+        "effect": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "replaced",
+                "retired"
+              ]
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "description": "{kind:'replaced', text} rewords the item; {kind:'retired'} retires it."
+        },
+        "reason": {
+          "type": "string",
+          "description": "REQUIRED: why the item is reworded or retired; shown with the note."
+        },
+        "decidingRecord": {
+          "type": "string",
+          "description": "Optional artifact id of the record whose decision this note carries out."
+        },
+        "repo": {
+          "type": "string",
+          "description": "Absolute path of a registered repo; defaults to the registered repo that contains the session workspace."
+        }
+      },
+      "required": [
+        "epicHash",
+        "target",
+        "effect",
+        "reason"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
     "name": "insrc_docgen",
     "title": "insrc docgen (generate a self-contained code document)",
     "description": "Generate a self-contained, offline HTML developer document from the indexed code graph (diagram inlined, zoom/pan, no network). Read-only; the graph is read INSIDE the daemon and only the finished document crosses back.\n\n`docType` is a registered document type — e.g. type-structure (class/inheritance), component-dependency (module topology), call-sequence (a flow from an entry-point `symbol`), or narrative (a `base` diagram + an LLM answer to `question`). Enumerate the authoritative current set + each type's inputs via the daemon docgen.list surface rather than assuming this list.\n\nPer-type scope fields: `path` (subtree), `symbol` (call-sequence entry point), `base` + `question` (narrative), `maxDepth` (traversal cap). `repo` falls back to the session workspace / INSRC_REPO and must be registered + finished indexing (else source-not-ready).",
@@ -1458,7 +1539,7 @@
   {
     "name": "insrc_present",
     "title": "insrc present (declare the documents a turn shows for review)",
-    "description": "Declare the documents you are asking the user to review, BEFORE you ask them to approve: the chat opens exactly the documents named here in its review pane. Pass one to twenty artifact ids (for example `LLD-<hash>-s1`) or repo-relative document paths. The answer lists which names are `presented` (pending approval and openable) and which are `notPending` (misspelt, already approved, with no document file yet, or a path that matches more than one document), so you can correct a mistake at once. A name resolved only through the correction fallback (a TASK, or an already-approved head with a genuine hash-mismatch) also returns a `correctionDigests` map of that name to a `headHash`, and a `correctionContent` map of that name to its `description`/`body`/`citations` -- the SAME read the digest was computed from. For a correction, build the summary you present to the user FROM THIS content, not from the VS Code review pane (which may be a separately-timed read): the user's in-chat yes is the actual approval, so it must be a yes to exactly what `correctionContent` shows. Pass the matching `headHash` as insrc_workflow_correct's own `expectedHeadHash` to bind that later call back to exactly this preview. A CLI host declares itself via `invoker` (`cli-claude` | `cli-codex` | `cli-vibe`) and its `mode` (`desktop` | `remote`); the answer then also carries an additive `documents[]` -- one record per declared name with its status and a `presentationHint` the presenting agent MUST follow: `browser` (open the file in the detected default browser; for Markdown in desktop mode, suggest a Markdown-viewer browser extension for that browser), `conversation` (show the complete document in bounded sections in the chat -- the terminal's native markdown is the viewer), or `path-only` (print the full absolute path; no handler matched). Presentation is host-owned: this tool resolves the hint, it never opens, renders or approves anything itself. Changes nothing and approves nothing. `repo` falls back to the session workspace / INSRC_REPO.",
+    "description": "Declare the documents you are asking the user to review, BEFORE you ask them to approve: the chat opens exactly the documents named here in its review pane. Pass one to twenty artifact ids (for example `LLD-<hash>-s1`) or repo-relative document paths. The answer lists which names are `presented` (pending approval and openable) and which are `notPending` (misspelt, already approved, with no document file yet, or a path that matches more than one document), so you can correct a mistake at once. A name resolved only through the correction fallback (a TASK, or an already-approved head with a genuine hash-mismatch) also returns a `correctionDigests` map of that name to a `headHash`, and a `correctionContent` map of that name to its `description`/`body`/`citations` -- the SAME read the digest was computed from. For a correction, build the summary you present to the user FROM THIS content, not from the VS Code review pane (which may be a separately-timed read): the user's in-chat yes is the actual approval, so it must be a yes to exactly what `correctionContent` shows. Pass the matching `headHash` as insrc_workflow_correct's own `expectedHeadHash` to bind that later call back to exactly this preview. A CLI host declares itself via `invoker` (`cli-claude` | `cli-codex` | `cli-vibe`) and its `mode` (`desktop` | `remote`); the answer then also carries an additive `documents[]` -- one record per declared name with its status and a `presentationHint` the presenting agent MUST follow: `browser` (open the file in the detected default browser; for Markdown in desktop mode, suggest a Markdown-viewer browser extension for that browser), `conversation` (show the complete document in bounded sections in the chat -- the terminal's native markdown is the viewer), or `path-only` (print the full absolute path; no handler matched). Presentation is host-owned: this tool resolves the hint, it never opens, renders or approves anything itself. A name that is an APPROVED record insrc_workflow_revise accepts is listed in `revisable` instead (never in `presented`: it is not up for approval), with a `revisionDigests` map (its `headHash`, insrc_workflow_revise's `expectedHeadHash`) and a `revisionContent` map (`artifactId`, `status`, `description`, `body`, `citations`, the same read the digest covers); build the summary of a proposed revision from that content. A name whose record carries a drift flag (a later approved amendment, build deviation or bugfix changed what it says) is also in a `drift` map: its `causedBy` (`artifactId`, `kind`, `revision`), `since` and, when given, `quote` (what changed). A flagged COMPLETED record is listed in `acknowledgeable`, with a `driftDigests` map (insrc_workflow_ack_drift's `expectedHeadHash`); it can be acknowledged, never revised or approved. An open Epic or Story unit record (draft, pending-review or rejected; it has no document) named explicitly is listed in `endable`, with an `endableDigests` map (insrc_workflow_end's `expectedHeadHash`) and an `endableContent` map (`artifactId`, `status`, `description`); it can be ended, never approved. Changes nothing and approves nothing. `repo` falls back to the session workspace / INSRC_REPO.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -2649,9 +2730,9 @@
       "type": "object",
       "properties": {
         "fullProjectPath": {
-          "description": "Full absolute path of the registered checkout or an alias of that checkout.",
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "description": "Full absolute path of the registered checkout or an alias of that checkout."
         }
       },
       "required": [
@@ -2795,9 +2876,42 @@
     }
   },
   {
+    "name": "insrc_workflow_ack_drift",
+    "title": "insrc workflow ack drift (accept a design record's drift with a reason)",
+    "description": "Clear ONE design record's drift flag with a `reason`, when a later approved amendment, build deviation or bugfix changed what the record says and the user accepts the record as it stands. The record's status and content do not change; the reason and the actor go in its change log. To bring the record up to date instead, revise it with insrc_workflow_revise (which also clears the flag). Call this ONLY after insrc_present has opened the record and the user gave an explicit in-chat yes naming this acknowledgement. insrc_present reports each flagged name in its `drift` map. REQUIRED: `expectedHeadHash`, the record's entry in insrc_present's `headDigests` (a pending record), `revisionDigests` (an approved record) or `driftDigests` (a completed record) answer. Refusals come back as `{ error, detail, ... }`: `confirmation-required`, `head-changed` (with `currentHeadHash`), `not-flagged` or `invalid-request`. `repo` falls back to the registered repo that contains the session workspace. A relative `artifactPath` is taken relative to the repo; a bare artifact id is accepted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "artifactPath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The flagged record: an artifact id, or its .md/.json path."
+        },
+        "reason": {
+          "type": "string",
+          "description": "REQUIRED: why the drift is accepted; recorded on the acknowledgement."
+        },
+        "expectedHeadHash": {
+          "type": "string",
+          "description": "REQUIRED: the headDigests, revisionDigests or driftDigests entry insrc_present returned for this record."
+        },
+        "repo": {
+          "type": "string",
+          "description": "Absolute path of a registered repo; defaults to the registered repo that contains the session workspace."
+        }
+      },
+      "required": [
+        "artifactPath",
+        "reason",
+        "expectedHeadHash"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
     "name": "insrc_workflow_approve",
     "title": "insrc workflow approve (in-CLI, controller-driven gate)",
-    "description": "Approve a workflow artifact WITHOUT leaving this session — the in-CLI approval gate. Call this ONLY after you have PRESENTED the artifact summary to the user and they have said yes in chat (the human still authorizes; this just executes it). Approve a SINGLE artifact with `artifactPath`, or a BATCH with `epicHash` (every review-clean, still-pending DEF/HLD/LLD/PLAN artifact under that epic). Exactly one of artifactPath | epicHash.\n\nApproves the artifact in its lifecycle and ENFORCES the review rule: a DEF, HLD or LLD needs a review, and a BUILD record needs a code review of its Story, each done by the party that did NOT author the work; a blocking verdict also withholds. A withheld artifact comes back in `skipped[]` {path,reason}, never `approved[]` — relay both arrays to the user. An ISSUE, SPEC or PLAN needs no review. Approval only: it does NOT gh-push or commit (that stays with the TUI approve). Pass `overrideReview` to approve past a missing, same-party or blocking review with a recorded reason. `repo` falls back to the registered repo that contains the session workspace and is always sent to the daemon as an absolute path; the daemon refuses an approval whose repo is missing, not registered, or whose artifactPath is outside it. A relative `artifactPath` is taken relative to the repo.",
+    "description": "Approve a workflow artifact WITHOUT leaving this session — the in-CLI approval gate. Call this ONLY after you have PRESENTED the artifact summary to the user and they have said yes in chat (the human still authorizes; this just executes it). Approve a SINGLE artifact with `artifactPath`, or a BATCH with `epicHash` (every review-clean, still-pending DEF/HLD/LLD/PLAN artifact under that epic). Exactly one of artifactPath | epicHash.\n\nApproves the artifact in its lifecycle and ENFORCES the review rule: a DEF, HLD or LLD needs a review, and a BUILD record needs a code review of its Story, each done by the party that did NOT author the work; a blocking verdict also withholds. A withheld artifact comes back in `skipped[]` {path,reason}, never `approved[]` — relay both arrays to the user. An ISSUE, SPEC or PLAN needs no review. Approval only: it does NOT gh-push or commit (that stays with the TUI approve). Pass `overrideReview` to approve past a missing, same-party or blocking review with a recorded reason. Pass `defer` with a reason to approve a single ISSUE without starting its bugfix chain: the deferral is recorded on the approval, and insrc_workflow_resume starts the chain later. `defer` is refused with `epicHash`. `repo` falls back to the registered repo that contains the session workspace and is always sent to the daemon as an absolute path; the daemon refuses an approval whose repo is missing, not registered, or whose artifactPath is outside it. A relative `artifactPath` is taken relative to the repo.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -2816,6 +2930,10 @@
         "overrideReview": {
           "type": "string",
           "description": "Optional review-override reason — approves past a HIGH/MED review block and records the reason on the artifact."
+        },
+        "defer": {
+          "type": "string",
+          "description": "Optional deferral reason for a single ISSUE: approves it without starting its bugfix chain. Refused with epicHash or for any other kind."
         }
       },
       "$schema": "http://json-schema.org/draft-07/schema#"
@@ -2850,6 +2968,130 @@
       },
       "required": [
         "artifactPath",
+        "expectedHeadHash"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "insrc_workflow_end",
+    "title": "insrc workflow end (withdraw or supersede an open record)",
+    "description": "End ONE open record (draft, pending-review or rejected) that will not proceed: `op: 'withdraw'` with a `reason`, or `op: 'supersede'` naming the replacing artifact id in `supersededBy`. The record stays readable and says why it ended; nothing follows (no approval, commit or chain advance). Call this ONLY after insrc_present has opened the record and the user gave an explicit in-chat yes naming this end. REQUIRED: `expectedHeadHash`, the record's entry in insrc_present's `headDigests` answer (an open Epic or Story unit record: its `endableDigests` entry); the daemon refuses if the record changed since it was shown. Refusals come back as `{ error, detail, ... }`: `confirmation-required`, `head-changed` (with `currentHeadHash`), `not-endable` (with `currentStatus`), `replacement-not-found` or `invalid-request`. `repo` falls back to the registered repo that contains the session workspace. A relative `artifactPath` is taken relative to the repo; a bare artifact id is accepted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "artifactPath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The record to end: an artifact id, or its .md/.json path."
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "withdraw",
+            "supersede"
+          ],
+          "description": "withdraw (needs reason) or supersede (needs supersededBy)."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why the record ends. Required for withdraw; recorded in the change log."
+        },
+        "supersededBy": {
+          "type": "string",
+          "description": "For supersede: the artifact id of the record that replaces this one."
+        },
+        "expectedHeadHash": {
+          "type": "string",
+          "minLength": 1,
+          "description": "REQUIRED: the headDigests entry insrc_present returned for this record."
+        },
+        "repo": {
+          "type": "string",
+          "description": "Absolute path of a registered repo; defaults to the registered repo that contains the session workspace."
+        }
+      },
+      "required": [
+        "artifactPath",
+        "op",
+        "expectedHeadHash"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "insrc_workflow_resume",
+    "title": "insrc workflow resume (start a deferred ISSUE's bugfix chain)",
+    "description": "Resume ONE approved ISSUE whose approval was deferred: clears the deferral and starts the bugfix chain its approval skipped, returning the advance's `followOn` and, when admitted, the `nextCall` to drive. Call this ONLY after insrc_present has opened the deferred ISSUE and the user gave an explicit in-chat yes to resume it. REQUIRED: `expectedHeadHash`, the ISSUE's entry in insrc_present's `headDigests` answer. Refusals come back as `{ error, detail, ... }`: `confirmation-required`, `head-changed`, `not-deferred` (not a deferred approved ISSUE, or already resumed) or `invalid-request`. An advance failure after the deferral is cleared is reported in `followOn` (ok:false); the deferral stays cleared. `repo` falls back to the registered repo that contains the session workspace.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "artifactPath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The deferred ISSUE: an artifact id, or its .md/.json path."
+        },
+        "expectedHeadHash": {
+          "type": "string",
+          "minLength": 1,
+          "description": "REQUIRED: the headDigests entry insrc_present returned for this ISSUE."
+        },
+        "repo": {
+          "type": "string",
+          "description": "Absolute path of a registered repo; defaults to the registered repo that contains the session workspace."
+        }
+      },
+      "required": [
+        "artifactPath",
+        "expectedHeadHash"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    }
+  },
+  {
+    "name": "insrc_workflow_revise",
+    "title": "insrc workflow revise (revise an authored record back to draft)",
+    "description": "Revise ONE authored record (Define, HLD, LLD, PLAN, ISSUE, extension or spec) with its complete new `body` (and optionally `citations`) and a `reason`. The body is checked as the stage that writes the kind checks it; the record returns to draft with a new revision, the reason goes in its change log, and its page is re-rendered. It NEVER approves: the revised record needs insrc_present and the user's yes again, then insrc_workflow_approve. Call this ONLY after insrc_present has opened the record and the user gave an explicit in-chat yes naming this revision. REQUIRED: `expectedHeadHash`, the record's entry in insrc_present's `headDigests` answer (a draft) or `revisionDigests` answer (an approved record). Refusals come back as `{ error, detail, ... }`: `confirmation-required`, `head-changed` (with `currentHeadHash`), `not-revisable` (a generated kind, or an ended, completed or signoff-held record), `invalid-body`, `integrity` (repair with insrc_workflow_correct first), `no-change` or `invalid-request`; `page-render-failed` means the revision was stored but its page is stale. `repo` falls back to the registered repo that contains the session workspace. A relative `artifactPath` is taken relative to the repo; a bare artifact id is accepted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "artifactPath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The record to revise: an artifact id, or its .md/.json path."
+        },
+        "body": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {},
+          "description": "The record's complete new body (not a patch)."
+        },
+        "citations": {
+          "type": "array",
+          "items": {},
+          "description": "Optional complete new citations; the current ones are kept when omitted."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why the record is revised; recorded in its change log."
+        },
+        "expectedHeadHash": {
+          "type": "string",
+          "minLength": 1,
+          "description": "REQUIRED: the headDigests entry insrc_present returned for this record."
+        },
+        "repo": {
+          "type": "string",
+          "description": "Absolute path of a registered repo; defaults to the registered repo that contains the session workspace."
+        }
+      },
+      "required": [
+        "artifactPath",
+        "body",
+        "reason",
         "expectedHeadHash"
       ],
       "$schema": "http://json-schema.org/draft-07/schema#"
@@ -2917,7 +3159,7 @@
   {
     "name": "insrc_workflow_step",
     "title": "insrc workflow (multi-turn)",
-    "description": "Phase-driven multi-turn workflow runner. Supports:\n\n  - `define`        — Epic + Stories with citations (Phase B)\n  - `design.epic`   — HLD: framework + shared contracts + rollout (Phase C)\n  - `design.story`  — LLD: Story contract + tests + optional migration (Phase D)\n  - `tracker.push`  — push Epic+Stories to GitHub Issues (Phase F)\n  - `tracker.sync`  — pull GitHub Issue status back into artifact meta\n  - `tracker.post`  — post HLD/LLD/amendment summary as issue comment\n  - `stub`          — Phase A test workflow (echo/echo/echo)\n\nChain: define → design.epic → design.story (per Story) → tracker.*.\nEach gate requires human approval via `insrc workflow approve <path>`.\nAmendments to the HLD are typed proposals from downstream steps; review with `insrc workflow amend <slug> --list`. Use `insrc workflow chain <slug>` at any time to see status + the exact next command.\n\nMulti-turn loop:\n\n  1. phase='start' with { workflow, focus, params? }. Server returns\n     { next: 'emit_plan', prompt, schema, state }.\n  2. Emit the plan JSON matching the schema, then phase='plan'\n     with plan=<your JSON> + state.\n  3. If the server returns { next: 'emit_step', stepId, prompt,\n     schema, state }, emit the JSON matching the schema and call\n     phase='step' with stepId + response + state. Repeat until\n     you receive emit_synthesize.\n  4. Server returns { next: 'emit_synthesize', prompt, schema, state }.\n     Emit the artifact JSON, then phase='synthesize' with artifact + state.\n  5. Server returns { next: 'done', path, markdown, artifact } once\n     the artifact has been written to disk. `done` may also carry\n     `openQuestions` — the new artifact's own still-open questions;\n     you MAY resolve them now via phase='resolve_question' (optional).\n\nOpen-question gate (design.epic / design.story / plan):\n  - phase='start' first checks the IMMEDIATE-UPSTREAM artifact\n    (design.epic->DEF, design.story->HLD, plan->LLD) for unresolved\n    open questions. If any it returns { next: 'resolve_questions',\n    questions: [{ questionId, text, options, recommendation }] } INSTEAD\n    of emit_plan. Present each ONE AT A TIME (Resolve / Defer / Ignore),\n    then call phase='resolve_question' with { workflow, params,\n    questionId, choice? | defer? | ignore?, rationale? }. When it returns\n    { next: 'ready' }, re-call phase='start'. Deferred questions do NOT\n    re-trigger; surface them later with phase='review_deferred'\n    { params: { epicHash | epicSlug } } -> { next: 'deferred', questions }.\n\nHanding a stage over (team repos): phase='park' { epicHash, storyId?, runToken? } commits the\n  unit's drafts and a checkpoint of the run to its handoff branch -> { next: 'parked', branch }.\n  phase='resume' { epicHash, storyId?, workflow? } on the next owner's clone restores them and returns\n  the turn the run stopped at (emit_plan / emit_step / emit_synthesize), or { next: 'restart' } to start\n  the stage afresh. A unit another user holds is refused with team-gate-refused.\n\nCommon params:\n  - design.epic:  { epicSlug }\n  - design.story: { epicSlug, storyId }\n  - tracker.push: { epicSlug, force? }\n  - tracker.sync: { epicSlug }\n  - tracker.post: { epicSlug, target: { kind: hld|lld|amendment, storyId?, amendmentId? } }\n\nThe `guidance` field on each response explains what to do next in one sentence; the `prompt` + `schema` fields are the authoritative instructions. Preserve `state` verbatim between calls.",
+    "description": "Phase-driven multi-turn workflow runner. Supports:\n\n  - `define`        — Epic + Stories with citations (Phase B)\n  - `design.epic`   — HLD: framework + shared contracts + rollout (Phase C)\n  - `design.story`  — LLD: Story contract + tests + optional migration (Phase D)\n  - `tracker.push`  — push Epic+Stories to GitHub Issues (Phase F)\n  - `tracker.sync`  — pull GitHub Issue status back into artifact meta\n  - `tracker.post`  — post HLD/LLD/amendment summary as issue comment\n  - `stub`          — Phase A test workflow (echo/echo/echo)\n\nChain: define → design.epic → design.story (per Story) → tracker.*.\nEach gate requires human approval: declare the documents with `insrc_present`, ask the user, and only on their explicit yes call `insrc_workflow_approve` (pass `defer` to approve an ISSUE without starting its bugfix chain; `insrc_workflow_resume` starts it later). End a record that will not proceed with `insrc_workflow_end` (withdraw or supersede), after the same present-and-ask. Amendments to the HLD are typed proposals from downstream steps, presented and approved the same way. For a workflow's full procedure call `insrc_guide`.\n\nMulti-turn loop:\n\n  1. phase='start' with { workflow, focus, params? }. Server returns\n     { next: 'emit_plan', prompt, schema, state }.\n  2. Emit the plan JSON matching the schema, then phase='plan'\n     with plan=<your JSON> + state.\n  3. If the server returns { next: 'emit_step', stepId, prompt,\n     schema, state }, emit the JSON matching the schema and call\n     phase='step' with stepId + response + state. Repeat until\n     you receive emit_synthesize.\n  4. Server returns { next: 'emit_synthesize', prompt, schema, state }.\n     Emit the artifact JSON, then phase='synthesize' with artifact + state.\n  5. Server returns { next: 'done', path, markdown, artifact } once\n     the artifact has been written to disk. `done` may also carry\n     `openQuestions` — the new artifact's own still-open questions;\n     you MAY resolve them now via phase='resolve_question' (optional).\n\nOpen-question gate (design.epic / design.story / plan):\n  - phase='start' first checks the IMMEDIATE-UPSTREAM artifact\n    (design.epic->DEF, design.story->HLD, plan->LLD) for unresolved\n    open questions. If any it returns { next: 'resolve_questions',\n    questions: [{ questionId, text, options, recommendation }] } INSTEAD\n    of emit_plan. Present each ONE AT A TIME (Resolve / Defer / Ignore),\n    then call phase='resolve_question' with { workflow, params,\n    questionId, choice? | defer? | ignore?, rationale? }. When it returns\n    { next: 'ready' }, re-call phase='start'. Deferred questions do NOT\n    re-trigger; surface them later with phase='review_deferred'\n    { params: { epicHash | epicSlug } } -> { next: 'deferred', questions }.\n\nHanding a stage over (team repos): phase='park' { epicHash, storyId?, runToken? } commits the\n  unit's drafts and a checkpoint of the run to its handoff branch -> { next: 'parked', branch }.\n  phase='resume' { epicHash, storyId?, workflow? } on the next owner's clone restores them and returns\n  the turn the run stopped at (emit_plan / emit_step / emit_synthesize), or { next: 'restart' } to start\n  the stage afresh. A unit another user holds is refused with team-gate-refused.\n\nCommon params:\n  - design.epic:  { epicSlug }\n  - design.story: { epicSlug, storyId }\n  - tracker.push: { epicSlug, force? }\n  - tracker.sync: { epicSlug }\n  - tracker.post: { epicSlug, target: { kind: hld|lld|amendment, storyId?, amendmentId? } }\n\nThe `guidance` field on each response explains what to do next in one sentence; the `prompt` + `schema` fields are the authoritative instructions. Preserve `state` verbatim between calls.",
     "inputSchema": {
       "type": "object",
       "properties": {

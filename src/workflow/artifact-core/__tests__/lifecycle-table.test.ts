@@ -13,7 +13,7 @@ const ref = { entityId: 'x', type: 'ISSUE', relation: 'cites' as const };
 
 describe('lifecycle table', () => {
 	it('every lifecycle operation from every status lands where the closed table says or throws IllegalTransitionError', () => {
-		assert.equal(LIFECYCLE_OPERATIONS.length, 15);
+		assert.equal(LIFECYCLE_OPERATIONS.length, 16);
 		assert.equal(STATUSES.length, 10);
 		for (const op of LIFECYCLE_OPERATIONS) {
 			for (const from of STATUSES) {
@@ -58,8 +58,8 @@ describe('Operation union', () => {
 
 describe("the 'correct' lifecycle operation", () => {
 	it("LIFECYCLE_TABLE['correct'].from equals NON_TERMINAL and .to equals 'draft'", () => {
-		// NON_TERMINAL is private to lifecycle.ts; 'mark-stale'/'ack-stale'/'withdraw' etc already share that same array.
-		assert.deepEqual(LIFECYCLE_TABLE['correct'].from, LIFECYCLE_TABLE['mark-stale'].from);
+		// NON_TERMINAL is private to lifecycle.ts; 'withdraw'/'supersede' share that same array ('mark-stale'/'ack-stale' also allow 'completed').
+		assert.deepEqual(LIFECYCLE_TABLE['correct'].from, LIFECYCLE_TABLE['withdraw'].from);
 		// 'draft', not 'same': a hash-mismatch means the content under any existing approval/review could not be
 		// verified as what was actually certified, so 'correct' can never preserve that decision over content it did
 		// not itself verify (code review finding 2) -- it returns to draft for a fresh one, like a content change.

@@ -28,7 +28,8 @@ export interface Actor {
 export interface Reference {
 	readonly entityId:  string;
 	readonly type:      string;
-	readonly relation:  'derived-from' | 'depends-on' | 'tracked-by' | 'supersedes' | 'documents' | 'implements' | 'cites' | 'reviews';
+	readonly relation:  'derived-from' | 'depends-on' | 'tracked-by' | 'supersedes' | 'documents' | 'implements' | 'cites' | 'reviews'
+		| 'amended-by' | 'deviated-by' | 'fixed-by';
 	readonly fragment?: string | undefined;
 	readonly quote?:    string | undefined;
 }
@@ -52,7 +53,7 @@ export interface Artifact<P> {
 export type Operation =
 	| 'create' | 'update' | 'delete' | 'reparent' | 'request-review' | 'review'
 	| 'approve' | 'reject' | 'open-signoff' | 'signoff-changes' | 'signed-off'
-	| 'complete' | 'reopen' | 'withdraw' | 'supersede' | 'mark-stale' | 'ack-stale' | 'record-override' | 'correct';
+	| 'complete' | 'reopen' | 'withdraw' | 'supersede' | 'mark-stale' | 'ack-stale' | 'record-override' | 'correct' | 'resume';
 
 /** One entry of an artifact's operation log. */
 export interface ChangeLogEntry {
@@ -118,6 +119,10 @@ export interface Approval {
 	readonly by:        Actor;
 	readonly at:        string;
 	readonly override?: { readonly reason: string } | undefined;
+	/** An ISSUE approved but held: its bugfix chain does not start until a confirmed 'resume' clears this. */
+	readonly deferral?: { readonly reason: string } | undefined;
+	/** An amendment approved with targeted drift flags (Story e1bfe4a4 s3): the LLDs it alters were flagged, so the effective-hash staleness check leaves it out. */
+	readonly driftTargeted?: true | undefined;
 }
 
 export interface Review {

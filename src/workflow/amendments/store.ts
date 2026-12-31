@@ -33,7 +33,9 @@ import {
 	amendmentFilenamePrefix,
 	amendmentsRootDir,
 } from '../storage.js';
-import { isAmendmentRecord } from './types.js';
+import { effectiveDriftHld, flagAmendmentDrift } from './drift-targets.js';
+import type { DriftFlagOutcome } from './drift-targets.js';
+import { isAmendmentRecord, isDefinitionNote } from './types.js';
 import type { AmendmentRecord, AmendmentStatus } from './types.js';
 
 type Obj = Record<string, unknown>;
@@ -110,6 +112,7 @@ function bodyOf(record: AmendmentRecord): Obj {
 		id: record.id, epicSlug: record.epicSlug, hldBaseRunId: record.hldBaseRunId,
 		amendment: record.amendment, rationale: record.rationale, proposedBy: record.proposedBy, proposedAt: record.proposedAt,
 		...(record.sideEffects !== undefined ? { sideEffects: record.sideEffects } : {}),
+		...(record.definitionBaseHash !== undefined ? { definitionBaseHash: record.definitionBaseHash } : {}),
 	};
 }
 
@@ -149,9 +152,11 @@ export function amendmentOfHead(repoPath: string, raw: unknown): AmendmentRecord
 		proposedBy:   body['proposedBy'],
 		proposedAt:   body['proposedAt'],
 		...(body['sideEffects'] !== undefined ? { sideEffects: body['sideEffects'] } : {}),
+		...(body['definitionBaseHash'] !== undefined ? { definitionBaseHash: body['definitionBaseHash'] } : {}),
 		status:       (state === 'approved' ? 'approved' : state === 'rejected' ? 'rejected' : 'pending') satisfies AmendmentStatus,
 		...(approvedAt !== undefined ? { approvedAt } : {}),
 		...(approvedBy !== undefined && state === 'approved' ? { approvedBy } : {}),
+		...(state === 'approved' && isObj(approval) && approval['driftTargeted'] === true ? { driftTargeted: true } : {}),
 		...(rejection !== undefined ? { rejectedAt: rejection.at, rejectedReason: rejection.reason } : {}),
 	};
 	return isAmendmentRecord(rec) ? rec : undefined;
@@ -197,8 +202,31 @@ export async function approveAmendment(
 			`amendment '${amendmentId}' is ${prev.status}; cannot transition to approved`,
 		);
 	}
-	await serviceFor(repoPath, opts).apply(amendmentId, 'approve', personOf(approvedBy));
-	return readAmendment(repoPath, amendmentId);
+	const service = serviceFor(repoPath, opts);
+	const by = personOf(approvedBy);
+	// a definition note (Story e1bfe4a4 s6) changes no HLD: approved without drift targeting, and it flags nothing
+	const note = isDefinitionNote(prev.amendment);
+	await service.apply(amendmentId, 'approve', by, note ? {} : { driftTargeted: true });
+	const record = readAmendment(repoPath, amendmentId);
+	if (!note) await flagApprovedAmendment(repoPath, record, service, by);
+	return record;
+}
+
+/**
+ * Flag the LLDs an approved amendment alters (Story e1bfe4a4 s3, sc4), read from the effective HLD that now includes it.
+ * Never throws: an HLD that cannot be read is a failure, the other failures are per record, and the approval stands.
+ */
+export async function flagApprovedAmendment(repoPath: string, record: AmendmentRecord, lifecycle: LifecycleService, by: Actor): Promise<DriftFlagOutcome> {
+	try {
+		const { hld, skipped } = effectiveDriftHld(repoPath, record.epicHash, listApprovedAmendments(repoPath, record.epicHash));
+		const revision = (await lifecycle.inspect(record.id))?.lifecycle.revision.number ?? 0;
+		const outcome = await flagAmendmentDrift(repoPath, record, revision, hld, lifecycle, by);
+		// an approved amendment that no longer applies was left out of the boundaries the targets were read from: say so
+		const unreplayed = skipped.map(x => ({ artifactId: x.id, causedBy: record.id, reason: `not replayed onto the HLD: ${x.reason}` }));
+		return unreplayed.length === 0 ? outcome : { flagged: outcome.flagged, failures: [...unreplayed, ...outcome.failures] };
+	} catch (err) {
+		return { flagged: [], failures: [{ artifactId: record.id, causedBy: record.id, reason: err instanceof Error ? err.message : String(err) }] };
+	}
 }
 
 /** Reject an amendment. Refuses if it's already resolved. */
@@ -264,12 +292,15 @@ export function listApprovedAmendments(
 	return approvedInApplyOrder(listAmendments(repoPath, epicHash));
 }
 
-/** The approved amendments among `records` in the order the applier and the
+/** The approved HLD amendments among `records` in the order the applier and the
  *  effective-HLD hash use them: numeric id suffix, then a stable sort by rising
- *  approvedAt. Pure; shared with readers that hold the records in memory. */
+ *  approvedAt. Pure; shared with readers that hold the records in memory.
+ *  Definition notes (Story e1bfe4a4 s6) change the Define, not the HLD, so they are
+ *  left out here: the effective HLD, its hash, staleness, the plan gate, drift and
+ *  delivery currency all read through this one filter. */
 export function approvedInApplyOrder(records: readonly AmendmentRecord[]): AmendmentRecord[] {
 	return records
-		.filter(a => a.status === 'approved' && typeof a.approvedAt === 'string')
+		.filter(a => a.status === 'approved' && typeof a.approvedAt === 'string' && !isDefinitionNote(a.amendment))
 		.sort((a, b) => amendmentSuffixNum(a.id) - amendmentSuffixNum(b.id))
 		.sort((a, b) => (a.approvedAt ?? '').localeCompare(b.approvedAt ?? ''));
 }

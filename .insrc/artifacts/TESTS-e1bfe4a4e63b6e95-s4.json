@@ -1,0 +1,1164 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 39,
+        "contentHash": "ce1c7b5e11947e0ac5ebd8def5be11622f09406629bec3e36051d0ec5421228b",
+        "at": "2026-12-29T07:22:12.045Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s4",
+    "createdAt": "2026-12-28T14:43:50.285Z",
+    "updatedAt": "2026-12-29T07:22:11.927Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps",
+    "revision": 39
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "t1",
+        "commit": "7d1bac76a",
+        "ranAt": "2026-12-28T14:47:42.599Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/convert/__tests__/convert-amendments.test.ts: 'applied' with appliedAt, 'applied' with only a note, unknown status still refused",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/convert/__tests__/convert-amendments.test.ts",
+                "title": "convert-amendments.test.ts: flatToHead converts status 'applied' as approved and still refuses an unknown status",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/workflow/convert/__tests__/convert-amendments.test.ts: apply on a legacy repository with flat 'applied' amendments; amendment readers and staleness read them without driftTargeted",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/convert/__tests__/convert-amendments.test.ts",
+                "title": "convert-amendments.test.ts: apply on a legacy repository converts flat 'applied' amendments the readers and staleness read without driftTargeted",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/convert/__tests__/convert-amendments.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 736,
+            "titles": [
+              {
+                "title": "convert-amendments.test.ts: a flat amendment becomes a head with a lifecycle from its stamps",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: flatToHead refuses a record it cannot date or place",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: repairFlatAmendments makes a flat approved amendment a head the amendment store reads as approved by the original approver",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: repairFlatAmendments makes a flat not-yet-approved amendment a draft head",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: repairFlatAmendments lists a flat amendment it cannot convert and leaves it flat",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: repairFlatAmendments finishes a head that was converted but not migrated",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: repairFlatAmendments on a repo at schema version 2 does nothing the second time",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: flatToHead converts status 'applied' as approved and still refuses an unknown status",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments.test.ts: apply on a legacy repository converts flat 'applied' amendments the readers and staleness read without driftTargeted",
+                "result": "pass"
+              },
+              {
+                "title": "convert-amendments",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t2",
+        "commit": "cde9ff3e1",
+        "ranAt": "2026-12-28T15:04:05.587Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/convert/__tests__/convert-apply.test.ts: no .insrc writes only the marker",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/convert/__tests__/convert-apply.test.ts",
+                "title": "convert-apply.test.ts: apply on a git repository with no .insrc writes only the schema marker",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/convert-apply.test.ts",
+                "title": "convert-apply.test.ts: apply converts every artifact in the stated order and refuses while the delivery reader reads legacy stamps",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/convert-apply.test.ts",
+                "title": "convert-apply.test.ts: migrateHeads with an id filter leaves heads outside the filter unchanged with no new log entries",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/convert-apply.test.ts",
+                "title": "convert-apply.test.ts: the full conversion migrates the same heads as before with no id filter",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/workflow/convert/__tests__/convert-apply.test.ts: lifecycle-shaped heads with no marker convert",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/convert/__tests__/convert-apply.test.ts",
+                "title": "convert-apply.test.ts: apply on a repository with lifecycle-shaped heads and no marker succeeds and writes the marker",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/legacy-view.test.ts",
+                "title": "legacy-view.test.ts: a head already in the new shape is read from its lifecycle, and a legacy stamp still wins over it",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/legacy-view.test.ts",
+                "title": "legacy-view.test.ts: legacyDeliveryView reproduces the old delivery reader's approval and informational review history",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/legacy-view.test.ts",
+                "title": "legacy-view.test.ts: legacyDeliveryView reads no file",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/convert-verify.test.ts",
+                "title": "convert-verify.test.ts: an approved legacy head verifies with no difference and a planted difference is reported",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/workflow/convert/__tests__/convert-apply.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 933,
+            "titles": [
+              {
+                "title": "convert-apply.test.ts: apply converts every artifact in the stated order and refuses while the delivery reader reads legacy stamps",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: migrateHeads with an id filter leaves heads outside the filter unchanged with no new log entries",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: the full conversion migrates the same heads as before with no id filter",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: apply on a git repository with no .insrc writes only the schema marker",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: apply on a repository with lifecycle-shaped heads and no marker succeeds and writes the marker",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/convert/__tests__/convert-verify.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 676,
+            "titles": [
+              {
+                "title": "convert-verify.test.ts: an approved legacy head verifies with no difference and a planted difference is reported",
+                "result": "pass"
+              },
+              {
+                "title": "convert-verify",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/convert/__tests__/legacy-view.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 612,
+            "titles": [
+              {
+                "title": "legacy-view.test.ts: legacyDeliveryView reproduces the old delivery reader's approval and informational review history",
+                "result": "pass"
+              },
+              {
+                "title": "legacy-view.test.ts: legacyDeliveryView reads no file",
+                "result": "pass"
+              },
+              {
+                "title": "legacy-view.test.ts: a head already in the new shape is read from its lifecycle, and a legacy stamp still wins over it",
+                "result": "pass"
+              },
+              {
+                "title": "legacy-view",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t3",
+        "commit": "f40a5b010",
+        "ranAt": "2026-12-29T06:15:51.906Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/convert/__tests__/convert-apply.test.ts: forced part-way failure restores the committed state, removes the progress file and names each record",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/convert/__tests__/convert-apply.test.ts",
+                "title": "convert-apply.test.ts: a part-way failure restores the committed state, removes the progress file, writes no marker and names each record",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/workflow/convert/__tests__/convert-apply.test.ts: failing restore reports both errors and the manual undo",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/convert/__tests__/convert-apply.test.ts",
+                "title": "convert-apply.test.ts: a failing restore reports both errors and the manual undo",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/workflow/convert/__tests__/convert-repeat.test.ts: leftover progress file with a dirty tree is refused",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/convert/__tests__/convert-repeat.test.ts",
+                "title": "convert-repeat.test.ts: a leftover progress file with a dirty tree is refused, and with a clean tree it is removed",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/convert/__tests__/convert-repeat.test.ts",
+                "title": "convert-repeat.test.ts: a second apply writes nothing more, and an apply crashed at each step is rolled back and then reruns cleanly",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/daemon/__tests__/repo-convert.test.ts: failed apply returns { error, failures }",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/repo-convert.test.ts",
+                "title": "repo-convert.test.ts: a failed apply returns { error, failures } with paths relative to the repository",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/repo-convert.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 992,
+            "titles": [
+              {
+                "title": "repo-convert.test.ts: a bare repo.convert call runs a preview and writes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "repo-convert.test.ts: a failed apply returns { error, failures } with paths relative to the repository",
+                "result": "pass"
+              },
+              {
+                "title": "repo-convert.test.ts: a failed apply leaves the whole repository clean, including the rule files the store adds",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/convert/__tests__/convert-apply.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1379,
+            "titles": [
+              {
+                "title": "convert-apply.test.ts: apply converts every artifact in the stated order and refuses while the delivery reader reads legacy stamps",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: migrateHeads with an id filter leaves heads outside the filter unchanged with no new log entries",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: the full conversion migrates the same heads as before with no id filter",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: apply on a git repository with no .insrc writes only the schema marker",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: apply on a repository with lifecycle-shaped heads and no marker succeeds and writes the marker",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: a part-way failure restores the committed state, removes the progress file, writes no marker and names each record",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply.test.ts: a failing restore reports both errors and the manual undo",
+                "result": "pass"
+              },
+              {
+                "title": "convert-apply",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/convert/__tests__/convert-repeat.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 2174,
+            "titles": [
+              {
+                "title": "convert-repeat.test.ts: a second apply writes nothing more, and an apply crashed at each step is rolled back and then reruns cleanly",
+                "result": "pass"
+              },
+              {
+                "title": "convert-repeat.test.ts: a leftover progress file with a dirty tree is refused, and with a clean tree it is removed",
+                "result": "pass"
+              },
+              {
+                "title": "convert-repeat",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t4",
+        "commit": "97291b315",
+        "ranAt": "2026-12-28T15:54:13.048Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/workflow/artifact-core/__tests__/repo-schema.test.ts: no marker and no heads reads as current; a head and no marker reads as 1",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/artifact-core/__tests__/repo-schema.test.ts",
+                "title": "RepoSchemaGate: no marker and no heads reads as current; a head and no marker reads as 1",
+                "result": "pass"
+              },
+              {
+                "file": "src/workflow/artifact-core/__tests__/repo-schema.test.ts",
+                "title": "markFirstHead writes the current marker only into a repository with neither a marker nor a head",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/workflow/artifact-core/__tests__/store-write.test.ts: first head writes the marker; a repository with heads gets none",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/artifact-core/__tests__/store-write.test.ts",
+                "title": "store-write.test.ts: the first head writes the marker; a repository with heads gets none",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/daemon/__tests__/repo-schema-entry-points.test.ts: a repository with no heads is admitted; a head with no marker is refused",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/repo-schema-entry-points.test.ts",
+                "title": "repo-schema-entry-points.test.ts: a repository with no heads is admitted; a head with no marker is refused",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/repo-schema-entry-points.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 747,
+            "titles": [
+              {
+                "title": "repo-schema-entry-points.test.ts: a repository with no heads is admitted; a head with no marker is refused",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/artifact-core/__tests__/repo-schema.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 501,
+            "titles": [
+              {
+                "title": "RepoSchemaGate: no marker and no heads reads as current; a head and no marker reads as 1",
+                "result": "pass"
+              },
+              {
+                "title": "RepoSchemaGate",
+                "result": "pass"
+              },
+              {
+                "title": "writeRepoSchema writes by temporary file and rename",
+                "result": "pass"
+              },
+              {
+                "title": "writeRepoSchema",
+                "result": "pass"
+              },
+              {
+                "title": "markFirstHead writes the current marker only into a repository with neither a marker nor a head",
+                "result": "pass"
+              },
+              {
+                "title": "markFirstHead",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/artifact-core/__tests__/store-write.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 587,
+            "titles": [
+              {
+                "title": "write then read round trip keeps the revision rule for every registered kind",
+                "result": "pass"
+              },
+              {
+                "title": "only a content change moves the revision, and a description change is content",
+                "result": "pass"
+              },
+              {
+                "title": "a bad parent or artifact-typed reference is refused and external references are accepted",
+                "result": "pass"
+              },
+              {
+                "title": "a store write keeps the prior meta so workItemAnchorCreatedAt and the Define renderer give the same results",
+                "result": "pass"
+              },
+              {
+                "title": "concurrent writes to one artifact are serialised, so none is lost",
+                "result": "pass"
+              },
+              {
+                "title": "a binding, its pending links and a parent relation are checked like other links",
+                "result": "pass"
+              },
+              {
+                "title": "the same metadata transition made twice is logged twice, and a malformed payload is refused before anything is staged",
+                "result": "pass"
+              },
+              {
+                "title": "store-write.test.ts: the first head writes the marker; a repository with heads gets none",
+                "result": "pass"
+              },
+              {
+                "title": "ArtifactStore.write",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t5",
+        "commit": "4e03a187e",
+        "ranAt": "2026-12-28T16:02:44.979Z",
+        "testsPassed": false,
+        "tests": [
+          {
+            "name": "src/daemon/__tests__/repo-add-conversion.test.ts (new): current, none, older-offered, older-failed with failures, preview throwing reported as failed",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/repo-add-conversion.test.ts",
+                "title": "repo-add-conversion.test.ts: a current repository is not-needed without running the preview",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/repo-add-conversion.test.ts",
+                "title": "repo-add-conversion.test.ts: a repository with no workflow records is none, not-needed",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/repo-add-conversion.test.ts",
+                "title": "repo-add-conversion.test.ts: an older repository is offered with the preview's changes and git status is unchanged",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/repo-add-conversion.test.ts",
+                "title": "repo-add-conversion.test.ts: an older repository with problems or a refusal is failed with failures, and registration still succeeds",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/repo-add-conversion.test.ts",
+                "title": "repo-add-conversion.test.ts: a preview that throws is reported as failed, never thrown",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/daemon/__tests__/repo-call-audit.test.ts: repo.add row unchanged",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/repo-call-audit.test.ts",
+                "title": "repo-call-audit.test.ts: repo.add stays a daemon-store call that writes no repository file",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/daemon/__tests__/repo-schema-entry-points.test.ts: after apply the gate admits the repository and repo.add reports current/not-needed",
+            "level": "integration",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/daemon/__tests__/repo-schema-entry-points.test.ts",
+                "title": "repo-schema-entry-points.test.ts: after apply the gate admits the repository and repo.add reports current, not-needed",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/daemon/__tests__/repo-add-conversion.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1186,
+            "titles": [
+              {
+                "title": "repo-add-conversion.test.ts: a current repository is not-needed without running the preview",
+                "result": "pass"
+              },
+              {
+                "title": "repo-add-conversion.test.ts: a repository with no workflow records is none, not-needed",
+                "result": "pass"
+              },
+              {
+                "title": "repo-add-conversion.test.ts: an older repository is offered with the preview's changes and git status is unchanged",
+                "result": "pass"
+              },
+              {
+                "title": "repo-add-conversion.test.ts: an older repository with problems or a refusal is failed with failures, and registration still succeeds",
+                "result": "pass"
+              },
+              {
+                "title": "repo-add-conversion.test.ts: a preview that throws is reported as failed, never thrown",
+                "result": "pass"
+              },
+              {
+                "title": "repo-add-conversion.test.ts: after repo.convert apply, repo.add reports current, not-needed",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/repo-call-audit.test.ts",
+            "exitCode": 1,
+            "timedOut": false,
+            "durationMs": 1090,
+            "titles": [
+              {
+                "title": "repo-call-audit.test.ts: every method of the handler registry and every step phase has an audit entry marked modifying, read-only or daemon-store",
+                "result": "fail"
+              },
+              {
+                "title": "audit coverage detects missing and stale registrations independently",
+                "result": "pass"
+              },
+              {
+                "title": "repo-call-audit.test.ts: repo.add stays a daemon-store call that writes no repository file",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": [
+              "repo-call-audit.test.ts: every method of the handler registry and every step phase has an audit entry marked modifying, read-only or daemon-store"
+            ]
+          },
+          {
+            "file": "src/daemon/__tests__/repo-schema-entry-points.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1054,
+            "titles": [
+              {
+                "title": "repo-schema-entry-points.test.ts: a repository with no heads is admitted; a head with no marker is refused",
+                "result": "pass"
+              },
+              {
+                "title": "repo-schema-entry-points.test.ts: after apply the gate admits the repository and repo.add reports current, not-needed",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t6",
+        "commit": "5b60cc2cc",
+        "ranAt": "2026-12-29T05:04:55.096Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/workspace/__tests__/registrar.test.ts: register returns the conversion field",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/workspace/__tests__/registrar.test.ts",
+                "title": "register returns the conversion field",
+                "result": "pass"
+              },
+              {
+                "file": "vscode-plugin/src/workspace/__tests__/registrar.test.ts",
+                "title": "convert calls repo.convert preview then apply, and reports a failed apply with its failures",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "vscode-plugin/src/workspace/__tests__/commands.test.ts: offer shown, Convert calls preview then apply, dismiss calls nothing, failures shown",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/workspace/__tests__/commands.test.ts",
+                "title": "offer shown, Convert calls preview then apply, dismiss calls nothing, failures shown",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "vscode-plugin/src/workspace/__tests__/commands.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 385,
+            "titles": [
+              {
+                "title": "registerWorkspaceCommands registers the insrc.workspace.register command into the registry",
+                "result": "pass"
+              },
+              {
+                "title": "offerWorkspaceRegistration shows NO prompt when no root is open, when already registered, or when previously dismissed (lc1)",
+                "result": "pass"
+              },
+              {
+                "title": "on accepted offerWorkspaceRegistration calls registrar.register(root) exactly once and pushes the outcome to StatusSurface.set",
+                "result": "pass"
+              },
+              {
+                "title": "on declined/dismissed it calls markDismissed(root), NEVER registers, and writes nothing to the registry (k4)",
+                "result": "pass"
+              },
+              {
+                "title": "on an accepted-but-register-fails path it does NOT markDismissed (retryable) and reflects an errored status",
+                "result": "pass"
+              },
+              {
+                "title": "the durable command offers even when previously dismissed (k6 — a dismissed prompt stays actionable)",
+                "result": "pass"
+              },
+              {
+                "title": "offer shown, Convert calls preview then apply, dismiss calls nothing, failures shown",
+                "result": "pass"
+              },
+              {
+                "title": "source-scan: vscode-plugin/src/workspace/ imports only node builtins + the shared ipc-client + the s1 surfaces (k5)",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/workspace/__tests__/registrar.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 384,
+            "titles": [
+              {
+                "title": "state(root) returns registered:true iff a repo.list row path equals the normalized root; false otherwise",
+                "result": "pass"
+              },
+              {
+                "title": "state(root) returns registered:false (never throws) when repo.list rejects or returns a non-array",
+                "result": "pass"
+              },
+              {
+                "title": "state(root) normalizes both sides so a trailing-slash / \".\" difference still matches a registered row",
+                "result": "pass"
+              },
+              {
+                "title": "register(root) calls rpc(repo.add, { path: root }) with NO steering key and returns { root, registered:true } on { ok:true }",
+                "result": "pass"
+              },
+              {
+                "title": "register(root) surfaces the error (does not mark registered) when repo.add rejects",
+                "result": "pass"
+              },
+              {
+                "title": "register returns the conversion field",
+                "result": "pass"
+              },
+              {
+                "title": "convert calls repo.convert preview then apply, and reports a failed apply with its failures",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t7",
+        "commit": "ba1a22bee",
+        "ranAt": "2026-12-29T05:27:10.652Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/cli tests for the repos pane add flow: conversion surfaced, prompt before repo.convert, decline calls nothing",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/cli/__tests__/repos-add-conversion.test.ts",
+                "title": "addRepo returns the conversion field, and convertRepo calls repo.convert apply and reports its failures",
+                "result": "pass"
+              },
+              {
+                "file": "src/cli/__tests__/repos-add-conversion.test.ts",
+                "title": "Repos add flow: conversion surfaced, prompt before repo.convert, decline calls nothing",
+                "result": "pass"
+              },
+              {
+                "file": "src/cli/__tests__/repos-add-conversion.test.ts",
+                "title": "Repos add flow: an offer that arrives after the pane is left is asked when the Repos pane opens again, and the keyboard stays free meanwhile",
+                "result": "pass"
+              },
+              {
+                "file": "src/cli/__tests__/repos-add-conversion.test.ts",
+                "title": "Repos add flow: two adds whose offers overlap are asked one after the other",
+                "result": "pass"
+              },
+              {
+                "file": "src/cli/__tests__/repos-add-conversion.test.ts",
+                "title": "Repos add flow: an add that finishes after the user left Repos and came back is asked in the reopened pane",
+                "result": "pass"
+              },
+              {
+                "file": "src/cli/__tests__/repos-add-conversion.test.ts",
+                "title": "Repos add flow: the daemon approval prompt keeps y/n while it is open; the conversion offer waits for it",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "src/cli/__tests__/repos-add-conversion.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3954,
+            "titles": [
+              {
+                "title": "addRepo returns the conversion field, and convertRepo calls repo.convert apply and reports its failures",
+                "result": "pass"
+              },
+              {
+                "title": "Repos add flow: conversion surfaced, prompt before repo.convert, decline calls nothing",
+                "result": "pass"
+              },
+              {
+                "title": "Repos add flow: an offer that arrives after the pane is left is asked when the Repos pane opens again, and the keyboard stays free meanwhile",
+                "result": "pass"
+              },
+              {
+                "title": "Repos add flow: two adds whose offers overlap are asked one after the other",
+                "result": "pass"
+              },
+              {
+                "title": "Repos add flow: an add that finishes after the user left Repos and came back is asked in the reopened pane",
+                "result": "pass"
+              },
+              {
+                "title": "Repos add flow: the daemon approval prompt keeps y/n while it is open; the conversion offer waits for it",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t8",
+        "commit": "14607ef97",
+        "ranAt": "2026-12-29T06:38:25.838Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/onboarding/OnboardingLifecycleTest.kt: offered notice with Convert, failed notice",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/onboarding-conversion-gradle.test.ts",
+                "title": "JetBrains onboarding shows the conversion status after registration (Gradle OnboardingLifecycleTest)",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          }
+        ],
+        "files": [
+          {
+            "file": "jetbrains-plugin/__tests__/onboarding-conversion-gradle.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3492,
+            "titles": [
+              {
+                "title": "JetBrains onboarding shows the conversion status after registration (Gradle OnboardingLifecycleTest)",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      },
+      {
+        "taskId": "t9",
+        "commit": "c3333cf7c",
+        "ranAt": "2026-12-29T06:28:59.371Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "Live daemon: older repository offered then converted and triaged; empty repository triaged; forced failure leaves git clean",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S004/evidence/t9-smoke.md, section 'Second run' (checks 1, 2, 4) and section 3 of the first run (empty repository)"
+            }
+          }
+        ],
+        "files": [],
+        "note": "the gate ran no test: every named test of this Task was reported by the builder"
+      },
+      {
+        "taskId": "t10",
+        "commit": "f00de68e4",
+        "ranAt": "2026-12-29T07:22:11.927Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "vscode-plugin/src/workspace/__tests__/commands.test.ts: convert command previews, asks, applies on yes, nothing on decline, current repository, preview problems",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "vscode-plugin/src/workspace/__tests__/commands.test.ts",
+                "title": "convert command previews, asks, applies on yes, nothing on decline, current repository, preview problems",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/repo-convert.test.ts",
+                "title": "repo-convert.test.ts: a preview reports needed, a repository with no record is current even with uncommitted documents, and a version-1 marker with no record is upgraded by apply",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "jetbrains-plugin ConvertRecordsActionTest (new, run through the Gradle bridge): preview, ask, apply with progress on yes, nothing on decline",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "jetbrains-plugin/__tests__/convert-records-gradle.test.ts",
+                "title": "JetBrains Convert insrc Workflow Records action: preview, ask, apply with progress on yes, nothing on decline (Gradle ConvertRecordsActionTest)",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "src/workflow/artifact-core/__tests__/repo-schema.test.ts: the refusal names the IDE commands and the TUI Repos add",
+            "level": "unit",
+            "source": "mapping",
+            "cases": [
+              {
+                "file": "src/workflow/artifact-core/__tests__/repo-schema.test.ts",
+                "title": "RepoSchemaGate: no marker and no heads reads as current; a head and no marker reads as 1",
+                "result": "pass"
+              },
+              {
+                "file": "src/daemon/__tests__/repo-schema-entry-points.test.ts",
+                "title": "repo-schema-entry-points.test.ts: a repository with no heads is admitted; a head with no marker is refused",
+                "result": "pass"
+              }
+            ],
+            "files": []
+          },
+          {
+            "name": "Live: an already-registered older-format throwaway repository converted from the VS Code command with the user's yes",
+            "level": "smoke",
+            "source": "mapping",
+            "cases": [],
+            "files": [],
+            "reported": {
+              "result": "pass",
+              "evidence": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S004/evidence/t10-smoke.md (commit 73a126a9f)"
+            }
+          }
+        ],
+        "files": [
+          {
+            "file": "jetbrains-plugin/__tests__/convert-records-gradle.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 3674,
+            "titles": [
+              {
+                "title": "JetBrains Convert insrc Workflow Records action: preview, ask, apply with progress on yes, nothing on decline (Gradle ConvertRecordsActionTest)",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/repo-convert.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1037,
+            "titles": [
+              {
+                "title": "repo-convert.test.ts: a bare repo.convert call runs a preview and writes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "repo-convert.test.ts: a failed apply returns { error, failures } with paths relative to the repository",
+                "result": "pass"
+              },
+              {
+                "title": "repo-convert.test.ts: a failed apply leaves the whole repository clean, including the rule files the store adds",
+                "result": "pass"
+              },
+              {
+                "title": "repo-convert.test.ts: a preview reports needed, a repository with no record is current even with uncommitted documents, and a version-1 marker with no record is upgraded by apply",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/daemon/__tests__/repo-schema-entry-points.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1068,
+            "titles": [
+              {
+                "title": "repo-schema-entry-points.test.ts: a repository with no heads is admitted; a head with no marker is refused",
+                "result": "pass"
+              },
+              {
+                "title": "repo-schema-entry-points.test.ts: after apply the gate admits the repository and repo.add reports current, not-needed",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/workflow/artifact-core/__tests__/repo-schema.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 529,
+            "titles": [
+              {
+                "title": "RepoSchemaGate: no marker and no heads reads as current; a head and no marker reads as 1",
+                "result": "pass"
+              },
+              {
+                "title": "RepoSchemaGate",
+                "result": "pass"
+              },
+              {
+                "title": "writeRepoSchema writes by temporary file and rename",
+                "result": "pass"
+              },
+              {
+                "title": "writeRepoSchema",
+                "result": "pass"
+              },
+              {
+                "title": "markFirstHead writes the current marker only into a repository with neither a marker nor a head",
+                "result": "pass"
+              },
+              {
+                "title": "markFirstHead",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "vscode-plugin/src/workspace/__tests__/commands.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 368,
+            "titles": [
+              {
+                "title": "registerWorkspaceCommands registers the insrc.workspace.register command into the registry",
+                "result": "pass"
+              },
+              {
+                "title": "offerWorkspaceRegistration shows NO prompt when no root is open, when already registered, or when previously dismissed (lc1)",
+                "result": "pass"
+              },
+              {
+                "title": "on accepted offerWorkspaceRegistration calls registrar.register(root) exactly once and pushes the outcome to StatusSurface.set",
+                "result": "pass"
+              },
+              {
+                "title": "on declined/dismissed it calls markDismissed(root), NEVER registers, and writes nothing to the registry (k4)",
+                "result": "pass"
+              },
+              {
+                "title": "on an accepted-but-register-fails path it does NOT markDismissed (retryable) and reflects an errored status",
+                "result": "pass"
+              },
+              {
+                "title": "the durable command offers even when previously dismissed (k6 — a dismissed prompt stays actionable)",
+                "result": "pass"
+              },
+              {
+                "title": "offer shown, Convert calls preview then apply, dismiss calls nothing, failures shown",
+                "result": "pass"
+              },
+              {
+                "title": "source-scan: vscode-plugin/src/workspace/ imports only node builtins + the shared ipc-client + the s1 surfaces (k5)",
+                "result": "pass"
+              },
+              {
+                "title": "convert command previews, asks, applies on yes, nothing on decline, current repository, preview problems",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

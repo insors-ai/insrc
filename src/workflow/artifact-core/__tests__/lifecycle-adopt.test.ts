@@ -12,6 +12,7 @@ import { dirname } from 'node:path';
 
 import { artifactJsonPath, writeArtifact } from '../../storage.js';
 import { History } from '../history.js';
+import { headHashOf } from '../journal.js';
 import { LifecycleService } from '../lifecycle-service.js';
 import { LifecycleConflictError } from '../types.js';
 import type { ChangeLogEntry } from '../types.js';
@@ -57,6 +58,7 @@ describe('LifecycleService adopts a raw content write', () => {
 			assert.equal(entry?.actor.id, 'insrc:system');
 			assert.equal(entry?.actor.kind, 'system');
 			assert.equal(entry?.revision?.number, 2);
+			assert.equal(entry?.outcome?.summary, 'a content change written outside the store was logged when the head was approved, reviewed or completed', 'the approve wording is unchanged');
 			assert.equal(entry?.revision?.contentHash, JSON.parse(bytesOf(k, id)).meta.lifecycle.revision.contentHash);
 			assert.equal(log[2]?.revision?.number, 2, 'the approve is at the adopted revision');
 			assert.equal(adopted(log).length, 1);
@@ -206,4 +208,56 @@ describe('LifecycleService adopts a raw content write', () => {
 			assert.equal(adopted(await logOf(stuck, member)).length, 0);
 		} finally { k.done(); stuck.done(); }
 	});
+
+	it('a bound withdraw or supersede adopts a raw content write; an unbound one and every other conflict are not adopted', async () => {
+		const k = kit();
+		try {
+			await k.store.write(artifact(`DEF-${H}`), alice);
+			const svc = service(k, stubEvidence([]));
+			const headHash = (id: string): string => headHashOf(bytesOf(k, id));
+			// Bound to the head the user was shown: adopted first, then ended, at the adopted revision.
+			for (const [n, op, detail] of [[1, 'withdraw', { reason: 'replaced' }], [2, 'supersede', { supersededBy: { entityId: `DEF-${H}`, type: 'DEF', relation: 'supersedes' } }]] as const) {
+				const id = `PLAN-${H}-s${n}`;
+				await k.store.write(artifact(id), alice);
+				rawEdit(k, id, `redrafted ${n}`);
+				const result = await svc.apply(id, op, bob, { ...detail, expectedHeadHash: headHash(id) });
+				assert.equal(result.lifecycle.status, op === 'withdraw' ? 'withdrawn' : 'superseded');
+				const log = await logOf(k, id);
+				assert.deepEqual(log.map(e => e.operation), ['create', 'update', op], `${op}: adopted, then ended`);
+				assert.equal(adopted(log).length, 1);
+				assert.equal(log[2]?.revision?.number, 2, `${op} is at the adopted revision`);
+				assert.equal(adopted(log)[0]?.outcome?.summary, 'a content change written outside the store was logged when the head was ended');
+			}
+			// As approve does, several raw writes since the log are adopted as one entry at the head's revision.
+			const twice = `PLAN-${H}-s9`;
+			await k.store.write(artifact(twice), alice);
+			rawEdit(k, twice, 'first redraft'); rawEdit(k, twice, 'second redraft');
+			await svc.apply(twice, 'withdraw', bob, { reason: 'r', expectedHeadHash: headHash(twice) });
+			const twiceLog = await logOf(k, twice);
+			assert.deepEqual(twiceLog.map(e => e.operation), ['create', 'update', 'withdraw']);
+			assert.equal(adopted(twiceLog)[0]?.revision?.number, 3);
+			// Unbound (an internal caller such as a re-plan): no adoption entry is written, as before.
+			const unbound = `PLAN-${H}-s3`;
+			await k.store.write(artifact(unbound), alice);
+			rawEdit(k, unbound, 'redrafted 3');
+			await svc.apply(unbound, 'withdraw', bob, { reason: 'dropped' });
+			assert.equal(adopted(await logOf(k, unbound)).length, 0, 'an unbound end adopts nothing');
+			// Bound, but not one raw content change past the log: refused, nothing written or logged.
+			const cases: Array<[string, (id: string) => void]> = [
+				['head-ahead-of-log', id => { const head = JSON.parse(bytesOf(k, id)); head.meta.lifecycle.revision.number = 5; writeFileSync(artifactJsonPath(k.repo, id), JSON.stringify(head, null, 2) + '\n'); }],
+				['head-ahead-of-log', id => { rawEdit(k, id, 'changed'); rawEdit(k, id, 'one'); }],
+			];
+			let n = 3;
+			for (const [reason, damage] of cases) {
+				const id = `PLAN-${H}-s${++n}`;
+				await k.store.write(artifact(id), alice);
+				damage(id);
+				const before = { bytes: bytesOf(k, id), log: (await logOf(k, id)).length };
+				await assert.rejects(svc.apply(id, 'withdraw', bob, { reason: 'r', expectedHeadHash: headHash(id) }), (e: unknown) => e instanceof LifecycleConflictError && e.reason === reason);
+				assert.equal(bytesOf(k, id), before.bytes);
+				assert.equal((await logOf(k, id)).length, before.log);
+			}
+		} finally { k.done(); }
+	});
 });
+

@@ -23,7 +23,7 @@ import type {
 
 export type LifecycleOperation =
 	| 'request-review' | 'review' | 'approve' | 'reject' | 'open-signoff' | 'signoff-changes' | 'signed-off'
-	| 'complete' | 'reopen' | 'withdraw' | 'supersede' | 'mark-stale' | 'ack-stale' | 'record-override' | 'correct';
+	| 'complete' | 'reopen' | 'withdraw' | 'supersede' | 'mark-stale' | 'ack-stale' | 'record-override' | 'correct' | 'resume';
 
 export interface Step {
 	readonly from: readonly Status[];
@@ -47,14 +47,17 @@ export const LIFECYCLE_TABLE: Readonly<Record<LifecycleOperation, Step>> = Objec
 	'reopen':          { from: ['completed'], to: 'draft' },
 	'withdraw':        { from: NON_TERMINAL, to: 'withdrawn' },
 	'supersede':       { from: NON_TERMINAL, to: 'superseded' },
-	'mark-stale':      { from: NON_TERMINAL, to: 'same' },
-	'ack-stale':       { from: NON_TERMINAL, to: 'same' },
+	// A completed record can still drift from a later approved change (sc4), so both are allowed from 'completed' too.
+	'mark-stale':      { from: [...NON_TERMINAL, 'completed'], to: 'same' },
+	'ack-stale':       { from: [...NON_TERMINAL, 'completed'], to: 'same' },
 	'record-override': { from: ['approved', 'in-signoff', 'signed-off'], to: 'same' },
 	/** Reconciles a stale revision.contentHash with the artifact's REAL current content (review r-s1, hash-mismatch repair) -- status-preserving like 'mark-stale'/'ack-stale', and deliberately excluded from `INTEGRITY_CHECKED` in lifecycle-service.ts so it can run against an artifact that check already refuses every other operation on. */
 	// 'draft', never 'same': a hash-mismatch means the content under any existing approval/review could not be
 	// verified as what was actually certified, so 'correct' can never preserve that decision over content it did
 	// not itself verify -- it returns to draft for a fresh one, exactly as an ordinary content change already does.
 	'correct':         { from: NON_TERMINAL, to: 'draft' },
+	/** Clears the deferral an ISSUE was approved with, so its bugfix chain can start; refused without one. */
+	'resume':          { from: ['approved'], to: 'same' },
 });
 
 export const LIFECYCLE_OPERATIONS = Object.keys(LIFECYCLE_TABLE) as readonly LifecycleOperation[];
@@ -186,6 +189,10 @@ export interface TransitionDetail {
 	/** For review: who reviewed, as which party, with what verdict. The revision and time are filled in. */
 	readonly review?:        { readonly reviewer: Actor; readonly party: Review['party']; readonly verdict: Review['verdict']; readonly counts: Review['counts']; readonly report?: Reference | undefined } | undefined;
 	readonly override?:      { readonly reason: string } | undefined;
+	/** For 'approve' of an ISSUE: approve it but hold its bugfix chain until a confirmed 'resume'. */
+	readonly defer?:         { readonly reason: string } | undefined;
+	/** For 'approve' of an AMD: stamp the approval with the drift marker (its altered LLDs are flagged instead of hash-compared). */
+	readonly driftTargeted?: boolean | undefined;
 	readonly request?:       Reference | undefined;
 	readonly signoffActors?: readonly Actor[] | undefined;
 	readonly upstream?:      { readonly upstream: Reference; readonly upstreamRevision: number } | undefined;
@@ -193,7 +200,7 @@ export interface TransitionDetail {
 	readonly reason?:        string | undefined;
 	/** A unit's completion freezes a dependent record whatever its status. */
 	readonly cascade?:       boolean | undefined;
-	/** For 'correct': the raw file hash (journal.ts's headHashOf) the caller's own earlier, UNLOCKED read saw.
+	/** For 'correct', 'withdraw', 'supersede' and 'resume': the raw file hash (journal.ts's headHashOf) the caller's own earlier, UNLOCKED read saw.
 	 *  Binds the write to that exact snapshot -- a head that changed between that read and this call's own
 	 *  locked read (code review round 2 finding 2: the body swapped for a DIFFERENT one, still hash-mismatched,
 	 *  in the window between the gate's precheck and this write) refuses rather than certifying content the
@@ -246,7 +253,18 @@ export function nextLifecycle(
 		}
 		case 'approve': {
 			const override = detail.override?.reason !== undefined && detail.override.reason.trim().length > 0 ? detail.override : undefined;
-			const approval: Approval = { revision, by, at, ...(override !== undefined ? { override: { reason: override.reason } } : {}) };
+			let deferral: { reason: string } | undefined;
+			if (detail.defer !== undefined) {
+				if (detail.defer.reason.trim().length === 0) throw new IllegalTransitionError(`${op} needs a defer reason`);
+				if (ArtifactIds.parse(a.id)?.kind !== 'ISSUE') throw new IllegalTransitionError(`${op} can defer only an ISSUE`);
+				deferral = { reason: detail.defer.reason };
+			}
+			const approval: Approval = {
+				revision, by, at,
+				...(override !== undefined ? { override: { reason: override.reason } } : {}),
+				...(deferral !== undefined ? { deferral } : {}),
+				...(detail.driftTargeted === true && ArtifactIds.parse(a.id)?.kind === 'AMD' ? { driftTargeted: true as const } : {}),
+			};
 			return { ...lc, status, approval };
 		}
 		case 'record-override': {
@@ -254,6 +272,11 @@ export function nextLifecycle(
 			if (reason === undefined || reason.trim().length === 0) throw new IllegalTransitionError(`${op} needs a reason`);
 			if (ArtifactIds.parse(a.id)?.kind !== 'BUILD' || lc.approval === undefined) throw new IllegalTransitionError(`${op} needs an approved BUILD`);
 			return { ...lc, status, approval: { ...lc.approval, override: { reason } } };
+		}
+		case 'resume': {
+			if (lc.approval?.deferral === undefined) throw new IllegalTransitionError(`${op} needs an approval with a deferral`);
+			const { deferral: _cleared, ...approval } = lc.approval;
+			return { ...lc, status, approval };
 		}
 		case 'reject':
 			need(detail.reason, op, 'a reason');

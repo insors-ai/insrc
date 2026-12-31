@@ -13,7 +13,7 @@ import type { CleanupResult } from '../review-history/compatibility.js';
 import { randomUUID } from 'node:crypto';
 import { ArtifactIds } from '../artifact-ids.js';
 import { getLogger } from '../../shared/logger.js';
-import { LIFECYCLE_TABLE, checkHeadIntegrity, checkIntegrity, isLifecycleOperation, nextLifecycle, rollUp, storyTaskHolds, unitMembers } from './lifecycle.js';
+import { LIFECYCLE_TABLE, checkHeadIntegrity, contentHash, checkIntegrity, isLifecycleOperation, nextLifecycle, rollUp, storyTaskHolds, unitMembers } from './lifecycle.js';
 import type { ChildStatusReader, CompletionEvidence, Integrity, TransitionDetail } from './lifecycle.js';
 import type { HeadPayload } from './codecs.js';
 import type { ArtifactStore, WriteOptions } from './store.js';
@@ -53,6 +53,8 @@ export interface ContentWriteOptions {
 	readonly create?:     boolean | undefined;
 	/** The feedback roots this revision addresses; absent means all of them when the revision moves. */
 	readonly addresses?:  'all' | readonly string[] | undefined;
+	/** Bind the write to these head bytes (sc1): a head that moved on is refused with head-changed-after-stage. */
+	readonly expectedHeadHash?: string | undefined;
 }
 
 export interface ApplyResult {
@@ -65,6 +67,10 @@ export interface ApplyResult {
 
 /** Operations whose result is only trusted when the head and its log agree. */
 const INTEGRITY_CHECKED: readonly Operation[] = ['approve', 'review', 'complete'];
+/** Operations a caller may bind to the exact head bytes it was shown (the store refuses when they changed). */
+const HEAD_BOUND: readonly Operation[] = ['correct', 'withdraw', 'supersede', 'resume', 'ack-stale'];
+/** Ending operations that adopt like INTEGRITY_CHECKED, but only when bound to the head the user was shown (insrc_workflow_end). */
+const ADOPTING_WHEN_BOUND: readonly Operation[] = ['withdraw', 'supersede'];
 
 const UNITS = ['TASK', 'STORY', 'EPIC'] as const;
 
@@ -95,15 +101,19 @@ export class LifecycleService {
 		let standing: { lifecycle: Lifecycle; entry: ChangeLogEntry } | undefined;
 		let written: Lifecycle | undefined;
 
+		// Checked by the store against the bytes it replaces. For the ending and resuming operations it is also checked before
+		// the callback below judges the head, so a head that moved on reads as head-changed; 'correct' keeps its own order.
+		const bound = HEAD_BOUND.includes(op) ? detail.expectedHeadHash : undefined;
+		const early = bound !== undefined && op !== 'correct' ? { expectedHeadHash: bound } : {};
 		const { entry } = await store.updateAndLog(id, by, async current => {
 			const { changeLog, ...head } = current;
 
 			// A head one content change past its log (a raw writer changed it) is adopted: logged once the operation is known to be legal.
 			let adoption: ChangeLogEntry | undefined;
-			if (INTEGRITY_CHECKED.includes(op)) {
+			if (INTEGRITY_CHECKED.includes(op) || (bound !== undefined && ADOPTING_WHEN_BOUND.includes(op))) {
 				const integrity = checkIntegrity({ description: head.description, payload: head.payload, lifecycle: head.lifecycle }, changeLog);
 				if (!integrity.ok) {
-					adoption = integrity.reason === 'head-ahead-of-log' ? this.adoptionOf(head, changeLog) : undefined;
+					adoption = integrity.reason === 'head-ahead-of-log' ? this.adoptionOf(head, changeLog, op) : undefined;
 					if (adoption === undefined) throw new LifecycleConflictError(id, integrity.reason);
 				}
 			}
@@ -180,8 +190,15 @@ export class LifecycleService {
 				outcome = { result: 'completed', summary: 'completed' };
 			} else if (op === 'reopen') {
 				for (const member of members) await this.reopenMember(member, id, by);
+			} else if (op === 'approve' && detail.defer !== undefined) {
+				// a deferral and an override can ride on one approval; the deferral is what the entry must say
+				outcome = { result: 'deferred', summary: detail.defer.reason, ...(detail.override !== undefined ? { data: { override: detail.override.reason } } : {}) };
 			} else if ((op === 'approve' || op === 'record-override') && detail.override !== undefined) {
 				outcome = { result: 'override', summary: detail.override.reason };
+			} else if (op === 'resume') {
+				outcome = { result: 'resumed', summary: detail.reason ?? 'the deferred bugfix chain was resumed' };
+			} else if (op === 'supersede' && detail.reason !== undefined && detail.supersededBy !== undefined) {
+				outcome = { result: 'superseded', summary: detail.reason, data: { supersededBy: detail.supersededBy.entityId } };
 			} else if ((op === 'reject' || op === 'ack-stale' || op === 'withdraw') && detail.reason !== undefined) {
 				// the reason is the whole point of the entry: the head keeps no copy of it
 				outcome = { result: op === 'reject' ? 'rejected' : op === 'ack-stale' ? 'acknowledged' : 'withdrawn', summary: detail.reason };
@@ -213,10 +230,10 @@ export class LifecycleService {
 					// this (checked against the bytes writeUnlocked itself reads, inside the SAME per-artifact
 					// lock this callback is already running under) -- closing the window between the gate's
 					// earlier, unlocked read and this write (code review round 2 finding 2).
-					...(op === 'correct' && detail.expectedHeadHash !== undefined ? { expectedHeadHash: detail.expectedHeadHash } : {}),
+					...(bound !== undefined ? { expectedHeadHash: bound } : {}),
 				},
 			};
-		});
+		}, early);
 
 		if (standing !== undefined) return { ...standing, recorded: false };
 		if (entry !== undefined && written !== undefined) {
@@ -287,8 +304,19 @@ export class LifecycleService {
 		try {
 			return await this.deps.store.update(id, by, current => {
 				const { changeLog: _log, ...head } = current;
-				return { next: { ...head, payload }, options };
-			});
+				const stale = head.lifecycle.stale;
+				// An unflagged record is written as before, identical content included (its change-log entry carries the outcome).
+				if (stale === undefined) return { next: { ...head, payload }, options };
+				// On a drift-flagged record, canonically identical content (key order and formatting aside) is no update:
+				// nothing is written and the flag stays. A content change resolves the flag (sc4 DriftResolution 'updated').
+				if (contentHash(head.description, head.payload) === contentHash(head.description, payload)) return undefined;
+				const { stale: _cleared, ...lifecycle } = head.lifecycle;
+				const driftResolution = { flaggedArtifactId: id, resolution: 'updated' as const, resolvedAt: this.at(), cleared: stale };
+				const outcome = opts.outcome !== undefined
+					? { ...opts.outcome, data: { ...(isPlainObject(opts.outcome.data) ? opts.outcome.data : opts.outcome.data !== undefined ? { value: opts.outcome.data } : {}), driftResolution } }
+					: { result: 'updated', summary: `drift flag from ${stale.upstream.entityId} cleared by a content update`, data: { driftResolution } };
+				return { next: { ...head, lifecycle, payload }, options: { ...options, outcome } };
+			}, opts.expectedHeadHash !== undefined ? { expectedHeadHash: opts.expectedHeadHash } : {});
 		} catch (err) {
 			if (!(err instanceof ArtifactNotFoundError) || opts.create !== true) throw err;
 		}
@@ -331,7 +359,7 @@ export class LifecycleService {
 	 * adopted only when its content differs from the last logged revision: a revision number raised by hand, or content put
 	 * back to what was logged, is not a raw write and stays refused.
 	 */
-	private adoptionOf(head: { readonly lifecycle: Lifecycle }, changeLog: readonly ChangeLogEntry[]): ChangeLogEntry | undefined {
+	private adoptionOf(head: { readonly lifecycle: Lifecycle }, changeLog: readonly ChangeLogEntry[], op: Operation = 'approve'): ChangeLogEntry | undefined {
 		const tail = [...changeLog].reverse().find(e => e.revision !== undefined);
 		const revision = head.lifecycle.revision;
 		if (tail?.revision === undefined || tail.revision.contentHash === revision.contentHash) return undefined;
@@ -346,7 +374,7 @@ export class LifecycleService {
 			timestamp,
 			operation: 'update',
 			revision: { number: revision.number, contentHash: revision.contentHash },
-			outcome: { result: 'adopted', summary: 'a content change written outside the store was logged when the head was approved, reviewed or completed' },
+			outcome: { result: 'adopted', summary: ADOPTING_WHEN_BOUND.includes(op) ? 'a content change written outside the store was logged when the head was ended' : 'a content change written outside the store was logged when the head was approved, reviewed or completed' },
 		};
 	}
 
@@ -413,4 +441,8 @@ export class LifecycleService {
 			throw new IllegalTransitionError(`${id} cannot be reopened while ${parentId} is completed`);
 		}
 	}
+}
+
+function isPlainObject(v: unknown): v is Record<string, unknown> {
+	return typeof v === 'object' && v !== null && !Array.isArray(v);
 }

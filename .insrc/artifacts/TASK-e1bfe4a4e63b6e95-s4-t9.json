@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-749f50d6-7601-4c5f-a15b-a87ba7c0f962",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T14:41:58.674Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Live check on throwaway repositories",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t4",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t8",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "9e960735279ffff9eaf3dbeb423a61491032a5e76e4abcc489f7358810c40930",
+        "at": "2026-12-28T14:41:58.674Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-28T14:41:58.676Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Live check on throwaway repositories",
+    "summary": "Rebuild and restart the daemon, then under ~/work/tmp: register an older-format repository (with a flat 'applied' amendment) and see the offer, convert it with the user's yes and call insrc_triage on it; register an empty repository and triage it without converting; force a part-way failure on a third and confirm git shows no change. Unregister and delete all three.",
+    "size": "S",
+    "order": 9,
+    "acceptanceChecks": [
+      "repo.add on the older repository returns 'offered' and writes nothing",
+      "After conversion, insrc_triage on it is not refused and the 'applied' amendment reads as approved",
+      "insrc_triage on the empty repository is not refused",
+      "The forced failure leaves `git status --porcelain` empty and reports the failures"
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "Live daemon: older repository offered then converted and triaged; empty repository triaged; forced failure leaves git clean"
+      }
+    ],
+    "planTaskId": "t9"
+  },
+  "citations": []
+}

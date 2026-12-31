@@ -53,6 +53,7 @@ export function fakeServices(): Services {
 		repo: {
 			list:    async () => [],
 			add:     async p => ({ path: p }),
+			convert: async () => ({ ok: true }),
 			remove:  async p => p,
 			reindex: async p => p,
 		},

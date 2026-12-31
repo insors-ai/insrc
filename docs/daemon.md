@@ -1540,6 +1540,30 @@ A default is a typical command, not a verified one: the daemon does not check th
 installed or that it fits the project. If it does not, the gate fails with that command's output until the setting is edited,
 in the repository's "Build" section of the Repo Configuration page (or with `repo.settings.set`; `null` clears a key).
 
+#### Record format at repo add
+
+The `repo.add` reply also carries `conversion`, which says what format the repository's workflow records are in (Story
+e1bfe4a4 s4). The daemon works it out after registering the repository and never fails the add because of it:
+
+| `schema` | `conversion` | When |
+|---|---|---|
+| `current` | `not-needed` | `.insrc/schema.json` names version 2. The preview is not run. |
+| `none` | `not-needed` | No marker and no workflow record under `.insrc/artifacts`. Such a repository is admitted straight away; its marker is written with its first record. |
+| `older` | `offered` | Records without a version-2 marker, and the read-only conversion preview found nothing blocking. `changes` is the number of changes the preview lists. |
+| `older` | `failed` | The preview found problems, or refused the repository (not a git repository, a merge in progress, uncommitted changes under `.insrc/artifacts` or `docs/epics`), or could not run. `failures` lists `{ path, reason }`, one per problem or uncommitted path; a refusal that names no path is one entry with path `.`. An unreadable marker is one entry naming `.insrc/schema.json`. |
+
+`repo.add` never reports `converted`: it writes no file in the repository (the preview opens no store, sidecar or tracker).
+The client offers the conversion on the user's yes and runs it with `repo.convert` (`mode: 'apply'`). An apply that fails
+part-way restores the record files to their committed state from git and answers `{ error, failures }`, where `failures`
+lists each record it could not convert as `{ path, reason }` with the path relative to the repository. When that restore
+itself fails, the error names the commands that undo it by hand. A conversion that stopped part-way under an older build is
+refused until its changes are restored or committed.
+
+An already-registered repository is converted from the IDE: `insrc: Convert workflow records` in VS Code, or Tools >
+Convert insrc Workflow Records in JetBrains. Both run `repo.convert` preview first. Its reply carries `needed`: true while the
+repository is below the current schema, so a repository whose only change is its version-1 marker (no workflow record) is
+still offered the conversion although `plan.changes` is empty. The refusal of an unconverted repository names these commands.
+
 #### buildSetup and the Build section
 
 `repo.settings.get` (and the reply of `repo.settings.set`) carries a read-only `buildSetup` beside the values:
@@ -1976,6 +2000,7 @@ The calls the rule covers (`src/daemon/repo-call-gate.ts` builds this table from
 | `repo.gitHooks.install` | `repo` | — |  |
 | `repo.gitHooks.uninstall` | `repo` | — |  |
 | `repo.settings.set` | `repo` | — |  |
+| `security-review-step.start` | `repoPath` | — |  |
 | `team.claim` | `repoPath` | — |  |
 | `team.park` | `repo` | — |  |
 | `team.refresh` | `repoPath` | — |  |
@@ -1994,9 +2019,15 @@ The calls the rule covers (`src/daemon/repo-call-gate.ts` builds this table from
 | `workflow-step.start` | `repo` | — |  |
 | `workflow-step.step` | `repo` | — | the run's state token |
 | `workflow-step.synthesize` | `repo` | — | the run's state token |
+| `workflow.ackDrift` | `repo` | `artifactPath` |  |
 | `workflow.approve` | `repo` | `artifactPath` |  |
+| `workflow.end` | `repo` | `artifactPath` |  |
+| `workflow.correct` | `repo` | `artifactPath` |  |
 | `workflow.approvePipeline` | `repo` | `artifactPath` |  |
+| `workflow.proposeDefinitionNote` | `repo` | — |  |
 | `workflow.resolveComment` | `repo` | — |  |
+| `workflow.resumeDeferred` | `repo` | `artifactPath` |  |
+| `workflow.revise` | `repo` | `artifactPath` |  |
 | `workflow.reviewDecision` | `repo` | `mdPath` |  |
 | `workflow.run` | `repo` | — |  |
 | `workflow.run.start` | `repo` | — |  |

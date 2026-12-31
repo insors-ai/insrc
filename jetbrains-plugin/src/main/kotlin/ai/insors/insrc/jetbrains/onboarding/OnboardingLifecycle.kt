@@ -36,6 +36,8 @@ class OnboardingLifecycle(
     private val offer: OnboardingOffer,
     private val notify: (message: String) -> Unit,
     private val execute: (Runnable) -> Unit = { r -> DEFAULT_EXECUTOR.execute(r) },
+    private val conversionOffer: ConversionOffer = NotificationConversionOffer,
+    private val progress: ProgressRunner? = null,
 ) : PluginLifecycle {
 
     private val log = logger<OnboardingLifecycle>()
@@ -91,6 +93,7 @@ class OnboardingLifecycle(
         }
         if (result.registered) {
             notify("insrc enabled for this project.")
+            ConversionReporter(gateway, notify, execute, conversionOffer, progress ?: ProgressRunner { _, task -> execute(task) }).report(projectRootPath, result.conversion)
         } else {
             notify(result.reason ?: "insrc could not enable this project.")
         }
@@ -124,6 +127,7 @@ class OnboardingLifecycle(
                 adapter = AiHostAdapterImpl(),
                 offer = NotificationOnboardingOffer,
                 notify = ::showInfoNotification,
+                progress = BackgroundProgress,
             )
         }
 

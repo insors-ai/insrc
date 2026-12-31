@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-13139e9e-3960-4221-a131-93196646a9e7",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T05:27:36.539Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Staleness scan, plan gate and chain status honour stored flags",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s3-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "eefaa3ec2139ae76319f04e6903b00d1d6a84cb6e58fc5f6fce7d143ba2bbeff",
+        "at": "2026-12-28T05:27:36.539Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-28T05:27:36.541Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Staleness scan, plan gate and chain status honour stored flags",
+    "summary": "scanLldStaleness reports an LLD with lifecycle.stale as stale with the flag's cause; both it and requireApprovedLld leave drift-marked amendments out of the effective-hash comparison, so legacy amendments behave as today. requireApprovedLld refuses an unacknowledged flagged LLD with the cause and how to clear it; the chain status shows the cause.",
+    "size": "M",
+    "order": 3,
+    "acceptanceChecks": [
+      "a flagged LLD is reported stale with its cause and refused by the plan gate until updated or acknowledged",
+      "a drift-marked amendment never hash-stales an LLD it did not flag",
+      "an Epic whose amendments carry no drift marker keeps today's staleness result",
+      "the chain status shows STALE with the flag's cause for a flagged LLD"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "src/workflow/__tests__/gates-stale.test.ts: flagged LLD refused; drift-marked amendments ignored in the hash check; legacy amendments unchanged"
+      },
+      {
+        "level": "unit",
+        "name": "src/workflow/amendments/__tests__/staleness.test.ts: stored flags reported with cause; chain status shows it"
+      }
+    ],
+    "planTaskId": "t3"
+  },
+  "citations": []
+}

@@ -35,7 +35,7 @@ import { directDispatch } from '../server.js';
 import type { RpcHandlers } from '../server.js';
 import type { LLMProvider } from '../../shared/types.js';
 import type { PreparedWorkflowRun } from '../workflow-rpc.js';
-import { getStepStateStore } from './step-state.js';
+import { getStepStateStore, isStepLookupMiss } from './step-state.js';
 import type { StepKind } from './step-state.js';
 import { createInDaemonClient, installStepDaemonClient } from '../steps/daemon-client.js';
 import type { InDaemonClient } from '../steps/daemon-client.js';
@@ -178,7 +178,7 @@ function testHandlers(): RpcHandlers {
 			if (op === 'mint') return { threadId, token: await store.mint(kind, payload) };
 			if (op === 'update') return { threadId, token: await store.update(kind, token, payload) };
 			const entry = await store.read(kind, token!);
-			return { threadId, payload: entry?.payload ?? null };
+			return { threadId, payload: entry === undefined || isStepLookupMiss(entry) ? null : (entry.payload ?? null) };
 		},
 		// A detached stub workflow run owned by this worker, whose model never answers, so it stays running.
 		'test.startRun': async (params) => {

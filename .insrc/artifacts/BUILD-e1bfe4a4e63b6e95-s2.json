@@ -1,0 +1,387 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 23,
+        "contentHash": "1ea8303cb2a51bc502f9954e8a21d86772bb79b043baeacdd3bc77e7368890d5",
+        "at": "2026-12-28T05:06:41.125Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 23,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-28T05:13:25.046Z",
+        "override": {
+          "reason": "Automated code review is unavailable; known limits accepted by the user: t2 short Epic-impact paragraph not approvable; t3 attach hook kept and completion-written heads not all committed; t4 ISSUE-60749d5c012580e7 and per-step schema limits not applied by revise; t6 harness-only compile probes; t7 five pre-existing JetBrains suite failures; t8 approval check-in not exercised live."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-2595790e-fe82-4490-880b-c963a8259e22",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-23T08:29:19.375Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s2",
+    "revision": 23,
+    "updatedAt": "2026-12-28T05:05:57.615Z",
+    "authoredBy": "controller",
+    "epicSlug": "close-workflow-lifecycle-approval-gaps"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "t1",
+        "passed": true
+      },
+      {
+        "id": "t2",
+        "passed": false
+      },
+      {
+        "id": "t3",
+        "passed": false
+      },
+      {
+        "id": "t4",
+        "passed": false
+      },
+      {
+        "id": "t5",
+        "passed": true
+      },
+      {
+        "id": "t6",
+        "passed": false
+      },
+      {
+        "id": "t7",
+        "passed": false
+      },
+      {
+        "id": "t8",
+        "passed": false
+      }
+    ],
+    "summary": "Epic impact: s1 analysed. The live check used s1's confirmation binding unchanged: revise bound to the fingerprint insrc_present returned. On a throwaway repo holding a copy of a withheld later-Story BUILD, the user saw the withhold reason in the VS Code pane and approved with a reason, which the approval and change log record. The check found insrc_present gave no fingerprint for an approved record; b76289c7c adds workflow.revisionPresentable and insrc_present's revisable answer, and an approved throwaway DEF was then revised back to draft at revision 2. The gate's finding that a name like `constructor` matched an inherited object member is fixed in ae7dd9f05 (prototype-free maps, Object.hasOwn, with a test). The approval check-in was not exercised live: the throwaway has no GitHub tracker with commitArtifacts, and enabling one would push to GitHub; t3's unit tests cover it. Evidence in S002/evidence/t8-smoke.md.",
+    "testRecord": {
+      "md": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S002/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/workflow/__tests__/review-decision.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/review-decision.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/__tests__/artifact-content.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-content.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/approve-pipeline.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/approve-pipeline.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/tracker/attach-unit.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "docs/daemon.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/handler-runtime.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/repo-gate-dispatch.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/__tests__/workflow-revise.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/handler-runtime.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/repo-call-audit.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/threads/method-class.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/daemon/workflow-revise.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/artifact-core/lifecycle-service.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "AGENTS.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "CLAUDE.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/fixtures/tool-surface.golden.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/forward-step.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/present-steering.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/schema-registry.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/workflow-end-dispatch.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/daemon-stream.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/server.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/prompts/steering-block.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/docs-review-client.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/docs-review-decision.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/docs-review-panel-presented.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/docs-review-panel.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/docs-review-client.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/docs-review-panel.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/protocol.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/__tests__/approve-override-gradle.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/daemon/DaemonGateway.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/review/ApproveDecision.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/main/kotlin/ai/insors/insrc/jetbrains/review/ArtifactContentPane.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/review/ApproveTest.kt"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S002/evidence/t7-jetbrains-gradle.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": ".insrc/artifacts/TASKS-e1bfe4a4e63b6e95-s2.log.jsonl"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/present-dispatch.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      },
+      {
+        "target": {
+          "file": "docs/epics/close-workflow-lifecycle-approval-gaps-E20261222e1bfe4a4/S002/evidence/t8-smoke.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2026-12-28T05:05:57.615Z"
+      }
+    ],
+    "commit": "ae7dd9f05"
+  },
+  "citations": []
+}

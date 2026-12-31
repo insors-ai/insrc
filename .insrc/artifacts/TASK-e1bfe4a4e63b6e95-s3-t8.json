@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-2dd6ca54-da99-4d7f-8fde-c4ead5241b02",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T05:27:36.557Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Live check on a throwaway repo",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s3-t2",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s3-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s3-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s3-t7",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "da19070735efb91ce606be4a1e5037d88c2438ca3c603cc46afae04a813a55ec",
+        "at": "2026-12-28T05:27:36.557Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-28T05:27:36.559Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Live check on a throwaway repo",
+    "summary": "Rebuild and restart the daemon; on a throwaway repo outside /tmp, approve an amendment and see only the altered LLD flagged; present it and acknowledge it with the user's yes; revise another flagged record and see the flag cleared with resolution 'updated'; then unregister and delete the repo.",
+    "size": "S",
+    "order": 8,
+    "acceptanceChecks": [
+      "only the altered LLD is flagged after the amendment approval",
+      "the acknowledgement, made after insrc_present and the user's yes, clears the flag with the reason recorded",
+      "a revision clears another flag with resolution 'updated'",
+      "the throwaway repo is unregistered and deleted"
+    ],
+    "tests": [
+      {
+        "level": "smoke",
+        "name": "S003/evidence/t8-smoke.md: amendment flags only the altered LLD; acknowledge and revise clear flags"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

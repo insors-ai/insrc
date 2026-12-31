@@ -229,3 +229,21 @@ test('workflow.correctionPresentable never follows an in-repo symlink whose targ
 		});
 	});
 });
+
+test('workflow.correctionPresentable (Story e1bfe4a4 s3): a hash-mismatched record that carries a drift flag reports it; an unflagged one does not', async () => {
+	await withRepo(async (repo) => {
+		const flagged = ArtifactIds.make({ kind: 'TASK', epicHash: HASH, story: 's1', task: 't1' });
+		const plain = ArtifactIds.make({ kind: 'TASK', epicHash: HASH, story: 's1', task: 't2' });
+		const head = JSON.parse(handEditedHead(flagged, 'description', taskBody('hand-edited'), { staleHash: true })) as { meta: { lifecycle: Record<string, unknown> } };
+		head.meta.lifecycle['stale'] = { upstream: { entityId: `AMD-${HASH}-1`, type: 'AMD', relation: 'amended-by', quote: 'moved' }, upstreamRevision: 1, since: '2026-12-28T00:00:00.000Z' };
+		writeFileSync(artifactJsonPath(repo, flagged), JSON.stringify(head, null, 2) + '\n');
+		writeFileSync(artifactJsonPath(repo, plain), handEditedHead(plain, 'description', taskBody('hand-edited'), { staleHash: true }));
+		const r = handleWorkflowCorrectionPresentable({ repo, names: [flagged, plain] });
+		assert.ok('presentable' in r, JSON.stringify(r));
+		if (!('presentable' in r)) return;
+		const by = new Map(r.presentable.map(p => [p.requestedName, p]));
+		assert.deepEqual(by.get(flagged)?.drift, { causedBy: { artifactId: `AMD-${HASH}-1`, kind: 'amendment', revision: 1 }, since: '2026-12-28T00:00:00.000Z', quote: 'moved' });
+		assert.equal(by.get(plain)?.drift, undefined);
+		assert.equal('drift' in by.get(plain)!, false);
+	});
+});

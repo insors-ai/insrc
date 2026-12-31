@@ -24,6 +24,9 @@ class DaemonGatewayService : DaemonGateway {
     override fun registerProject(projectRootPath: String, steering: SteeringSelection?): RegistrationResult =
         delegate.registerProject(projectRootPath, steering)
 
+    override fun convertRepo(projectRootPath: String): ConvertOutcome = delegate.convertRepo(projectRootPath)
+    override fun previewConversion(projectRootPath: String): ConversionPreview = delegate.previewConversion(projectRootPath)
+
     override fun repoStats(projectRootPath: String): RepoStatsResult =
         delegate.repoStats(projectRootPath)
 

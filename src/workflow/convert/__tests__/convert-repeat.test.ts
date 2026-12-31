@@ -1,9 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { migratedEntryId } from '../entry-ids.js';
+import { PROGRESS_FILE } from '../apply.js';
 import type { ApplyStep } from '../apply.js';
 import { runConversion } from '../run.js';
 import { legacyRepo } from './legacy-repo.js';
@@ -46,7 +47,7 @@ async function migratedEntries(r: LegacyRepo): Promise<Record<string, number>> {
 }
 
 describe('convert-repeat', () => {
-	it('convert-repeat.test.ts: a second apply and an apply crashed at each step then rerun write nothing more', async () => {
+	it('convert-repeat.test.ts: a second apply writes nothing more, and an apply crashed at each step is rolled back and then reruns cleanly', async () => {
 		// the reference: an uninterrupted apply
 		const ref = legacyRepo();
 		let expected: Record<string, string>;
@@ -69,15 +70,19 @@ describe('convert-repeat', () => {
 			assert.deepEqual(bytesOf(ref.repo), before);
 		} finally { ref.done(); }
 
-		// a crash after each step, and in the middle of the migration, then a rerun: the result of the uninterrupted run
+		// a crash after each step, and in the middle of the migration: the apply is rolled back to the committed state (no progress
+		// file, no marker, git clean under the protected paths), and a rerun gives the result of the uninterrupted run
 		const crashes: { name: string; options(): { seams: { afterStep?: (s: ApplyStep) => void; headSeams?: { beforeHeadWrite: () => void } } } }[] = [
-			...STEPS.map(step => ({ name: `after ${step}`, options: () => ({ seams: { afterStep: (s: ApplyStep) => { if (s === step) throw new Error(`crash after ${step}`); } } }) })),
+			...[...STEPS, 'marker' as const].map(step => ({ name: `after ${step}`, options: () => ({ seams: { afterStep: (s: ApplyStep) => { if (s === step) throw new Error(`crash after ${step}`); } } }) })),
 			{ name: 'in the migration of the second head', options: () => { let n = 0; return { seams: { headSeams: { beforeHeadWrite: () => { n += 1; if (n === 2) throw new Error('crash between a head\'s entries and its replace'); } } } }; } },
 		];
 		for (const crash of crashes) {
 			const r = legacyRepo();
 			try {
-				await assert.rejects(runConversion(r.repo, 'apply', r.deps, { deliveryReadsLifecycle: () => true, ...crash.options() }), /crash/, crash.name);
+				await assert.rejects(runConversion(r.repo, 'apply', r.deps, { deliveryReadsLifecycle: () => true, ...crash.options() }), /rolled back to the committed state: crash/, crash.name);
+				assert.equal(r.git('status', '--porcelain', '--untracked-files=all', '--', '.insrc/artifacts', 'docs/epics').trim(), '', `${crash.name}: rolled back`);
+				assert.equal(existsSync(join(r.repo, PROGRESS_FILE)), false, `${crash.name}: no progress file`);
+				assert.equal(existsSync(join(r.repo, '.insrc', 'schema.json')), false, `${crash.name}: no marker`);
 				const done = await runConversion(r.repo, 'apply', r.deps, { deliveryReadsLifecycle: () => true });
 				assert.equal(done.result?.markerWritten, true, `${crash.name}: the rerun finishes`);
 				assert.deepEqual(done.result?.verification?.differences, [], `${crash.name}: and verifies against the first start`);
@@ -85,5 +90,29 @@ describe('convert-repeat', () => {
 				for (const [id, n] of Object.entries(await migratedEntries(r))) if (!/^(EPIC|STORY|TASKS?)-/.test(id)) assert.equal(n, 1, `${crash.name}: ${id} has one migrated entry`);
 			} finally { r.done(); }
 		}
+	});
+	it('convert-repeat.test.ts: a leftover progress file with a dirty tree is refused, and with a clean tree it is removed', async () => {
+		const r = legacyRepo();
+		try {
+			// what an older build's stopped run left: its progress file and a half-written head
+			writeFileSync(join(r.repo, PROGRESS_FILE), JSON.stringify({ snapshot: [] }));
+			const def = readdirSync(join(r.repo, '.insrc', 'artifacts')).find(n => n.startsWith('DEF-') && n.endsWith('.json'));
+			assert.ok(def !== undefined);
+			writeFileSync(join(r.repo, '.insrc', 'artifacts', def), '{"meta":{},"body":{}}');
+			await assert.rejects(runConversion(r.repo, 'apply', r.deps, { deliveryReadsLifecycle: () => true }), /stopped part-way left \.insrc\/convert-progress\.json and uncommitted changes under .*restore the committed state \(git checkout .*or commit the changes first/);
+			assert.equal(existsSync(join(r.repo, '.insrc', 'schema.json')), false, 'nothing is converted');
+
+			// restored by hand: the stale progress file is removed and the conversion runs from the committed state
+			r.git('checkout', '--', '.insrc/artifacts');
+			const done = await runConversion(r.repo, 'apply', r.deps, { deliveryReadsLifecycle: () => true });
+			assert.equal(done.result?.markerWritten, true);
+			assert.deepEqual(done.result?.verification?.differences, []);
+			assert.equal(existsSync(join(r.repo, PROGRESS_FILE)), false);
+
+			// a run stopped after its marker but before removing its progress file: still refused while the tree is dirty
+			writeFileSync(join(r.repo, PROGRESS_FILE), JSON.stringify({ snapshot: [] }));
+			writeFileSync(join(r.repo, '.insrc', 'artifacts', 'stray.json'), '{}');
+			await assert.rejects(runConversion(r.repo, 'apply', r.deps, { deliveryReadsLifecycle: () => true }), /stopped part-way/);
+		} finally { r.done(); }
 	});
 });

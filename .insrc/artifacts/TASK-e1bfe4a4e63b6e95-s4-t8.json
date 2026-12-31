@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-93b184a5-e50b-40ae-8f68-05b4f4a92af8",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T14:41:58.669Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Show the conversion status in JetBrains",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "6f09d1fcdccf2606f6873a81129856ba2f378c97ce53bb96a9d7c2b6f3a9d8ca",
+        "at": "2026-12-29T06:48:14.443Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-28T14:41:58.671Z"
+      }
+    },
+    "revision": 2
+  },
+  "body": {
+    "title": "Show the conversion status in JetBrains",
+    "summary": "After the onboarding accept or the Register repo dialog registers the project, the JetBrains plugin reads `conversion` and shows a notice for 'offered' (with a Convert action that calls repo.convert preview then apply) or 'failed' (with the failures).",
+    "size": "S",
+    "order": 8,
+    "acceptanceChecks": [
+      "An 'offered' result shows a notice with Convert; Convert calls repo.convert preview then apply",
+      "A 'failed' result shows the failures",
+      "The plugin's onboarding Gradle tests pass"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "jetbrains-plugin/src/test/kotlin/ai/insors/insrc/jetbrains/onboarding/OnboardingLifecycleTest.kt: offered notice with Convert, failed notice"
+      }
+    ],
+    "planTaskId": "t8"
+  },
+  "citations": []
+}

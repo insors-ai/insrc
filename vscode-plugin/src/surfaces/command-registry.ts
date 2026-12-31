@@ -19,6 +19,7 @@ export type InsrcCommandId =
   | 'insrc.daemon.update'
   | 'insrc.hosts.wire'
   | 'insrc.workspace.register'
+  | 'insrc.workspace.convert'
   | 'insrc.settings.refresh'
   | 'insrc.status.menu'
   | 'insrc.status.detailed'

@@ -18,7 +18,7 @@ test('Peer state round-trip terminates with both MessagePorts closed', async () 
    const next = await store.update(kind, token, { value: 2 });
    assert.notEqual(next, token); assert.equal(await store.read(kind, token), undefined);
    assert.deepEqual((await store.read(kind, next))?.payload, { value: 2 });
-   await store.release(kind, next); assert.equal(await store.read(kind, next), undefined);
+   await store.release(kind, next); assert.deepEqual(await store.read(kind, next), { error: 'step-finished', token: next });
   }
  } finally {
   installStepStateStore(original); stopServing();

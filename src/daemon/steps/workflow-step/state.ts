@@ -115,8 +115,9 @@ export async function decodeState(token: string): Promise<WorkflowStepStatePaylo
 			}).`,
 		);
 	}
+	let payload: WorkflowStepStatePayload;
 	try {
-		return await loadState(token);
+		payload = await loadState(token);
 	} catch (err) {
 		if (err instanceof StateTokenNotFound) {
 			// An unknown / TTL-expired / already-completed continuation reference —
@@ -126,6 +127,7 @@ export async function decodeState(token: string): Promise<WorkflowStepStatePaylo
 		}
 		throw err;
 	}
+	return payload;
 }
 
 export function assertStage(

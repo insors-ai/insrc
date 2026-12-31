@@ -17,7 +17,7 @@ import type { DaemonLifecycleController } from '../daemon/controller.js';
 import type { AiHostRegistry } from '../hosts/types.js';
 import type { ConsentGate } from '../surfaces/consent-gate.js';
 import type { StatusSurface } from '../surfaces/status-surface.js';
-import type { PromptStore, WorkspaceFolders, WorkspaceRegistrar } from '../workspace/types.js';
+import type { NotifyFn, ProgressFn, PromptStore, WorkspaceFolders, WorkspaceRegistrar } from '../workspace/types.js';
 import type { OnboardingStore } from './types.js';
 
 export interface OnboardingDeps {
@@ -29,6 +29,10 @@ export interface OnboardingDeps {
   folders: WorkspaceFolders;
   prompts: PromptStore;
   onboarded: OnboardingStore;
+  /** Shows the conversion offer after the register step; without it no offer is shown. */
+  notify?: NotifyFn | undefined;
+  /** Shows progress while a conversion runs. */
+  progress?: ProgressFn | undefined;
 }
 
 /** Run one onboarding step; a step's failure never aborts the sequence (runOnboarding never throws). */
@@ -50,7 +54,7 @@ async function step(run: () => Promise<void>): Promise<void> {
  * The per-workspace onboarded flag is set only after a rooted run completes.
  */
 export async function runOnboarding(deps: OnboardingDeps): Promise<void> {
-  const { controller, registrar, registry, consent, status, folders, prompts, onboarded } = deps;
+  const { controller, registrar, registry, consent, status, folders, prompts, onboarded, notify, progress } = deps;
   const root = folders()[0];
 
   // One-time gate (lc1): a previously-onboarded workspace re-runs nothing.
@@ -67,7 +71,7 @@ export async function runOnboarding(deps: OnboardingDeps): Promise<void> {
   // 2. Register (per-workspace). Only when a folder is open; the offer self-guards
   //    already-registered / previously-dismissed to a no-op.
   if (root !== undefined) {
-    await step(() => offerWorkspaceRegistration({ consent, status, registrar, folders, prompts }));
+    await step(() => offerWorkspaceRegistration({ consent, status, registrar, folders, prompts, notify, progress }));
   }
 
   // 3. Wire (global). The offer self-guards 'no supported host present' to a no-op.

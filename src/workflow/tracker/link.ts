@@ -18,7 +18,7 @@
 import { getLogger } from '../../shared/logger.js';
 import { readDefineArtifact, readDefinitionHead, readHldArtifact } from '../gates.js';
 import { readLldArtifact } from '../artifacts/lld-io.js';
-import { renderDefinePage, renderHldPage, renderLldPage } from '../record-pages.js';
+import { renderDefinePageWithNotes, renderHldPage, renderLldPage } from '../record-pages.js';
 import { renderIssueMarkdown, renderIssueMarkdownWithTracker, type IssueArtifact } from '../artifacts/issue.js';
 import { defineArtifactPaths, hldArtifactPaths, issueArtifactPaths, lldArtifactPaths, requireEpicAnchor, workItemAnchorCreatedAt, workItemKindOf, writeAtomic } from '../storage.js';
 import { bindArtifact } from './binding.js';
@@ -87,7 +87,7 @@ export function linkDocsToIssues(repoPath: string, epicHash: string, epicSlug: s
 	if (typeof refs.epicRef === 'string' && refs.epicRef.length > 0) {
 		bind({ unit: 'epic', repoPath, epicHash }, refs.epicRef);
 		relinkDoc(hldArtifactPaths(repoPath, epicHash, anchor, 'epic', epicSlug), () => renderHldPage(readHldArtifact(repoPath, epicHash)));
-		relinkDoc(defineArtifactPaths(repoPath, epicHash, anchor, 'epic', epicSlug), () => renderDefinePage(readDefineArtifact(repoPath, epicHash)));
+		relinkDoc(defineArtifactPaths(repoPath, epicHash, anchor, 'epic', epicSlug), () => renderDefinePageWithNotes(repoPath, readDefineArtifact(repoPath, epicHash)));
 	}
 	for (const [storyId, storyRef] of Object.entries(refs.storyRefs ?? {})) {
 		if (typeof storyRef !== 'string' || storyRef.length === 0) continue;

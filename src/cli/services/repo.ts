@@ -14,6 +14,7 @@ import { join, resolve } from 'node:path';
 
 import { rpc } from '../client.js';
 import type { McpClientOutcome, RegisteredRepo, SteeringSelection } from '../../shared/types.js';
+import type { ConversionFailure, RepoAddConversion } from '../../daemon/repo-add-conversion.js';
 
 /** Expand a leading `~` / `~/` to the user's home dir, then resolve to an
  *  absolute path. The TUI command bar has no shell to expand `~`, so a typed
@@ -38,7 +39,14 @@ export function listRepos(): Promise<RegisteredRepo[]> {
 export interface AddRepoResult {
 	readonly path: string;
 	readonly mcp?: readonly McpClientOutcome[];
+	/** repo.add's report of the record format (Story e1bfe4a4 s4); absent from an older daemon. */
+	readonly conversion?: RepoAddConversion;
 }
+
+/** The outcome of converting a registered repository's workflow records (repo.convert apply). */
+export type ConvertRepoResult =
+	| { readonly ok: true }
+	| { readonly ok: false; readonly error: string; readonly failures: readonly ConversionFailure[] };
 
 /** Register `path` for indexing. Resolves it against cwd and rejects
  *  if it does not exist (mirrors the old command's guard). `steering`
@@ -51,10 +59,27 @@ export async function addRepo(path: string, steering?: SteeringSelection): Promi
 	if (!existsSync(abs)) {
 		throw new Error(`path does not exist: ${abs}`);
 	}
-	const res = await rpc<{ ok: true; mcp?: { clients: McpClientOutcome[] } }>(
+	const res = await rpc<{ ok: true; mcp?: { clients: McpClientOutcome[] }; conversion?: RepoAddConversion }>(
 		'repo.add', { path: abs, ...(steering !== undefined ? { steering } : {}) },
 	);
-	return { path: abs, ...(res.mcp !== undefined ? { mcp: res.mcp.clients } : {}) };
+	return {
+		path: abs,
+		...(res.mcp !== undefined ? { mcp: res.mcp.clients } : {}),
+		...(res.conversion !== undefined ? { conversion: res.conversion } : {}),
+	};
+}
+
+/** Convert a registered repository's workflow records (repo.convert apply). Reports each record a failed apply could not convert. */
+export async function convertRepo(path: string): Promise<ConvertRepoResult> {
+	const abs = toAbsPath(path);
+	const res = await rpc<{ error?: string; failures?: ConversionFailure[] }>('repo.convert', { repo: abs, mode: 'apply' });
+	if (typeof res.error === 'string') return { ok: false, error: res.error, failures: res.failures ?? [] };
+	return { ok: true };
+}
+
+/** One line for a toast: each failure as `path: reason`. */
+export function formatConversionFailures(failures: readonly ConversionFailure[]): string {
+	return failures.map(f => `${f.path}: ${f.reason}`).join('; ');
 }
 
 /** Compact one-line summary of MCP-registration outcomes for a toast /

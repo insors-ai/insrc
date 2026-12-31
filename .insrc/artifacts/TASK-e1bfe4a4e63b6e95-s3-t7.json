@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-cd0aa40f-e6f5-415b-943f-9b7bfea90698",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T05:27:36.552Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s3",
+    "envelope": {
+      "description": "MCP tool and drift reporting",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s3-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s3-t6",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "b63faf0858312c37af3e3f901418afb1e2abe58818533cf2d361057cc3eeb9cb",
+        "at": "2026-12-28T05:27:36.553Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-28T05:27:36.555Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "MCP tool and drift reporting",
+    "summary": "Add insrc_workflow_ack_drift (argument checks, relay to workflow.ackDrift); add the optional drift field to the pending list and the content reply and a drift map to insrc_present for presented and revisable names; regenerate the tool-surface golden and the steering catalog rows in src/prompts/steering-block.md, CLAUDE.md and AGENTS.md.",
+    "size": "M",
+    "order": 7,
+    "acceptanceChecks": [
+      "the tool refuses a missing digest or blank reason without calling the daemon and relays the daemon's answer otherwise",
+      "a flagged record shows drift (cause, kind, revision, since) in the pending list, the content reply and insrc_present; an unflagged record shows none",
+      "the tool-surface golden and the steering catalog list insrc_workflow_ack_drift"
+    ],
+    "tests": [
+      {
+        "level": "integration",
+        "name": "src/workflow/__tests__/pending.test.ts and artifact-content tests: drift present on a flagged record, absent otherwise"
+      },
+      {
+        "level": "integration",
+        "name": "src/mcp/__tests__/present-dispatch.test.ts: drift map for presented and revisable names; ack tool argument checks; tool-surface golden"
+      }
+    ],
+    "planTaskId": "t7"
+  },
+  "citations": []
+}

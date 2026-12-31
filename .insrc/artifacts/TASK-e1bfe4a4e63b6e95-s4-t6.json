@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-02432381-7344-431e-96be-9e00fdd75c67",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T14:41:58.661Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s4",
+    "envelope": {
+      "description": "Offer conversion in VS Code",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s4",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s4",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 2"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t3",
+          "type": "TASK",
+          "relation": "depends-on"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s4-t5",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "369029ff4e56caae338cb44f045361b88543fbe3511486f34448b8b9ac992061",
+        "at": "2026-12-28T14:41:58.661Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-28T14:41:58.663Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Offer conversion in VS Code",
+    "summary": "After the consent-gated register command succeeds, the VS Code extension reads `conversion`: for 'offered' it shows a notification with Convert, which calls repo.convert preview then apply and reports converted or the failures; for 'failed' it shows the failures. Nothing is converted without the user pressing Convert.",
+    "size": "M",
+    "order": 6,
+    "acceptanceChecks": [
+      "An 'offered' result shows a notification with a Convert action",
+      "Convert calls repo.convert preview and then apply; dismissing calls neither",
+      "A failed apply shows each failure",
+      "'current', 'none' and a missing field show nothing extra"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/workspace/__tests__/registrar.test.ts: register returns the conversion field"
+      },
+      {
+        "level": "unit",
+        "name": "vscode-plugin/src/workspace/__tests__/commands.test.ts: offer shown, Convert calls preview then apply, dismiss calls nothing, failures shown"
+      }
+    ],
+    "planTaskId": "t6"
+  },
+  "citations": []
+}

@@ -76,6 +76,9 @@ export interface UnitView {
 	} | null;
 	/** Feedback no change has addressed. A legacy body.feedback entry has no addressing, so each counts. */
 	readonly openFeedback: number;
+	/** The head already carried a lifecycle (written in the new shape, without the marker): its review and feedback were already
+	 *  in their new places, so only approval and revision are compared (Story e1bfe4a4 s4). */
+	readonly fromLifecycle?: true | undefined;
 }
 
 export interface ConversionPlan {
@@ -137,6 +140,8 @@ export interface ConversionReport {
 	readonly mode:    'preview' | 'apply';
 	readonly plan:    ConversionPlan;
 	readonly result?: ConversionResult | undefined;
+	/** repo.convert preview only: the repository is below the current schema, so an apply is needed even with no planned change. */
+	readonly needed?: boolean | undefined;
 }
 
 /** Told about each write the moment it is committed: a repair reports exactly what was written even when a later write of the same step fails. */
@@ -190,5 +195,10 @@ export class ConversionUnreadable extends Error {
 
 /** The conversion ran but a head is not in the converted state; the marker is not written. */
 export class ConversionIncomplete extends Error {
-	constructor(message: string, readonly heads: readonly { readonly artifactId: string; readonly reason: string }[] = []) { super(message); this.name = 'ConversionIncomplete'; }
+	constructor(
+		message: string,
+		readonly heads: readonly { readonly artifactId: string; readonly reason: string }[] = [],
+		/** Set when the apply failed part-way and undoing it failed too: why, with the manual undo. */
+		readonly restoreFailure?: string | undefined,
+	) { super(message); this.name = 'ConversionIncomplete'; }
 }

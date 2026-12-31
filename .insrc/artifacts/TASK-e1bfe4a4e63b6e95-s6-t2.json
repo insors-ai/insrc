@@ -1,0 +1,79 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-e2d7a536-d1f9-4311-bee7-f86e96ee197f",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-29T11:10:29.682Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s6",
+    "envelope": {
+      "description": "Keep notes out of every HLD path",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s6",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s6",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        },
+        {
+          "entityId": "TASK-e1bfe4a4e63b6e95-s6-t1",
+          "type": "TASK",
+          "relation": "depends-on"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "6bf7fab1033d566c3f3750c5d7107e778e89c279e51252603d065246e86a6b52",
+        "at": "2026-12-29T11:10:29.682Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-29T11:10:29.683Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Keep notes out of every HLD path",
+    "summary": "approvedInApplyOrder returns HLD kinds only, so the effective HLD, its hash, the staleness scan, the plan gate, effectiveDriftHld and delivery currency never see a note. applyOne gets an explicit note case that throws AmendmentApplyError; driftTargetStories returns [] for a note.",
+    "size": "S",
+    "order": 2,
+    "acceptanceChecks": [
+      "getEffectiveHash and scanLldStaleness give the same results with and without an approved note",
+      "approvedInApplyOrder never returns a note",
+      "applyAmendments throws a named error when handed a note directly; driftTargetStories returns []"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "src/workflow/amendments/__tests__/definition-notes.test.ts: an approved note leaves getEffectiveHash and scanLldStaleness unchanged; approvedInApplyOrder excludes it; applyOne throws; driftTargetStories returns []"
+      }
+    ],
+    "planTaskId": "t2"
+  },
+  "citations": []
+}

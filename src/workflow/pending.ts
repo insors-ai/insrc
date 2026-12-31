@@ -23,8 +23,15 @@ import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync } 
 import { join } from 'node:path';
 
 import { getLogger } from '../shared/logger.js';
-import { approvalStateOf } from './artifact-core/approval-view.js';
+import { approvalDeferralReasonOf, approvalStateOf } from './artifact-core/approval-view.js';
 import { headHashOf } from './artifact-core/journal.js';
+import { driftViewOf, type DriftView } from './amendments/staleness.js';
+
+/** The optional drift field: present only when the head carries a flag. */
+function driftField(meta: unknown): { drift?: DriftView } {
+	const drift = driftViewOf(meta);
+	return drift !== undefined ? { drift } : {};
+}
 import { ARTIFACTS_DIR } from './storage.js';
 import { ArtifactIds } from './artifact-ids.js';
 import { resolveArtifactMdPath, type ArtifactKind, type WorkItemKind } from './path-scheme.js';
@@ -35,11 +42,11 @@ const log = getLogger('workflow-pending');
 // sc1 contract types
 // ---------------------------------------------------------------------------
 
-/** The reviewer-approvable artifact kinds the pending list surfaces. A
- *  tracked-epic BUILD record is listed once its Story's code review has run
- *  (Story E20261013dd277f9c:S001): its approval is the Story's completion. A
- *  standalone Story's BUILD record has no CR sibling and is listed on its own
- *  meta.standalone marker (ISSUE-16b8d3d50f14fc1d). EXT (a Story extension,
+/** The reviewer-approvable artifact kinds the pending list surfaces. A BUILD
+ *  record is listed while it is pending, tracked-epic or standalone, with or
+ *  without a code review record: automated code review has been removed, so a
+ *  Story's CR record is no longer written (ISSUE-b977a6ac8c921cd5; earlier a
+ *  tracked-epic BUILD waited for one, Story E20261013dd277f9c:S001). EXT (a Story extension,
  *  document-backed by EXT.md) and AMD (an HLD amendment, a JSON record with no
  *  document of its own) are listed too, so every artifact awaiting the user's
  *  decision can be presented and decided in the review pane
@@ -52,10 +59,16 @@ export interface PendingArtifact {
 	readonly kind:              PendingKind;
 	readonly title:             string;
 	readonly mdPath:            string;    // rendered .md path under docs/ (best-effort; '' when unresolvable)
-	readonly headHash:          string;    // journal.ts's headHashOf of the exact mdPath bytes at scan time ('' exactly when mdPath is ''; 'absent' when the file cannot be read)
+	readonly documentHash:      string;    // journal.ts's headHashOf of the exact mdPath bytes at scan time ('' exactly when mdPath is ''; 'absent' when the file cannot be read)
 	readonly workItemId?:       string;    // the artifact id of the Epic or Story (SPEC / ISSUE id for a run with no Epic) when derivable
 	readonly openQuestionCount: number;
 	readonly state:             'pending'; // neither approved nor rejected in the lifecycle
+	/** The journal headHashOf of the head file bytes this scan read: what a confirmed end or resume binds to. */
+	readonly headHash?:         string;
+	/** An approved ISSUE whose bugfix chain is held by a deferral; listed so it is not forgotten. */
+	readonly deferred?:         true;
+	/** Story e1bfe4a4 s3 (sc4): the record's drift flag, when it carries one. */
+	readonly drift?:            DriftView;
 }
 
 export interface WorkflowPendingRequest { readonly repo: string }
@@ -121,7 +134,6 @@ export function listPendingArtifacts(repoPath: string): readonly PendingArtifact
 
 	// Sorted, so the list's order is the names' order on every platform.
 	const files = readdirSync(dir).filter(f => f.endsWith('.json')).sort();
-	const names: ReadonlySet<string> = new Set(files);
 	const out: PendingArtifact[] = [];
 
 	for (const file of files) {
@@ -129,14 +141,21 @@ export function listPendingArtifacts(repoPath: string): readonly PendingArtifact
 		if (!PENDING_KIND_SET.has(kind)) continue;   // non-reviewer-approvable kind
 
 		let art: ArtifactShape;
+		let bytes: string;
 		try {
-			art = JSON.parse(readFileSync(join(dir, file), 'utf8')) as ArtifactShape;
+			bytes = readFileSync(join(dir, file), 'utf8');
+			art = JSON.parse(bytes) as ArtifactShape;
 		} catch (err) {
 			log.warn({ file, err: (err as Error).message }, 'workflow.pending: skipping malformed artifact file');
 			continue;   // one bad file must not drop the rest
 		}
 
 		const meta = art.meta ?? {};
+		// A deferred ISSUE is approved, but its bugfix chain waits on a confirmed resume: it stays in the list.
+		if (kind === 'ISSUE' && approvalDeferralReasonOf(meta) !== undefined) {
+			out.push({ ...toDescriptor(repoPath, file, kind, art), headHash: headHashOf(bytes), deferred: true, ...driftField(meta) });
+			continue;
+		}
 		// Pending = neither approved nor rejected in the lifecycle, the state approve and reject write.
 		// Current AMD heads use the same lifecycle as other artifacts. Only a
 		// legacy flat record (no meta) uses its top-level decision status.
@@ -145,15 +164,7 @@ export function listPendingArtifacts(repoPath: string): readonly PendingArtifact
 		} else if (approvalStateOf(meta) !== 'pending') continue;
 
 
-		// A tracked-epic BUILD record exists from its Story's first validated
-		// task, but awaits approval only once the Story's code review has run:
-		// its CR record, the same name under the CR prefix, is then in this
-		// directory. A STANDALONE Story's build never writes a CR sibling (the
-		// automated code-review path does not run for it), so its BUILD record
-		// is listed on its own meta.standalone marker (ISSUE-16b8d3d50f14fc1d).
-		if (kind === 'BUILD' && meta['standalone'] !== true && !names.has(`CR${file.slice('BUILD'.length)}`)) continue;
-
-		out.push(toDescriptor(repoPath, file, kind as PendingKind, art));
+		out.push({ ...toDescriptor(repoPath, file, kind as PendingKind, art), headHash: headHashOf(bytes), ...driftField(meta) });
 	}
 	return out;
 }
@@ -171,14 +182,14 @@ function toDescriptor(repoPath: string, file: string, kind: PendingKind, art: Ar
 		: kind === 'AMD' ? ''   // an amendment is a JSON record with no document; the pane opens it by id (ISSUE-6dbf14435972af7a)
 		: deriveMdPath(repoPath, kind, meta);
 	const descriptor: {
-		artifactId: string; kind: PendingKind; title: string; mdPath: string; headHash: string;
+		artifactId: string; kind: PendingKind; title: string; mdPath: string; documentHash: string;
 		workItemId?: string; openQuestionCount: number; state: 'pending';
 	} = {
 		artifactId,
 		kind,
 		title:  deriveTitle(kind, meta, body, workItemId, artifactId),
 		mdPath,
-		headHash: headHashOfMdPath(mdPath),
+		documentHash: documentHashOfMdPath(mdPath),
 		openQuestionCount,
 		state:  'pending',
 	};
@@ -195,7 +206,7 @@ const MARKER_HEAD_CHARS = 512;
  *  to 'absent' (the journal's own spelling for a head that did not exist),
  *  never a failed scan and never a silent '' that would be indistinguishable
  *  from a document-less record. */
-function headHashOfMdPath(mdPath: string): string {
+function documentHashOfMdPath(mdPath: string): string {
 	if (mdPath === '') return '';
 	try {
 		return headHashOf(readFileSync(mdPath, 'utf8'));

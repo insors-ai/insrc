@@ -27,6 +27,9 @@ import ai.insors.insrc.jetbrains.daemon.DaemonState
 import ai.insors.insrc.jetbrains.daemon.PendingQueryResult
 import ai.insors.insrc.jetbrains.daemon.DaemonUnavailableException
 import ai.insors.insrc.jetbrains.daemon.RegistrationResult
+import ai.insors.insrc.jetbrains.daemon.DaemonGatewayImpl
+import ai.insors.insrc.jetbrains.daemon.DaemonResult
+import ai.insors.insrc.jetbrains.daemon.DaemonRpc
 import ai.insors.insrc.jetbrains.host.AiHost
 import ai.insors.insrc.jetbrains.host.AiHostAdapter
 import ai.insors.insrc.jetbrains.host.AiHostKind
@@ -271,5 +274,136 @@ class OnboardingLifecycleTest {
         assertEquals(listOf(b), adapter.mcpRemovals, "host a's mcp removal threw; host b's succeeded")
         assertEquals(listOf(a, b), adapter.rulesRemovals, "host a's rules removal still ran (independent of its mcp removal)")
         assertNull(adapter.mcpRemovals.firstOrNull { it.kind == AiHostKind.AI_ASSISTANT })
+    }
+
+    // --- s4 / t8: the conversion status after registration -----------------------------------
+
+    /** A recording daemon: repo.list (empty), repo.add (with [conversion]), repo.convert preview/apply as scripted. */
+    private class RecordingRpc(
+        private val conversion: Map<String, Any?>?,
+        private val previewProblems: List<Map<String, Any?>> = emptyList(),
+        private val applyReply: Map<String, Any?> = mapOf("mode" to "apply"),
+    ) : DaemonRpc {
+        val calls = mutableListOf<String>()
+        override fun call(method: String, params: Map<String, Any?>): DaemonResult = call(method, params, true)
+        override fun call(method: String, params: Map<String, Any?>, resultErrorIsFailure: Boolean): DaemonResult {
+            calls += if (method == "repo.convert") "repo.convert:${params["mode"]}:${params["repo"]}" else method
+            return when (method) {
+                "repo.list" -> DaemonResult(ok = true, list = emptyList())
+                "repo.add" -> DaemonResult(ok = true, data = if (conversion == null) mapOf("path" to params["path"]) else mapOf("path" to params["path"], "conversion" to conversion))
+                "repo.convert" -> if (params["mode"] == "preview") {
+                    DaemonResult(ok = true, data = mapOf("mode" to "preview", "plan" to mapOf("problems" to previewProblems)))
+                } else if (applyReply["error"] is String && resultErrorIsFailure) {
+                    DaemonResult(ok = false, error = applyReply["error"] as String)
+                } else {
+                    DaemonResult(ok = true, data = applyReply)
+                }
+                else -> DaemonResult(ok = false, error = "unexpected $method")
+            }
+        }
+    }
+
+    /** Fake conversion notice capturing (root, message, onConvert). */
+    private class RecordingConversionOffer : ConversionOffer {
+        val offers = mutableListOf<Pair<String, String>>()
+        var onConvert: (() -> Unit)? = null
+        override fun offerConvert(projectRootPath: String, message: String, onConvert: () -> Unit) {
+            offers += projectRootPath to message
+            this.onConvert = onConvert
+        }
+    }
+
+    private fun enableWith(rpc: RecordingRpc, conversionOffer: RecordingConversionOffer, notify: RecordingNotify) {
+        val offer = RecordingOffer()
+        OnboardingLifecycle(DaemonGatewayImpl(rpc), RecordingAdapter(listOf(host(AiHostKind.AI_ASSISTANT))), offer, notify.sink(), sync, conversionOffer)
+            .onProjectOpened(CTX)
+        offer.lastCallback!!.invoke() // developer clicks Enable
+    }
+
+    @Test
+    fun offeredConversion_showsConvertNotice_convertCallsPreviewThenApply() {
+        val rpc = RecordingRpc(conversion = mapOf("schema" to "older", "conversion" to "offered", "changes" to 3.0))
+        val conversionOffer = RecordingConversionOffer()
+        val notify = RecordingNotify()
+        enableWith(rpc, conversionOffer, notify)
+
+        assertEquals(1, conversionOffer.offers.size, "an offered conversion shows one notice")
+        assertEquals("/work/project", conversionOffer.offers[0].first)
+        assertTrue(conversionOffer.offers[0].second.contains("older format (3 changes)"), conversionOffer.offers[0].second)
+        assertTrue(rpc.calls.none { it.startsWith("repo.convert") }, "nothing converts before Convert is clicked")
+
+        conversionOffer.onConvert!!.invoke() // developer clicks Convert
+
+        assertEquals(listOf("repo.convert:preview:/work/project", "repo.convert:apply:/work/project"), rpc.calls.filter { it.startsWith("repo.convert") })
+        assertTrue(notify.messages.any { it.contains("converted this project's workflow records") }, notify.messages.toString())
+    }
+
+    @Test
+    fun offeredConversion_previewProblems_skipApply_andApplyFailures_areShown() {
+        // a preview that lists problems never applies, and shows each problem
+        val problems = RecordingRpc(
+            conversion = mapOf("schema" to "older", "conversion" to "offered"),
+            previewProblems = listOf(mapOf("file" to ".insrc/artifacts/A.json", "reason" to "unreadable")),
+        )
+        val offer1 = RecordingConversionOffer()
+        val notify1 = RecordingNotify()
+        enableWith(problems, offer1, notify1)
+        offer1.onConvert!!.invoke()
+        assertEquals(listOf("repo.convert:preview:/work/project"), problems.calls.filter { it.startsWith("repo.convert") }, "no apply after a problem")
+        assertTrue(notify1.messages.any { it.contains(".insrc/artifacts/A.json: unreadable") }, notify1.messages.toString())
+
+        // a failed apply shows its error and each failure
+        val failing = RecordingRpc(
+            conversion = mapOf("schema" to "older", "conversion" to "offered"),
+            applyReply = mapOf("error" to "rolled back", "failures" to listOf(mapOf("path" to ".insrc/artifacts/B.json", "reason" to "unknown status"))),
+        )
+        val offer2 = RecordingConversionOffer()
+        val notify2 = RecordingNotify()
+        enableWith(failing, offer2, notify2)
+        offer2.onConvert!!.invoke()
+        assertTrue(notify2.messages.any { it.contains("rolled back") && it.contains(".insrc/artifacts/B.json: unknown status") }, notify2.messages.toString())
+    }
+
+    @Test
+    fun failedConversion_showsFailures_noConvertNotice() {
+        val rpc = RecordingRpc(conversion = mapOf(
+            "schema" to "older", "conversion" to "failed",
+            "failures" to listOf(mapOf("path" to ".insrc/artifacts/C.json", "reason" to "not valid JSON")),
+        ))
+        val conversionOffer = RecordingConversionOffer()
+        val notify = RecordingNotify()
+        enableWith(rpc, conversionOffer, notify)
+
+        assertTrue(conversionOffer.offers.isEmpty(), "a failed report offers no Convert")
+        assertTrue(notify.messages.any { it.contains(".insrc/artifacts/C.json: not valid JSON") }, notify.messages.toString())
+        assertTrue(rpc.calls.none { it.startsWith("repo.convert") })
+    }
+
+    @Test
+    fun currentOrMissingConversion_showsNothingMore() {
+        for (conversion in listOf(mapOf("schema" to "current", "conversion" to "not-needed"), null)) {
+            val rpc = RecordingRpc(conversion = conversion)
+            val conversionOffer = RecordingConversionOffer()
+            val notify = RecordingNotify()
+            enableWith(rpc, conversionOffer, notify)
+            assertTrue(conversionOffer.offers.isEmpty())
+            assertEquals(listOf("insrc enabled for this project."), notify.messages)
+        }
+    }
+
+    @Test
+    fun conversionReporter_aloneOffersConvert_andConvertCallsPreviewThenApply() {
+        // the reporter the Register dialog uses, driven without the onboarding lifecycle
+        val rpc = RecordingRpc(conversion = null)
+        val conversionOffer = RecordingConversionOffer()
+        val notify = RecordingNotify()
+        ConversionReporter(DaemonGatewayImpl(rpc), notify.sink(), sync, conversionOffer)
+            .report("/work/project", ai.insors.insrc.jetbrains.daemon.RepoConversion("older", "offered", changes = 1))
+        assertEquals(1, conversionOffer.offers.size)
+        assertTrue(conversionOffer.offers[0].second.contains("older format (1 change)"), conversionOffer.offers[0].second)
+        assertTrue(rpc.calls.isEmpty(), "nothing runs before Convert")
+        conversionOffer.onConvert!!.invoke()
+        assertEquals(listOf("repo.convert:preview:/work/project", "repo.convert:apply:/work/project"), rpc.calls)
+        assertTrue(notify.messages.any { it.contains("converted this project's workflow records") })
     }
 }

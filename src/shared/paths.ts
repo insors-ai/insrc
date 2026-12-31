@@ -48,6 +48,10 @@ function layout(INSRC_DIR: string, LOG_DIR: string) { return {
   // an error pane). A startup reconciler in the workbench prunes any
   // file here that no open editor references.
   tmp:         join(INSRC_DIR, 'tmp'),
+  // Durable step state (Epic e1bfe4a4 s5): one file per in-progress analyze /
+  // workflow / security-review run, <stepState>/<kind>/<token>.json, so a
+  // restarted daemon can continue it. Only the daemon's main thread uses it.
+  stepState:   join(INSRC_DIR, 'step-state'),
   managedTempAuthority: join(INSRC_DIR, 'managed-temp-authority'),
   /**
    * Returns the per-session output spill directory

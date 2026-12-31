@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "workflow": "plan",
+    "runId": "store-944ccc0e-9c6a-45a4-8e3a-290b4507e904",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-28T05:27:36.533Z",
+    "epicCreatedAt": "2026-12-22T06:40:36.795Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "e1bfe4a4e63b6e95",
+    "storyId": "s3",
+    "envelope": {
+      "description": "Lifecycle: flag completed records and clear a flag on update",
+      "parent": {
+        "entityId": "STORY-e1bfe4a4e63b6e95-s3",
+        "type": "STORY",
+        "relation": "derived-from"
+      },
+      "references": [
+        {
+          "entityId": "PLAN-e1bfe4a4e63b6e95-s3",
+          "type": "PLAN",
+          "relation": "derived-from",
+          "fragment": "revision 1"
+        }
+      ],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 1,
+        "contentHash": "dbe3f88a6a1d30f24349c591e4bbea62096d2f834b146c035ab2ef9fd993fe93",
+        "at": "2026-12-28T05:27:36.534Z",
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-28T05:27:36.535Z"
+      }
+    },
+    "revision": 1
+  },
+  "body": {
+    "title": "Lifecycle: flag completed records and clear a flag on update",
+    "summary": "Widen mark-stale and ack-stale to also accept 'completed'; make LifecycleService.updateContent remove lifecycle.stale on a content change and record resolution 'updated' with the cleared cause on the update entry.",
+    "size": "S",
+    "order": 1,
+    "acceptanceChecks": [
+      "mark-stale and ack-stale succeed on a completed record and leave its status unchanged; withdrawn and superseded still refuse",
+      "an update that changes content on a flagged record removes lifecycle.stale and its change-log entry records resolution 'updated' and the cleared cause",
+      "an update with identical content writes nothing and leaves the flag"
+    ],
+    "tests": [
+      {
+        "level": "unit",
+        "name": "src/workflow/artifact-core/__tests__/lifecycle.test.ts: mark-stale / ack-stale from completed keep status; withdrawn and superseded refuse"
+      },
+      {
+        "level": "unit",
+        "name": "src/workflow/artifact-core/__tests__/lifecycle-service.test.ts: updateContent clears the flag with resolution 'updated'; identical content leaves it"
+      }
+    ],
+    "planTaskId": "t1"
+  },
+  "citations": []
+}

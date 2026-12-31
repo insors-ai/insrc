@@ -151,3 +151,13 @@ approved the same day, sets the limit at under 2 seconds.
   with WriteRefusedError, 340 generation files identical before and after, queue counts unchanged.
 - The panel-host run, the handover reader run and the timing were not repeated, and neither were the
   window checks.
+
+## Run after every declared field was checked
+
+2026-12-31, on `7de3d452d` with the change that checks every declared field of a row and its
+attachments and bounds how deep a row nests, on the real generation.
+
+- Store run: 17 listed and opened, 17 with messages, 249,516 rows, 0 placeholders, append refused
+  with WriteRefusedError, 340 generation files identical before and after, queue counts unchanged.
+- The panel-host run, the handover reader run and the timing were not repeated, and neither were the
+  window checks.

@@ -18,7 +18,7 @@ import { createQaRefusedCapability } from './qa-session-routing.js';
 import { openSegmentedLog } from './segmented-log.js';
 import { BACKUP_ROWS_FROM, backupHeadHash, backupMatchesHead } from './session-row-backup.js';
 import type { SegmentedLog } from './segmented-log.js';
-import { bindLog, boundLog } from './session-index.js';
+import { bindLog, boundLog, isAttachmentEntry } from './session-index.js';
 import type { TranscriptLog } from './session-index.js';
 import { readQaTranscriptRef } from './qa-session-state.js';
 import type { QaSessionScope } from './qa-session-state.js';
@@ -199,26 +199,47 @@ export function createQaRetainedFs(rootDir: string, rows: readonly LedgerRow[], 
   };
 }
 
-const TEXT_ROLES: ReadonlySet<string> = new Set(['user', 'assistant', 'marker']);
-/** A field that may be left out, and otherwise has the type the display converts it from. */
-const absentOr = (value: unknown, type: 'string' | 'number'): boolean => value === undefined || value === null || typeof value === type;
-/** A user row's attachments, when it has any, are objects with a string id and, if named, a string name: the renderer reads both. */
-const attachmentsOk = (r: Record<string, unknown>): boolean => r['attachments'] === undefined || (Array.isArray(r['attachments']) && r['attachments'].every((a) => typeof a === 'object' && a !== null && typeof (a as Record<string, unknown>)['id'] === 'string' && absentOr((a as Record<string, unknown>)['name'], 'string')));
-const DIFF_NUMBERS = ['oldStart', 'oldLines', 'newStart', 'newLines', 'added', 'removed', 'omitted'] as const;
-const diffOk = (r: Record<string, unknown>): boolean => typeof r['path'] === 'string' && Array.isArray(r['lines']) && r['lines'].every((l) => typeof l === 'string')
-  && DIFF_NUMBERS.every((k) => absentOr(r[k], 'number')) && absentOr(r['sid'], 'string') && absentOr(r['replaces'], 'string');
+type Check = (value: unknown) => boolean;
+const aString: Check = (v) => typeof v === 'string';
+const aNumber: Check = (v) => typeof v === 'number';
+const aFlag: Check = (v) => typeof v === 'boolean';
+const oneOf = (...values: readonly string[]): Check => (v) => values.includes(v as string);
+/** A field that may be left out, and otherwise holds what the display converts it from. */
+const absentOr = (check: Check): Check => (v) => v === undefined || v === null || check(v);
+const strings: Check = (v) => Array.isArray(v) && v.every(aString);
+const attachments: Check = (v) => v === undefined || (Array.isArray(v) && v.every(isAttachmentEntry));
+
+/** A check for every field a kind of row declares, so that the compiler refuses one that is left out. */
+type Fields<R extends TranscriptEntry> = { readonly [K in keyof Required<Omit<R, 'role'>>]: Check };
+type Row<Role extends TranscriptEntry['role']> = Extract<TranscriptEntry, { role: Role }>;
+const at = absentOr(aString);
+const textRow: Fields<Row<'user' | 'assistant' | 'marker'>> = { text: aString, cssClass: absentOr(aString), at, turnId: absentOr(aString), info: absentOr(aFlag), attachments };
+const toolResultRow: Fields<Row<'tool-result'>> = { command: absentOr(aString), output: aString, at };
+const permissionRow: Fields<Row<'permission-outcome'>> = { toolName: aString, decision: oneOf('approved', 'rejected'), at };
+const selectionRow: Fields<Row<'selection-outcome'>> = { chosen: strings, at };
+const lineCount = absentOr(aNumber);
+const diffRow: Fields<Row<'diff'>> = {
+  sid: absentOr(aString), replaces: absentOr(aString), path: aString, oldStart: lineCount, oldLines: lineCount, newStart: lineCount, newLines: lineCount,
+  added: lineCount, removed: lineCount, lines: strings, omitted: lineCount, binary: absentOr(aFlag), fileState: absentOr(oneOf('new', 'deleted')), withdrawn: absentOr(aFlag), at,
+};
+const ROW_FIELDS: ReadonlyMap<unknown, Readonly<Record<string, Check>>> = new Map<unknown, Readonly<Record<string, Check>>>([
+  ['user', textRow], ['assistant', textRow], ['marker', textRow], ['tool-result', toolResultRow],
+  ['permission-outcome', permissionRow], ['selection-outcome', selectionRow], ['diff', diffRow],
+]);
+
+/** No row the app writes nests anywhere near this deep. A far deeper one would overflow the stack when frozen. */
+const DEEPEST_ROW = 64;
+const nestsWithin = (value: unknown, left: number): boolean =>
+  typeof value !== 'object' || value === null || (left > 0 && Object.values(value).every((inner) => nestsWithin(inner, left - 1)));
+
 /** A retained row the panel cannot show becomes a visible marker in its own place. */
 export function retainedRow(row: TranscriptEntry, scope?: QaSessionScope): TranscriptEntry {
   const r = row as unknown as Record<string, unknown> | null;
-  const at = typeof r?.['at'] === 'string' ? r['at'] : '';
-  const ok = r !== null && typeof r === 'object' && (
+  const fields = ROW_FIELDS.get(r?.['role']);
+  const ok = r !== null && typeof r === 'object' && nestsWithin(r, DEEPEST_ROW) && (
     (r['role'] === 'qa' && scope !== undefined && readQaTranscriptRef(row, scope) !== undefined) ||
-    (typeof r['role'] === 'string' && TEXT_ROLES.has(r['role']) && typeof r['text'] === 'string' && attachmentsOk(r)) ||
-    (r['role'] === 'tool-result' && typeof r['output'] === 'string' && absentOr(r['command'], 'string')) ||
-    (r['role'] === 'permission-outcome' && typeof r['toolName'] === 'string') ||
-    (r['role'] === 'selection-outcome' && Array.isArray(r['chosen']) && r['chosen'].every((c) => typeof c === 'string')) ||
-    (r['role'] === 'diff' && diffOk(r)));
-  return ok ? row : { role: 'marker', text: RETAINED_ROW_PLACEHOLDER, at };
+    (fields !== undefined && Object.entries(fields).every(([name, check]) => check(r[name]))));
+  return ok ? row : { role: 'marker', text: RETAINED_ROW_PLACEHOLDER, at: typeof r?.['at'] === 'string' ? r['at'] : '' };
 }
 /** Freezes a row and everything in it: a retained chat is not changed in memory either. */
 function frozen<T>(value: T): T {

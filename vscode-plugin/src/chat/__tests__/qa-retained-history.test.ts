@@ -91,7 +91,13 @@ test('head, rows and rows.previous names resolve to the ledger row and an unknow
   const fs = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, logger);
   const names = fs.list('/d');
   assert.equal(names.length, 3);
-  for (const n of names) assert.ok(fs.readText('/d/' + n)!.length > 0 && fs.stat('/d/' + n)!.size === fs.readText('/d/' + n)!.length);
+  assert.deepEqual(names.map((n) => n.slice(n.indexOf('.') + 1)).sort(), ['head.json', 'rows.ndjson', 'rows.previous.ndjson']);
+  const copy = (name: string): string => readFileSync(join(g.chatHome, 'migration', 'retained', g.itemKeys.get('r1/' + name)!), 'utf8');
+  assert.equal(new Set(names.map(copy)).size, 3, 'the three copies differ, so a swapped name would be caught');
+  for (const n of names) {
+    assert.equal(fs.readText('/d/' + n), copy(n), n);
+    assert.equal(fs.stat('/d/' + n)!.size, Buffer.byteLength(copy(n)), n);
+  }
   assert.equal(fs.readText('/d/unknown.head.json'), undefined);
   assert.equal(fs.stat('/other/' + names[0]), undefined);
   assert.deepEqual(fs.list('/elsewhere'), []);
@@ -261,16 +267,26 @@ test('a retained chat carrying Q&A state is still read through the checks, with 
 test('a long retained chat is shown lazily: opening reads no more than the file store needs, and older rows are read when asked for', async () => {
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: Array.from({ length: 350 }, (_, i) => userRow(i)) }] });
   const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
-  const base = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, logger);
-  let reads = 0;
-  const counting = { ...base, readBytes: (p: string, o: number, l: number) => { reads++; return base.readBytes(p, o, l); } };
-  const store = createFileChatSessionStore({ root: '/d', fs: counting, repoKey: REPO_KEY, writeGuard: () => false, repairOnRead: () => false });
-  const opened = retainedSession(store.get(g.ids[0]!), REPO_KEY)!;
-  const afterOpen = reads;
+  /** A file store of its own over the same copies, with everything it reads recorded. */
+  const counted = () => {
+    const base = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, logger);
+    const reads: string[] = [];
+    const counting = { ...base,
+      readBytes: (p: string, o: number, l: number) => { reads.push(`${p}@${o}+${l}`); return base.readBytes(p, o, l); },
+      readText: (p: string) => { reads.push(p); return base.readText(p); } };
+    return { reads, store: createFileChatSessionStore({ root: '/d', fs: counting, repoKey: REPO_KEY, writeGuard: () => false, repairOnRead: () => false }) };
+  };
+  const alone = counted();
+  assert.ok(alone.store.get(g.ids[0]!) !== undefined);
+  const wrapped = counted();
+  const opened = retainedSession(wrapped.store.get(g.ids[0]!), REPO_KEY)!;
+  assert.deepEqual(wrapped.reads, alone.reads, 'opening the retained chat reads what the file store reads on its own, and nothing more');
+  const reads = () => wrapped.reads.length;
+  const afterOpen = reads();
   assert.equal(opened.transcript.length, 350);
-  assert.equal(reads, afterOpen, 'asking for the length reads nothing');
+  assert.equal(reads(), afterOpen, 'asking for the length reads nothing');
   assert.equal((opened.transcript[0] as { text: string }).text, 'row 0');
-  assert.ok(reads > afterOpen, 'an older row is read from the file when asked for');
+  assert.ok(reads() > afterOpen, 'an older row is read from the file when asked for');
   assert.equal(opened.transcript.filter(r => r.role === 'user').length, 350);
 });
 
@@ -406,12 +422,17 @@ test('a retained chat is never active, even when its head was left as working', 
 });
 
 test('copies are verified on a platform with no process.getuid', async () => {
-  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }] });
+  let bad: string | undefined; // the first session's rows file, changed without changing its size
+  const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }, { root: 'r1', rows: [userRow(2)] }],
+    corruptSameSize: (_k, name) => { if (!name.endsWith('.rows.ndjson')) return false; bad ??= name; return name === bad; } });
   const original = process.getuid;
   (process as { getuid?: unknown }).getuid = undefined;
+  warnings.length = 0;
   try {
     const history = (await load(g))!;
-    assert.equal(history.store.list().filter(x => history.store.hasMessages(x.id)).length, 1);
+    assert.deepEqual(history.store.list().filter(x => history.store.hasMessages(x.id)).map(x => x.id), [g.ids[1]], 'the intact copies are shown');
+    assert.equal(history.store.get(g.ids[0]!), undefined, 'and the changed one is not');
+    assert.equal(warnings.filter(w => w.includes('failed verification') && w.includes(g.ids[0]!)).length, 1, warnings.join(' | '));
   } finally { process.getuid = original; }
 });
 
@@ -523,13 +544,21 @@ test('a copy with a second hard link is refused', async () => {
 
 test('a copy owned by another user is refused, and says so', async () => {
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: [userRow(1)] }] });
+  const listed = async () => { const h = (await load(g))!; return h.store.list().filter((x) => h.store.hasMessages(x.id)).map((x) => x.id); };
+  assert.deepEqual(await listed(), g.ids, 'the same copies are shown to their owner');
+  const roots = await readQaRetainedRoots({ location: g, repoKey: REPO_KEY });
   const original = process.getuid;
   (process as { getuid?: unknown }).getuid = () => (original!() + 1);
-  warnings.length = 0;
   try {
-    const history = (await load(g))!;
-    assert.deepEqual(history.store.list().filter((x) => history.store.hasMessages(x.id)), []);
-    assert.ok(warnings.some((w) => w.includes('failed verification')));
+    const fs = createQaRetainedFs('/d', roots.get('r1')!, g.chatHome, logger);
+    for (const [name] of g.itemKeys) {
+      const path = '/d/' + name.slice(name.indexOf('/') + 1);
+      assert.throws(() => fs.readText(path), /failed verification/, name);
+      assert.equal(fs.stat(path), undefined, name);
+    }
+    warnings.length = 0;
+    assert.deepEqual(await listed(), []);
+    for (const key of g.itemKeys.values()) assert.ok(warnings.some((w) => w.includes(`retained item ${key} failed verification`) && w.includes(g.ids[0]!)), key + ': ' + warnings.join(' | '));
   } finally { process.getuid = original; }
 });
 
@@ -700,6 +729,10 @@ for (const salvaged of [false, true]) {
       10: 'null', 11: '5', 12: '[]',
       360: 'null', 361: JSON.stringify({ role: 'user', text: 'x', attachments: [null], at }), 362: JSON.stringify({ role: 'user', text: 'x', attachments: 5, at }),
       363: JSON.stringify({ role: 7, text: 'x', at }), 364: JSON.stringify({ role: 'assistant', at }),
+      365: JSON.stringify({ role: 'marker', text: 'x', cssClass: { toString: 'x', valueOf: 'y' }, at }),
+      366: JSON.stringify({ role: 'permission-outcome', toolName: 'n', decision: 'maybe', at }),
+      367: `{"role":"assistant","text":"x","at":"${at}","deep":${'['.repeat(100_000)}${']'.repeat(100_000)}}`,
+      368: JSON.stringify({ role: 'user', text: 'x', attachments: [{ id: 'a1', name: 42 }], at }),
     };
     const bad = Object.keys(rawLines).map(Number);
     const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: [{ root: 'r1', rows: Array.from({ length: 400 }, (_, i) => userRow(i)), rawLines }], ...(salvaged ? { keepRows: 399 } : {}) });
@@ -783,13 +816,16 @@ test('a row with a field the display cannot convert becomes a marker, and every 
   // Parsed JSON can hold an object that nothing can turn into text or a number.
   const bad = (): unknown => JSON.parse('{"toString":"x","valueOf":"y"}');
   const attachment = { id: 'a1', name: 'n', kind: 'file', size: 1, path: '/p' };
+  const decided = { role: 'permission-outcome', toolName: 'n', decision: 'approved', at };
   const change = { role: 'diff', sid: 's', path: 'a.ts', oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, added: 1, removed: 0, lines: ['+x'], omitted: 0, at };
   const rows: Record<string, unknown>[] = [
     { role: 'user', text: 't', at, attachments: [attachment] }, { role: 'assistant', text: 't', at }, { role: 'marker', text: 't', at, cssClass: 'c' },
-    { role: 'tool-result', output: 'o', command: 'c', at }, { role: 'permission-outcome', toolName: 'n', decision: 'approve', at },
+    { role: 'tool-result', output: 'o', command: 'c', at }, decided, { ...decided, decision: 'rejected' },
     { role: 'selection-outcome', chosen: ['a'], at }, change, { ...change, sid: undefined, replaces: 's' },
+    { ...change, binary: true, fileState: 'new' }, { ...change, fileState: 'deleted' }, { ...change, withdrawn: true },
+    { role: 'assistant', text: 't', at, turnId: 'n', info: true },
   ];
-  const fields = ['at', 'text', 'cssClass', 'output', 'command', 'decision', 'toolName', 'turnId', 'sid', 'replaces', 'path', 'oldStart', 'oldLines', 'newStart', 'newLines', 'added', 'removed', 'omitted', 'binary', 'withdrawn', 'fileState', 'lines', 'chosen', 'attachments'];
+  const fields = ['at', 'text', 'cssClass', 'output', 'command', 'decision', 'toolName', 'turnId', 'sid', 'replaces', 'path', 'oldStart', 'oldLines', 'newStart', 'newLines', 'added', 'removed', 'omitted', 'binary', 'withdrawn', 'fileState', 'info', 'lines', 'chosen', 'attachments'];
   const variants = [...rows];
   for (const row of rows) for (const key of fields) variants.push({ ...row, [key]: bad() }, { ...row, [key]: [bad()] });
   for (const key of Object.keys(attachment)) variants.push({ ...rows[0]!, attachments: [{ ...attachment, [key]: bad() }] });
@@ -800,12 +836,18 @@ test('a row with a field the display cannot convert becomes a marker, and every 
   const hooked = source.replace('catch(e){try{return REG.fallback', 'catch(e){__caught(e);try{return REG.fallback');
   assert.notEqual(hooked, source, 'the hook is in place');
   const draw = (row: TranscriptEntry): void => {
-    const document = { createElement: (tag: string) => bodyStub(tag), createTextNode: (t: string) => textNode(t), addEventListener: () => {} };
+    const made: ReturnType<typeof bodyStub>[] = [];
+    const element = (tag: string) => { const node = bodyStub(tag); made.push(node); return node; };
+    const document = { createElement: element, createTextNode: (t: string) => textNode(String(t)), addEventListener: () => {} };
+    // The panel's own line writer: the text and the class of a plain line are the row's values.
+    const line = (s: unknown, cls: unknown) => { const d = element('div'); if (cls) d.className = String(cls); d.textContent = String(s ?? ''); return d; };
     const registry = (runInNewContext(`(${hooked})`, { document, __caught: (e: unknown) => caught.push(e) }) as (d: unknown, line: unknown) => {
       toViewModel(entry: unknown): unknown; appendKeyed(vm: unknown, key: string): unknown; redrawDiff(row: unknown): boolean;
-    })(document, () => bodyStub('div'));
+    })(document, line);
     if (row.role === 'diff' && row.replaces !== undefined) { registry.appendKeyed(registry.toViewModel(change), 'r0'); registry.redrawDiff(row); }
     else registry.appendKeyed(registry.toViewModel(row), 'r0');
+    // The real DOM turns everything assigned to a node into text; the fake keeps the value, so it is turned here.
+    for (const node of made) for (const write of node.writes) void String(write.value);
   };
   for (const row of rows) assert.equal(retainedRow(row as unknown as TranscriptEntry), row, `a well-formed ${String(row['role'])} row is shown as it is`);
   let markers = 0;
@@ -817,6 +859,12 @@ test('a row with a field the display cannot convert becomes a marker, and every 
     assert.equal(caught.length, seen, `drawn in full: ${String(variant['role'])} with ${Object.keys(variant).filter((k) => typeof variant[k] === 'object').join(', ')}`);
   }
   assert.ok(markers > 0);
+  const deep = JSON.parse(`{"role":"assistant","text":"t","at":"${at}","deep":${'['.repeat(100_000)}${']'.repeat(100_000)}}`) as unknown;
+  for (const broken of [{ ...decided, decision: 'maybe' }, { ...decided, decision: undefined }, { ...rows[2]!, cssClass: bad() }, { ...change, fileState: 'gone' },
+    { ...rows[0]!, attachments: [{ ...attachment, kind: 'video' }] }]) {
+    assert.equal((retainedRow(broken as unknown as TranscriptEntry) as { text?: string }).text, RETAINED_ROW_PLACEHOLDER, JSON.stringify(broken));
+  }
+  assert.equal((retainedRow(deep as TranscriptEntry) as { text?: string }).text, RETAINED_ROW_PLACEHOLDER, 'a row nested far deeper than any the app writes');
   for (const broken of [{ ...change, lines: [bad()] }, { ...change, added: bad() }, { ...change, replaces: bad() }, { ...rows[3]!, command: bad() }, { ...rows[0]!, attachments: [{ ...attachment, name: bad() }] }]) {
     assert.equal((retainedRow(broken as unknown as TranscriptEntry) as { text?: string }).text, RETAINED_ROW_PLACEHOLDER, JSON.stringify(broken));
   }

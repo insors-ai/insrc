@@ -108,7 +108,7 @@ const CHANGING: Partial<Record<WebviewToHostType, Record<string, unknown>>> = {
   'qa-recover': {}, 'qa-source-recover': {}, 'qa-transfer': {}, 'qa-draft': {}, 'qa-resolve': {},
   'docs-decision': { artifactId: 'a', decision: 'approve', comments: [] },
   'open-companion': { artifactId: 'a', relPath: 'b' },
-  'open-doc': { artifactId: 'a' },
+  'open-doc': { artifactId: 'a' }, 'docs-ask-chat': { artifactId: 'a' },
 };
 
 test('a second window shows a held chat read-only and every changing message is refused with both files unchanged', async () => {

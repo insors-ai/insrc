@@ -74,6 +74,18 @@ test('a line that is not a row object indexes as nothing and the rows around it 
   assert.equal(log.index.attachmentRow('a1'), 5);
   assert.equal(sentAttachment(log, 'a1'), sent);
 
+  // An entry with a string id and another field of the wrong type is badly formed too: it claims no id.
+  const good = { id: 'a2', name: 'n', kind: 'file', size: 1, path: '/p' };
+  const badly = [{ ...good, name: 42 }, { ...good, kind: 'video' }, { ...good, size: '1' }, { ...good, path: 1 }];
+  const later = logOver([
+    { role: 'user', text: 'x', attachments: badly },
+    { role: 'user', text: 'y', attachments: [{ id: 'a3', name: 7 }, good, { id: 'a3', name: 'kept' }] },
+  ] as unknown as TranscriptEntry[]);
+  assert.equal(later.index.attachmentRow('a2'), 1);
+  assert.equal(sentAttachment(later, 'a2'), good);
+  assert.deepEqual(sentAttachment(later, 'a3'), { id: 'a3', name: 'kept' }, 'the badly formed entry of the same row is passed over');
+  assert.equal(logOver([{ role: 'user', text: 'x', attachments: badly }] as unknown as TranscriptEntry[]).index.hasAttachments, false);
+
   // A line that is no row ends the response before it, as a row of another role does.
   const reply = (text: string): TranscriptEntry => ({ role: 'assistant', text } as unknown as TranscriptEntry);
   const split = [reply('before'), null as unknown as TranscriptEntry, reply('after')];

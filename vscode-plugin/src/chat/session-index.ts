@@ -33,13 +33,26 @@ export interface TranscriptLog {
   readonly index: SessionIndex;
 }
 
+const ATTACHMENT_KINDS: ReadonlySet<unknown> = new Set(['image', 'file']);
+/**
+ * An entry of a sent message's attachments as a file may hold it: a string id, and every other field
+ * AttachmentRef declares either left out or of its declared type, so showing it converts nothing odd.
+ */
+export function isAttachmentEntry(entry: unknown): entry is AttachmentRef {
+  if (typeof entry !== 'object' || entry === null) return false;
+  const a = entry as Record<string, unknown>;
+  const absentOr = (value: unknown, fits: boolean): boolean => value === undefined || value === null || fits;
+  return typeof a['id'] === 'string' && absentOr(a['name'], typeof a['name'] === 'string') && absentOr(a['kind'], ATTACHMENT_KINDS.has(a['kind']))
+    && absentOr(a['size'], typeof a['size'] === 'number') && absentOr(a['path'], typeof a['path'] === 'string');
+}
+
 /** The attachment of that id on a sent message. */
 export function sentAttachment(log: TranscriptLog, attachmentId: string): AttachmentRef | undefined {
   const at = log.index.attachmentRow(attachmentId);
   if (at === undefined) return undefined;
   const row = log.row(at);
   // A file's list may hold anything beside the entry asked for.
-  return row?.role === 'user' ? row.attachments?.find((a) => a?.id === attachmentId) : undefined;
+  return row?.role === 'user' ? row.attachments?.find((a) => isAttachmentEntry(a) && a.id === attachmentId) : undefined;
 }
 
 /** A session index rows can be added to, in order, once each. */
@@ -99,9 +112,9 @@ class Index implements IndexBuilder {
     }
     if (row.role === 'user') {
       this.userRows++;
-      // A file's row may record anything here: only a list's entries with a string id are attachments.
-      const sent: readonly { readonly id?: unknown }[] = Array.isArray(row.attachments) ? row.attachments : [];
-      for (const a of sent) if (typeof a?.id === 'string' && !this.attachments.has(a.id)) this.attachments.set(a.id, at);
+      // A file's row may record anything here: only a list's well-formed entries are attachments.
+      const sent: readonly unknown[] = Array.isArray(row.attachments) ? row.attachments : [];
+      for (const a of sent) if (isAttachmentEntry(a) && !this.attachments.has(a.id)) this.attachments.set(a.id, at);
     }
     if (row.role === 'qa') this.hasQa = true;
     if (row.role === 'diff') {

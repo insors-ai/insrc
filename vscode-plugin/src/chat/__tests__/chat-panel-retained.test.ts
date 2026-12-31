@@ -31,7 +31,7 @@ const CHANGING: Partial<Record<WebviewToHostType, Record<string, unknown>>> = {
   'edit-decision': { path: 'a.ts', accept: false }, 'permission-decision': { requestId: 'r1', decision: 'approve' }, 'selection-decision': { requestId: 'r1', selected: ['a'] },
   'attach-image': { mime: 'image/png', dataBase64: 'AAAA' }, 'pick-attachments': {}, 'remove-attachment': { attachmentId: 'x' },
   'qa-recover': {}, 'qa-source-recover': {}, 'qa-transfer': {}, 'qa-draft': {}, 'qa-resolve': {},
-  'docs-decision': { artifactId: 'a', decision: 'approve', comments: [] }, 'open-companion': { artifactId: 'a', relPath: 'b' }, 'open-doc': { artifactId: 'a' },
+  'docs-decision': { artifactId: 'a', decision: 'approve', comments: [] }, 'open-companion': { artifactId: 'a', relPath: 'b' }, 'open-doc': { artifactId: 'a' }, 'docs-ask-chat': { artifactId: 'a' },
 };
 
 function setup(opts: { locks: boolean; retained: boolean; viewerTimerMs?: number; wrap?: boolean; native?: boolean; upgrade?: { verified: boolean }; handover?: (params: { repo: string; transcript: string }) => Promise<{ context: string; usedChars: number; model: string }>; installed?: boolean; rows?: number; chat?: { provider?: 'claude' | 'codex'; model?: string; effort?: string }; models?: readonly { id: string; aliases: string[]; efforts: string[] }[]; submit?: (text: string) => { ok: true } | { ok: false; note: string }; refuseSave?: () => boolean; cancelFails?: boolean; noMode?: boolean; queue?: (runner: QueuedTurnRunner) => ReturnType<typeof createChatQueueWorker> }) {

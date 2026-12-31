@@ -179,6 +179,8 @@ export async function* readVibeJournalToolStarts(opts: ReadVibeJournalOptions): 
       if (offsets.size > 0) return warn('journal folder removed');
       names = [];
     }
+    // A journal file already read that is no longer listed: the session's journal was removed.
+    for (const seen of offsets.keys()) if (!names.includes(seen)) return warn(`journal file ${seen} removed`);
     // A session folder whose journal never gets a .jsonl file within the wait is unusable.
     if (names.length === 0 && offsets.size === 0 && Date.now() >= deadline) return warn('journal has no .jsonl file');
     const pending: Array<{ actionId: string; start: VibeToolStart }> = [];

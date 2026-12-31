@@ -70,13 +70,13 @@ function memFs(files: Record<string, string> = {}): VibeJournalFs & { files: Map
 const tick = (ms = 15): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 /** Runs the reader in the background, collecting starts and warnings until stopped. */
-function run(fs: VibeJournalFs, extra: { waitMs?: number; vibeTurnId?: string } = {}) {
+function run(fs: VibeJournalFs, extra: { waitMs?: number; vibeTurnId?: string; vibeHome?: string } = {}) {
   const ac = new AbortController();
   const starts: VibeToolStart[] = [];
   const warnings: string[] = [];
   let ended = false;
   const done = (async () => {
-    for await (const s of readVibeJournalToolStarts({ vibeHome: HOME, sessionId: SESSION, vibeTurnId: extra.vibeTurnId ?? TURN, pollMs: 5, waitMs: extra.waitMs ?? 1000, signal: ac.signal, fs, log: { warn: (m) => warnings.push(m) } })) starts.push(s);
+    for await (const s of readVibeJournalToolStarts({ vibeHome: extra.vibeHome ?? HOME, sessionId: SESSION, vibeTurnId: extra.vibeTurnId ?? TURN, pollMs: 5, waitMs: extra.waitMs ?? 1000, signal: ac.signal, fs, log: { warn: (m) => warnings.push(m) } })) starts.push(s);
     ended = true;
   })();
   return { ac, starts, warnings, done, get ended() { return ended; } };
@@ -122,11 +122,22 @@ test('reader skips an intent whose result is already in the journal', async () =
       // the production offset reader, forced to read at most 97 bytes at a time
       readFrom: (p, offset) => readFileFrom(p, offset, 97),
     };
-    const short = run(shortFs);
-    await tick(40);
+    let reads = 0;
+    const counted: VibeJournalFs = { ...shortFs, readFrom: (p, o) => { reads++; return shortFs.readFrom(p, o); } };
+    const short = run(counted, { vibeHome: home });
+    await tick(60);
     short.ac.abort();
     await short.done;
+    assert.ok(reads > 0, 'the journal file was read');
+    assert.deepEqual(short.warnings, []);
     assert.deepEqual(short.starts, []);
+    // the same file with only the intent: the short reads still deliver it whole
+    writeFileSync(join(dir, '0000000000000001.jsonl'), `${COMPLETION_INTENT}\n${TOOL_INTENT}\n`);
+    const intentOnly = run(counted, { vibeHome: home });
+    await tick(60);
+    intentOnly.ac.abort();
+    await intentOnly.done;
+    assert.deepEqual(intentOnly.starts.map((st) => st.callId), ['ujboNDU5m']);
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
@@ -261,6 +272,15 @@ test('reader ends quietly on unknown format, missing folder and read error', asy
   assert.equal(removed.ended, true);
   assert.equal(removed.warnings.length, 1);
   assert.match(removed.warnings[0]!, /journal folder removed/);
+  // the last journal file disappears while the folder stays
+  const lastGone = memFs({ [join(SESSION_DIR, 'CURRENT')]: CURRENT_OK, [join(JOURNAL, '0000000000000001.jsonl')]: `${COMPLETION_INTENT}\n`, [join(JOURNAL, 'notes.txt')]: 'x' });
+  const fileRemoved = run(lastGone);
+  await tick(30);
+  lastGone.files.delete(join(JOURNAL, '0000000000000001.jsonl'));
+  await fileRemoved.done;
+  assert.equal(fileRemoved.ended, true);
+  assert.equal(fileRemoved.warnings.length, 1);
+  assert.match(fileRemoved.warnings[0]!, /journal file 0000000000000001\.jsonl removed/);
   // a CURRENT read that never completes is bounded by the startup wait
   const hung = memFs();
   hung.readFile = () => new Promise<Buffer>(() => {});

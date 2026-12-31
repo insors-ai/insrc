@@ -12,7 +12,7 @@
  * closed: an unknown store format, a missing folder or a read error ends it quietly with one
  * warning, and the caller keeps today's behaviour. It only ever reads.
  */
-import { readFile, readdir } from 'node:fs/promises';
+import { open, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export const VIBE_STORE_FORMAT = 'mistral.vibe.unified-session-store/v1';
@@ -27,10 +27,12 @@ export interface VibeToolStart {
   input: Record<string, unknown>;
 }
 
-/** The file operations the reader needs; a test seam. */
+/** The read-only file operations the reader needs; a test seam. */
 export interface VibeJournalFs {
   readFile(path: string): Promise<Buffer>;
   readdir(path: string): Promise<string[]>;
+  /** The bytes of `path` from byte `offset` to its current end (empty when none). */
+  readFrom(path: string, offset: number): Promise<Buffer>;
 }
 
 export interface VibeJournalLogger {
@@ -46,13 +48,41 @@ export interface ReadVibeJournalOptions {
   waitMs?: number | undefined;
   signal: AbortSignal;
   fs?: VibeJournalFs | undefined;
-  log?: VibeJournalLogger | undefined;
+  /** Required: every way the reader gives up is reported once here. */
+  log: VibeJournalLogger;
 }
 
 const DEFAULT_FS: VibeJournalFs = {
   readFile: (p) => readFile(p),
   readdir: (p) => readdir(p),
+  async readFrom(p, offset) {
+    const fh = await open(p, 'r');
+    try {
+      const { size } = await fh.stat();
+      if (size <= offset) return Buffer.alloc(0);
+      const buf = Buffer.alloc(size - offset);
+      const { bytesRead } = await fh.read(buf, 0, buf.length, offset);
+      return buf.subarray(0, bytesRead);
+    } finally {
+      await fh.close();
+    }
+  },
 };
+
+const ABORTED = Symbol('aborted');
+
+/** Resolves with the operation's result, or with ABORTED as soon as the signal aborts. */
+function unlessAborted<T>(op: Promise<T>, signal: AbortSignal): Promise<T | typeof ABORTED> {
+  if (signal.aborted) { op.catch(() => {}); return Promise.resolve(ABORTED); }
+  return new Promise((resolve, reject) => {
+    const onAbort = (): void => { op.catch(() => {}); resolve(ABORTED); };
+    signal.addEventListener('abort', onAbort, { once: true });
+    op.then(
+      (v) => { signal.removeEventListener('abort', onAbort); resolve(v); },
+      (e: unknown) => { signal.removeEventListener('abort', onAbort); reject(e); },
+    );
+  });
+}
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const errCode = (err: unknown): string => (isRecord(err) && typeof err['code'] === 'string' ? err['code'] : String(err));
@@ -78,7 +108,7 @@ export async function* readVibeJournalToolStarts(opts: ReadVibeJournalOptions): 
   const pollMs = opts.pollMs ?? 250;
   const waitMs = opts.waitMs ?? 5000;
   const { signal } = opts;
-  const warn = (why: string): void => opts.log?.warn(`[chat:vibe] session journal unavailable for ${opts.sessionId} (${why}); tool rows appear when each tool finishes`);
+  const warn = (why: string): void => opts.log.warn(`[chat:vibe] session journal unavailable for ${opts.sessionId} (${why}); tool rows appear when each tool finishes`);
   const sessionDir = join(opts.vibeHome, 'logs', 'session', 'unified', opts.sessionId);
   const journalDir = join(sessionDir, 'journal');
 
@@ -88,7 +118,9 @@ export async function* readVibeJournalToolStarts(opts: ReadVibeJournalOptions): 
   for (;;) {
     if (signal.aborted) return;
     try {
-      current = await fs.readFile(join(sessionDir, 'CURRENT'));
+      const got = await unlessAborted(fs.readFile(join(sessionDir, 'CURRENT')), signal);
+      if (got === ABORTED) return;
+      current = got;
       break;
     } catch (err) {
       if (errCode(err) !== 'ENOENT') return warn(`CURRENT unreadable: ${errCode(err)}`);
@@ -112,24 +144,31 @@ export async function* readVibeJournalToolStarts(opts: ReadVibeJournalOptions): 
   while (!signal.aborted) {
     let names: string[];
     try {
-      names = (await fs.readdir(journalDir)).filter((n) => n.endsWith('.jsonl')).sort();
+      const got = await unlessAborted(fs.readdir(journalDir), signal);
+      if (got === ABORTED) return;
+      names = got.filter((n) => n.endsWith('.jsonl')).sort();
     } catch (err) {
       if (errCode(err) !== 'ENOENT') return warn(`journal folder unreadable: ${errCode(err)}`);
       names = [];
     }
+    // A session folder whose journal never gets a .jsonl file within the wait is unusable.
+    if (names.length === 0 && offsets.size === 0 && Date.now() >= deadline) return warn('journal has no .jsonl file');
     const pending: Array<{ actionId: string; start: VibeToolStart }> = [];
     for (const name of names) {
+      const from = offsets.get(name) ?? 0;
       let buf: Buffer;
       try {
-        buf = await fs.readFile(join(journalDir, name));
+        const got = await unlessAborted(fs.readFrom(join(journalDir, name), from), signal);
+        if (got === ABORTED) return;
+        buf = got;
       } catch (err) {
         return warn(`journal file ${name} unreadable: ${errCode(err)}`);
       }
-      const from = offsets.get(name) ?? 0;
-      const end = buf.lastIndexOf(0x0a) + 1; // up to and including the last newline
-      if (end <= from) continue;
-      offsets.set(name, end);
-      for (const line of buf.subarray(from, end).toString('utf8').split('\n')) {
+      // only complete lines: up to and including the last newline; a partial tail is re-read next poll
+      const end = buf.lastIndexOf(0x0a) + 1;
+      if (end === 0) continue;
+      offsets.set(name, from + end);
+      for (const line of buf.subarray(0, end).toString('utf8').split('\n')) {
         if (line.trim() === '') continue;
         let rec: unknown;
         try { rec = JSON.parse(line); } catch { continue; }

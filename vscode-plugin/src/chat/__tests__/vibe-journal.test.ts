@@ -7,7 +7,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readVibeJournalToolStarts, VIBE_STORE_FORMAT, type VibeJournalFs, type VibeToolStart } from '../vibe-journal.js';
@@ -33,12 +34,21 @@ function intentVariant(callId: string, actionId: string, turnId = TURN): string 
 }
 
 /** An in-memory Vibe home whose files can grow between polls; records every call. */
-function memFs(files: Record<string, string> = {}): VibeJournalFs & { files: Map<string, string>; calls: string[]; failRead?: string | undefined } {
+function memFs(files: Record<string, string> = {}): VibeJournalFs & { files: Map<string, string>; calls: string[]; failRead?: string | undefined; stall?: boolean } {
   const m = new Map(Object.entries(files));
   const fs = {
     files: m,
     calls: [] as string[],
     failRead: undefined as string | undefined,
+    stall: false,
+    async readFrom(p: string, offset: number): Promise<Buffer> {
+      fs.calls.push(`readFrom ${p} @${offset}`);
+      if (fs.stall) return new Promise<Buffer>(() => {}); // a read that never completes
+      if (fs.failRead === p) throw Object.assign(new Error('EACCES'), { code: 'EACCES' });
+      const v = m.get(p);
+      if (v === undefined) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' });
+      return Buffer.from(v, 'utf8').subarray(offset);
+    },
     async readFile(p: string): Promise<Buffer> {
       fs.calls.push(`readFile ${p}`);
       if (fs.failRead === p) throw Object.assign(new Error('EACCES'), { code: 'EACCES' });
@@ -123,6 +133,43 @@ test('reader waits for complete lines and keeps per-file offsets', async () => {
   r.ac.abort();
   await r.done;
   assert.deepEqual(r.starts.map((s) => s.callId), ['ujboNDU5m', 'secondCall', 'thirdCall'], 'each start once, in journal order');
+  // reads start at each file's saved offset (the byte after its last complete line), never at 0 again
+  const firstReads = fs.calls.filter((c) => c.startsWith(`readFrom ${first} `)).map((c) => Number(c.split('@')[1]));
+  const afterCompletion = Buffer.byteLength(`${COMPLETION_INTENT}\n`);
+  const afterTool = afterCompletion + Buffer.byteLength(`${TOOL_INTENT}\n`);
+  assert.equal(firstReads[0], 0);
+  assert.ok(firstReads.includes(afterCompletion), 'the partial line is re-read from its own start');
+  assert.ok(firstReads.includes(afterTool), 'later polls start after the last complete line');
+  assert.ok(firstReads.slice(firstReads.indexOf(afterCompletion)).every((o) => o >= afterCompletion), 'never re-read from the top');
+  const secondReads = fs.calls.filter((c) => c.startsWith(`readFrom ${second} `)).map((c) => Number(c.split('@')[1]));
+  assert.equal(secondReads[0], 0);
+  assert.ok(secondReads.slice(1).every((o) => o === Buffer.byteLength(`${intentVariant('secondCall', 'bbbbbbbb-0000-0000-0000-000000000000')}\n`)));
+
+  // the same on a real disk with the production file reader: a growing file, partial tail first
+  const home = mkdtempSync(join(tmpdir(), 'vibe-journal-'));
+  try {
+    const dir = join(home, 'logs', 'session', 'unified', SESSION, 'journal');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(home, 'logs', 'session', 'unified', SESSION, 'CURRENT'), CURRENT_OK);
+    const file = join(dir, '0000000000000001.jsonl');
+    writeFileSync(file, `${COMPLETION_INTENT}\n${TOOL_INTENT.slice(0, 100)}`);
+    const ac = new AbortController();
+    const got: string[] = [];
+    const done = (async () => {
+      for await (const st of readVibeJournalToolStarts({ vibeHome: home, sessionId: SESSION, vibeTurnId: TURN, pollMs: 5, signal: ac.signal, log: { warn: () => {} } })) got.push(st.callId);
+    })();
+    await tick(40);
+    assert.deepEqual(got, []);
+    appendFileSync(file, `${TOOL_INTENT.slice(100)}\n`);
+    await tick(40);
+    appendFileSync(file, `${intentVariant('diskCall', 'dddddddd-0000-0000-0000-000000000000')}\n`);
+    await tick(40);
+    ac.abort();
+    await done;
+    assert.deepEqual(got, ['ujboNDU5m', 'diskCall']);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
 });
 
 test('reader ends quietly on unknown format, missing folder and read error', async () => {
@@ -151,6 +198,12 @@ test('reader ends quietly on unknown format, missing folder and read error', asy
   assert.deepEqual(unreadable.starts, []);
   assert.equal(unreadable.warnings.length, 1);
   assert.match(unreadable.warnings[0]!, /unreadable: EACCES/);
+  // a session folder whose journal never appears within the wait
+  const noJournal = run(memFs({ [join(SESSION_DIR, 'CURRENT')]: CURRENT_OK }), { waitMs: 30 });
+  await noJournal.done;
+  assert.equal(noJournal.ended, true);
+  assert.equal(noJournal.warnings.length, 1);
+  assert.match(noJournal.warnings[0]!, /no \.jsonl file/);
 });
 
 test('reader stops on abort', async () => {
@@ -159,7 +212,7 @@ test('reader stops on abort', async () => {
   const starts: VibeToolStart[] = [];
   const done = (async () => {
     // a long poll interval: abort must end the reader without waiting it out
-    for await (const s of readVibeJournalToolStarts({ vibeHome: HOME, sessionId: SESSION, vibeTurnId: TURN, pollMs: 60_000, signal: ac.signal, fs })) starts.push(s);
+    for await (const s of readVibeJournalToolStarts({ vibeHome: HOME, sessionId: SESSION, vibeTurnId: TURN, pollMs: 60_000, signal: ac.signal, fs, log: { warn: () => {} } })) starts.push(s);
   })();
   await tick(30);
   const t0 = Date.now();
@@ -168,11 +221,27 @@ test('reader stops on abort', async () => {
   assert.ok(Date.now() - t0 < 500, 'ends promptly after abort');
   assert.deepEqual(starts.map((s) => s.callId), ['ujboNDU5m']);
   // the reader only ever reads under vibeHome
-  assert.ok(fs.calls.every((c) => /^(readFile|readdir) \/vh\//.test(c)), fs.calls.join('\n'));
+  assert.ok(fs.calls.every((c) => /^(readFile|readdir|readFrom) \/vh\//.test(c)), fs.calls.join('\n'));
+  // abort while a file read is stalled: the reader ends without waiting for the read
+  const stalled = memFs({ [join(SESSION_DIR, 'CURRENT')]: CURRENT_OK, [join(JOURNAL, '0000000000000001.jsonl')]: `${TOOL_INTENT}\n` });
+  stalled.stall = true;
+  const sac = new AbortController();
+  let stalledEnded = false;
+  const stalledDone = (async () => {
+    for await (const _ of readVibeJournalToolStarts({ vibeHome: HOME, sessionId: SESSION, vibeTurnId: TURN, pollMs: 5, signal: sac.signal, fs: stalled, log: { warn: () => {} } })) { /* none */ }
+    stalledEnded = true;
+  })();
+  await tick(30);
+  assert.ok(stalled.calls.some((c) => c.startsWith('readFrom ')), 'the reader is inside the stalled read');
+  const t1 = Date.now();
+  sac.abort();
+  await stalledDone;
+  assert.equal(stalledEnded, true);
+  assert.ok(Date.now() - t1 < 500, 'ends promptly during a stalled read');
   // an already-aborted signal yields nothing
   const pre = new AbortController();
   pre.abort();
   const none: VibeToolStart[] = [];
-  for await (const s of readVibeJournalToolStarts({ vibeHome: HOME, sessionId: SESSION, vibeTurnId: TURN, signal: pre.signal, fs })) none.push(s);
+  for await (const s of readVibeJournalToolStarts({ vibeHome: HOME, sessionId: SESSION, vibeTurnId: TURN, signal: pre.signal, fs, log: { warn: () => {} } })) none.push(s);
   assert.deepEqual(none, []);
 });

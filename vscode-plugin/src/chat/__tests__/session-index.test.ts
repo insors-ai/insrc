@@ -59,7 +59,7 @@ test('index answers equal a scan of the array', () => {
   }
 });
 
-test('a badly formed line indexes as nothing and the rows around it index as before', () => {
+test('a line that is not a row object indexes as nothing and the rows around it index as before', () => {
   const sent = { id: 'a1' };
   const bad = [
     null, 7, 'text',

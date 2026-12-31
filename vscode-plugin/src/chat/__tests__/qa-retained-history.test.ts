@@ -175,7 +175,7 @@ test('isRetainedChat is true only when the retained store has the head and no ge
   assert.equal(chain.list().filter(x => x.id === id).length, 1);
 });
 
-test('a retained chat opened twice is read once, and only the newest four opened chats are kept', async () => {
+test('a retained chat opened twice is read once, and the retained history keeps the newest four opened chats', async () => {
   const g = buildGeneration({ roots: [{ id: 'r1' }], sessions: Array.from({ length: 6 }, (_, i) => ({ root: 'r1', rows: [userRow(i)] })) });
   const history = (await load(g))!;
   const first = history.store.get(g.ids[0]!)!;
@@ -483,10 +483,18 @@ test('building and reading the retained stores leaves queue rows and every file 
   assert.equal(ledgerRows(g.queuePath), rows);
 });
 
-test('the retained-history module imports no migration, publication or maintenance module', () => {
+test('the retained-history module only reads through the migration IO module and imports no publication or maintenance module', () => {
   const src = readFileSync(new URL('../qa-retained-history.ts', import.meta.url), 'utf8');
   const imports = [...src.matchAll(/from '(\.[^']+)'/g)].map(m => m[1]);
   assert.deepEqual([...new Set(imports)].sort(), ['./qa-custody-ledger.js', './qa-migration-files.js', './qa-session-routing.js', './qa-session-state.js', './segmented-log.js', './session-file-store.js', './session-index.js', './session-row-backup.js', './session-store.js']);
+  // From the migration IO module, which can also write, only the file class is taken, and only its reads and close are called.
+  assert.deepEqual(src.split('\n').filter(l => l.includes("'./qa-migration-files.js'")), ["import { QaNativeFiles } from './qa-migration-files.js';"]);
+  const code = src.replace(/^import .*$/gm, '').replace(/\/\/.*$/gm, '');
+  assert.equal([...code.matchAll(/\bQaNativeFiles\b/g)].length, 1, 'constructed once, and not otherwise referred to');
+  assert.match(code, /const files = new QaNativeFiles\(\);/);
+  assert.deepEqual([...new Set([...code.matchAll(/\bfiles\.(\w+)/g)].map(m => m[1]))].sort(), ['close', 'read']);
+  assert.equal([...code.matchAll(/\bfiles\b(?!\.\w)/g)].length, 1, 'the instance is not handed on: its only bare use is where it is declared');
+  assert.deepEqual([...src.matchAll(/\bimport\(\s*'([^']*)'/g)].map(m => m[1]).filter(m => !m.startsWith('node:')), [], 'and nothing local is imported while running');
 });
 
 const keyOf = (root: string, name: string) => createHash('sha256').update(`${root}/${encodeURIComponent(name)}`).digest('hex');

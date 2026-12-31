@@ -238,6 +238,16 @@ test('reader ends quietly on unknown format, missing folder and read error', asy
   assert.equal(stuck.ended, true);
   assert.equal(stuck.warnings.length, 1);
   assert.match(stuck.warnings[0]!, /CURRENT read did not complete/);
+  // a CURRENT read that starts in time but completes after the wait is not admitted either
+  const slow = memFs({ [join(SESSION_DIR, 'CURRENT')]: CURRENT_OK, [join(JOURNAL, '0000000000000001.jsonl')]: `${TOOL_INTENT}\n` });
+  const realRead = slow.readFile.bind(slow);
+  slow.readFile = async (p: string) => { const b = await realRead(p); const until = Date.now() + 50; while (Date.now() < until) { /* resolve after the deadline */ } return b; };
+  const lateRead = run(slow, { waitMs: 20 });
+  await tick(80);
+  lateRead.ac.abort();
+  await lateRead.done;
+  assert.deepEqual(lateRead.starts, []);
+  assert.equal(lateRead.warnings.length, 1);
 });
 
 test('reader stops on abort', async () => {

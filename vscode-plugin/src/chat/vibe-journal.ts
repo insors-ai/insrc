@@ -129,7 +129,7 @@ export async function* readVibeJournalToolStarts(opts: ReadVibeJournalOptions): 
       // the startup wait bounds this read too: a stalled CURRENT read gives up at the deadline
       const got = await unlessAborted(fs.readFile(join(sessionDir, 'CURRENT')), signal, deadline);
       if (got === ABORTED) return;
-      if (got === TIMED_OUT) return warn('CURRENT read did not complete');
+      if (got === TIMED_OUT || Date.now() > deadline) return warn('CURRENT read did not complete');
       current = got;
       break;
     } catch (err) {

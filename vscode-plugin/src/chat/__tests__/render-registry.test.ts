@@ -1560,3 +1560,20 @@ test('the open-diff control is on a replayed diff without a preview (only its co
   reg.redrawDiff({ ...diffRow({ sid: undefined, replaces: 'q' }), fileDiffBytes: 100, oldBlob: big.oldBlob, newBlob: big.newBlob, rowIndex: 9 });
   assert.equal(byClassAll(live, 'insrc-expand').length, 0);
 });
+
+test('a diff of a file with a patch over 16 MB keeps only its first lines in the chat and has no control that shows more of them inline', () => {
+  const { reg } = makeRegistry();
+  const lines = Array.from({ length: 30 }, (_, i) => `+line ${i}`);
+  const big = { fileDiffBytes: 67108864, oldBlob: 'a'.repeat(40), newBlob: 'b'.repeat(40) };
+  const node = reg.appendKeyed(reg.toViewModel({ ...diffRow({ sid: 'z', lines }), ...big }), 'r2')!;
+  assert.equal(byClassAll(node, 'insrc-diffw__line').length, 8, 'the first 8 lines only');
+  assert.equal(byClassAll(node, 'insrc-diffw__more').length, 0, 'no show-more button');
+  assert.equal(byClassAll(node, 'insrc-expand').map((b) => b.textContent).join(), 'open diff');
+  // the header does not toggle anything either
+  const head = byClassAll(node, 'insrc-diffw__head')[0]!;
+  head.click();
+  assert.equal(byClassAll(node, 'insrc-diffw__line').length, 8);
+  // a diff under the limit still expands inline as before
+  const small = reg.appendKeyed(reg.toViewModel(diffRow({ sid: 'y', lines })), 'r3')!;
+  assert.equal(byClassAll(small, 'insrc-diffw__more').length, 1);
+});

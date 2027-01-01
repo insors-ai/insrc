@@ -721,9 +721,10 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `box.appendChild(head);var body=dEl('div','insrc-diffw__body');box.appendChild(body);` +
     `var lines=row.lines||[];` +
     `if(row.binary||lines.length===0){box.className=DIFF_CLS+' insrc-diffw--empty';body.textContent=row.binary?'binary file changed':'no lines';return box;}` +
-    `var toks=diffTokens(p,lines);` +
+    // A diff of a file whose patch is over 16 MB is opened in the diff view, never expanded here: the widget keeps its first lines.
+    `var big=bigDiff(row);var cut=big?Math.min(lines.length,DIFF_LIMIT):lines.length;var toks=diffTokens(p,lines);` +
     `var oldNo=row.oldStart||0,newNo=row.newStart||0;` +
-    `for(var i=0;i<lines.length;i++){var l=String(lines[i]);var c=l.charAt(0);var note=c==='\\\\';` +
+    `for(var i=0;i<cut;i++){var l=String(lines[i]);var c=l.charAt(0);var note=c==='\\\\';` +
     `var r=dEl('div','insrc-diffw__line insrc-diffw__line--'+(c==='+'?'add':c==='-'?'del':note?'note':'ctx')+(i>=DIFF_LIMIT?' insrc-diffw__line--more':''));` +
     `if(!note&&p){r.setAttribute('data-diff-path',p);if(newNo>0)r.setAttribute('data-diff-line',String(newNo));}` +
     `r.appendChild(dEl('span','insrc-diffw__num',note?'':String(c==='-'?oldNo:newNo)));` +
@@ -734,7 +735,8 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `body.appendChild(r);}` +
     `var omitted=row.omitted>0?row.omitted:0;` +
     `if(omitted)body.appendChild(dEl('div','insrc-diffw__omitted',omitted+' more line'+(omitted===1?'':'s')+' not saved'));` +
-    `var hidden=lines.length-DIFF_LIMIT;var isOpen=!!open&&hidden>0;` +
+    `if(big&&lines.length>cut)body.appendChild(dEl('div','insrc-diffw__omitted',(lines.length-cut)+' more line'+(lines.length-cut===1?'':'s')+' not shown here, open the diff to see them'));` +
+    `var hidden=big?0:lines.length-DIFF_LIMIT;var isOpen=!!open&&hidden>0;` +
     `if(hidden<=0){box.className=DIFF_CLS;return box;}` +
     `var more=dEl('button','insrc-diffw__more');more.setAttribute('type','button');` +
     `function paint(){box.className=DIFF_CLS+(isOpen?' insrc-diffw--open':'');chev.textContent=isOpen?'\\u25be':'\\u25b8';` +

@@ -356,6 +356,7 @@ test("chat theme: every selector and element id of the shell and the row rendere
   assert.deepEqual(before.selectors.filter((s) => !now.has(s)), [], 'no selector was removed or renamed');
   assert.deepEqual([...now].filter((s) => !before.selectors.includes(s)).sort(), [
     // Expanded retained rows and native tool lifetime status chips.
+    '.insrc-expand',
     '.insrc-expanded',
     '.insrc-expanded pre',
     '.insrc-expanded__note',

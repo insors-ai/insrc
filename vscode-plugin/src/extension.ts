@@ -58,6 +58,7 @@ import { createOrphanKill, readManagedPid } from './panels/orphan-kill.js';
 import type { PanelHandle } from './panels/types.js';
 import { runSetModelTier, type DecisionResult, type ModelCheckResult } from './models/model-tier-picker.js';
 import { runDaemonFreshnessCheck } from './freshness/daemon-freshness.js';
+import { BLOB_SCHEME, blobText, openBlobDiff as openBlobDiffIn, type BlobDiffTarget } from './chat/blob-diff.js';
 import { createChatPanelHost, CHAT_PANEL_TITLE, CHAT_VIEW_TYPE, DEFAULT_TURN_LOCK_TIMEOUT_MS, type ChatPanelChannel } from './chat/chat-panel.js';
 import { clampHandoverMB } from './chat/handover-source.js';
 import { createScratchStore } from './chat/scratch-store.js';
@@ -961,23 +962,22 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     );
 
     // A file's versions from git, for the diff of a file too large to expand in the chat (by blob id).
-    const BLOB_SCHEME = 'insrc-blob';
     const readBlob = (id: string): Promise<string | undefined> =>
       new Promise((resolve) => {
         nodeExecFile('git', ['-C', chatCwd(), 'cat-file', 'blob', id], { encoding: 'utf8', maxBuffer: 1024 * 1024 * 1024 }, (err, stdout) => resolve(err === null ? stdout : undefined));
       });
-    const hasBlob = async (id: string): Promise<boolean> => (await runGit(chatCwd(), ['cat-file', '-e', `${id}^{blob}`])).ok;
     context.subscriptions.push(
       vscode.workspace.registerTextDocumentContentProvider(BLOB_SCHEME, {
-        provideTextDocumentContent: async (uri) => (uri.path === '/empty' ? '' : (await readBlob(uri.path.slice(1).split('/')[0] ?? '')) ?? ''),
+        provideTextDocumentContent: (uri) => blobText(uri.path, readBlob),
       }),
     );
-    const openBlobDiff = async (t: { path: string; oldBlob?: string | undefined; newBlob?: string | undefined }): Promise<boolean> => {
-      for (const id of [t.oldBlob, t.newBlob]) if (id !== undefined && !(await hasBlob(id))) return false;
-      const side = (id: string | undefined): vscode.Uri => vscode.Uri.parse(id === undefined ? `${BLOB_SCHEME}:/empty` : `${BLOB_SCHEME}:/${id}/${encodeURIComponent(t.path)}`);
-      await vscode.commands.executeCommand('vscode.diff', side(t.oldBlob), side(t.newBlob), `insrc: ${t.path} (before \u2194 after)`);
-      return true;
-    };
+    const openBlobDiff = (t: BlobDiffTarget): Promise<boolean> =>
+      openBlobDiffIn(t, {
+        hasBlob: async (id) => (await runGit(chatCwd(), ['cat-file', '-e', `${id}^{blob}`])).ok,
+        showDiff: async (left, right, title) => {
+          await vscode.commands.executeCommand('vscode.diff', vscode.Uri.parse(left), vscode.Uri.parse(right), title);
+        },
+      });
 
     // The chat opens as an EDITOR-TAB webview panel (like the Claude/Codex extensions), launched
     // from an insrc icon in the editor title bar (contributes.menus["editor/title"]) \u2014 NOT a left

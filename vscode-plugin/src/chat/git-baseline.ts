@@ -48,6 +48,8 @@ export const DIFF_ARGS: readonly string[] = [
  */
 export const PATCH_LIMIT_BYTES = 64 * 1024 * 1024;
 /** The header line that stands for a file whose patch is too large to read: its counts, as git's --numstat gives them. */
+/** A patch this small is kept even when the patches before it used up the limit. */
+export const SMALL_PATCH_BYTES = 1024 * 1024;
 export const OVERSIZE_LINE = 'insrc-oversize';
 
 const NUL = String.fromCharCode(0);
@@ -82,14 +84,23 @@ export function createGitBaseline(deps: GitBaselineDeps): WorkspaceBaseline {
       const m = /^(\d+|-)\t(\d+|-)\t(.*)$/s.exec(entry);
       if (m !== null) numbers.set(m[3]!, { added: m[1]!, removed: m[2]! });
     }
+    // What is kept: patches up to PATCH_LIMIT_BYTES in all, and besides them, small ones up to as much again, so a
+    // few large files never turn the small files after them into counts.
     let budget = PATCH_LIMIT_BYTES;
+    let smallBudget = PATCH_LIMIT_BYTES;
     let out = '';
     for (const file of files) {
-      if (budget > 0) {
-        const one = await deps.runGit(cwd, [...DIFF_ARGS, from, to, '--', file.path]);
-        if (one.ok && one.stdout.length <= budget) {
+      const one = await deps.runGit(cwd, [...DIFF_ARGS, from, to, '--', file.path]);
+      if (one.ok) {
+        const size = one.stdout.length;
+        if (size <= budget) {
           out += one.stdout;
-          budget -= one.stdout.length;
+          budget -= size;
+          continue;
+        }
+        if (size <= SMALL_PATCH_BYTES && size <= smallBudget) {
+          out += one.stdout;
+          smallBudget -= size;
           continue;
         }
       }

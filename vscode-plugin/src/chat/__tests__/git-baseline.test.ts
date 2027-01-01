@@ -170,3 +170,29 @@ test('git-baseline: when one call of git cannot hold the patch, it is read file 
   assert.ok(huge.fileDiffBytes! >= 64 * 1024 * 1024);
   assert.equal(huge.omitted, 3500000);
 });
+
+test('git-baseline: small files after large ones still give their sections when the large patches used up the limit', async () => {
+  const NUL = String.fromCharCode(0);
+  const a = 'a'.repeat(40), b = 'b'.repeat(40);
+  const small = ['diff --git a/small.txt b/small.txt', `index ${a}..${b} 100644`, '--- a/small.txt', '+++ b/small.txt', '@@ -1 +1 @@', '-x', '+y', ''].join('\n');
+  const bigPatch = (name: string): string => `diff --git a/${name} b/${name}\nindex ${a}..${b} 100644\n--- a/${name}\n+++ b/${name}\n@@ -1 +1 @@\n-${'q'.repeat(40 * 1024 * 1024)}\n+z\n`;
+  let trees = 0;
+  const f = fake((args) => {
+    if (args[0] === 'rev-parse' && args[1] === '--is-inside-work-tree') return { ok: true, stdout: 'true\n' };
+    if (args[0] === 'rev-parse') return { ok: true, stdout: '.git/index\n' };
+    if (args[0] === 'add') return { ok: true, stdout: '' };
+    if (args[0] === 'write-tree') return { ok: true, stdout: `TREE${trees++}\n` };
+    if (args.includes('--raw')) return { ok: true, stdout: ['big1.txt', 'big2.txt', 'small.txt'].map((p) => `:100644 100644 ${a} ${b} M${NUL}${p}${NUL}`).join('') };
+    if (args.includes('--numstat')) return { ok: true, stdout: ['big1.txt', 'big2.txt', 'small.txt'].map((p) => `1\t1\t${p}${NUL}`).join('') };
+    const last = args[args.length - 1];
+    if (args.includes('--') && (last === 'big1.txt' || last === 'big2.txt')) return { ok: true, stdout: bigPatch(last) };
+    if (args.includes('--') && last === 'small.txt') return { ok: true, stdout: small };
+    return undefined; // the whole patch is more than one call may hold
+  });
+  const handle = await f.baseline.snapshot(CWD);
+  const sections = parsePatch((await f.baseline.changes(handle))!);
+  const byPath = new Map(sections.map((s) => [s.path, s]));
+  assert.deepEqual(byPath.get('small.txt')!.lines, ['-x', '+y'], 'the small file after the large ones still has its lines');
+  assert.equal(byPath.get('big1.txt')!.lines.length > 0, true, 'the first large patch fits the limit');
+  assert.equal(byPath.get('big2.txt')!.lines.length, 0, 'the second one does not, and stands as its counts');
+});

@@ -8,6 +8,7 @@ import { createFileChatSessionStore } from '../session-file-store.js';
 import { EXPANDED_OUTPUT_BYTES, expandRow, rowExpandWebviewSource } from '../row-expand.js';
 import { boundLog, logOver, wholeRows } from '../session-index.js';
 import { parsePatch } from '../diff-sections.js';
+import { blobText, openBlobDiff } from '../blob-diff.js';
 import { HAS_GIT, baselineFor, git } from './real-git.js';
 import type { SegmentedLog } from '../segmented-log.js';
 import type { ChatSession, TranscriptEntry } from '../session-store.js';
@@ -197,6 +198,20 @@ test('a diff of a file with a patch over 16 MB opens the diff view', { skip: !HA
   // the two versions can be read from git, so the diff view can show them
   assert.equal(git(repo, 'cat-file', 'blob', section!.oldBlob!).slice(0, 12), 'before 00000');
   assert.equal(git(repo, 'cat-file', 'blob', section!.newBlob!).slice(0, 11), 'after 00000');
+  // the production opener, over real git: it opens the two versions side by side, and the provider serves their text
+  const shown: Array<[string, string, string]> = [];
+  const readBlob = async (id: string): Promise<string | undefined> => { try { return git(repo, 'cat-file', 'blob', id); } catch { return undefined; } };
+  const realOpen = (t: { path: string; oldBlob?: string | undefined; newBlob?: string | undefined }) => openBlobDiff(t, {
+    hasBlob: async (id) => { try { git(repo, 'cat-file', '-e', `${id}^{blob}`); return true; } catch { return false; } },
+    showDiff: async (l, r, title) => { shown.push([l, r, title]); },
+  });
+  assert.equal(await realOpen({ path: 'big.txt', oldBlob: section!.oldBlob, newBlob: section!.newBlob }), true);
+  const [[left, right]] = shown as [[string, string, string]];
+  const textOf = (u: string): Promise<string> => blobText(u.slice(u.indexOf(':') + 1), readBlob);
+  assert.equal(await textOf(left), make('before'), 'the left side is the file before the turn');
+  assert.equal(await textOf(right), make('after'), 'the right side is the file after it');
+  assert.equal(await realOpen({ path: 'big.txt', oldBlob: 'f'.repeat(40), newBlob: section!.newBlob }), false, 'a version git does not have opens nothing');
+  assert.equal(shown.length, 1);
   const big = { role: 'diff', sid: 'b', ...section!, at: 't' } as TranscriptEntry;
   const legacy = { role: 'diff', sid: 'c', path: 'old.txt', oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, added: 1, removed: 1, lines: ['-a', '+b'], at: 't' } as TranscriptEntry;
   const opened: Array<{ path: string; oldBlob?: string | undefined; newBlob?: string | undefined }> = [];

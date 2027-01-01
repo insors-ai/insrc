@@ -3552,7 +3552,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // Story E20261013b2e8109f:S001: a row the host pushed outside the event path. A later version
       // of a diff section (a row with replaces) redraws that section's widget in place; any other
       // row (a new section, one of the host's marker lines) is drawn as it is on restore.
-      `else if(m.type==='transcript-row'){pager.track(m.rowIndex,function(){var r=m.row;if(r&&r.role==='diff'&&r.replaces!=null){reg.redrawDiff(r);}else if(r){reg.renderRow(reg.toViewModel(r));}});}` +
+      `else if(m.type==='transcript-row'){pager.track(m.rowIndex,function(){var r=m.row;if(r&&r.role==='diff'&&r.rowIndex==null)r.rowIndex=m.rowIndex;if(r&&r.role==='diff'&&r.replaces!=null){reg.redrawDiff(r);}else if(r){reg.renderRow(reg.toViewModel(r));}});}` +
       // Story E20261012ddc4ede1:S001: an older page the reader asked for; the pager puts it above
       // the held rows and keeps the reader's place (a page it did not ask for is discarded).
       `else if(m.type==='transcript-page'){if(m.viewGeneration!==undefined&&m.viewGeneration!==viewGen)return;pager.prepend(m);}` +

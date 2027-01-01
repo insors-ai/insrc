@@ -1933,7 +1933,7 @@ test('chat shell: the pinned band takes layout space (flex:0 0 auto) and the tra
 // Story 37ba4df2d254b5ee/s1: the chat shell's own hash pin (the chat counterpart of the
 // docs-review SHELL_BASELINE) — any change to the rendered shell must move this pin in the
 // same commit, with a reason comment.
-const CHAT_SHELL_PIN = { chars: 243193, bytes: 243306, sha256: '61ec04609b480fc03fde13297b23ecb5e66d774ca4bd16d913067dc8b6c87301' }; // 2737080fb55fb7d5/s1 t3: 'Start new chat' in a read-only chat (the button's row, its style and script, the handover-state message). Before it: 04c4bdff/s1 T19: audited exact T8-to-current delta is `if(!m.note)`, suppressing a duplicate generic expanded-row notice when migration supplies its own recovery note. See T19-SHELL-PIN-AUDIT.json.
+const CHAT_SHELL_PIN = { chars: 243454, bytes: 243567, sha256: '793bdb446de728dcb0fa89d2b1393e4db264f34266f44f1509b873eefb8f4904' }; // 2737080fb55fb7d5/s1 t3: 'Start new chat' in a read-only chat (the button's row, its style and script, the handover-state message). Before it: 04c4bdff/s1 T19: audited exact T8-to-current delta is `if(!m.note)`, suppressing a duplicate generic expanded-row notice when migration supplies its own recovery note. See T19-SHELL-PIN-AUDIT.json.
 
 test('37ba4df2d254b5ee/s1 pin: the default rendered chat shell matches the pinned hash (sha256/chars/bytes)', () => {
   const v = runShell({});

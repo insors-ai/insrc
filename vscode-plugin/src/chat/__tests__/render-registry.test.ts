@@ -1539,3 +1539,24 @@ test('a diff row of a file with a patch over 16 MB carries an open-diff control 
   assert.equal(byClassAll(small, 'insrc-expand')[0]!.textContent, 'show all');
   assert.equal(byClassAll(old, 'insrc-expand')[0]!.textContent, 'show all');
 });
+
+test('the open-diff control is on a replayed diff without a preview (only its counts are kept), on a live one, and on a live one after it is redrawn', () => {
+  const { reg } = makeRegistry();
+  const opened: number[] = [];
+  reg.onOpenDiff((i) => opened.push(i));
+  const big = { fileDiffBytes: 67108864, oldBlob: 'a'.repeat(40), newBlob: 'b'.repeat(40), omitted: 10000, lines: [] as string[] };
+  // replayed: a counts-only row is not a preview, and still has its place
+  const replayed = reg.appendKeyed(reg.toViewModel({ ...diffRow({ sid: 'p' }), ...big }), 'r3')!;
+  byClassAll(replayed, 'insrc-expand')[0]!.click();
+  // live: the row arrives with its place, and a later version redraws the same widget
+  const live = reg.renderRow(reg.toViewModel({ ...diffRow({ sid: 'q' }), ...big, rowIndex: 5 }))!;
+  byClassAll(live, 'insrc-expand')[0]!.click();
+  assert.equal(reg.redrawDiff({ ...diffRow({ sid: undefined, replaces: 'q' }), ...big, rowIndex: 9 }), true);
+  const buttons = byClassAll(live, 'insrc-expand');
+  assert.equal(buttons.length, 1);
+  buttons[0]!.click();
+  assert.deepEqual(opened, [3, 5, 5]);
+  // a section that shrank below the limit has no control after the redraw
+  reg.redrawDiff({ ...diffRow({ sid: undefined, replaces: 'q' }), fileDiffBytes: 100, oldBlob: big.oldBlob, newBlob: big.newBlob, rowIndex: 9 });
+  assert.equal(byClassAll(live, 'insrc-expand').length, 0);
+});

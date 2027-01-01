@@ -708,7 +708,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `return out;}catch(e){return undefined;}}` +
     `function fillText(span,runs){for(var k=0;k<runs.length;k++){var u=runs[k];` +
     `span.appendChild(u.cls?dEl('span',u.cls,u.text):document.createTextNode(u.text));}}` +
-    `var DIFFS={};var DIFF_LIMIT=${COLLAPSED_LINES};var DIFF_CLS='insrc-term-diff insrc-diffw';` +
+    `var DIFFS={};var DROW={};var DIFF_LIMIT=${COLLAPSED_LINES};var DIFF_CLS='insrc-term-diff insrc-diffw';` +
     `function dEl(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}` +
     `function fillDiff(box,row,open){` +
     `var kids=box.children;while(kids&&kids.length)box.removeChild(kids[0]);box.textContent='';` +
@@ -747,12 +747,14 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // A row with `replaces` is a later version of a section and a withdrawn one is gone: neither
     // draws at its own place.
     `register('diff',function(vm){var row=(vm&&vm.meta)||{};if(row.replaces!=null||row.withdrawn)return null;` +
-    `var box=line('');fillDiff(box,row,false);if(row.sid!=null)DIFFS[String(row.sid)]=box;return expandable(box,row);});` +
+    `var box=line('');fillDiff(box,row,false);if(row.sid!=null){DIFFS[String(row.sid)]=box;if(typeof row.rowIndex==='number')DROW[String(row.sid)]=row.rowIndex;}return expandable(box,row);});` +
     // redrawDiff(row): rebuild the widget remembered under row.replaces, keep it open if it was
     // open, hide it when the section was withdrawn; nothing when no such widget is held.
     `function redrawDiff(row){if(!row||row.replaces==null)return false;var box=DIFFS[String(row.replaces)];if(!box)return false;` +
     `if(row.withdrawn){var ks=box.children;while(ks&&ks.length)box.removeChild(ks[0]);box.textContent='';box.className=DIFF_CLS+' insrc-diffw--gone';return true;}` +
-    `fillDiff(box,row,(' '+box.className+' ').indexOf(' insrc-diffw--open ')>=0);return true;}` +
+    `fillDiff(box,row,(' '+box.className+' ').indexOf(' insrc-diffw--open ')>=0);` +
+    // the control is drawn again for the section's latest version, at the place of its first row
+    `var ri=DROW[String(row.replaces)];if(typeof ri==='number'){row.rowIndex=ri;expandable(box,row);}return true;}` +
     // S004: the approval card (k6 i). requestId/title/detail ride vm.meta (chat-panel's live
     // handler builds the vm from an ApprovalRequestEvent). Icon-only approve(\\u2713)/deny(\\u2717)
     // buttons call the decision sink with (requestId, decision). textContent/className only (k1).
@@ -844,7 +846,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // instead of double-rendering. resetKeys() is called when the transcript is cleared on
     // session-restored, so the fresh replay re-keys from an empty map.
     `var KEYS={};` +
-    `function appendKeyed(vm,key){if(vm&&vm.meta&&vm.meta.preview===true&&typeof key==='string'&&/^r\\d+$/.test(key))vm.meta.rowIndex=Number(key.slice(1));if(key==null)return renderRow(vm);if(KEYS[key])return KEYS[key];var n=renderRow(vm);if(n)KEYS[key]=n;return n;}` +
+    `function appendKeyed(vm,key){if(vm&&vm.meta&&(vm.meta.preview===true||bigDiff(vm.meta))&&typeof key==='string'&&/^r\\d+$/.test(key))vm.meta.rowIndex=Number(key.slice(1));if(key==null)return renderRow(vm);if(KEYS[key])return KEYS[key];var n=renderRow(vm);if(n)KEYS[key]=n;return n;}` +
     `function resetKeys(){KEYS={};PEND=[];APOS={};DIFFS={};LIVE_RUNS=[];CALLS={};CALL_IDS=[];stopTick();}` +
     // Story E20261012ddc4ede1:S001: the registry's part in paging the transcript. A row trimmed
     // from the view must render again when its page is reloaded, so its key is forgotten; an older

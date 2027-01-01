@@ -37,6 +37,11 @@ export interface DiffSection {
   /** A binary file: no lines. */
   readonly binary?: true;
   readonly fileState?: 'new' | 'deleted';
+  /** The git ids of the file's version before and after the change (absent for a new or a deleted file's missing side). */
+  readonly oldBlob?: string;
+  readonly newBlob?: string;
+  /** The size in bytes of the whole file's patch, of which this section is one part. */
+  readonly fileDiffBytes?: number;
 }
 
 export type SectionOp =
@@ -132,6 +137,7 @@ const own = (s: string): string => Buffer.from(s, 'utf8').toString('utf8');
  */
 export function parsePatch(patch: string): DiffSection[] {
   const out: DiffSection[] = [];
+  const files: Array<{ lineFrom: number; outFrom: number; oldBlob?: string; newBlob?: string }> = [];
   const lines = patch.split('\n');
   let i = 0;
 
@@ -147,6 +153,8 @@ export function parsePatch(patch: string): DiffSection[] {
     }
     let path = headerPath(line.slice('diff --git '.length));
     let fileState: 'new' | 'deleted' | undefined;
+    const file: { lineFrom: number; outFrom: number; oldBlob?: string; newBlob?: string } = { lineFrom: i, outFrom: out.length };
+    files.push(file);
     i++;
 
     // The file's header lines, up to its first section, its binary line or the next file.
@@ -156,6 +164,13 @@ export function parsePatch(patch: string): DiffSection[] {
       if (h.startsWith('diff --git ') || h.startsWith('@@ ')) break;
       if (h.startsWith('new file mode')) fileState = 'new';
       else if (h.startsWith('deleted file mode')) fileState = 'deleted';
+      else if (h.startsWith('index ')) {
+        const ids = /^index ([0-9a-f]{40,64})\.\.([0-9a-f]{40,64})/.exec(h);
+        if (ids !== null) {
+          if (!/^0+$/.test(ids[1]!)) file.oldBlob = ids[1]!;
+          if (!/^0+$/.test(ids[2]!)) file.newBlob = ids[2]!;
+        }
+      }
       else if (h.startsWith('--- ')) {
         const p = sidePath(h.slice(4), 'a/');
         if (p !== undefined) path = p;
@@ -244,6 +259,23 @@ export function parsePatch(patch: string): DiffSection[] {
       });
     }
   }
+  // What git knows of each file: its two versions, and the size of its whole patch.
+  files.forEach((file, k) => {
+    const next = files[k + 1];
+    const lineTo = next?.lineFrom ?? (lines[lines.length - 1] === '' ? lines.length - 1 : lines.length);
+    const outTo = next?.outFrom ?? out.length;
+    if (outTo <= file.outFrom) return;
+    let bytes = 0;
+    for (let j = file.lineFrom; j < lineTo; j++) bytes += Buffer.byteLength(lines[j]!, 'utf8') + 1;
+    for (let j = file.outFrom; j < outTo; j++) {
+      out[j] = {
+        ...out[j]!,
+        ...(file.oldBlob !== undefined ? { oldBlob: file.oldBlob } : {}),
+        ...(file.newBlob !== undefined ? { newBlob: file.newBlob } : {}),
+        fileDiffBytes: bytes,
+      };
+    }
+  });
   return out;
 }
 

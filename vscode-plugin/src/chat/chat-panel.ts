@@ -50,7 +50,7 @@ import { classifyPermissionDenial, type ProviderRegistry, type ProviderId, type 
 import { type QueuedApproval,  createApprovalQueue, type ApprovalResolution, type ApprovalDecision } from './approval-queue.js';
 import { latestWindow, pageBefore } from './transcript-window.js';
 import { createSaveGate, rowBytes } from './save-gate.js';
-import { expandRow, rowExpandWebviewSource } from './row-expand.js';
+import { blobDiffTarget, expandRow, rowExpandWebviewSource } from './row-expand.js';
 import { SEGMENT_BYTES, SEGMENT_ROWS } from './transcript-segments.js';
 import { activateRows, asLog, boundLog, logOver, releaseRows, sentAttachment, shownRows, wholeRows } from './session-index.js';
 import { handoverFailure, handoverMessage, handoverSource, HANDOVER_DEFAULT_MB, HANDOVER_TITLE_PREFIX, type HandoverSource } from './handover-source.js';
@@ -120,6 +120,8 @@ export interface ChatEditGovernanceDeps {
   readonly editorDiff: (path: string, baseline: string | undefined, opts: { review: boolean; canRevert?: () => boolean }) => Promise<void>;
   readonly diffView: () => DiffView;
   readonly notify?: (msg: string) => void;
+  /** Open a file's two versions from git in VS Code's diff view; false when git no longer has one of them. */
+  readonly openBlobDiff?: (target: { path: string; oldBlob?: string | undefined; newBlob?: string | undefined }) => Promise<boolean>;
 }
 
 /** One served model as the run-config popup lists it. */
@@ -424,7 +426,7 @@ export const RETAINED_NOTICE = 'This chat was kept from before the chat-storage 
 /** The webview messages a read-only chat still answers: none of them changes it. Everything else is refused. */
 const READ_ONLY_MESSAGES: ReadonlySet<string> = new Set<WebviewToHost['type']>([
   'migration-query', 'migration-copy', 'migration-command', 'migration-action', 'migration-retained', 'handover-start',
-  'ready', 'open-run-picker', 'new-chat', 'open-chat', 'load-older', 'expand-row', 'open-attachment', 'open-link', 'open-code-ref',
+  'ready', 'open-run-picker', 'new-chat', 'open-chat', 'load-older', 'expand-row', 'open-row-diff', 'open-attachment', 'open-link', 'open-code-ref',
   'qa-transfer-query', 'qa-preserve-text', 'scratch-open-menu', 'scratch-new', 'scratch-browse', 'scratch-open', 'scratch-delete', 'send-to-chat',
 ]);
 /** Story E20261211a21e8a34:S001 t7: why a chat that is waiting for a save takes nothing new. */
@@ -3323,7 +3325,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // S004 (dev-chat ux polish): the selection widget's confirm posts a selection-decision the host
       // maps back to labels + continues the run. Wired once via the sc1 selection decision sink.
       `reg.onLinkOpen(function(p){vs.postMessage({v:1,payload:p});});` +
-      `reg.onExpand(function(i){vs.postMessage({v:1,payload:{type:'expand-row',sessionId:cur,rowIndex:i}});});` +
+      `reg.onExpand(function(i){vs.postMessage({v:1,payload:{type:'expand-row',sessionId:cur,rowIndex:i}});});reg.onOpenDiff(function(i){vs.postMessage({v:1,payload:{type:'open-row-diff',sessionId:cur,rowIndex:i}});});` +
       `reg.onSelectionDecision(function(requestId,selected,target){vs.postMessage({v:1,payload:{type:'selection-decision',requestId:requestId,selected:selected,target:target}});});` +
       attachScript +
       outboxScript +
@@ -4491,6 +4493,15 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         // Story E20261211a21e8a34:S001 t8: the one row is read, sent and not kept.
         if (session === undefined || session.id !== msg.sessionId) return;
         post({ type: 'row-expanded', sessionId: session.id, rowIndex: msg.rowIndex, ...expandRow(session.transcript, msg.rowIndex) });
+        return;
+      }
+      case 'open-row-diff': {
+        // Story E20261211a21e8a34:S001 t10: a diff of a file whose patch is over 16 MB opens in the diff view from git; nothing is expanded here.
+        if (session === undefined || session.id !== msg.sessionId) return;
+        const target = blobDiffTarget(session.transcript, msg.rowIndex);
+        const gov = deps.editGovernance;
+        const opened = target !== undefined && gov?.openBlobDiff !== undefined ? gov.openBlobDiff(target).catch(() => false) : Promise.resolve(false);
+        void opened.then((ok) => { if (!ok) gov?.notify?.('git no longer has this version of the file, so its diff cannot be opened. The preview stays.'); });
         return;
       }
       case 'load-older': {

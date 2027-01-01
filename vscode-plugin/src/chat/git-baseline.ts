@@ -38,7 +38,7 @@ export interface GitBaselineDeps {
 
 /** The arguments of the diff between two trees: plain, with fixed prefixes, cwd-relative. */
 export const DIFF_ARGS: readonly string[] = [
-  '-c', 'core.quotepath=false', 'diff', '--no-color', '--no-ext-diff', '--no-textconv', '--no-renames', '-U3',
+  '-c', 'core.quotepath=false', 'diff', '--no-color', '--no-ext-diff', '--no-textconv', '--no-renames', '--full-index', '-U3',
   '--src-prefix=a/', '--dst-prefix=b/', '--relative',
 ];
 

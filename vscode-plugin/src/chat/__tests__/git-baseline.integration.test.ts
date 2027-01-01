@@ -131,3 +131,31 @@ test('git-baseline (real git): tracked, untracked, new, deleted, binary and igno
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('git-baseline (real git): both ids recorded on a changed file can be read from git after the turn', { skip: !HAS_GIT }, async () => {
+  const root = mkdtempSync(join(tmpdir(), 'blob-ids-'));
+  try {
+    git(root, 'init', '-q');
+    git(root, 'config', 'user.email', 'a@b.c');
+    git(root, 'config', 'user.name', 'a');
+    writeFileSync(join(root, 'f.txt'), 'before\n');
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', 'init');
+    const baseline = baselineFor(root, root);
+    const handle = await baseline.snapshot(root);
+    writeFileSync(join(root, 'f.txt'), 'after\n');
+    writeFileSync(join(root, 'fresh.txt'), 'fresh\n');
+    const sections = parsePatch((await baseline.changes(handle))!);
+    const f = sections.find((s) => s.path === 'f.txt')!;
+    assert.match(f.oldBlob!, /^[0-9a-f]{40,64}$/);
+    assert.equal(git(root, 'cat-file', 'blob', f.oldBlob!), 'before\n');
+    assert.equal(git(root, 'cat-file', 'blob', f.newBlob!), 'after\n');
+    assert.ok(f.fileDiffBytes! > 0);
+    const fresh = sections.find((s) => s.path === 'fresh.txt')!;
+    assert.equal(fresh.oldBlob, undefined);
+    assert.equal(git(root, 'cat-file', 'blob', fresh.newBlob!), 'fresh\n');
+    await baseline.release(handle);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

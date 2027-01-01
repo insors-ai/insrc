@@ -220,7 +220,7 @@ const selectionRow: Fields<Row<'selection-outcome'>> = { chosen: strings, at };
 const lineCount = absentOr(aNumber);
 const diffRow: Fields<Row<'diff'>> = {
   sid: absentOr(aString), replaces: absentOr(aString), path: aString, oldStart: lineCount, oldLines: lineCount, newStart: lineCount, newLines: lineCount,
-  added: lineCount, removed: lineCount, lines: strings, omitted: lineCount, binary: absentOr(aFlag), fileState: absentOr(oneOf('new', 'deleted')), withdrawn: absentOr(aFlag), at,
+  added: lineCount, removed: lineCount, lines: strings, omitted: lineCount, binary: absentOr(aFlag), fileState: absentOr(oneOf('new', 'deleted')), withdrawn: absentOr(aFlag), oldBlob: absentOr(aString), newBlob: absentOr(aString), fileDiffBytes: lineCount, at,
 };
 const ROW_FIELDS: ReadonlyMap<unknown, Readonly<Record<string, Check>>> = new Map<unknown, Readonly<Record<string, Check>>>([
   ['user', textRow], ['assistant', textRow], ['marker', textRow], ['tool-result', toolResultRow],

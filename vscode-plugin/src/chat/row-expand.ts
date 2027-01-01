@@ -108,3 +108,16 @@ export function rowExpandWebviewSource(): string {
     `if(at&&at.parentNode)at.parentNode.insertBefore(box,at.nextSibling);else host.appendChild(box);}` +
     `return {show:show,clear:clear};}`;
 }
+
+/** A diff over this many bytes (its whole file's patch) is opened in the diff view from git, not expanded in the chat. */
+export const DIFF_VIEW_BYTES = 16 * 1024 * 1024;
+
+export interface BlobDiffTarget { readonly path: string; readonly oldBlob?: string | undefined; readonly newBlob?: string | undefined }
+
+/** What the diff view needs for the diff row at `rowIndex`, or undefined when the row is no such diff. */
+export function blobDiffTarget(transcript: readonly TranscriptEntry[], rowIndex: number): BlobDiffTarget | undefined {
+  const row = readRow(transcript, rowIndex);
+  if (row?.role !== 'diff' || row.withdrawn === true || row.binary === true) return undefined;
+  if (row.oldBlob === undefined && row.newBlob === undefined) return undefined;
+  return { path: row.path, oldBlob: row.oldBlob, newBlob: row.newBlob };
+}

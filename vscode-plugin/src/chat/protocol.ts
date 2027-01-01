@@ -408,6 +408,8 @@ export type WebviewToHost =
   | { readonly type: 'load-older'; readonly sessionId: string; readonly before: number }
   // Story E20261211a21e8a34:S001: show the whole of one saved diff or command row.
   | { readonly type: 'expand-row'; readonly sessionId: string; readonly rowIndex: number }
+  // Story E20261211a21e8a34:S001 t10: open the file diff of a diff row whose patch is over 16 MB, from git.
+  | { readonly type: 'open-row-diff'; readonly sessionId: string; readonly rowIndex: number }
   // Story E2026101259da3204:S001: attachments. No message carries a file path: a pasted image
   // travels as base64, a document is chosen in the host's own file dialog, and an attachment is
   // afterwards named only by the id the host issued. `clientId` lets the webview match the chip
@@ -511,6 +513,7 @@ export const WEBVIEW_TO_HOST_TYPES = [
   'open-run-picker',
   'load-older',
   'expand-row',
+  'open-row-diff',
   'attach-image',
   'pick-attachments',
   'remove-attachment',

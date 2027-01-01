@@ -15,7 +15,7 @@ type Posted = { type: string; [key: string]: unknown };
 const output = (i: number): TranscriptEntry => ({ role: 'tool-result', command: `cmd ${i}`, output: `out ${i}`, at: 't' });
 
 /** A saved chat of `rows`, opened in a panel. */
-function panel(rows: readonly TranscriptEntry[]) {
+function panel(rows: readonly TranscriptEntry[], governance?: Partial<NonNullable<Parameters<typeof createChatPanelHost>[0]['editGovernance']>>) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'row-expand-'));
   const options = { root: path.join(base, 'chats'), lockRoot: path.join(base, 'locks') };
   const seed = createFileChatSessionStore(options);
@@ -33,6 +33,7 @@ function panel(rows: readonly TranscriptEntry[]) {
   const host = createChatPanelHost({
     createPanel: () => channel, providers: { available: ['claude'], get: () => ({ async *run() {}, cancel: () => {} }) as never },
     store, cwd: () => base, logger: { info: () => {}, warn: () => {}, error: () => {} },
+    ...(governance !== undefined ? { editGovernance: { baseline: {} as never, fs: {} as never, relPath: (p: string) => p, editorDiff: async () => {}, diffView: () => 'chat' as const, ...governance } } : {}),
   });
   host.open();
   receive({ v: 1, payload: { type: 'ready' } });
@@ -169,6 +170,40 @@ test('a short chat shows its saved diff and command as previews and expands each
     const page = w.posted.filter((m) => m.type === 'transcript-page').pop()!;
     assert.equal((page['rows'] as Array<{ preview?: boolean }>)[0]!.preview, true);
     assert.equal(w.store.get(w.chat.id)!.transcript.some((r) => (r as { preview?: boolean }).preview === true), false, 'the chat itself stays whole');
+  } finally {
+    w.close();
+  }
+});
+
+test('a diff of a file with a patch over 16 MB opens the diff view', async () => {
+  const big = (blobs: object): TranscriptEntry => ({ role: 'diff', sid: 'b', path: 'big.txt', oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, added: 1, removed: 1, lines: ['-a', '+b'], fileDiffBytes: 17 * 1024 * 1024, at: 't', ...blobs } as TranscriptEntry);
+  const opened: Array<{ path: string; oldBlob?: string | undefined; newBlob?: string | undefined }> = [];
+  const notes: string[] = [];
+  let available = true;
+  const w = panel([big({ oldBlob: 'a'.repeat(40), newBlob: 'b'.repeat(40) }), big({ sid: 'c' }), { role: 'user', text: 'x', at: 't' } as TranscriptEntry], {
+    openBlobDiff: async (t) => { if (available) opened.push(t); return available; },
+    notify: (m) => { notes.push(m); },
+  });
+  try {
+    const wait = () => new Promise((r) => setTimeout(r, 20));
+    w.send('open-row-diff', { sessionId: w.chat.id, rowIndex: 0 });
+    await wait();
+    assert.deepEqual(opened, [{ path: 'big.txt', oldBlob: 'a'.repeat(40), newBlob: 'b'.repeat(40) }]);
+    assert.equal(w.posted.some((m) => m.type === 'row-expanded'), false, 'nothing is expanded in the chat');
+    assert.deepEqual(notes, []);
+    // git no longer has a version: a message is shown, and the row stays as it is
+    available = false;
+    w.send('open-row-diff', { sessionId: w.chat.id, rowIndex: 0 });
+    await wait();
+    assert.equal(notes.length, 1);
+    // a row saved before the ids were recorded has nothing to open: the same message, and it still expands its saved lines
+    w.send('open-row-diff', { sessionId: w.chat.id, rowIndex: 1 });
+    await wait();
+    assert.equal(notes.length, 2);
+    w.send('expand-row', { sessionId: w.chat.id, rowIndex: 1 });
+    const expanded = w.posted.filter((m) => m.type === 'row-expanded').pop()!;
+    assert.deepEqual((expanded['row'] as { lines: string[] }).lines, ['-a', '+b']);
+    assert.equal(w.store.get(w.chat.id)!.transcript.length, 3);
   } finally {
     w.close();
   }

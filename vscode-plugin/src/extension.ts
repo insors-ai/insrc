@@ -960,6 +960,25 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       }),
     );
 
+    // A file's versions from git, for the diff of a file too large to expand in the chat (by blob id).
+    const BLOB_SCHEME = 'insrc-blob';
+    const readBlob = (id: string): Promise<string | undefined> =>
+      new Promise((resolve) => {
+        nodeExecFile('git', ['-C', chatCwd(), 'cat-file', 'blob', id], { encoding: 'utf8', maxBuffer: 1024 * 1024 * 1024 }, (err, stdout) => resolve(err === null ? stdout : undefined));
+      });
+    const hasBlob = async (id: string): Promise<boolean> => (await runGit(chatCwd(), ['cat-file', '-e', `${id}^{blob}`])).ok;
+    context.subscriptions.push(
+      vscode.workspace.registerTextDocumentContentProvider(BLOB_SCHEME, {
+        provideTextDocumentContent: async (uri) => (uri.path === '/empty' ? '' : (await readBlob(uri.path.slice(1).split('/')[0] ?? '')) ?? ''),
+      }),
+    );
+    const openBlobDiff = async (t: { path: string; oldBlob?: string | undefined; newBlob?: string | undefined }): Promise<boolean> => {
+      for (const id of [t.oldBlob, t.newBlob]) if (id !== undefined && !(await hasBlob(id))) return false;
+      const side = (id: string | undefined): vscode.Uri => vscode.Uri.parse(id === undefined ? `${BLOB_SCHEME}:/empty` : `${BLOB_SCHEME}:/${id}/${encodeURIComponent(t.path)}`);
+      await vscode.commands.executeCommand('vscode.diff', side(t.oldBlob), side(t.newBlob), `insrc: ${t.path} (before \u2194 after)`);
+      return true;
+    };
+
     // The chat opens as an EDITOR-TAB webview panel (like the Claude/Codex extensions), launched
     // from an insrc icon in the editor title bar (contributes.menus["editor/title"]) \u2014 NOT a left
     // Activity Bar container. createChatPanelHost is the S003 host, driven over an injected
@@ -1134,6 +1153,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         notify: (m) => {
           void vscode.window.showWarningMessage(`insrc ctrl: ${m}`);
         },
+        openBlobDiff,
         baseline: workspaceBaseline,
         fs: {
           read: async (path) => readText(absForFs(chatCwd(), path)),

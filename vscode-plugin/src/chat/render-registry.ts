@@ -413,10 +413,13 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // Story E20261211a21e8a34:S001 t9: a saved diff or command is drawn as a preview, with a control that asks the host for
     // the whole row by its place in the transcript.
     `var XDEC=null;function onExpand(cb){XDEC=cb;}` +
-    `function expandable(node,meta){var i=meta&&meta.preview===true&&typeof meta.rowIndex==='number'?meta.rowIndex:-1;if(i<0||!node)return node;` +
+    // A diff of a file whose patch is over 16 MB is opened in VS Code's diff view from git, never expanded here.
+    `var ODEC=null;function onOpenDiff(cb){ODEC=cb;}` +
+    `function bigDiff(meta){return !!meta&&meta.role==='diff'&&typeof meta.fileDiffBytes==='number'&&meta.fileDiffBytes>16777216&&(typeof meta.oldBlob==='string'||typeof meta.newBlob==='string');}` +
+    `function expandable(node,meta){var big=bigDiff(meta);var i=meta&&(meta.preview===true||big)&&typeof meta.rowIndex==='number'?meta.rowIndex:-1;if(i<0||!node)return node;` +
     `node.setAttribute('data-row',String(i));var b=document.createElement('button');b.className='insrc-expand';b.setAttribute('type','button');` +
-    `b.setAttribute('aria-label','Show the whole row');b.setAttribute('title','Show the whole row');b.textContent='show all';` +
-    `b.addEventListener('click',function(){if(XDEC)XDEC(i);});node.appendChild(b);return node;}` +
+    `var tip=big?'Open this diff in the diff view':'Show the whole row';b.setAttribute('aria-label',tip);b.setAttribute('title',tip);b.textContent=big?'open diff':'show all';` +
+    `b.addEventListener('click',function(){if(big){if(ODEC)ODEC(i);}else if(XDEC)XDEC(i);});node.appendChild(b);return node;}` +
     // Epic babd84c6e2fb480a Story S001: the link-open sink. chat-panel registers a callback via onLinkOpen(cb); one
     // delegated click handler on the document hands it the message for a clicked link or code reference.
     `var LDEC=null;function onLinkOpen(cb){LDEC=cb;}` +
@@ -851,6 +854,6 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `function forgetKeysBefore(idx){for(var k in KEYS){if(/^r\\d+$/.test(k)&&Number(k.slice(1))<idx)delete KEYS[k];}}` +
     `function withIsolatedPending(fn){var live=PEND,runs=LIVE_RUNS;PEND=[];LIVE_RUNS=[];try{return fn();}finally{PEND=live;LIVE_RUNS=runs;if(LIVE_RUNS.length>0&&LIVE_TICK===null)LIVE_TICK=setInterval(tickRuns,1000);}}` +
     `function forgetPendingIn(nodes){` + (options.qa ? `qaForget(nodes);` : '') + `PEND=PEND.filter(function(p){return nodes.indexOf(p.wrap)<0;});LIVE_RUNS=LIVE_RUNS.filter(function(r){return nodes.indexOf(r.wrap)<0;});for(var c in CALLS){if(nodes.indexOf(CALLS[c].wrap)>=0)delete CALLS[c];}for(var k in DIFFS){if(nodes.indexOf(DIFFS[k])>=0)delete DIFFS[k];}}` +
-    `return {register:register,onExpand:onExpand,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,toolProgress:toolProgress,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset,qaNotice:qaNotice,qaOptions:qaOptions,qaRestoreSource:qaRestoreSource,qaSnapshot:qaSnapshot,qaRecoveryMessage:qaRecoveryMessage' : '') + `};}`
+    `return {register:register,onExpand:onExpand,onOpenDiff:onOpenDiff,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,toolProgress:toolProgress,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset,qaNotice:qaNotice,qaOptions:qaOptions,qaRestoreSource:qaRestoreSource,qaSnapshot:qaSnapshot,qaRecoveryMessage:qaRecoveryMessage' : '') + `};}`
   );
 }

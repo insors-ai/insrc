@@ -151,7 +151,7 @@ test('a second window shows a held chat read-only and every changing message is 
 });
 
 test('every webview message is either answered by a read-only chat or listed as changing it', () => {
-  const answered = ['ready', 'open-run-picker', 'new-chat', 'open-chat', 'load-older', 'expand-row', 'open-attachment', 'open-link', 'open-code-ref',
+  const answered = ['ready', 'open-run-picker', 'new-chat', 'open-chat', 'load-older', 'expand-row', 'open-row-diff', 'open-attachment', 'open-link', 'open-code-ref',
     'qa-transfer-query', 'qa-preserve-text', 'scratch-open-menu', 'scratch-new', 'scratch-browse', 'scratch-open', 'scratch-delete', 'send-to-chat',
     // Migration reads/copies and the independent fresh-chat escape do not edit
     // the locked source; other migration actions enforce their own native gate.

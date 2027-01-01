@@ -117,6 +117,10 @@ export type TranscriptEntry =
       readonly omitted?: number;
       readonly binary?: true;
       readonly fileState?: 'new' | 'deleted';
+      /** The git ids of the file's versions before and after the change, and the size of its whole patch (new rows only). */
+      readonly oldBlob?: string;
+      readonly newBlob?: string;
+      readonly fileDiffBytes?: number;
       /** The section is gone (the change was undone): the widget is not drawn. */
       readonly withdrawn?: true;
       readonly at: string;

@@ -1520,3 +1520,22 @@ test('a previewed command result that pairs with its tool row still carries the 
   byClassAll(appended[0]!, 'insrc-expand')[0]!.click();
   assert.deepEqual(asked, [1]);
 });
+
+test('a diff row of a file with a patch over 16 MB carries an open-diff control that asks for the diff view, not for the row', () => {
+  const { reg } = makeRegistry();
+  const expanded: number[] = [];
+  const opened: number[] = [];
+  reg.onExpand((i) => expanded.push(i));
+  reg.onOpenDiff((i) => opened.push(i));
+  const big = { fileDiffBytes: 17 * 1024 * 1024, oldBlob: 'a'.repeat(40), newBlob: 'b'.repeat(40) };
+  const node = reg.appendKeyed(reg.toViewModel({ ...diffRow({ lines: [' a', '+b'] }), preview: true, ...big }), 'r7')!;
+  const button = byClassAll(node, 'insrc-expand')[0]!;
+  assert.equal(button.textContent, 'open diff');
+  button.click();
+  assert.deepEqual([opened, expanded], [[7], []]);
+  // a smaller patch, or a row without the ids, keeps the show-all control
+  const small = reg.appendKeyed(reg.toViewModel({ ...diffRow({ sid: 's', lines: [' a'] }), preview: true, ...big, fileDiffBytes: 1000 }), 'r8')!;
+  const old = reg.appendKeyed(reg.toViewModel({ ...diffRow({ sid: 'o', lines: [' a'] }), preview: true, fileDiffBytes: 17 * 1024 * 1024 }), 'r9')!;
+  assert.equal(byClassAll(small, 'insrc-expand')[0]!.textContent, 'show all');
+  assert.equal(byClassAll(old, 'insrc-expand')[0]!.textContent, 'show all');
+});

@@ -43,7 +43,11 @@ test('parsePatch: one entry per section, with path, ranges, counts and lines, fo
   assert.equal(COLLAPSED_LINES, 8);
   assert.equal(MAX_SECTION_LINES, 400);
   assert.equal(MAX_NEW_SECTIONS_PER_CHECK, 20);
-  assert.deepEqual(parsePatch(TWO_SECTIONS), [
+  const parsed = parsePatch(TWO_SECTIONS);
+  // every section carries the size of its whole file's patch
+  const size = Buffer.byteLength(TWO_SECTIONS, 'utf8');
+  assert.ok(parsed.every((p) => p.fileDiffBytes !== undefined && p.fileDiffBytes <= size + 1 && p.fileDiffBytes >= size - 1));
+  assert.deepEqual(parsed.map(({ fileDiffBytes: _f, ...rest }) => rest), [
     { path: 'src/a.txt', oldStart: 1, oldLines: 5, newStart: 1, newLines: 5, added: 1, removed: 1, lines: [' l1', '-l2', '+L2 changed', ' l3', ' l4', ' l5'] },
     { path: 'src/a.txt', oldStart: 15, oldLines: 6, newStart: 15, newLines: 6, added: 1, removed: 1, lines: [' l15', ' l16', ' l17', '-l18', '+L18 changed', ' l19', ' l20'] },
   ]);
@@ -264,4 +268,21 @@ test('the strings parsePatch returns do not keep the patch alive', () => {
   assert.equal(kept[7]!.lines[0], `+line 7.0 ${'x'.repeat(2_000)}`);
   // the 20 patches are about 80 MB; what is kept of them is about 40 KB
   assert.ok(grown < 15 * 1024 * 1024, `heap grew by ${Math.round(grown / 1024 / 1024)} MB`);
+});
+
+test('parsePatch: a file\'s sections carry its two git ids and its patch size; a new file has no old id and a deleted one no new id', () => {
+  const a = 'a'.repeat(40), b = 'b'.repeat(40), z = '0'.repeat(40);
+  const patch = [
+    'diff --git a/x.txt b/x.txt', `index ${a}..${b} 100644`, '--- a/x.txt', '+++ b/x.txt', '@@ -1 +1 @@', '-one', '+two',
+    'diff --git a/n.txt b/n.txt', 'new file mode 100644', `index ${z}..${b}`, '--- /dev/null', '+++ b/n.txt', '@@ -0,0 +1 @@', '+new',
+    'diff --git a/g.txt b/g.txt', 'deleted file mode 100644', `index ${a}..${z}`, '--- a/g.txt', '+++ /dev/null', '@@ -1 +0,0 @@', '-gone',
+    '',
+  ].join('\n');
+  const [x, n, g] = parsePatch(patch);
+  assert.deepEqual([x!.oldBlob, x!.newBlob], [a, b]);
+  assert.deepEqual([n!.oldBlob, n!.newBlob], [undefined, b]);
+  assert.deepEqual([g!.oldBlob, g!.newBlob], [a, undefined]);
+  assert.equal(x!.fileDiffBytes, Buffer.byteLength(patch.split('\n').slice(0, 7).join('\n'), 'utf8') + 1);
+  assert.equal(n!.fileDiffBytes, Buffer.byteLength(patch.split('\n').slice(7, 14).join('\n'), 'utf8') + 1);
+  assert.equal(g!.fileDiffBytes, Buffer.byteLength(patch.split('\n').slice(14, 21).join('\n'), 'utf8') + 1);
 });

@@ -76,7 +76,15 @@ export function noteSavedRows(transcript: readonly TranscriptEntry[], rows: numb
 export function shownRows(transcript: readonly TranscriptEntry[], firstIndex: number, rows: readonly TranscriptEntry[]): readonly TranscriptEntry[] {
   if (boundLog(transcript) !== undefined) return rows;
   const saved = savedPrefix.get(transcript) ?? 0;
-  return rows.map((row, i) => (firstIndex + i < saved ? previewOf(row) : row));
+  const log = logOver(transcript);
+  // A diff section is drawn as its latest version: it is a preview only when that version is saved too.
+  const savedRow = (row: TranscriptEntry, at: number): boolean => {
+    if (at >= saved) return false;
+    if (row.role !== 'diff' || row.sid === undefined) return true;
+    const latest = log.index.latestDiff(row.sid);
+    return latest === undefined || latest < saved;
+  };
+  return rows.map((row, i) => (savedRow(row, firstIndex + i) ? previewOf(row) : row));
 }
 
 /** The rows `from`..`end` whole: a saved diff or command is read from the file, not taken as the preview held in memory. */

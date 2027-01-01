@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nodeSessionFilesFs } from '../session-file-store.js';
 import { openSegmentedLog } from '../segmented-log.js';
-import { logOver, wholeRows } from '../session-index.js';
+import { logOver, shownRows, wholeRows } from '../session-index.js';
 import { PREVIEW_COMMAND_CHARS, PREVIEW_DIFF_BYTES, PREVIEW_OUTPUT_CHARS, assertSavable, isPreview, previewOf } from '../row-preview.js';
 import { expandRow } from '../row-expand.js';
 import type { TranscriptEntry } from '../session-store.js';
@@ -150,6 +150,32 @@ test('saving a chat whose saved rows are held as previews never changes the hist
     after = file();
     assert.deepEqual(after.subarray(0, before.length), before);
     assert.equal(createFileChatSessionStore(options).get(chat.id)!.transcript.length, 232);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('a short chat draws a saved diff section whole while its newer version is unsaved, and as a preview once that is saved', async () => {
+  const { createFileChatSessionStore } = await import('../session-file-store.js');
+  const { latestDiffVersions } = await import('../transcript-window.js');
+  const base = mkdtempSync(join(tmpdir(), 'insrc-preview-short-'));
+  try {
+    const options = { root: join(base, 'chats'), lockRoot: join(base, 'locks') };
+    const seed = createFileChatSessionStore(options);
+    const chat = seed.create('claude');
+    const long = Array.from({ length: 30 }, (_, i) => `+line ${i}`);
+    seed.append(chat.id, diff(long, { sid: 'k' }));
+    seed.append(chat.id, { role: 'user', text: 'next', at: 't' } as TranscriptEntry);
+    const store = createFileChatSessionStore(options);
+    const session = store.get(chat.id)!;
+    const page = (): readonly TranscriptEntry[] => shownRows(session.transcript, 0, latestDiffVersions(logOver(session.transcript), 0, session.transcript.length));
+    assert.equal(isPreview(page()[0]!), true, 'saved: a preview');
+    session.transcript.push(diff([...long, '+newest'], { replaces: 'k' }));
+    assert.equal(isPreview(page()[0]!), false, 'its newer version is not saved: drawn whole');
+    assert.equal(linesOf(page()[0]!).length, 31);
+    store.save(session);
+    assert.equal(isPreview(page()[0]!), true, 'saved: a preview again');
+    assert.equal(linesOf(expandRow(session.transcript, 0).row!).length, 31, 'and it expands to the saved newest version');
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

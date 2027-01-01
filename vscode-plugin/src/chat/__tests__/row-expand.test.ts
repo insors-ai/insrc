@@ -59,6 +59,8 @@ class Node_ {
   addEventListener(_: string, h: () => void): void { this.handlers.push(h); }
   click(): void { this.handlers.forEach((h) => h()); }
   appendChild(n: Node_): Node_ { n.parentNode = this; this.children.push(n); return n; }
+  get nextSibling(): Node_ | null { const p = this.parentNode; return p ? (p.children[p.children.indexOf(this) + 1] ?? null) : null; }
+  insertBefore(n: Node_, ref: Node_ | null): Node_ { n.parentNode = this; this.children.splice(ref ? this.children.indexOf(ref) : this.children.length, 0, n); return n; }
   removeChild(n: Node_): Node_ { this.children.splice(this.children.indexOf(n), 1); n.parentNode = null; return n; }
   text(): string { return this.textContent + this.children.map((c) => c.text()).join('|'); }
 }
@@ -254,27 +256,36 @@ test('a diff of a file with a patch over 16 MB opens the diff view', { skip: !HA
   }
 });
 
-test('an expansion has an icon-only close control that takes it away, and one drawn by the chat is themed', () => {
+test('an expansion is drawn by the chat, and the row\'s own button shows it is open and closes it', () => {
   const document = { createElement: () => new Node_() };
   const host = new Node_();
-  const make = new Function('document', `return (${rowExpandWebviewSource()});`)(document) as (h: Node_, reg?: () => unknown) => { show: (m: unknown) => void };
-  // drawn by the chat's own renderer when it is given one
+  // a row with its button, found by its place
+  const row = new Node_();
+  const button = new Node_();
+  button.className = 'insrc-expand';
+  button.textContent = '\u2922';
+  row.appendChild(button);
+  host.appendChild(row);
+  const find = (n: Node_, sel: string): Node_ | null =>
+    sel === '.insrc-expand' ? (n.children.find((c) => c.className === 'insrc-expand') ?? null) : (n === host ? row : null);
+  (host as unknown as { querySelector: typeof find }).querySelector = (sel: string) => find(host, sel);
+  (row as unknown as { querySelector: typeof find }).querySelector = (sel: string) => find(row, sel);
+  const make = new Function('document', `return (${rowExpandWebviewSource()});`)(document) as (h: Node_, reg?: () => unknown) => { show: (m: unknown) => void; clear: () => void; isOpen: (i: number) => boolean };
   const themed = new Node_();
   themed.className = 'insrc-diffw';
-  const asked: unknown[] = [];
-  const view = make(host, () => ({ expanded: (row: unknown) => { asked.push(row); return themed; } }));
+  const view = make(host, () => ({ expanded: () => themed }));
   view.show({ rowIndex: 3, row: { role: 'diff', path: 'a.ts', lines: ['+x'] } });
-  assert.equal(asked.length, 1);
-  const box = host.children[0]!;
+  const box = host.children.find((c) => c.className.startsWith('insrc-expanded'))!;
   assert.equal(box.className, 'insrc-expanded insrc-expanded--drawn');
-  assert.equal(box.children[0], themed);
-  const close = box.children.find((c) => c.className === 'insrc-expanded__close')!;
-  assert.equal(close.textContent, '\u2715', 'an icon only');
-  close.click();
-  assert.equal(host.children.length, 0, 'the close control removes the expansion');
-  // without one (or when it fails) the plain form is shown, and it closes the same way
+  assert.equal(box.children[0], themed, 'drawn by the chat\'s own renderer');
+  assert.equal(box.children.some((c) => c.className === 'insrc-expanded__close'), false, 'no separate close control');
+  assert.equal(view.isOpen(3), true);
+  assert.equal(button.textContent, '\u2921', 'the row\'s own button shows it is open');
+  view.clear();
+  assert.equal(view.isOpen(3), false);
+  assert.equal(host.children.some((c) => c.className.startsWith('insrc-expanded')), false, 'the expansion is gone');
+  assert.equal(button.textContent, '\u2922', 'and the button is as before');
+  // without a renderer the plain form is shown
   make(host).show({ rowIndex: 3, row: { role: 'tool-result', command: 'ls', output: 'a' } });
-  assert.equal(host.children.length, 1);
-  host.children[0]!.children.find((c) => c.className === 'insrc-expanded__close')!.click();
-  assert.equal(host.children.length, 0);
+  assert.ok(host.children.some((c) => c.className === 'insrc-expanded'));
 });

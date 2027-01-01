@@ -2906,8 +2906,6 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // Bottom-pinned input bar (mock .inputbar): a full-width band with a top border + inset ground.
       `.insrc-expanded{position:relative;border:1px solid var(--border-lit);background:var(--bg-inset);margin:4px 0;padding:4px 10px;max-height:60vh;overflow:auto;font-size:11.5px;}` +
       `.insrc-expanded--drawn{border:0;background:transparent;padding:0;}` +
-      `.insrc-expanded__close{position:absolute;top:4px;right:6px;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--border-lit);background:var(--bg-inset);color:var(--muted);font-size:10px;line-height:1;cursor:pointer;z-index:1;}` +
-      `.insrc-expanded__close:hover{border-color:var(--accent);color:var(--fg);}` +
       `.insrc-expanded pre{white-space:pre-wrap;margin:2px 0;}.insrc-expanded__note{color:var(--warn);}` +
       `.ro-note{padding:6px 12px;border-top:1px solid var(--border-lit);background:var(--bg-inset);color:var(--warn);font-size:11.5px;flex:0 0 auto;}` +
       `.ro-note[hidden]{display:none;}` +
@@ -3328,7 +3326,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // S004 (dev-chat ux polish): the selection widget's confirm posts a selection-decision the host
       // maps back to labels + continues the run. Wired once via the sc1 selection decision sink.
       `reg.onLinkOpen(function(p){vs.postMessage({v:1,payload:p});});` +
-      `reg.onExpand(function(i){vs.postMessage({v:1,payload:{type:'expand-row',sessionId:cur,rowIndex:i}});});reg.onOpenDiff(function(i){vs.postMessage({v:1,payload:{type:'open-row-diff',sessionId:cur,rowIndex:i}});});` +
+      `reg.onExpand(function(i){if(expander.isOpen(i)){expander.clear();return;}vs.postMessage({v:1,payload:{type:'expand-row',sessionId:cur,rowIndex:i}});});reg.onOpenDiff(function(i){vs.postMessage({v:1,payload:{type:'open-row-diff',sessionId:cur,rowIndex:i}});});` +
       `reg.onSelectionDecision(function(requestId,selected,target){vs.postMessage({v:1,payload:{type:'selection-decision',requestId:requestId,selected:selected,target:target}});});` +
       attachScript +
       outboxScript +

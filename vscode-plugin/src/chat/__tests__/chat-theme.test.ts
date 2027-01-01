@@ -360,8 +360,6 @@ test("chat theme: every selector and element id of the shell and the row rendere
     '.insrc-expand:hover',
     '.insrc-expanded',
     '.insrc-expanded--drawn',
-    '.insrc-expanded__close',
-    '.insrc-expanded__close:hover',
     '.insrc-expanded pre',
     '.insrc-expanded__note',
     '.insrc-toolrow.insrc-toolrow--result .insrc-toolrow__status',

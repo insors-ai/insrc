@@ -96,13 +96,12 @@ function cutRow(transcript: readonly TranscriptEntry[], rowIndex: number, limit:
  * under the row it belongs to (at the end of the chat when that row is not drawn).
  */
 export function rowExpandWebviewSource(): string {
-  return `function(host,getReg){var box=null;` +
+  return `function(host,getReg){var box=null;var openAt=-1;` +
     `function add(cls,text){var e=document.createElement('pre');e.className=cls;e.textContent=text;box.appendChild(e);}` +
-    `function clear(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null;}` +
-    // an icon-only control that takes the expansion away again
-    `function closer(){var b=document.createElement('button');b.className='insrc-expanded__close';` +
-    `if(b.setAttribute){b.setAttribute('type','button');b.setAttribute('aria-label','Close');b.setAttribute('title','Close');}` +
-    `b.textContent='\\u2715';if(b.addEventListener)b.addEventListener('click',clear);return b;}` +
+    `function clear(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null;if(openAt>=0)mark(openAt,false);openAt=-1;}` +
+    // the row's own expand button shows which state it is in; clicking it while open takes the expansion away
+    `function mark(i,openNow){var at=host.querySelector?host.querySelector('[data-row="'+Number(i)+'"]'):null;var b=at&&at.querySelector?at.querySelector('.insrc-expand'):null;if(!b)return;` +
+    `var tip=openNow?'Hide the whole row':'Show the whole row';if(b.setAttribute){b.setAttribute('aria-label',tip);b.setAttribute('title',tip);}b.textContent=openNow?'\\u2921':'\\u2922';}` +
     `function show(m){clear();box=document.createElement('div');box.className='insrc-expanded';var r=m.row;` +
     // drawn as the chat draws the row itself (themed), opened in full
     `var reg=getReg?getReg():null;var drawn=null;if(r&&reg&&reg.expanded){try{drawn=reg.expanded(r);}catch(e){drawn=null;}}` +
@@ -111,10 +110,9 @@ export function rowExpandWebviewSource(): string {
     `else if(r.role==='diff'){add('insrc-expanded__head',String(r.path));add('insrc-expanded__body',(r.lines||[]).join('\\n'));if(r.omitted>0)add('insrc-expanded__note',r.omitted+' more line'+(r.omitted===1?'':'s')+' not saved');}` +
     `else{if(r.command!=null)add('insrc-expanded__head',String(r.command));add('insrc-expanded__body',String(r.output));}` +
     `if(m.note)add('insrc-expanded__note',m.note);` +
-    `box.appendChild(closer());` +
     `var at=host.querySelector?host.querySelector('[data-row="'+Number(m.rowIndex)+'"]'):null;` +
-    `if(at&&at.parentNode)at.parentNode.insertBefore(box,at.nextSibling);else host.appendChild(box);}` +
-    `return {show:show,clear:clear};}`;
+    `if(at&&at.parentNode)at.parentNode.insertBefore(box,at.nextSibling);else host.appendChild(box);openAt=Number(m.rowIndex);if(r)mark(openAt,true);}` +
+    `return {show:show,clear:clear,isOpen:function(i){return openAt===Number(i)&&box!==null;}};}`;
 }
 
 /** A diff over this many bytes (its whole file's patch) is opened in the diff view from git, not expanded in the chat. */

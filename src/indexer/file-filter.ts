@@ -461,7 +461,7 @@ export function excludesDirectory(filter: FileFilter, absDir: string): boolean {
  * sorted: every directory the filter's walk did not enter (excluded by the
  * rules, nothing tracked under it), every nested repository, and -- as patterns
  * relative to the repository -- everything inside the daemon's own `.insrc`, and
- * everything under `.git` but `info`: an edit to `info/exclude` must still wake
+ * everything under `.git` but `info` and its `exclude` file: an edit to it must still wake
  * the watcher, and nothing else there needs a watch.
  * The `.insrc` folder itself is watched whatever the rules say, so that the
  * watcher sees it appear and can watch its config folders. Nothing below them is ever included while the rules stand, so
@@ -473,7 +473,7 @@ export function nativelyIgnoredPaths(filter: FileFilter): string[] {
 	const state = stateByFilter.get(filter);
 	if (state === undefined) return [];
 	const insrc = join(filter.repoPath, '.insrc');
-	return [...new Set([...state.prunedDirs, ...state.nestedRepos, '.insrc/*', '.insrc/*/**', '.git/!(info)/**'])].filter(p => p !== insrc).sort();
+	return [...new Set([...state.prunedDirs, ...state.nestedRepos, '.insrc/*', '.insrc/*/**', '.git/!(info)/**', '.git/info/!(exclude)/**'])].filter(p => p !== insrc).sort();
 }
 
 /** Records directories the rules leave out that appeared after the filter's walk,

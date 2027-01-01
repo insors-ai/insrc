@@ -234,12 +234,12 @@ test('the watcher natively ignores what the filter leaves out -- pruned director
 		const seen: FileEvent[] = [];
 		watcher.onEvents(events => seen.push(...events));
 		await watcher.addRepo(repo, filter);
-		assert.deepEqual(watcher.recorded, [['.git/!(info)/**', '.insrc/*', '.insrc/*/**', 'a', 'node_modules', 'vendor/lib']]);
+		assert.deepEqual(watcher.recorded, [['.git/!(info)/**', '.git/info/!(exclude)/**', '.insrc/*', '.insrc/*/**', 'a', 'node_modules', 'vendor/lib']]);
 
 		writeFileSync(join(repo, '.gitignore'), 'node_modules/\n', 'utf8');   // a/ no longer left out
 		await waitFor(() => watcher.recorded.length === 2 && seen.some(e => e.path === join(repo, 'a', 'x.ts')));
 		await watcher.close();
-		assert.deepEqual(watcher.recorded[1], ['.git/!(info)/**', '.insrc/*', '.insrc/*/**', 'node_modules', 'vendor/lib'], 'a/ is watched again');
+		assert.deepEqual(watcher.recorded[1], ['.git/!(info)/**', '.git/info/!(exclude)/**', '.insrc/*', '.insrc/*/**', 'node_modules', 'vendor/lib'], 'a/ is watched again');
 		assert.ok(seen.some(e => e.path === join(repo, 'a', 'x.ts') && e.type === 'create'), 'and its file entered');
 	} finally {
 		rmSync(repo, { recursive: true, force: true });

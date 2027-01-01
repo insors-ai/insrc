@@ -836,6 +836,8 @@ test('of .git only itself and .git/info are watched, and an edit to info/exclude
 		git('commit', '-qm', 'one');
 		git('checkout', '-qb', 'feature/x/y');
 		await settle();
+		mkdirSync(join(repo, '.git', 'info', 'made', 'later'), { recursive: true });
+		await settle();
 		const inside = (dir: string): string[] => readdirSync(dir, { withFileTypes: true })
 			.filter(e => e.isDirectory()).flatMap(e => [join(dir, e.name), ...inside(join(dir, e.name))]);
 		const dotGit = join(repo, '.git');

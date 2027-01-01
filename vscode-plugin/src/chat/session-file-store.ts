@@ -23,6 +23,7 @@ import { qaTransferEvictionSnapshot, withQaTransferHeadRemoval } from './qa-tran
  * Reads never throw (a missing or damaged session reads as absent); a save that cannot write
  * throws, as trySaveSession expects.
  */
+import { assertSavable } from './row-preview.js';
 import { appendFileSync, closeSync, fsyncSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, renameSync, rmSync, statSync, truncateSync, writeFileSync, writeSync } from 'node:fs';
 import { BACKUP_ROWS_FROM, backupHeadHash, backupMatchesHead, headDigest } from './session-row-backup.js';
 import { eachLine, scanRows } from './session-row-reader.js';
@@ -286,7 +287,7 @@ export function sessionPaths(root: string, id: string): SessionPaths {
 }
 
 const byteLength = (s: string): number => Buffer.byteLength(s, 'utf8');
-const rowLines = (rows: readonly TranscriptEntry[]): string => rows.map((r) => `${JSON.stringify(r)}\n`).join('');
+const rowLines = (rows: readonly TranscriptEntry[]): string => rows.map((r) => { assertSavable(r); return `${JSON.stringify(r)}\n`; }).join('');
 
 /**
  * Rows are NEVER deduplicated by content inside one transcript: two identical stream chunks
@@ -304,7 +305,7 @@ const rowLines = (rows: readonly TranscriptEntry[]): string => rows.map((r) => `
  */
 /** The lines of some rows, and the hash of the last one, each row serialized once. */
 function linesOf(rows: readonly TranscriptEntry[]): { text: string; lastRowHash: string | undefined } {
-  const lines = rows.map((r) => JSON.stringify(r));
+  const lines = rows.map((r) => { assertSavable(r); return JSON.stringify(r); });
   return { text: lines.map((l) => `${l}\n`).join(''), lastRowHash: lines.length === 0 ? undefined : rowHash(lines[lines.length - 1]!) };
 }
 

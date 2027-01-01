@@ -52,7 +52,7 @@ import { latestWindow, pageBefore } from './transcript-window.js';
 import { createSaveGate, rowBytes } from './save-gate.js';
 import { expandRow, rowExpandWebviewSource } from './row-expand.js';
 import { SEGMENT_BYTES, SEGMENT_ROWS } from './transcript-segments.js';
-import { activateRows, asLog, boundLog, logOver, releaseRows, sentAttachment } from './session-index.js';
+import { activateRows, asLog, boundLog, logOver, releaseRows, sentAttachment, wholeRows } from './session-index.js';
 import { handoverFailure, handoverMessage, handoverSource, HANDOVER_DEFAULT_MB, HANDOVER_TITLE_PREFIX, type HandoverSource } from './handover-source.js';
 import type { TranscriptLog } from './session-index.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
@@ -1372,8 +1372,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
           // during ingestion (beyond what this pass fetched at its start). Nothing is discarded.
           const freshLog = logOver(fresh.transcript);
           const cut = Math.min(replayCut, freshLog.totalRows);
-          const concurrentSuffix = freshLog.totalRows > baseLen ? freshLog.slice(baseLen, freshLog.totalRows) : [];
-          const merged = [...freshLog.slice(0, cut), ...pendingRows.slice(0, keptRows), ...concurrentSuffix];
+          // whole rows: these are written again, and a saved diff or command is held in memory as a preview
+          const concurrentSuffix = freshLog.totalRows > baseLen ? wholeRows(freshLog, baseLen, freshLog.totalRows) : [];
+          const merged = [...wholeRows(freshLog, 0, cut), ...pendingRows.slice(0, keptRows), ...concurrentSuffix];
           const toSave: ChatSession = { ...fresh, transcript: merged };
           if (pass.nativeSessionId !== undefined) toSave.nativeSessionId = pass.nativeSessionId;
           toSave.observerCheckpoint = { turnId, generation: persistAt.generation, offset: persistAt.offset, selectionSeq: persistSeq, ...(persistBuf !== '' ? { selectionBuffer: persistBuf } : {}), ...(persistQa !== undefined ? { qa: structuredClone(persistQa) } : {}), ...(persistQaMode !== undefined ? { qaMode: persistQaMode } : {}), ...(pass.nativeSessionId !== undefined ? { sessionId: pass.nativeSessionId } : {}), ...(pass.toolCommands !== undefined ? { toolCommands: { ...pass.toolCommands } } : {}), ...(pass.editPaths !== undefined ? { editPaths: { ...pass.editPaths } } : {}), ...(pass.startedCalls !== undefined ? { startedCalls: [...pass.startedCalls] } : {}), ...(pass.vibeTurnId !== undefined ? { vibeTurnId: pass.vibeTurnId } : {}), ...(pass.vibeDoneCalls !== undefined ? { vibeDoneCalls: [...pass.vibeDoneCalls] } : {}), ...(pass.taskCalls !== undefined ? { taskCalls: { ...pass.taskCalls } } : {}), ...(pass.sawTerminal ? { sawTerminal: true } : {}), ...(rewind ? { rewound: true } : {}), ...(fresh.observerCheckpoint?.declaredIds !== undefined ? { declaredIds: fresh.observerCheckpoint.declaredIds } : {}), transcriptLen: cut + keptRows,
@@ -1570,7 +1571,9 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // that would carry one over is not made before then. The saved chat says which it has: another window
       // may have changed them since this one showed it.
       if (provider === old.provider && (old.model || old.effort) && !runCatalogReady) return fail('the list of models has not loaded yet; try again in a moment');
-      read = handoverSource(logOver(old.transcript), (deps.handoverMaxMB?.() ?? HANDOVER_DEFAULT_MB) * 1024 * 1024);
+      const handoverLog = logOver(old.transcript) as TranscriptLog & { peek?: (i: number) => TranscriptEntry | undefined };
+      // the whole rows: a saved diff or command is held as a preview
+      read = handoverSource({ totalRows: handoverLog.totalRows, row: (i) => handoverLog.peek?.(i) ?? handoverLog.row(i) }, (deps.handoverMaxMB?.() ?? HANDOVER_DEFAULT_MB) * 1024 * 1024);
       // Reading may have found a copy changed: the store then no longer gives the chat.
       if (deps.store.get(source.id) === undefined) return fail(damaged);
     } catch (err) {
@@ -3320,6 +3323,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // S004 (dev-chat ux polish): the selection widget's confirm posts a selection-decision the host
       // maps back to labels + continues the run. Wired once via the sc1 selection decision sink.
       `reg.onLinkOpen(function(p){vs.postMessage({v:1,payload:p});});` +
+      `reg.onExpand(function(i){vs.postMessage({v:1,payload:{type:'expand-row',sessionId:cur,rowIndex:i}});});` +
       `reg.onSelectionDecision(function(requestId,selected,target){vs.postMessage({v:1,payload:{type:'selection-decision',requestId:requestId,selected:selected,target:target}});});` +
       attachScript +
       outboxScript +

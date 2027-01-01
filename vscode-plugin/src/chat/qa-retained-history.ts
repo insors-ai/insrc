@@ -272,6 +272,7 @@ function checkedLog(log: SegmentedLog, view: TranscriptEntry[], scope: QaSession
     row: (i) => checked(log.row(i)),
     peek: (i) => checked(log.peek(i)),
     slice: (from, end) => log.slice(from, end).map((r) => handedOut(r, scope)),
+    sliceWhole: (from, end) => log.sliceWhole(from, end).map((r) => handedOut(r, scope)),
     append: changeRefused,
     markSaved: (rows) => log.markSaved(rows),
     sealsNext: (bytes) => log.sealsNext(bytes),

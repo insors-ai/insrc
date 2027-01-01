@@ -64,6 +64,11 @@ export interface IndexBuilder extends SessionIndex {
 export function createIndex(): IndexBuilder { return new Index(); }
 
 /** The log a transcript was bound to, when it is a view over a log. */
+/** The rows `from`..`end` whole: a saved diff or command is read from the file, not taken as the preview held in memory. */
+export function wholeRows(log: TranscriptLog, from: number, end: number): readonly TranscriptEntry[] {
+  return (log as { sliceWhole?: (a: number, b: number) => readonly TranscriptEntry[] }).sliceWhole?.(from, end) ?? log.slice(from, end);
+}
+
 export function boundLog(transcript: readonly TranscriptEntry[]): TranscriptLog | undefined { return viewLogs.get(transcript); }
 
 /** A session going off screen lets its transcript drop every segment but the current buffer; an array has nothing to drop. */

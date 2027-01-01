@@ -37,6 +37,8 @@ export interface SegmentedLog extends TranscriptLog {
   release(): void;
   /** One row by position, read from the file without its segment being held. */
   peek(index: number): TranscriptEntry | undefined;
+  /** The rows from `from` up to `end` as they are in the file (no previews), without their segments being held. */
+  sliceWhole(from: number, end: number): readonly TranscriptEntry[];
   /** The session is on screen again. */
   activate(): void;
   /** Called before a buffer holding unsaved rows would be sealed: the owner should save. */
@@ -129,8 +131,9 @@ export function openSegmentedLog(file: HistoryFile, limits: SegmentLimits = {}):
       const segment = cache.segmentOf(i);
       if (segment === undefined) return undefined;
       const span = cache.spans[segment]!;
+      // A row in the file is read from the file: a held copy of it may be a preview.
       const held = cache.held(segment);
-      if (held !== undefined) return held[i - span.first];
+      if (held !== undefined && i >= cache.savedRows) return held[i - span.first];
       let n = span.first;
       let found: TranscriptEntry | undefined;
       scanRows((offset, length) => file.read(offset, length), span.byteStart, (row) => { if (n++ === i) found = row; }, { toByte: span.byteEnd });
@@ -147,6 +150,28 @@ export function openSegmentedLog(file: HistoryFile, limits: SegmentLimits = {}):
         const last = Math.min(stop, span.first + span.rows);
         if (rows === undefined) { i = last; continue; }
         for (; i < last; i++) { const r = rows[i - span.first]; if (r !== undefined) out.push(r); }
+      }
+      return out;
+    },
+    sliceWhole(from, end) {
+      const out: TranscriptEntry[] = [];
+      const stop = Math.min(end, cache.totalRows);
+      for (let i = Math.max(0, from); i < stop; ) {
+        const segment = cache.segmentOf(i);
+        if (segment === undefined) break;
+        const span = cache.spans[segment]!;
+        const last = Math.min(stop, span.first + span.rows);
+        const held = cache.held(segment);
+        let filed: TranscriptEntry[] | undefined;
+        for (; i < last; i++) {
+          if (i >= cache.savedRows && held !== undefined) { out.push(held[i - span.first]!); continue; }
+          if (filed === undefined) {
+            filed = [];
+            scanRows((offset, length) => file.read(offset, length), span.byteStart, (row) => { filed!.push(row); }, { toByte: span.byteEnd });
+          }
+          const row = filed[i - span.first];
+          if (row !== undefined) out.push(row);
+        }
       }
       return out;
     },

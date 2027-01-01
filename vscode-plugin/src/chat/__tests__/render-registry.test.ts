@@ -64,6 +64,7 @@ interface Registry {
   toViewModel(entry: unknown): RowViewModel;
   appendKeyed(vm: unknown, key: string | null): FakeNode | null;
   resetKeys(): void;
+  onExpand(cb: (rowIndex: number) => void): void;
   onApprovalDecision(cb: (requestId: string, decision: 'approve' | 'deny') => void): void;
   onSelectionDecision(cb: (requestId: string, selected: string[]) => void): void;
   onAttachmentOpen(cb: (attachmentId: string) => void): void;
@@ -1484,4 +1485,23 @@ test('ISSUE-516707441b5dc636 t6: rendering an older page (its user and done rows
   assert.match(chip.textContent, /running/, 'the page load leaves the live row running');
   reg.renderRow(reg.toViewModel({ kind: 'tool-result', turnId: 't', callId: 'live1', command: 'sleep 60', output: 'ok' } as TurnEvent));
   assert.match(chip.textContent, /took/, 'its result still ends it with the final duration');
+});
+
+test('a previewed diff or command row carries a control that asks for the whole row by its place, and a whole row carries none', () => {
+  const { reg } = makeRegistry();
+  const asked: number[] = [];
+  reg.onExpand((i) => asked.push(i));
+  const lines = [' a', '+b'];
+  const preview = reg.appendKeyed(reg.toViewModel({ ...diffRow({ lines }), preview: true }), 'r41')!;
+  const cmd = reg.appendKeyed(reg.toViewModel({ role: 'tool-result', command: 'ls', output: 'a', at: 't', preview: true }), 'r42')!;
+  const whole = reg.appendKeyed(reg.toViewModel(diffRow({ sid: 'other', lines })), 'r43')!;
+  const plain = reg.appendKeyed(reg.toViewModel({ role: 'tool-result', command: 'ls', output: 'a', at: 't' }), 'r44')!;
+  assert.equal(preview.attrs['data-row'], '41');
+  assert.equal(cmd.attrs['data-row'], '42');
+  byClassAll(preview, 'insrc-expand')[0]!.click();
+  byClassAll(cmd, 'insrc-expand')[0]!.click();
+  assert.deepEqual(asked, [41, 42]);
+  assert.equal(byClassAll(whole, 'insrc-expand').length + byClassAll(plain, 'insrc-expand').length, 0);
+  // the host's view model and the webview's agree on a previewed command
+  assert.deepEqual(toViewModel({ role: 'tool-result', command: 'ls', output: 'a', at: 't', preview: true } as TranscriptEntry), reg.toViewModel({ role: 'tool-result', command: 'ls', output: 'a', at: 't', preview: true }));
 });

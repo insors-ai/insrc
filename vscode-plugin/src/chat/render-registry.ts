@@ -139,7 +139,7 @@ export function toViewModel(entry: TranscriptEntry | TurnEvent): RowViewModel {
     // (command line + separator + collapsed output). Single-sourced with the live-event branch below.
     if (entry.role === 'tool-result') {
       // Story E20261013b2e8109f:S001: only a long output folds; a short one is drawn plain.
-      return { kind: 'tool-result', text: entry.command ?? '', collapsible: isLongText(entry.output), meta: { command: entry.command, output: entry.output } };
+      return { kind: 'tool-result', text: entry.command ?? '', collapsible: isLongText(entry.output), meta: (entry as { preview?: true }).preview === true ? { command: entry.command, output: entry.output, preview: true } : { command: entry.command, output: entry.output } };
     }
     // S003 (dev-chat ux polish): a replayed permission-outcome row -> the resolved-chip view-model
     // (tool name + decided badge). Single-sourced with the live-event branch below (dual-input parity).
@@ -273,6 +273,7 @@ export const RENDER_REGISTRY_STYLE =
   `.insrc-attchip__glyph{color:var(--muted);flex:0 0 auto;}` +
   `.insrc-attchip__name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}` +
   `.insrc-attchip__size{color:var(--muted);flex:0 0 auto;}` +
+  `.insrc-expand{display:block;font:inherit;font-size:11.5px;padding:3px 10px;color:var(--link);background:transparent;border:0;cursor:pointer;}` +
   `.insrc-toolresult__cmd{color:var(--fg-strong);white-space:pre-wrap;word-break:break-word;}` +
   `.insrc-toolresult__prompt{color:var(--accent);}` +
   `.insrc-toolresult__sep{height:1px;background:var(--border);margin:6px 0;}` +
@@ -409,6 +410,13 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // onAttachmentOpen(cb); a click on a message's attachment chip calls it with the attachment's
     // id. The chip names the file by id only and loads nothing: glyph, name and size as text (k1).
     `var ADEC=null;function onAttachmentOpen(cb){ADEC=cb;}` +
+    // Story E20261211a21e8a34:S001 t9: a saved diff or command is drawn as a preview, with a control that asks the host for
+    // the whole row by its place in the transcript.
+    `var XDEC=null;function onExpand(cb){XDEC=cb;}` +
+    `function expandable(node,meta){var i=meta&&meta.preview===true&&typeof meta.rowIndex==='number'?meta.rowIndex:-1;if(i<0||!node)return node;` +
+    `node.setAttribute('data-row',String(i));var b=document.createElement('button');b.className='insrc-expand';b.setAttribute('type','button');` +
+    `b.setAttribute('aria-label','Show the whole row');b.setAttribute('title','Show the whole row');b.textContent='show all';` +
+    `b.addEventListener('click',function(){if(XDEC)XDEC(i);});node.appendChild(b);return node;}` +
     // Epic babd84c6e2fb480a Story S001: the link-open sink. chat-panel registers a callback via onLinkOpen(cb); one
     // delegated click handler on the document hands it the message for a clicked link or code reference.
     `var LDEC=null;function onLinkOpen(cb){LDEC=cb;}` +
@@ -537,7 +545,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // Story E20261013b2e8109f:S001: a diff row -> the diff widget; the row itself rides on meta.
     `if(entry.role==='diff')return {kind:'diff',text:entry.path,collapsible:false,meta:entry};` +
     // S001 (dev-chat ux polish): a replayed tool-result row -> the structured tool-result view-model.
-    `if(entry.role==='tool-result')return {kind:'tool-result',text:entry.command!=null?entry.command:'',collapsible:isLong(entry.output),meta:{command:entry.command,output:entry.output}};` +
+    `if(entry.role==='tool-result')return {kind:'tool-result',text:entry.command!=null?entry.command:'',collapsible:isLong(entry.output),meta:entry.preview===true?{command:entry.command,output:entry.output,preview:true}:{command:entry.command,output:entry.output}};` +
     // S003 (dev-chat ux polish): a replayed permission-outcome row -> the resolved-chip view-model.
     `if(entry.role==='permission-outcome')return {kind:'permission-outcome',text:entry.toolName,collapsible:false,meta:{toolName:entry.toolName,decision:entry.decision}};` +
     // S004 (dev-chat ux polish): a replayed selection-outcome row -> the resolved-chip view-model.
@@ -665,7 +673,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `var ct=document.createElement('span');ct.textContent=' '+cmd;c.appendChild(ct);wrap.appendChild(c);}` +
     `var sep=document.createElement('div');sep.className='insrc-toolresult__sep';wrap.appendChild(sep);` +
     `var out=document.createElement('div');out.className='insrc-toolresult__out';out.textContent=output;` +
-    `wrap.appendChild(isLong(output)?host.collapsible(out,{defaultCollapsed:true}):out);return wrap;}` +
+    `wrap.appendChild(isLong(output)?host.collapsible(out,{defaultCollapsed:true}):out);return expandable(wrap,meta);}` +
     `register('tool-result',function(vm,host){return toolResultRow(vm,host);});` +
     // Story E20261013b2e8109f:S001: the diff widget, one per section of a file's diff (the mock is
     // docs/mocks/chat-diff-widget.html). Built through line() like every saved kind, so the live
@@ -736,7 +744,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // A row with `replaces` is a later version of a section and a withdrawn one is gone: neither
     // draws at its own place.
     `register('diff',function(vm){var row=(vm&&vm.meta)||{};if(row.replaces!=null||row.withdrawn)return null;` +
-    `var box=line('');fillDiff(box,row,false);if(row.sid!=null)DIFFS[String(row.sid)]=box;return box;});` +
+    `var box=line('');fillDiff(box,row,false);if(row.sid!=null)DIFFS[String(row.sid)]=box;return expandable(box,row);});` +
     // redrawDiff(row): rebuild the widget remembered under row.replaces, keep it open if it was
     // open, hide it when the section was withdrawn; nothing when no such widget is held.
     `function redrawDiff(row){if(!row||row.replaces==null)return false;var box=DIFFS[String(row.replaces)];if(!box)return false;` +
@@ -833,7 +841,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // instead of double-rendering. resetKeys() is called when the transcript is cleared on
     // session-restored, so the fresh replay re-keys from an empty map.
     `var KEYS={};` +
-    `function appendKeyed(vm,key){if(key==null)return renderRow(vm);if(KEYS[key])return KEYS[key];var n=renderRow(vm);if(n)KEYS[key]=n;return n;}` +
+    `function appendKeyed(vm,key){if(vm&&vm.meta&&vm.meta.preview===true&&typeof key==='string'&&/^r\\d+$/.test(key))vm.meta.rowIndex=Number(key.slice(1));if(key==null)return renderRow(vm);if(KEYS[key])return KEYS[key];var n=renderRow(vm);if(n)KEYS[key]=n;return n;}` +
     `function resetKeys(){KEYS={};PEND=[];APOS={};DIFFS={};LIVE_RUNS=[];CALLS={};CALL_IDS=[];stopTick();}` +
     // Story E20261012ddc4ede1:S001: the registry's part in paging the transcript. A row trimmed
     // from the view must render again when its page is reloaded, so its key is forgotten; an older
@@ -843,6 +851,6 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `function forgetKeysBefore(idx){for(var k in KEYS){if(/^r\\d+$/.test(k)&&Number(k.slice(1))<idx)delete KEYS[k];}}` +
     `function withIsolatedPending(fn){var live=PEND,runs=LIVE_RUNS;PEND=[];LIVE_RUNS=[];try{return fn();}finally{PEND=live;LIVE_RUNS=runs;if(LIVE_RUNS.length>0&&LIVE_TICK===null)LIVE_TICK=setInterval(tickRuns,1000);}}` +
     `function forgetPendingIn(nodes){` + (options.qa ? `qaForget(nodes);` : '') + `PEND=PEND.filter(function(p){return nodes.indexOf(p.wrap)<0;});LIVE_RUNS=LIVE_RUNS.filter(function(r){return nodes.indexOf(r.wrap)<0;});for(var c in CALLS){if(nodes.indexOf(CALLS[c].wrap)>=0)delete CALLS[c];}for(var k in DIFFS){if(nodes.indexOf(DIFFS[k])>=0)delete DIFFS[k];}}` +
-    `return {register:register,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,toolProgress:toolProgress,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset,qaNotice:qaNotice,qaOptions:qaOptions,qaRestoreSource:qaRestoreSource,qaSnapshot:qaSnapshot,qaRecoveryMessage:qaRecoveryMessage' : '') + `};}`
+    `return {register:register,onExpand:onExpand,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,toolProgress:toolProgress,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset,qaNotice:qaNotice,qaOptions:qaOptions,qaRestoreSource:qaRestoreSource,qaSnapshot:qaSnapshot,qaRecoveryMessage:qaRecoveryMessage' : '') + `};}`
   );
 }

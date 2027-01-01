@@ -6,7 +6,7 @@ import * as path from 'node:path';
 import { createChatPanelHost, type ChatPanelChannel } from '../chat-panel.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
 import { EXPANDED_OUTPUT_BYTES, expandRow, rowExpandWebviewSource } from '../row-expand.js';
-import { boundLog } from '../session-index.js';
+import { boundLog, logOver, wholeRows } from '../session-index.js';
 import type { SegmentedLog } from '../segmented-log.js';
 import type { ChatSession, TranscriptEntry } from '../session-store.js';
 
@@ -102,7 +102,8 @@ test('expanded command output over 16 MB is cut with a note', () => {
     assert.ok(`a${long}`.startsWith(shown), 'no character is split');
     assert.match(String(big!['note']), /first 16 MB/);
     assert.equal(small!['note'], undefined);
-    assert.equal((w.store.get(w.chat.id)!.transcript[0] as { output: string }).output.length, long.length + 1, 'the chat keeps all of it');
+    const kept = w.store.get(w.chat.id)!.transcript;
+    assert.equal((wholeRows(logOver(kept), 0, 1)[0] as { output: string }).output.length, long.length + 1, 'the history file keeps all of it');
   } finally {
     w.close();
   }

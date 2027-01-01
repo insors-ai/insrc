@@ -9,6 +9,7 @@
  *
  * A vscode-free module that knows nothing of files: the caller says how to read a segment.
  */
+import { previewOf } from './row-preview.js';
 import type { TranscriptEntry } from './session-store.js';
 
 /** Whole rows in a segment. */
@@ -99,6 +100,7 @@ export class SegmentCache {
   /** Hold a segment's rows. `near` is the segment being read, so the farthest others are dropped first. */
   hold(segment: number, rows: TranscriptEntry[], near: number = segment): void {
     this.loaded.set(segment, rows);
+    this.reduceSaved();
     this.trim(near);
   }
 
@@ -114,7 +116,22 @@ export class SegmentCache {
   /** Rows up to `rows` are on disk. */
   markSaved(rows: number): void {
     this.saved = Math.min(Math.max(this.saved, rows), this.totalRows);
+    this.reduceSaved();
     this.trim(this.current ?? 0);
+  }
+
+  /** Story E20261211a21e8a34:S001 t9: a held row that is in the file is kept as its preview; an unsaved one is not reduced. */
+  private reduceSaved(): void {
+    for (const [segment, rows] of this.loaded) {
+      const span = this.spans[segment];
+      if (span === undefined || span.first >= this.saved) continue;
+      const end = Math.min(rows.length, this.saved - span.first);
+      for (let j = 0; j < end; j++) {
+        const row = rows[j]!;
+        const short = previewOf(row);
+        if (short !== row) rows[j] = short;
+      }
+    }
   }
 
   /** The file holds exactly `rows` rows. */

@@ -826,3 +826,27 @@ for (const [how, go] of [
 		}
 	}));
 }
+
+test('of .git only itself and .git/info are watched, and an edit to info/exclude is still noticed', { skip }, async () => {
+	const { repo, done } = await watching('', ['gen']);
+	try {
+		const git = (...args: string[]): void => { execFileSync('git', ['-c', 'user.email=a@b', '-c', 'user.name=a', ...args], { cwd: repo }); };
+		writeFileSync(join(repo, 'src', 'a.ts'), 'x', 'utf8');
+		git('add', '.');
+		git('commit', '-qm', 'one');
+		git('checkout', '-qb', 'feature/x/y');
+		await settle();
+		const inside = (dir: string): string[] => readdirSync(dir, { withFileTypes: true })
+			.filter(e => e.isDirectory()).flatMap(e => [join(dir, e.name), ...inside(join(dir, e.name))]);
+		const dotGit = join(repo, '.git');
+		assert.ok(inside(dotGit).length > 5, 'git made folders to leave unwatched');
+		assert.deepEqual([dotGit, ...inside(dotGit)].filter(watched).sort(), [dotGit, join(dotGit, 'info')]);
+
+		assert.ok(watched(join(repo, 'gen')));
+		writeFileSync(join(dotGit, 'info', 'exclude'), 'gen/\n', 'utf8');
+		await waitFor(() => !watched(join(repo, 'gen')));
+		assert.ok(!watched(join(repo, 'gen')));
+	} finally {
+		await done();
+	}
+});

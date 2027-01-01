@@ -590,20 +590,32 @@ test('an ignored folder that takes the place of a file gets no watch', { skip },
 	}
 });
 
-test('a folder moved into an ignored place, or out of the repository, loses its watches', { skip }, async () => {
+// A second repository is watched, as in the daemon: while any other root is, the library does not release a
+// moved folder's own watch. With one root it releases everything, which would hide that.
+test('a folder moved into an ignored place, or out of the repository, loses the watches below it', { skip }, async () => {
 	const w = await watching('ign/\n', ['ign', 'one/sub', 'two/sub']);
+	const other = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-other-')));
 	const outside = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-outside-')));
 	try {
+		execFileSync('git', ['init', '-q'], { cwd: other });
+		await w.watcher.addRepo(other, createFileFilter(other));
 		const ignored = join(w.repo, 'ign', 'one');
 		const gone = join(outside, 'two');
 		renameSync(join(w.repo, 'one'), ignored);
 		renameSync(join(w.repo, 'two'), gone);
 		await settle();
-		const dirs = [ignored, join(ignored, 'sub'), gone, join(gone, 'sub')];
-		await waitFor(() => dirs.every(d => !watched(d)));
-		for (const d of dirs) assert.equal(watched(d), false, `${d} is not watched`);
+		const below = [join(ignored, 'sub'), join(gone, 'sub')];
+		await waitFor(() => below.every(d => !watched(d)));
+		for (const d of below) assert.equal(watched(d), false, `${d} is not watched`);
+		// The moved folder's own watch goes with the folder.
+		const held = [ignored, gone].map(d => statSync(d).ino);
+		rmSync(ignored, { recursive: true });
+		rmSync(gone, { recursive: true });
+		await waitFor(() => held.every(ino => !watchedInodes().has(ino)));
+		for (const ino of held) assert.equal(watchedInodes().has(ino), false);
 	} finally {
 		await w.done();
+		rmSync(other, { recursive: true, force: true });
 		rmSync(outside, { recursive: true, force: true });
 	}
 });
@@ -685,4 +697,60 @@ test('a re-watch that fails only with the new ignore list keeps the repository w
 	appendFileSync(join(repo, 'a.ts'), 'y');
 	await waitFor(() => reported(seen, join(repo, 'a.ts')));
 	assert.ok(reported(seen, join(repo, 'a.ts')));
+}));
+
+/** A repository with a config subfolder two levels deep, its config folders watched. */
+async function configured(run: (repo: string, templates: string, seen: FileEvent[]) => Promise<void>): Promise<void> {
+	const w = await watching('node_modules/\n', ['node_modules', '.insrc/templates/a/b', '.insrc/tmp']);
+	try {
+		await w.watcher.addConfigDir(join(w.repo, '.insrc'), CONFIG_CATEGORIES);
+		await settle();
+		await run(w.repo, join(w.repo, '.insrc', 'templates'), w.seen);
+	} finally {
+		await w.done();
+	}
+}
+
+async function assertEditReported(seen: FileEvent[], file: string): Promise<void> {
+	writeFileSync(file, 'x', 'utf8');
+	await waitFor(() => reported(seen, file));
+	seen.length = 0;
+	appendFileSync(file, 'y');
+	await waitFor(() => reported(seen, file));
+	assert.ok(reported(seen, file), `an edit of ${file} is reported`);
+}
+
+test('a config subfolder replaced by another of the same name stays watched and its edits are reported', { skip }, () => configured(async (repo, templates, seen) => {
+	const made = join(repo, '.insrc', 'tmp', 'made');
+	mkdirSync(join(made, 'b'), { recursive: true });
+	rmSync(join(templates, 'a'), { recursive: true });
+	renameSync(made, join(templates, 'a'));
+	const b = join(templates, 'a', 'b');
+	await settle();
+	await waitFor(() => watched(b));
+	assert.equal(watched(b), true);
+	await assertEditReported(seen, join(b, 'n.md'));
+}));
+
+for (const where of ['.insrc/tmp', 'node_modules'] as const) {
+	test(`a config subfolder moved into ${where} loses the watches below it`, { skip }, () => configured(async (repo, templates) => {
+		const moved = join(repo, ...where.split('/'), 'a');
+		renameSync(join(templates, 'a'), moved);
+		await settle();
+		await waitFor(() => !watched(join(moved, 'b')));
+		assert.equal(watched(join(moved, 'b')), false);
+		assert.equal(watched(templates), true);
+	}));
+}
+
+test('a config folder moved away and back is watched to its full depth', { skip }, () => configured(async (repo, templates, seen) => {
+	const away = join(repo, '.insrc', 'tmp', 't');
+	renameSync(templates, away);
+	await settle();
+	renameSync(away, templates);
+	await settle();
+	const b = join(templates, 'a', 'b');
+	await waitFor(() => watched(b));
+	assert.equal(watched(b), true);
+	await assertEditReported(seen, join(b, 'n.md'));
 }));

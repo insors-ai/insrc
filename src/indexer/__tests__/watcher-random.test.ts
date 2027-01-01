@@ -6,7 +6,8 @@
 /**
  * ISSUE-39b3f4d202bd854c: folders are made, moved, swapped and removed at random, and after each round the
  * watches must match git's ignore rules: every kept folder watched, no ignored or departed folder watched,
- * and edits reported. The seeds are fixed; for a longer run set INSRC_WATCH_RANDOM_SEEDS=1,2,3 and
+ * and edits reported. One thing is allowed, because the watcher library never releases it while another root
+ * is watched (a second repository is, as in the daemon): the watch of a folder that was itself moved. The seeds are fixed; for a longer run set INSRC_WATCH_RANDOM_SEEDS=1,2,3 and
  * INSRC_WATCH_RANDOM_ROUNDS=200. The watches are read from /proc, so this runs on Linux.
  */
 
@@ -55,7 +56,10 @@ class Run {
 	private readonly repo = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-random-')));
 	private readonly outside = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-random-out-')));
 	private readonly watcher = new Watcher();
+	private readonly other = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-random-other-')));
 	private readonly seen = new Set<string>();
+	/** Folders that were themselves moved: the library may keep their watch. */
+	private readonly moved = new Set<number>();
 	private serial = 0;
 
 	constructor(private state: number) {}
@@ -131,7 +135,7 @@ class Run {
 			const dir = this.folder();
 			if (dir === undefined) return;
 			if (kind === 'remove') rmSync(dir, { recursive: true });
-			else if (kind === 'move out') renameSync(dir, join(this.outside, `gone${this.serial++}`));
+			else if (kind === 'move out') { this.moved.add(statSync(dir).ino); renameSync(dir, join(this.outside, `gone${this.serial++}`)); }
 			else if (kind === 'folder to file') { rmSync(dir, { recursive: true }); writeFileSync(dir, 'x'); }
 			else if (kind === 'touch') execFileSync('touch', [dir]);
 			else if (kind === 'swap') {
@@ -146,6 +150,7 @@ class Run {
 			} else {
 				const to = this.freeName(this.parent());
 				if (to === undefined || to.startsWith(dir + sep)) return;
+				this.moved.add(statSync(dir).ino);
 				renameSync(dir, to);
 				note(`${rel(dir)} -> ${rel(to)}`);
 				return;
@@ -168,13 +173,16 @@ class Run {
 		const on = watchedInodes();
 		const wrong: string[] = [];
 		for (const d of dirs) {
-			const watched = on.has(statSync(d).ino);
+			const { ino } = statSync(d);
+			const watched = on.has(ino);
+			if (watched && ignored.has(d) && this.moved.has(ino)) continue;
 			if (ignored.has(d) === watched) wrong.push(`${watched ? 'ignored folder watched' : 'kept folder not watched'}: ${relative(this.repo, d)}`);
 		}
 		const everything: string[] = [];
 		walk(this.repo, everything, [], true);
-		const own = new Set([this.repo, ...everything].map(d => statSync(d).ino));
-		const stray = [...on].filter(inode => !own.has(inode)).length;
+		walk(this.other, everything, [], true);
+		const own = new Set([this.repo, this.other, ...everything].map(d => statSync(d).ino));
+		const stray = [...on].filter(inode => !own.has(inode) && !this.moved.has(inode)).length;
 		if (stray > 0) wrong.push(`watches on folders no longer in the repository: ${stray}`);
 		return wrong;
 	}
@@ -204,6 +212,8 @@ class Run {
 		for (const name of ['a', 'b', 'ign']) this.tree(join(this.repo, name));
 		this.watcher.onEvents(events => { for (const e of events) if (e.type !== 'delete') this.seen.add(e.path); });
 		await this.watcher.addRepo(this.repo, createFileFilter(this.repo));
+		execFileSync('git', ['init', '-q'], { cwd: this.other });
+		await this.watcher.addRepo(this.other, createFileFilter(this.other));
 		for (let round = 0; round < rounds; round++) {
 			// Mostly one change at a time, sometimes a fast run of them.
 			for (let n = this.random(3) === 0 ? 2 + this.random(3) : 1; n > 0; n--) this.change();
@@ -216,6 +226,7 @@ class Run {
 		await this.watcher.close();
 		rmSync(this.repo, { recursive: true, force: true });
 		rmSync(this.outside, { recursive: true, force: true });
+		rmSync(this.other, { recursive: true, force: true });
 	}
 }
 

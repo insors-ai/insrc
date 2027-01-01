@@ -149,7 +149,7 @@ export class Watcher {
     if (this.subscriptions.has(repoPath) || this.adding.has(repoPath)) return;
     this.adding.add(repoPath);
     try {
-      const shape = filter === undefined ? undefined : this.scan(repoPath, filter).dirs;
+      const shape = this.compared(repoPath, filter) ? this.scan(repoPath, filter).dirs : undefined;
       const sub = await this.subscribe(repoPath, filter, ignored);
       this.subscriptions.set(repoPath, { sub, filter, ignored });
       if (shape !== undefined) this.shapes.set(repoPath, shape);
@@ -159,44 +159,60 @@ export class Watcher {
     if (filter !== undefined) await this.settle(repoPath);
   }
 
+  /** Whether a root's watches are kept by comparing folders: a repository's, and a config directory watched in
+   *  named folders. A global config directory keeps to its events. */
+  private compared(root: string, filter: FileFilter | undefined): boolean {
+    return filter !== undefined || this.configDirs.has(root);
+  }
+
+  private settle(root: string): Promise<void> {
+    return this.inTurn(root, 'watcher: watches not brought up to date', () => this.compare(root));
+  }
+
   /**
-   * The one way a repository's watches are kept right. Events are not relied on to say what happened to folders
-   * (the library merges them, watches nothing nested under a new folder, and leaves a moved folder's watches
-   * behind): the disk is compared with what was there when the watches were set, and they are set again when a
-   * folder appeared, went or was replaced, or when what is left out changed.
+   * The one way those watches are kept right. Events are not relied on to say what happened to folders (the
+   * library merges them, watches nothing nested under a new folder, and leaves a moved folder's watches behind):
+   * the disk is compared with what was there when the watches were set, and they are set again when a folder
+   * appeared, went or was replaced, or when what is left out changed.
+   *
+   * One watch cannot be given back: while another root is watched, the library forgets a moved folder's own watch
+   * without releasing it. It lasts until that folder is deleted or the process ends; nothing is delivered from it.
    */
-  private settle(repoPath: string): Promise<void> {
-    return this.inTurn(repoPath, 'watcher: watches not brought up to date', async () => {
-      const watched = this.subscriptions.get(repoPath);
-      const filter = watched?.filter;
-      if (this.closing || watched === undefined || filter === undefined) return;
-      let now = this.scan(repoPath, filter);
+  private async compare(repoPath: string): Promise<void> {
+    const watched = this.subscriptions.get(repoPath);
+    if (this.closing || watched === undefined || !this.compared(repoPath, watched.filter)) return;
+    const filter = watched.filter;
+    let now = this.scan(repoPath, filter);
+    let ignored = watched.ignored;
+    if (filter !== undefined) {
       // With none unread, the report still finds a changed exclude or global ignore file.
       const unread = unreadIgnoreFile(filter, now.ignoreFiles);
       const events: FileEvent[] = unread === undefined ? [] : [{ type: existsSync(unread) ? 'update' : 'delete', path: unread }];
       if (this.report(repoPath, filter, events)) now = this.scan(repoPath, filter);
       notePrunedDirs(filter, now.leftOut);
-      const ignored = nativelyIgnoredPaths(filter);
-      const old = this.shapes.get(repoPath) ?? new Map<string, string>();
-      const fresh = new Set([...now.dirs].filter(([dir, id]) => old.get(dir) !== id).map(([dir]) => dir));
-      const removed = [...old].some(([dir, id]) => now.dirs.get(dir) !== id);   // gone, or another in its place
-      const sameIgnores = ignored.length === watched.ignored.length && ignored.every((p, i) => p === watched.ignored[i]);
-      const lost = this.lostSince.has(repoPath);
-      if (!lost && fresh.size === 0 && !removed && sameIgnores) return;
-      const wasLeftOut = new Set(watched.ignored);   // their files are reported by the refresh that let them in
-      if (!await this.resubscribe(repoPath, filter, watched, ignored, removed || lost)) return;
-      // Files of a folder that appeared or was replaced may have sent no event.
-      for (const dir of fresh) {
-        if (fresh.has(dirname(dir)) || wasLeftOut.has(dir)) continue;
-        this.report(repoPath, filter, this.filesUnder(repoPath, dir).map(path => ({ type: 'create' as const, path })));
-      }
-    });
+      ignored = nativelyIgnoredPaths(filter);
+    }
+    const old = this.shapes.get(repoPath) ?? new Map<string, string>();
+    const fresh = new Set([...now.dirs].filter(([dir, id]) => old.get(dir) !== id).map(([dir]) => dir));
+    const removed = [...old].some(([dir, id]) => now.dirs.get(dir) !== id);   // gone, or another in its place
+    const sameIgnores = ignored.length === watched.ignored.length && ignored.every((p, i) => p === watched.ignored[i]);
+    const lost = this.lostSince.has(repoPath);
+    if (!lost && fresh.size === 0 && !removed && sameIgnores) return;
+    const wasLeftOut = new Set(watched.ignored);   // their files are reported by the refresh that let them in
+    if (!await this.resubscribe(repoPath, watched, ignored, removed || lost)) return;
+    // Files of a folder that appeared or was replaced may have sent no event.
+    for (const dir of fresh) {
+      if (fresh.has(dirname(dir)) || wasLeftOut.has(dir)) continue;
+      this.report(repoPath, filter, this.filesUnder(repoPath, dir).map(path => ({ type: 'create' as const, path })));
+    }
   }
 
-  /** Every folder the rules keep, with its identity, the topmost left-out ones, and the ignore files passed. */
-  private scan(repoPath: string, filter: FileFilter): { dirs: Map<string, string>; leftOut: string[]; ignoreFiles: string[] } {
+  /** Every folder to be watched, with its identity, the topmost left-out ones, and the ignore files passed. A
+   *  config directory has no rules: its named folders and everything in them. */
+  private scan(repoPath: string, filter: FileFilter | undefined): { dirs: Map<string, string>; leftOut: string[]; ignoreFiles: string[] } {
     const dirs = new Map<string, string>(), leftOut: string[] = [], ignoreFiles: string[] = [];
-    const insrc = join(repoPath, '.insrc');
+    const insrc = filter === undefined ? undefined : join(repoPath, '.insrc');
+    const folders = this.configDirs.get(repoPath);
     const visit = (dir: string): void => {
       let entries;
       try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return; }
@@ -204,7 +220,8 @@ export class Watcher {
         const path = join(dir, e.name);
         if (e.name === '.gitignore' && e.isFile()) ignoreFiles.push(path);
         if (!e.isDirectory() || e.name === '.git') continue;
-        if (path !== insrc && excludesDirectory(filter, path)) { leftOut.push(path); continue; }
+        if (dir === repoPath && folders !== undefined && !folders.includes(e.name)) continue;
+        if (filter !== undefined && path !== insrc && excludesDirectory(filter, path)) { leftOut.push(path); continue; }
         try { const st = lstatSync(path); dirs.set(path, `${st.ino}:${st.birthtimeMs}`); } catch { continue; }
         if (path !== insrc) visit(path);
       }
@@ -253,6 +270,7 @@ export class Watcher {
       if (this.closing || folders === undefined || this.subscriptions.has(dirPath) || !existsSync(dirPath)) return;
       const others = `!(${folders.join('|')})`;
       await this.add(dirPath, undefined, [others, `${others}/**`]);
+      await this.compare(dirPath);
       if (!report) return;
       for (const folder of folders) {
         for (const path of this.filesUnder(dirPath, join(dirPath, folder))) this.pendingEvents.push({ type: 'create', path });
@@ -265,10 +283,25 @@ export class Watcher {
     const watched = this.subscriptions.get(root);
     if (watched === undefined) return;
     this.subscriptions.delete(root);
+    this.forget(root);
     try { await watched.sub.unsubscribe(); } catch { /* the directory is gone */ }
     for (const [dir, entry] of [...this.dirSubscriptions]) {
       if (entry.repo === root) await this.releaseDirectory(dir);
     }
+  }
+
+  /** Drop what is remembered about a root's watches. */
+  private forget(root: string): void {
+    clearTimeout(this.settleTimers.get(root));
+    this.settleTimers.delete(root);
+    this.shapes.delete(root);
+    this.lostSince.delete(root);
+  }
+
+  /** The files a compared root is watched for: a config directory's named folders only. */
+  private watchedFiles(root: string): string[] {
+    const folders = this.configDirs.get(root);
+    return folders === undefined ? this.filesUnder(root, root) : folders.flatMap(folder => this.filesUnder(root, join(root, folder)));
   }
 
   /** The config directories that lie directly in a repository. */
@@ -284,9 +317,10 @@ export class Watcher {
    * asked for when `cleanUp` says something went or a file is no longer there. False when no watch could be set:
    * it is tried again later.
    */
-  private async resubscribe(repoPath: string, filter: FileFilter, watched: Watched, ignored: readonly string[], cleanUp: boolean): Promise<boolean> {
+  private async resubscribe(repoPath: string, watched: Watched, ignored: readonly string[], cleanUp: boolean): Promise<boolean> {
+    const filter = watched.filter;
     const since = this.lostSince.get(repoPath) ?? Date.now() - CLOCK_SLACK_MS;
-    const before = this.filesUnder(repoPath, repoPath);
+    const before = this.watchedFiles(repoPath);
     const known = new Set(before);
     try { await watched.sub.unsubscribe(); } catch { /* already gone */ }
     const shape = this.scan(repoPath, filter).dirs;
@@ -311,7 +345,7 @@ export class Watcher {
     // A file with a report still waiting (one the refresh let in) is read when it is handled.
     const waiting = new Set(this.pendingEvents.map(e => e.path));
     const missed: FileEvent[] = [];
-    const after = this.filesUnder(repoPath, repoPath);
+    const after = this.watchedFiles(repoPath);
     for (const file of after) {
       if (waiting.has(file)) continue;
       try {
@@ -321,7 +355,8 @@ export class Watcher {
     }
     this.report(repoPath, filter, missed);
     const present = new Set(after);
-    if (cleanUp || before.some(file => !present.has(file))) {
+    // The clean-up pass is a repository's.
+    if (filter !== undefined && (cleanUp || before.some(file => !present.has(file)))) {
       for (const handler of this.refreshHandlers) handler(repoPath);
     }
     // What happened while the watches were being set; after a failure, not at once.
@@ -351,7 +386,7 @@ export class Watcher {
     this.report(owner, filter, batch);
     for (const e of events) {
       if (this.configDirs.has(e.path)) void this.syncConfigDir(e.path, { changed: e.type !== 'create', report: true });
-      if (filter !== undefined) {
+      if (this.compared(owner, filter)) {
         // A folder's event, or one naming where a folder was. Git's own directory is not compared.
         if (relative(owner, e.path).split(sep).includes('.git')) continue;
         if (this.shapes.get(owner)?.has(e.path) === true || isFolder(e.path)) this.scheduleSettle(owner);
@@ -476,10 +511,7 @@ export class Watcher {
       this.configDirs.delete(dir);
       await this.inTurn(dir, 'config directory not released', () => this.dropSubscription(dir));
     }
-    clearTimeout(this.settleTimers.get(repoPath));
-    this.settleTimers.delete(repoPath);
-    this.shapes.delete(repoPath);
-    this.lostSince.delete(repoPath);
+    this.forget(repoPath);
     await this.resyncs.get(repoPath);
     const watched = this.subscriptions.get(repoPath);
     if (watched) {

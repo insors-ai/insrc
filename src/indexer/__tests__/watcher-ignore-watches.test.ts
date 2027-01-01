@@ -765,3 +765,40 @@ test('a .git folder moved into a config folder is watched like any other there',
 	assert.equal(watched(deep), true);
 	await assertEditReported(seen, join(deep, 'n.md'));
 }));
+
+const deleted = (seen: FileEvent[], path: string): boolean => seen.some(e => e.path === path && e.type === 'delete');
+
+test('a config file deleted while the watches are being remade is reported as deleted', { skip }, () => placing(async (repo, watcher) => {
+	const templates = join(repo, '.insrc', 'templates');
+	const doomed = join(templates, 'top.md');
+	mkdirSync(templates, { recursive: true });
+	writeFileSync(doomed, 'x', 'utf8');
+	const seen: FileEvent[] = [];
+	watcher.onEvents(events => seen.push(...events));
+	await watcher.addRepo(repo, createFileFilter(repo));
+	await watcher.addConfigDir(join(repo, '.insrc'), CONFIG_CATEGORIES);
+	await settle();
+	// Nothing is watched at this point of the re-watch: no event will name the file.
+	watcher.before = placed => {
+		if (placed !== join(repo, '.insrc')) return;
+		watcher.before = undefined;
+		rmSync(doomed);
+	};
+	mkdirSync(join(templates, 'new'));
+	await waitFor(() => deleted(seen, doomed));
+	assert.ok(deleted(seen, doomed));
+}));
+
+test('config files that leave with their folder are reported as deleted', { skip }, () => configured(async (repo, templates, seen) => {
+	const file = join(templates, 'a', 'b', 'in.md');
+	await assertEditReported(seen, file);
+	seen.length = 0;
+	const outside = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-outside-')));
+	try {
+		renameSync(join(templates, 'a'), join(outside, 'a'));
+		await waitFor(() => deleted(seen, file));
+		assert.ok(deleted(seen, file));
+	} finally {
+		rmSync(outside, { recursive: true, force: true });
+	}
+}));

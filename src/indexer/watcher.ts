@@ -115,6 +115,9 @@ export class Watcher {
   private readonly settleTimers = new Map<string, ReturnType<typeof setTimeout>>();
   /** Repositories left unwatched by a failed re-watch, and since when. */
   private readonly lostSince = new Map<string, number>();
+  /** Per config directory, the files it was last known to hold: one that leaves with no event of its own
+   *  (inside a folder moved away, or while no watch was set) is still reported as deleted. */
+  private readonly configFiles = new Map<string, Set<string>>();
   /** How long after a failed re-watch the next try is made; a test shortens it. */
   protected retryMs = 30_000;
   /** Config directories watched only in the named folders, whether they exist yet or not. */
@@ -153,6 +156,7 @@ export class Watcher {
       const sub = await this.subscribe(repoPath, filter, ignored);
       this.subscriptions.set(repoPath, { sub, filter, ignored });
       if (shape !== undefined) this.shapes.set(repoPath, shape);
+      if (this.configDirs.has(repoPath)) this.configFiles.set(repoPath, new Set(this.watchedFiles(repoPath)));
     } finally {
       this.adding.delete(repoPath);
     }
@@ -296,6 +300,7 @@ export class Watcher {
     clearTimeout(this.settleTimers.get(root));
     this.settleTimers.delete(root);
     this.shapes.delete(root);
+    this.configFiles.delete(root);
     this.lostSince.delete(root);
   }
 
@@ -356,6 +361,11 @@ export class Watcher {
     }
     this.report(repoPath, filter, missed);
     const present = new Set(after);
+    const held = this.configFiles.get(repoPath);
+    if (held !== undefined) {
+      this.report(repoPath, filter, [...held].filter(file => !present.has(file)).map(path => ({ type: 'delete' as const, path })));
+      this.configFiles.set(repoPath, present);
+    }
     // The clean-up pass is a repository's.
     if (filter !== undefined && (cleanUp || before.some(file => !present.has(file)))) {
       for (const handler of this.refreshHandlers) handler(repoPath);
@@ -404,6 +414,11 @@ export class Watcher {
    */
   private report(repoPath: string, filter: FileFilter | undefined, events: FileEvent[]): boolean {
     let reloaded = false;
+    const held = this.configFiles.get(repoPath);
+    for (const e of held === undefined ? [] : events) {
+      if (e.type === 'delete') held!.delete(e.path);
+      else if (!isFolder(e.path)) held!.add(e.path);
+    }
     this.pendingEvents.push(...(filter === undefined ? events : filterBatch(filter, events, () => {
       reloaded = true;
       for (const handler of this.refreshHandlers) handler(repoPath);

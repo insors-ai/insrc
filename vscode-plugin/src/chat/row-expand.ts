@@ -56,20 +56,25 @@ const DIFF_CUT = 'The rest of this diff is too large to show here.';
 
 /** The answer for one row, never larger than `limit` as sent. */
 export function expandRow(transcript: readonly TranscriptEntry[], rowIndex: number, limit: number = EXPANSION_BYTES): Expansion {
-  const expansion = cutRow(transcript, rowIndex, limit);
-  return sentBytes(expansion) + ENVELOPE_BYTES <= limit ? expansion : { note: 'This row is too large to show here.' };
+  // the command is shown whole when the answer fits, and cut only when it would not
+  for (const commandMax of [Number.POSITIVE_INFINITY, EXPANDED_COMMAND_BYTES]) {
+    const expansion = cutRow(transcript, rowIndex, limit, commandMax);
+    if (sentBytes(expansion) + ENVELOPE_BYTES <= limit) return expansion;
+  }
+  return { note: 'This row is too large to show here.' };
 }
 
-function cutRow(transcript: readonly TranscriptEntry[], rowIndex: number, limit: number): Expansion {
+function cutRow(transcript: readonly TranscriptEntry[], rowIndex: number, limit: number, commandMax: number): Expansion {
   const row = readRow(transcript, rowIndex);
   if (row?.role === 'tool-result') {
     const output = cutText(row.output, EXPANDED_OUTPUT_BYTES);
     // A row read from a file may carry an explicit null where the command is left out.
-    const command = typeof row.command === 'string' ? cutText(row.command, EXPANDED_COMMAND_BYTES) : row.command;
-    const cut = output !== row.output || command !== row.command;
+    const command = typeof row.command === 'string' ? cutText(row.command, commandMax) : row.command;
+    const cut = output !== row.output;
+    const commandCut = command !== row.command;
     return {
       row: { ...row, output, ...(command === undefined ? {} : { command }) },
-      ...(cut ? { note: 'Only the first 16 MB of the output are shown. The history file keeps all of it.' } : {}),
+      ...(cut || commandCut ? { note: `Only the first ${cut ? '16 MB of the output' : ''}${cut && commandCut ? ' and ' : ''}${commandCut ? '1 MB of the command' : ''} are shown. The history file keeps all of it.` } : {}),
     };
   }
   if (row?.role === 'diff' && row.withdrawn !== true) {

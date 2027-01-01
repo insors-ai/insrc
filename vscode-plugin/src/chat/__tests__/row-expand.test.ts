@@ -134,3 +134,15 @@ test('a diff expands to its latest version and is cut at the expansion limit', (
   assert.deepEqual(expandRow([...rows, diff({ replaces: 's1', withdrawn: true }, [])], 0), {});
   assert.deepEqual(expandRow([{ role: 'user', text: 'hi', at: 't' }], 0), {});
 });
+
+test('a saved command longer than 1 MB expands whole, and is cut only when the answer would pass the limit', () => {
+  const command = `echo ${'x'.repeat(3 * 1024 * 1024)}`;
+  const rows: TranscriptEntry[] = [{ role: 'tool-result', command, output: 'done', at: 't' }];
+  const whole = expandRow(rows, 0);
+  assert.equal((whole.row as { command: string }).command, command);
+  assert.equal(whole.note, undefined);
+  const cut = expandRow(rows, 0, 2 * 1024 * 1024);
+  assert.equal((cut.row as { command: string }).command.length, 1024 * 1024);
+  assert.match(String(cut.note), /1 MB of the command/);
+  assert.equal(expandRow(rows, 0, 1024).row, undefined);
+});

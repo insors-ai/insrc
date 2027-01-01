@@ -4,7 +4,7 @@
 
 What the build validation gate ran for each Task of this Story, and what each test case did. The gate runs the tests itself; a result here is never a builder's statement unless it says so. `not found` means no test of that title ran in that file.
 
-**Totals:** 78 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+**Totals:** 99 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
 
 ## t1
 
@@ -271,3 +271,84 @@ Run at 2026-12-21T14:01:17.260Z on commit `d935349bd`. Tests check: **passed**. 
 | File | Exit code | Titles | Time | Note |
 | :--- | :--- | :--- | :--- | :--- |
 | `vscode-plugin/src/chat/__tests__/row-expand.test.ts` | 0 | 3 | 1.1 s |  |
+
+## t9
+
+Run at 2027-01-01T15:58:19.783Z on commit `71cc212e6`. Tests check: **passed**. 9 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**unit: diff previews follow the 8 changed lines or 128 KB limit**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | diff previews follow the 8 changed lines or 128 KB limit | `vscode-plugin/src/chat/__tests__/row-preview.test.ts` |
+| pass | a saved row is reduced in memory only, an unsaved row is not, and every preview expands to the whole saved row | `vscode-plugin/src/chat/__tests__/row-preview.test.ts` |
+| pass | a short chat draws a saved diff section whole while its newer version is unsaved, and as a preview once that is saved | `vscode-plugin/src/chat/__tests__/row-preview.test.ts` |
+| pass | saving a chat whose saved rows are held as previews never changes the history file before the new rows | `vscode-plugin/src/chat/__tests__/row-preview.test.ts` |
+| pass | a short chat shows its saved diff and command as previews and expands each to the whole row | `vscode-plugin/src/chat/__tests__/row-expand.test.ts` |
+
+**unit: command previews follow the 128 character command and 3 line 384 character output limits**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | command previews follow the 128 character command and 3 line 384 character output limits | `vscode-plugin/src/chat/__tests__/row-preview.test.ts` |
+| pass | a previewed diff or command row carries a control that asks for the whole row by its place, and a whole row carries none | `vscode-plugin/src/chat/__tests__/render-registry.test.ts` |
+| pass | a previewed command result that pairs with its tool row still carries the show-all control | `vscode-plugin/src/chat/__tests__/render-registry.test.ts` |
+| pass | a saved command longer than 1 MB expands whole, and is cut only when the answer would pass the limit | `vscode-plugin/src/chat/__tests__/row-expand.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/chat/__tests__/render-registry.test.ts` | 0 | 93 | 0.3 s |  |
+| `vscode-plugin/src/chat/__tests__/row-expand.test.ts` | 0 | 6 | 1.2 s |  |
+| `vscode-plugin/src/chat/__tests__/row-preview.test.ts` | 0 | 5 | 0.6 s |  |
+
+## t10
+
+Run at 2027-01-01T16:46:22.101Z on commit `6261c29a5`. Tests check: **passed**. 10 pass, 0 fail, 0 skipped, 0 not found; 0 reported by the builder and not run by the gate.
+
+**integration: a diff of a file with a patch over 16 MB opens the diff view**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | a diff of a file with a patch over 16 MB opens the diff view | `vscode-plugin/src/chat/__tests__/row-expand.test.ts` |
+| pass | a diff row of a file with a patch over 16 MB carries an open-diff control that asks for the diff view, not for the row | `vscode-plugin/src/chat/__tests__/render-registry.test.ts` |
+| pass | the open-diff control is on a replayed diff without a preview (only its counts are kept), on a live one, and on a live one after it is redrawn | `vscode-plugin/src/chat/__tests__/render-registry.test.ts` |
+| pass | a short diff restored from the history gets the open-diff control when a later version of it grows over 16 MB | `vscode-plugin/src/chat/__tests__/render-registry.test.ts` |
+| pass | a diff of a file with a patch over 16 MB keeps only its first lines in the chat and has no control that shows more of them inline | `vscode-plugin/src/chat/__tests__/render-registry.test.ts` |
+| pass | git-baseline (real git): both ids recorded on a changed file can be read from git after the turn | `vscode-plugin/src/chat/__tests__/git-baseline.integration.test.ts` |
+| pass | git-baseline (real git): a file whose patch passes what one call of git may print stands as its counts and ids, and the other files still show their sections | `vscode-plugin/src/chat/__tests__/git-baseline.integration.test.ts` |
+| pass | git-baseline: when one call of git cannot hold the patch, it is read file by file, and a file whose own patch is too large stands as its counts, its two ids and a size of at least the limit | `vscode-plugin/src/chat/__tests__/git-baseline.test.ts` |
+| pass | git-baseline: small files after large ones still give their sections when the large patches used up the limit | `vscode-plugin/src/chat/__tests__/git-baseline.test.ts` |
+| pass | parsePatch: a file's sections carry its two git ids and its patch size; a new file has no old id and a deleted one no new id | `vscode-plugin/src/chat/__tests__/diff-sections.test.ts` |
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/chat/__tests__/diff-sections.test.ts` | 0 | 9 | 0.4 s |  |
+| `vscode-plugin/src/chat/__tests__/git-baseline.integration.test.ts` | 0 | 3 | 0.5 s |  |
+| `vscode-plugin/src/chat/__tests__/git-baseline.test.ts` | 0 | 6 | 0.4 s |  |
+| `vscode-plugin/src/chat/__tests__/render-registry.test.ts` | 0 | 97 | 0.3 s |  |
+| `vscode-plugin/src/chat/__tests__/row-expand.test.ts` | 0 | 7 | 2.3 s |  |
+
+## t11
+
+Run at 2027-01-01T18:26:45.434Z on commit `fc2d6e5b3`. Tests check: **passed**. 2 pass, 0 fail, 0 skipped, 0 not found; 1 reported by the builder and not run by the gate.
+
+**integration: heap stays bounded while loading and scrolling a generated 300 MB history**
+
+| Result | Test | File |
+| :--- | :--- | :--- |
+| pass | heap stays bounded while loading and scrolling a generated 300 MB history | `vscode-plugin/src/chat/__tests__/heap-bounded.test.ts` |
+| pass | and it stays as bounded for a history three times as large | `vscode-plugin/src/chat/__tests__/heap-bounded.test.ts` |
+
+**smoke: open a large existing session, scroll to the start, expand a diff and a command, run a turn**
+
+Reported by the builder, not run by the gate: **pass**. Evidence: docs/standalone/dev-chat-runs-vs-code-extension-E20261211a21e8a34/S001/SMOKE.md (manual check by the user, 2027-01-01; no log)
+
+**Files run**
+
+| File | Exit code | Titles | Time | Note |
+| :--- | :--- | :--- | :--- | :--- |
+| `vscode-plugin/src/chat/__tests__/heap-bounded.test.ts` | 0 | 2 | 6.4 s |  |

@@ -6,18 +6,30 @@
       "attachments": []
     },
     "lifecycle": {
-      "status": "draft",
+      "status": "completed",
       "revision": {
-        "number": 39,
-        "contentHash": "5b06e721ba5d50608b6610274f5ca88cd747de801f4559e68e1996ea93ca2ca0",
-        "at": "2026-12-21T14:03:03.271Z",
+        "number": 57,
+        "contentHash": "4141bb32dc366b868d64dcfa2ba95477f0c228af3ee495f8668ec4f340251d81",
+        "at": "2027-01-01T18:28:23.418Z",
         "by": {
           "id": "insrc:build",
           "kind": "system",
           "properties": {}
         }
       },
-      "signoffs": []
+      "signoffs": [],
+      "approval": {
+        "revision": 57,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2027-01-01T19:12:05.601Z",
+        "override": {
+          "reason": "Accepted by the user. Both task t11 acceptance checks pass; the scope finding is the UI fixes the user asked for after the smoke check, now tracked as ISSUE-f27c5bf466e2668d. Full plugin sweep at fc2d6e5b3: 287 of 341 files pass; of 101 failing tests 80 are blocked by the unshare sandbox call (so unverified here), 13 also fail before the Story, 7 trace to other Stories' commits and 1 file hangs before and after. No test file this Story added or changed fails."
+        }
+      }
     },
     "workflow": "build",
     "runId": "store-baf02390-9705-4294-bbd5-68ebc96f46a9",
@@ -29,8 +41,8 @@
     "schemaVersion": 1,
     "epicHash": "a21e8a34a23a2fbc",
     "storyId": "s1",
-    "revision": 39,
-    "updatedAt": "2026-12-21T14:01:17.260Z",
+    "revision": 57,
+    "updatedAt": "2027-01-01T18:26:45.434Z",
     "authoredBy": "controller",
     "standalone": true,
     "epicSlug": "dev-chat-runs-vs-code-extension"
@@ -68,9 +80,21 @@
       {
         "id": "t8",
         "passed": true
+      },
+      {
+        "id": "t9",
+        "passed": true
+      },
+      {
+        "id": "t10",
+        "passed": true
+      },
+      {
+        "id": "t11",
+        "passed": false
       }
     ],
-    "summary": "The view can ask for one saved diff or command row (expand-row / row-expanded). The host reads it without holding its segment, cuts command output at 16 MB with a note, never sends an answer over 128 MB, and the view keeps one expansion. No control asks for it yet; that comes with the previews in t9.",
+    "summary": "t11's own work is the heap test (vscode-plugin/src/chat/__tests__/heap-bounded.test.ts, over 300 MB and 900 MB histories) and the smoke check recorded in SMOKE.md (run by the user on 2027-01-01, reported, not run by the gate, no log). The production changes in 0f344da42 and b3843f89d are not part of t11: they fix what the smoke check found and are now tracked as their own approved defect, ISSUE-f27c5bf466e2668d (Story f27c5bf466e2668d/s1), which was written after those commits were already made under the s1/t11 label; the history was not rewritten. Commit fc2d6e5b3 (toggle helper and its test) belongs to that defect and is labelled with it.",
     "testRecord": {
       "md": "docs/standalone/dev-chat-runs-vs-code-extension-E20261211a21e8a34/S001/TESTS.md"
     },
@@ -80,262 +104,423 @@
           "file": "vscode-plugin/src/chat/__tests__/session-index.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/session-index.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/transcript-window.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/chat-panel.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/transcript-fixtures.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/chat-panel.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/qa-session-routing.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/session-store.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/turn-lifecycle.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/fake-session-fs.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/session-file-store.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/session-row-reader.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/session-file-store.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/session-row-reader.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/qa-session-rows.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/qa-session-store.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/session-row-backup.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/session-checkpoint.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/session-checkpoint.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/qa-session-chunked.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/session-merge.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/session-merge.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/session-segmented-store.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/transcript-segments.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/segmented-log.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/transcript-segments.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/webview-channel.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/extension.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/session-lock.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/render-registry.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/chat-shell.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/save-blocked-panel.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/protocol.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/save-gate.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/row-expand.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/row-expand.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
       },
       {
         "target": {
           "file": "vscode-plugin/src/chat/__tests__/chat-lock-panel.test.ts"
         },
         "author": "insrc-build",
-        "timestamp": "2026-12-21T14:01:17.260Z"
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "AGENTS.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "CLAUDE.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/fixtures/tool-surface.golden.json"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/present-dispatch.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/__tests__/present-steering.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "src/mcp/server.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "src/prompts/steering-block.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/__tests__/pending.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "src/workflow/pending.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/render-registry.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/row-preview.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/qa-retained-history.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/row-preview.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/chat-theme.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/diff-sections.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/git-baseline.integration.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/diff-sections.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/git-baseline.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/git-baseline.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/real-git.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/blob-diff.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "vscode-plugin/src/chat/__tests__/heap-bounded.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
+      },
+      {
+        "target": {
+          "file": "docs/standalone/dev-chat-runs-vs-code-extension-E20261211a21e8a34/S001/SMOKE.md"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T18:26:45.434Z"
       }
     ],
-    "commit": "d935349bd"
+    "commit": "81c4dde73"
   },
   "citations": []
 }

@@ -7,6 +7,8 @@ import { createChatPanelHost, type ChatPanelChannel } from '../chat-panel.js';
 import { createFileChatSessionStore } from '../session-file-store.js';
 import { EXPANDED_OUTPUT_BYTES, expandRow, rowExpandWebviewSource } from '../row-expand.js';
 import { boundLog, logOver, wholeRows } from '../session-index.js';
+import { parsePatch } from '../diff-sections.js';
+import { HAS_GIT, baselineFor, git } from './real-git.js';
 import type { SegmentedLog } from '../segmented-log.js';
 import type { ChatSession, TranscriptEntry } from '../session-store.js';
 
@@ -175,12 +177,32 @@ test('a short chat shows its saved diff and command as previews and expands each
   }
 });
 
-test('a diff of a file with a patch over 16 MB opens the diff view', async () => {
-  const big = (blobs: object): TranscriptEntry => ({ role: 'diff', sid: 'b', path: 'big.txt', oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, added: 1, removed: 1, lines: ['-a', '+b'], fileDiffBytes: 17 * 1024 * 1024, at: 't', ...blobs } as TranscriptEntry);
+test('a diff of a file with a patch over 16 MB opens the diff view', { skip: !HAS_GIT }, async () => {
+  // a real repository, and a real change whose patch is over 16 MB
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'big-diff-'));
+  const lineOf = (tag: string, i: number): string => `${tag} ${String(i).padStart(7, '0')} ${'x'.repeat(16)}\n`;
+  const make = (tag: string): string => Array.from({ length: 300_000 }, (_, i) => lineOf(tag, i)).join('');
+  git(repo, 'init', '-q');
+  fs.writeFileSync(path.join(repo, 'big.txt'), make('before'));
+  git(repo, 'add', '-A');
+  git(repo, 'commit', '-q', '-m', 'init');
+  const baseline = baselineFor(repo, repo);
+  const handle = await baseline.snapshot(repo);
+  fs.writeFileSync(path.join(repo, 'big.txt'), make('after'));
+  const patch = (await baseline.changes(handle))!;
+  await baseline.release(handle);
+  const [section] = parsePatch(patch);
+  assert.ok(section!.fileDiffBytes! > 16 * 1024 * 1024, `the patch is ${section!.fileDiffBytes} bytes`);
+  assert.equal(section!.lines.length, 400, 'the saved section stays cut at 400 lines');
+  // the two versions can be read from git, so the diff view can show them
+  assert.equal(git(repo, 'cat-file', 'blob', section!.oldBlob!).slice(0, 12), 'before 00000');
+  assert.equal(git(repo, 'cat-file', 'blob', section!.newBlob!).slice(0, 11), 'after 00000');
+  const big = { role: 'diff', sid: 'b', ...section!, at: 't' } as TranscriptEntry;
+  const legacy = { role: 'diff', sid: 'c', path: 'old.txt', oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, added: 1, removed: 1, lines: ['-a', '+b'], at: 't' } as TranscriptEntry;
   const opened: Array<{ path: string; oldBlob?: string | undefined; newBlob?: string | undefined }> = [];
   const notes: string[] = [];
   let available = true;
-  const w = panel([big({ oldBlob: 'a'.repeat(40), newBlob: 'b'.repeat(40) }), big({ sid: 'c' }), { role: 'user', text: 'x', at: 't' } as TranscriptEntry], {
+  const w = panel([big, legacy, { role: 'user', text: 'x', at: 't' } as TranscriptEntry], {
     openBlobDiff: async (t) => { if (available) opened.push(t); return available; },
     notify: (m) => { notes.push(m); },
   });
@@ -188,7 +210,7 @@ test('a diff of a file with a patch over 16 MB opens the diff view', async () =>
     const wait = () => new Promise((r) => setTimeout(r, 20));
     w.send('open-row-diff', { sessionId: w.chat.id, rowIndex: 0 });
     await wait();
-    assert.deepEqual(opened, [{ path: 'big.txt', oldBlob: 'a'.repeat(40), newBlob: 'b'.repeat(40) }]);
+    assert.deepEqual(opened, [{ path: 'big.txt', oldBlob: section!.oldBlob, newBlob: section!.newBlob }]);
     assert.equal(w.posted.some((m) => m.type === 'row-expanded'), false, 'nothing is expanded in the chat');
     assert.deepEqual(notes, []);
     // git no longer has a version: a message is shown, and the row stays as it is
@@ -206,5 +228,6 @@ test('a diff of a file with a patch over 16 MB opens the diff view', async () =>
     assert.equal(w.store.get(w.chat.id)!.transcript.length, 3);
   } finally {
     w.close();
+    fs.rmSync(repo, { recursive: true, force: true });
   }
 });

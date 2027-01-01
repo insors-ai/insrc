@@ -137,7 +137,7 @@ const own = (s: string): string => Buffer.from(s, 'utf8').toString('utf8');
  */
 export function parsePatch(patch: string): DiffSection[] {
   const out: DiffSection[] = [];
-  const files: Array<{ lineFrom: number; outFrom: number; oldBlob?: string; newBlob?: string }> = [];
+  const files: Array<{ lineFrom: number; outFrom: number; oldBlob?: string; newBlob?: string; oversize?: boolean }> = [];
   const lines = patch.split('\n');
   let i = 0;
 
@@ -153,7 +153,7 @@ export function parsePatch(patch: string): DiffSection[] {
     }
     let path = headerPath(line.slice('diff --git '.length));
     let fileState: 'new' | 'deleted' | undefined;
-    const file: { lineFrom: number; outFrom: number; oldBlob?: string; newBlob?: string } = { lineFrom: i, outFrom: out.length };
+    const file: { lineFrom: number; outFrom: number; oldBlob?: string; newBlob?: string; oversize?: boolean } = { lineFrom: i, outFrom: out.length };
     files.push(file);
     i++;
 
@@ -177,6 +177,22 @@ export function parsePatch(patch: string): DiffSection[] {
       } else if (h.startsWith('+++ ')) {
         const p = sidePath(h.slice(4), 'b/');
         if (p !== undefined) path = p;
+      } else if (h.startsWith('insrc-oversize ')) {
+        // Git's patch of this file was too large to read: the counts are all there is.
+        const m = /^insrc-oversize (\d+) (\d+)$/.exec(h);
+        if (path === undefined) {
+          bad = true;
+          break;
+        }
+        const added = m === null ? 0 : Number(m[1]);
+        const removed = m === null ? 0 : Number(m[2]);
+        out.push({
+          path: own(path), oldStart: 0, oldLines: 0, newStart: 0, newLines: 0, added, removed, lines: [], omitted: added + removed,
+          ...(fileState !== undefined ? { fileState } : {}),
+        });
+        file.oversize = true;
+        skipFile();
+        break;
       } else if (h.startsWith('Binary files ') || h === 'GIT binary patch') {
         if (path === undefined) {
           bad = true;
@@ -267,6 +283,8 @@ export function parsePatch(patch: string): DiffSection[] {
     if (outTo <= file.outFrom) return;
     let bytes = 0;
     for (let j = file.lineFrom; j < lineTo; j++) bytes += Buffer.byteLength(lines[j]!, 'utf8') + 1;
+    // A patch too large to read is at least as large as what one call of git may print.
+    if (file.oversize === true) bytes = Math.max(bytes, 64 * 1024 * 1024);
     for (let j = file.outFrom; j < outTo; j++) {
       out[j] = {
         ...out[j]!,

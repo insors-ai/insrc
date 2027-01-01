@@ -19,15 +19,15 @@ export const HAS_GIT = ((): boolean => {
 
 /** Run git in `cwd` with a fixed identity; throws when git fails. */
 export const git = (cwd: string, ...args: string[]): string =>
-  execFileSync('git', ['-C', cwd, '-c', 'user.email=t@example.com', '-c', 'user.name=t', ...args], { encoding: 'utf8' });
+  execFileSync('git', ['-C', cwd, '-c', 'user.email=t@example.com', '-c', 'user.name=t', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
 /** The production baseline over real git for `cwd`; its private index files go in `tmp`. */
-export function baselineFor(cwd: string, tmp: string): WorkspaceBaseline {
+export function baselineFor(cwd: string, tmp: string, maxBuffer: number = 64 * 1024 * 1024): WorkspaceBaseline {
   let n = 0;
   return createGitBaseline({
     runGit: (dir, args, env) =>
       new Promise((resolve) => {
-        execFile('git', ['-C', dir, ...args], { encoding: 'utf8', ...(env !== undefined ? { env: { ...process.env, ...env } } : {}) }, (err, stdout) => {
+        execFile('git', ['-C', dir, ...args], { encoding: 'utf8', maxBuffer, ...(env !== undefined ? { env: { ...process.env, ...env } } : {}) }, (err, stdout) => {
           resolve({ ok: err === null, stdout: stdout ?? '' });
         });
       }),

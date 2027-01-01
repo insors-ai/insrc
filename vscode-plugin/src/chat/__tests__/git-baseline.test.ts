@@ -7,6 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGitBaseline, DIFF_ARGS } from '../git-baseline.js';
+import { parsePatch } from '../diff-sections.js';
 
 const CWD = '/repo/pkg';
 const toRel = (cwd: string, p: string): string => (p.startsWith(cwd + '/') ? p.slice(cwd.length + 1) : p).split('\\').join('/');
@@ -142,4 +143,30 @@ test('git-baseline: release removes the private index, and a failed git add does
   // Nothing to remove for a handle with no private index.
   await f.baseline.release({ ref: 'X' });
   assert.equal(f.removed.length, 2);
+});
+
+test('git-baseline: when one call of git cannot hold the patch, it is read file by file, and a file whose own patch is too large stands as its counts, its two ids and a size of at least the limit', async () => {
+  const NUL = String.fromCharCode(0);
+  const a = 'a'.repeat(40), b = 'b'.repeat(40), c = 'c'.repeat(40);
+  const small = ['diff --git a/small.txt b/small.txt', `index ${a}..${b} 100644`, '--- a/small.txt', '+++ b/small.txt', '@@ -1 +1 @@', '-x', '+y', ''].join('\n');
+  let trees = 0;
+  const f = fake((args) => {
+    if (args[0] === 'rev-parse' && args[1] === '--is-inside-work-tree') return { ok: true, stdout: 'true\n' };
+    if (args[0] === 'rev-parse') return { ok: true, stdout: '.git/index\n' };
+    if (args[0] === 'add') return { ok: true, stdout: '' };
+    if (args[0] === 'write-tree') return { ok: true, stdout: `TREE${trees++}\n` };
+    if (args.includes('--raw')) return { ok: true, stdout: `:100644 100644 ${a} ${b} M${NUL}small.txt${NUL}:100644 100644 ${a} ${c} M${NUL}huge.txt${NUL}` };
+    if (args.includes('--numstat')) return { ok: true, stdout: `1\t1\tsmall.txt${NUL}2000000\t1500000\thuge.txt${NUL}` };
+    if (args.includes('--') && args[args.length - 1] === 'small.txt') return { ok: true, stdout: small };
+    return undefined; // the whole patch, and the huge file's own, are more than git's output may hold
+  });
+  const handle = await f.baseline.snapshot(CWD);
+  const patch = (await f.baseline.changes(handle))!;
+  const sections = parsePatch(patch);
+  assert.deepEqual(sections.map((s) => s.path), ['small.txt', 'huge.txt']);
+  assert.deepEqual(sections[0]!.lines, ['-x', '+y']);
+  const huge = sections[1]!;
+  assert.deepEqual([huge.added, huge.removed, huge.lines.length, huge.oldBlob, huge.newBlob], [2000000, 1500000, 0, a, c]);
+  assert.ok(huge.fileDiffBytes! >= 64 * 1024 * 1024);
+  assert.equal(huge.omitted, 3500000);
 });

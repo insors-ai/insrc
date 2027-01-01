@@ -159,3 +159,30 @@ test('git-baseline (real git): both ids recorded on a changed file can be read f
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('git-baseline (real git): a file whose patch passes what one call of git may print stands as its counts and ids, and the other files still show their sections', { skip: !HAS_GIT }, async () => {
+  const root = mkdtempSync(join(tmpdir(), 'blob-over-'));
+  try {
+    git(root, 'init', '-q');
+    const many = (tag: string): string => Array.from({ length: 5000 }, (_, i) => `${tag} ${i}\n`).join('');
+    writeFileSync(join(root, 'huge.txt'), many('before'));
+    writeFileSync(join(root, 'small.txt'), 'one\n');
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', 'init');
+    const baseline = baselineFor(root, root, 20 * 1024); // git may print 20 KB per call here
+    const handle = await baseline.snapshot(root);
+    writeFileSync(join(root, 'huge.txt'), many('after'));
+    writeFileSync(join(root, 'small.txt'), 'two\n');
+    const sections = parsePatch((await baseline.changes(handle))!);
+    const small = sections.find((s) => s.path === 'small.txt')!;
+    assert.deepEqual(small.lines, ['-one', '+two']);
+    const huge = sections.find((s) => s.path === 'huge.txt')!;
+    assert.deepEqual([huge.added, huge.removed, huge.lines.length], [5000, 5000, 0]);
+    assert.equal(git(root, 'cat-file', 'blob', huge.oldBlob!).slice(0, 8), 'before 0');
+    assert.equal(git(root, 'cat-file', 'blob', huge.newBlob!).slice(0, 7), 'after 0');
+    assert.ok(huge.fileDiffBytes! >= 64 * 1024 * 1024);
+    await baseline.release(handle);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

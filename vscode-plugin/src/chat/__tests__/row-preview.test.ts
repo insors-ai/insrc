@@ -101,6 +101,13 @@ test('a saved row is reduced in memory only, an unsaved row is not, and every pr
     appendFileSync(path, `${JSON.stringify(fresh)}\n`);
     log.markSaved(log.totalRows);
     assert.equal(isPreview(log.row(at)!), true, 'saved, it is reduced');
+    // the whole row is read while its segment also holds an unsaved row
+    log.append(result('later', 'unsaved'));
+    assert.deepEqual(linesOf(log.peek(0)!), long);
+    assert.deepEqual(linesOf(expandRow(log.rows, 0).row!), long);
+    assert.equal((log.peek(log.totalRows - 1) as { output: string }).output, 'unsaved');
+    appendFileSync(path, `${JSON.stringify(result('later', 'unsaved'))}\n`);
+    log.markSaved(log.totalRows);
     // the whole row comes from the file, and nothing in the file changed
     assert.deepEqual(linesOf(log.peek(0)!), long);
     assert.deepEqual(linesOf(log.peek(at)!), long);

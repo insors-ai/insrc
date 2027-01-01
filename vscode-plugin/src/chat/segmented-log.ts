@@ -137,7 +137,8 @@ export function openSegmentedLog(file: HistoryFile, limits: SegmentLimits = {}):
       let n = span.first;
       let found: TranscriptEntry | undefined;
       scanRows((offset, length) => file.read(offset, length), span.byteStart, (row) => { if (n++ === i) found = row; }, { toByte: span.byteEnd });
-      return n - span.first === span.rows ? found : undefined;
+      // the file holds the segment's saved rows only; its unsaved ones are in memory
+      return n - span.first >= Math.min(span.rows, cache.savedRows - span.first) ? found : undefined;
     },
     slice(from, end) {
       const out: TranscriptEntry[] = [];

@@ -44,6 +44,13 @@ test('diff previews follow the 8 changed lines or 128 KB limit', () => {
   const huge = linesOf(previewOf(diff([`+${'y'.repeat(300 * 1024)}`])));
   assert.equal(huge.length, 1);
   assert.ok(Buffer.byteLength(huge[0]!) < PREVIEW_DIFF_BYTES && Buffer.byteLength(huge[0]!) > PREVIEW_DIFF_BYTES - 4);
+  // 128 KB is bytes: a line of two-byte characters is cut at the byte limit, not the character count
+  const wide = linesOf(previewOf(diff([`+${'é'.repeat(70_000)}`, '+more'])));
+  assert.equal(wide.length, 1);
+  assert.ok(Buffer.byteLength(wide[0]!) + 1 <= PREVIEW_DIFF_BYTES && Buffer.byteLength(wide[0]!) + 1 > PREVIEW_DIFF_BYTES - 4);
+  assert.ok(!wide[0]!.includes('\ufffd'), 'no character is split');
+  const mixed = linesOf(previewOf(diff(Array.from({ length: 5 }, () => `+${'日'.repeat(12_000)}`))));
+  assert.ok(mixed.length < 5 && Buffer.byteLength(mixed.join('\n')) <= PREVIEW_DIFF_BYTES);
   // rows that are neither, or are damaged, are left as they are
   const user = { role: 'user', text: 'hi', at: 't' } as TranscriptEntry;
   assert.equal(previewOf(user), user);

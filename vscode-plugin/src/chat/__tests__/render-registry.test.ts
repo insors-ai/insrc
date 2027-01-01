@@ -1505,3 +1505,18 @@ test('a previewed diff or command row carries a control that asks for the whole 
   // the host's view model and the webview's agree on a previewed command
   assert.deepEqual(toViewModel({ role: 'tool-result', command: 'ls', output: 'a', at: 't', preview: true } as TranscriptEntry), reg.toViewModel({ role: 'tool-result', command: 'ls', output: 'a', at: 't', preview: true }));
 });
+
+test('a previewed command result that pairs with its tool row still carries the show-all control', () => {
+  const { reg, appended } = makeRegistry();
+  const asked: number[] = [];
+  reg.onExpand((i) => asked.push(i));
+  const rows = [
+    { role: 'marker', text: 'Bash', cssClass: 'insrc-term__marker--tool', at: 't' },
+    { role: 'tool-result', command: 'npm test', output: 'ok', at: 't', preview: true },
+  ];
+  rows.forEach((x, i) => reg.appendKeyed(reg.toViewModel(x), 'r' + i));
+  assert.equal(appended.length, 1, 'one row');
+  assert.equal(appended[0]!.attrs['data-row'], '1');
+  byClassAll(appended[0]!, 'insrc-expand')[0]!.click();
+  assert.deepEqual(asked, [1]);
+});

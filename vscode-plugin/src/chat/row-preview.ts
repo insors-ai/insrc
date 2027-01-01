@@ -25,6 +25,15 @@ function head(text: string, max: number): string {
   return text.slice(0, cut);
 }
 
+/** The first `max` bytes (UTF-8) of `text`, never ending inside a character. */
+function byteHead(text: string, max: number): string {
+  const bytes = Buffer.from(text, 'utf8');
+  if (bytes.length <= max) return text;
+  let end = max;
+  while (end > 0 && (bytes[end]! & 0xc0) === 0x80) end--;
+  return bytes.toString('utf8', 0, end);
+}
+
 /** The lines of a diff up to and including its 8th changed line, within 128 KB in all. */
 function diffHead(lines: readonly string[]): readonly string[] {
   const out: string[] = [];
@@ -37,7 +46,7 @@ function diffHead(lines: readonly string[]): readonly string[] {
       // a line that alone passes the limit is cut, so a preview is never empty of what changed
       if (out.length === 0 || (line.startsWith('+') || line.startsWith('-'))) {
         const room = PREVIEW_DIFF_BYTES - bytes;
-        if (room > 1) out.push(head(line, room - 1));
+        if (room > 1) out.push(byteHead(line, room - 1));
       }
       break;
     }

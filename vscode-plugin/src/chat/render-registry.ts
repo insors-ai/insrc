@@ -666,7 +666,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `if(cmd!==''&&cmd!==pend.cmd){pend.box.removeChild(pend.head);pend.box.appendChild(toolCmd(cmd,host));}` +
     `var ps=document.createElement('div');ps.className='insrc-toolresult__sep';pend.box.appendChild(ps);` +
     `var po=document.createElement('div');po.className='insrc-toolresult__out';po.textContent=output;` +
-    `pend.box.appendChild(isLong(output)?host.collapsible(po,{defaultCollapsed:true}):po);return pend.wrap;}` +
+    `pend.box.appendChild(isLong(output)?host.collapsible(po,{defaultCollapsed:true}):po);return expandable(pend.wrap,meta);}` +
     `var wrap=line('');wrap.textContent='';wrap.className='insrc-msg insrc-msg--toolresult';` +
     `if(cmd!==''){var c=document.createElement('div');c.className='insrc-toolresult__cmd';` +
     `var p=document.createElement('span');p.className='insrc-toolresult__prompt';p.textContent='$';c.appendChild(p);` +

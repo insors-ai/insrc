@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "workflow": "issue",
+    "runId": "wf-1798725386965-1hclha",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-31T13:56:57.351Z",
+    "epicCreatedAt": "2026-12-31T13:56:57.351Z",
+    "attribution": {
+      "outputs": [
+        {
+          "role": "(client)",
+          "tier": "core",
+          "runner": "cli-claude",
+          "model": "claude-sonnet-5-6"
+        }
+      ]
+    },
+    "elapsedMs": 30384,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "issueHash": "39b3f4d202bd854c",
+    "epicSlug": "daemon-watches-gitignored-folders-uses-up",
+    "standalone": true,
+    "magnitude": "small",
+    "kind": "defect",
+    "authoredBy": "controller",
+    "lifecycle": {
+      "status": "approved",
+      "revision": {
+        "number": 1,
+        "contentHash": "fc2cbc3195b180c8f76976b34f7ba516e0d1a0b13fedac2c95a539fee3e90b63",
+        "at": "2026-12-31T13:56:57.360Z",
+        "by": {
+          "id": "insrc:system",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 1,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2026-12-31T13:59:19.235Z"
+      }
+    },
+    "revision": 1,
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "parentRef": {
+      "epicHash": "39b3f4d202bd854c",
+      "slug": "EPIC-39b3f4d202bd854c"
+    }
+  },
+  "body": {
+    "title": "Daemon watches gitignored folders and uses up the system's file watches",
+    "reproduction": "On Linux, run the daemon with a registered repository whose `.insrc` folder holds a large gitignored subfolder. In this repository `.gitignore` excludes `.insrc/tmp/`, which held about 44,000 folders of leftover test data.\n\nObserved: the daemon placed a watch on every folder under `.insrc`, 44,075 in this repository and 48,450 in all. The system limit is 65,536 per user. With VS Code holding 16,573, no watches were left and VS Code reported that it could not watch for file changes (`ENOSPC: System limit for number of file watchers reached`).\n\nExpected: the daemon watches no folder that the repository's gitignore rules exclude.",
+    "rootCause": "The daemon watches a repository twice. The watch on the repository root is given a list of ignored folders built from the gitignore rules, and that list names `.insrc`. The indexer then watches `.insrc` again as a configuration folder. That second watch is made through the same method with no file filter, so its ignore list is empty and everything below `.insrc` is watched. Of that folder, the daemon only acts on Markdown files under `templates`, `feedback` and `conventions` as configuration; a temporary file there is turned down at indexing, so the watches serve no purpose.\n\nA second, related gap, read from the code and not yet tested: a watch is given its ignore list when it is made, and the list is renewed only when the ignore rules change or the repository is indexed in full. An ignored folder created after that, such as a new `node_modules`, may therefore be watched as well.",
+    "fixIntent": "Every watch the daemon places inside a repository follows that repository's gitignore rules, including the watch used for configuration files in `.insrc`. Ignored folders created after the daemon has started are not watched either; this is to be tested first. Changes to Markdown files under `templates`, `feedback` and `conventions` are still picked up, including when those folders are created later. The global configuration folders outside any repository are not affected.\n\nOne point for approval: whether those three configuration folders stay watched when the gitignore rules exclude them. The proposal is that they do, because the daemon reads them in any case."
+  },
+  "citations": [
+    {
+      "id": "c1",
+      "kind": "code",
+      "ref": "src/indexer/watcher.ts:260-262",
+      "quotedText": "async addConfigDir(dirPath: string): Promise<void> {\n    await this.addRepo(dirPath);\n  }"
+    },
+    {
+      "id": "c2",
+      "kind": "code",
+      "ref": "src/indexer/watcher.ts:106-116",
+      "quotedText": "const ignored = filter === undefined ? [] : nativelyIgnoredPaths(filter);"
+    },
+    {
+      "id": "c3",
+      "kind": "code",
+      "ref": "src/indexer/file-filter.ts:456-460"
+    },
+    {
+      "id": "c4",
+      "kind": "code",
+      "ref": "src/indexer/index.ts:331-333"
+    },
+    {
+      "id": "c5",
+      "kind": "code",
+      "ref": "src/indexer/index.ts:436-438"
+    },
+    {
+      "id": "c6",
+      "kind": "code",
+      "ref": "src/config/paths.ts:94-108"
+    },
+    {
+      "id": "c7",
+      "kind": "code",
+      "ref": ".gitignore:33",
+      "quotedText": ".insrc/tmp/"
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 19,
+        "contentHash": "33a74cb19bf3bfbe99c87485a0680368f3a6b2097c834dcaefa7c85bcb717d27",
+        "at": "2027-01-01T15:12:55.997Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 19,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2027-01-01T15:17:50.807Z"
+      }
+    },
+    "workflow": "build",
+    "runId": "store-ac4e1871-ca6f-4e63-9c80-63f347b600d5",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2026-12-31T13:59:45.096Z",
+    "epicCreatedAt": "2026-12-31T13:56:57.351Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "39b3f4d202bd854c",
+    "storyId": "s1",
+    "revision": 19,
+    "standalone": true,
+    "sizeClass": "trivial",
+    "authoredBy": "controller",
+    "epicSlug": "daemon-watches-gitignored-folders-uses-up",
+    "updatedAt": "2027-01-01T15:11:42.097Z"
+  },
+  "body": {
+    "focus": "Every watch the daemon places inside a repository follows that repository's gitignore rules, including the watch used for configuration files in .insrc. Ignored folders created after the daemon has started are not watched either (test this first). Changes to Markdown files under templates, feedback and conventions are still picked up, including when those folders are created later, and those three folders stay watched even when gitignore excludes them. The global configuration folders outside any repository are not affected.",
+    "producesLld": false,
+    "commit": "259f5b3f0",
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": true
+      }
+    ],
+    "summary": "Clarified by the user in chat on 2027-01-01, and not part of the approved ISSUE record, which could not be revised from this session: (1) \"The templates, feedback and conventions folders stay watched along with everything inside them, because the daemon reads every Markdown file there.\" (2) \"A folder moved into an ignored place or out of the repository can keep one system watch until that folder is deleted or the daemon restarts, because the watcher library does not release it.\" (3) \"This issue covers which folders are watched, as judged by the daemon's ignore-rule reader, including this build's fix for .gitignore files in folders whose names contain brackets or other pattern characters. Other differences between that reader and git are a separate issue.\" (4) \"The daemon keeps its watches on .git and .git/info, because that is how it notices changes to .git/info/exclude.\" (5) \"This issue is met when watches follow the ignore rules for folder names and layouts that git and ordinary tools create. Rarer cases are recorded as known limits, not fixed here.\" (6) \"A git repository without its own .gitignore, added while the daemon is running, is a known limit.\" What was built: the repository and settings watches follow the gitignore rules. For a repository and for its .insrc config folders, the watcher compares the folders it should watch, with their identity on disk, against those present when the watches were set, and sets the watches again when they differ, instead of relying on what each event says (commits 0dd1ae46e, 12b2de838 and 8fe8bc01d, keeping the watcher library at the user's choice). This covers folders created, moved, copied or swapped, a folder taking a file's place, folders bringing their own .gitignore, and a .git folder inside a config folder. Nothing below the repository's .git is watched except .git/info, and nothing below that, including folders whose names only start with info or exclude (commits 1fee3bfa8, e5b9fc1f1 and 259f5b3f0). Folder names holding quotes or backslashes together with pattern characters are skipped correctly (commit 259f5b3f0); a throwaway check of 272 folder names built from punctuation, spaces, emoji and other scripts found no ignored subfolder still watched. Commit 3f506875c is the fix named in clarification 3: a folder's name is now taken literally when its .gitignore is read, as git does; because the reader is shared, it also affects what is indexed and analysed. The other changes to the rule reader support the watcher (which folders it may skip, and noticing rule files that changed) and do not change how a rule is read. A folder moved into an ignored place or out of the repository loses the watches below it; its own watch is the library limit in clarification 2. Config folders have no clean-up pass, so the watcher keeps the files of each project config folder and reports as deleted the ones that are gone: a file deleted while no watch was in place, a folder of rule files moved out (commit 698b6c7f7), and a whole .insrc folder moved, renamed or swapped (commit 2baf037af). Global config folders keep their earlier handling. The clean-up pass is asked for only when something went or rules changed. A re-watch that fails is retried and catches up; tested with a simulated failure, not the real system limit. Tests: watcher-ignore-watches (45) and the randomised test watch a second repository where that matters; these, watcher-file-filter, watcher-new-directories and file-filter-git-conformance pass; the two name tests fail on the commit before 259f5b3f0. A 600-round run of the randomised test over six seeds with two repositories, before the later .git, config file and name changes, had no failure other than the accepted leftover watch. In src/indexer and src/config, each file run on its own: 751 tests, 742 passed, 1 skipped, 8 failed, all of which fail without this change, one of them only some of the time. Cost: adding or removing a kept folder sets all that repository's watches again, which paused the indexer thread about 0.23 s on this repository in a trial. Known limits, each older than this change unless said otherwise: a git repository without its own .gitignore that is added while the daemon runs is watched, with its .git folder, until the rules are next rebuilt (clarification 6; one that has its own .gitignore follows its rules); a folder whose name starts with two dots (such as ..w) is taken by the ignore-rule reader to be outside the repository and is not watched (clarification 3); a config folder that is itself a symbolic link is read by the daemon but edits in it are not noticed; the other rule-reader differences from git (letter case is not distinguished, POSIX character classes and some non-ASCII patterns are misread, an escaped trailing space is lost, a byte-order mark in a nested .gitignore spoils its first rule); the shared info/exclude of a git worktree is not applied; in a folder that becomes a git repository while it is being watched, edits to .git/info/exclude are not noticed until the rules are rebuilt; a file added to git although a rule excludes it is picked up only when the rules are next rebuilt; a repository removed while its watches are being set stays watched; the watcher library drops events when flooded (a library limit). From reading the code only: one repository failing to be watched at start-up stops those after it, and such a file added to git but not modified since the last index is not indexed after a restart until it is edited. Not tried on macOS or Windows. The installed daemon has not been updated, so the fix is not live yet.",
+    "testRecord": {
+      "md": "docs/standalone/daemon-watches-gitignored-folders-uses-up-E2026123139b3f4d2/S001/TESTS.md"
+    },
+    "changeLog": [
+      {
+        "target": {
+          "file": "src/config/paths.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T15:11:42.097Z"
+      },
+      {
+        "target": {
+          "file": "src/indexer/__tests__/watcher-ignore-watches.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T15:11:42.097Z"
+      },
+      {
+        "target": {
+          "file": "src/indexer/file-filter.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T15:11:42.097Z"
+      },
+      {
+        "target": {
+          "file": "src/indexer/index.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T15:11:42.097Z"
+      },
+      {
+        "target": {
+          "file": "src/indexer/watcher.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T15:11:42.097Z"
+      },
+      {
+        "target": {
+          "file": "src/indexer/__tests__/watcher-file-filter.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T15:11:42.097Z"
+      },
+      {
+        "target": {
+          "file": "src/indexer/__tests__/file-filter-git-conformance.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T15:11:42.097Z"
+      },
+      {
+        "target": {
+          "file": "src/indexer/__tests__/watcher-random.test.ts"
+        },
+        "author": "insrc-build",
+        "timestamp": "2027-01-01T15:11:42.097Z"
+      }
+    ]
+  },
+  "citations": []
+}

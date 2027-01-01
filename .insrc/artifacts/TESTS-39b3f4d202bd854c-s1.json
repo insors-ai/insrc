@@ -1,0 +1,375 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 18,
+        "contentHash": "be0e29b2978e4d2b85e5acbc7028ceedb4c55dd1a510e6f46b5609ea03d09d28",
+        "at": "2027-01-01T15:11:42.210Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "39b3f4d202bd854c",
+    "storyId": "s1",
+    "createdAt": "2026-12-31T14:10:51.982Z",
+    "updatedAt": "2027-01-01T15:11:42.097Z",
+    "standalone": true,
+    "epicCreatedAt": "2026-12-31T13:56:57.351Z",
+    "epicSlug": "daemon-watches-gitignored-folders-uses-up",
+    "revision": 18
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "259f5b3f0",
+        "ranAt": "2027-01-01T15:11:42.097Z",
+        "testsPassed": true,
+        "tests": [
+          {
+            "name": "src/indexer/__tests__/file-filter-git-conformance.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/indexer/__tests__/file-filter-git-conformance.test.ts"
+            ]
+          },
+          {
+            "name": "src/indexer/__tests__/watcher-file-filter.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/indexer/__tests__/watcher-file-filter.test.ts"
+            ]
+          },
+          {
+            "name": "src/indexer/__tests__/watcher-ignore-watches.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/indexer/__tests__/watcher-ignore-watches.test.ts"
+            ]
+          },
+          {
+            "name": "src/indexer/__tests__/watcher-random.test.ts",
+            "source": "touched",
+            "cases": [],
+            "files": [
+              "src/indexer/__tests__/watcher-random.test.ts"
+            ]
+          }
+        ],
+        "files": [
+          {
+            "file": "src/indexer/__tests__/file-filter-git-conformance.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 868,
+            "titles": [
+              {
+                "title": "ac1/ac3: FileFilter lists exactly the files real git includes, over anchored, nested, negation, precedence, directory-only and globstar rules",
+                "result": "pass"
+              },
+              {
+                "title": "FileFilter.includes agrees with git check-ignore for every file of the fixture, tracked override included",
+                "result": "pass"
+              },
+              {
+                "title": "ac9: a non-git folder holding the same tree leaves out the same files its ignore files leave out in the git repository",
+                "result": "pass"
+              },
+              {
+                "title": "a repository registered at a subdirectory of a git working tree gets the tree's rules and tracked files, as git ls-files run there does",
+                "result": "pass"
+              },
+              {
+                "title": "a symbolic link to a file is listed as git lists it, and one to a directory is not followed",
+                "result": "pass"
+              },
+              {
+                "title": "a nested repository's files are not this repository's, as git does not list them",
+                "result": "pass"
+              },
+              {
+                "title": "the clone's exclude file outranks the global ignore file, as in git, and the global file is found under XDG_CONFIG_HOME",
+                "result": "pass"
+              },
+              {
+                "title": "rules of a folder whose name holds pattern characters apply to that folder only, as in git",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/indexer/__tests__/watcher-file-filter.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 1497,
+            "titles": [
+              {
+                "title": "a watcher-emitted event for a FileFilter-excluded file never reaches a registered handler, while one for an included file does",
+                "result": "pass"
+              },
+              {
+                "title": "ac5: an ignore-file edit that drops one rule and adds another, in one batch with edits to the files it moves, is judged by the new rules -- the newly covered file leaves, the uncovered one enters, once each",
+                "result": "pass"
+              },
+              {
+                "title": "ac5: a file the removed rule covered enters the index even when the batch carries no event for it",
+                "result": "pass"
+              },
+              {
+                "title": "a change to the clone's exclude file, which no event names, is found by its content and applied before the batch is judged",
+                "result": "pass"
+              },
+              {
+                "title": "the real watcher applies an ignore-file edit and an edit to a file it newly covers consistently in one pass",
+                "result": "pass"
+              },
+              {
+                "title": "a full index or re-registration refreshes the filter the watcher holds, in place, instead of handing out a new one",
+                "result": "pass"
+              },
+              {
+                "title": "a refresh is reported, and a .gitignore a tool writes inside an ignored directory refreshes nothing",
+                "result": "pass"
+              },
+              {
+                "title": "a live ignore-rule change queues the clean-up pass, which removes stored files the new rules leave out -- also one indexed after the filter was built",
+                "result": "pass"
+              },
+              {
+                "title": "the watcher natively ignores what the filter leaves out -- pruned directories, nested repositories, inside .insrc -- and re-subscribes when the rules change",
+                "result": "pass"
+              },
+              {
+                "title": "a repository registered before s6 with no root ignore file gets one at start-up, before its filter is built",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/indexer/__tests__/watcher-ignore-watches.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 71285,
+            "titles": [
+              {
+                "title": "the config directory of a repository is watched only in its config folders, including one created later",
+                "result": "pass"
+              },
+              {
+                "title": "an ignored directory created after watching began gets no watch",
+                "result": "pass"
+              },
+              {
+                "title": "an ignored directory created together with its new parent gets no watch",
+                "result": "pass"
+              },
+              {
+                "title": "a directory that stops being ignored is watched, and edits in it are reported",
+                "result": "pass"
+              },
+              {
+                "title": "a directory that becomes ignored loses its watches",
+                "result": "pass"
+              },
+              {
+                "title": "config folders created after watching began are picked up, when the repository had no .insrc",
+                "result": "pass"
+              },
+              {
+                "title": "a .insrc that is removed and made again is watched again",
+                "result": "pass"
+              },
+              {
+                "title": "config folders stay watched when the gitignore rules exclude them, or .insrc as a whole",
+                "result": "pass"
+              },
+              {
+                "title": "the indexer asks for the config folders of every repository, with or without a .insrc yet",
+                "result": "pass"
+              },
+              {
+                "title": "an ignored directory gets no watch when its path holds pattern characters, the repository path included",
+                "result": "pass"
+              },
+              {
+                "title": "a .insrc nested inside a directory added later is watched like any other",
+                "result": "pass"
+              },
+              {
+                "title": "a folder moved in is judged by the ignore files it brings",
+                "result": "pass"
+              },
+              {
+                "title": "a folder moved into a repository that ignores dotfiles is judged by the ignore files it brings",
+                "result": "pass"
+              },
+              {
+                "title": "a folder written in place with its own ignore files is judged by them",
+                "result": "pass"
+              },
+              {
+                "title": "a folder written while the watches are being remade is judged by its ignore files",
+                "result": "pass"
+              },
+              {
+                "title": "a folder moved in while the watches are being remade is judged by its ignore files",
+                "result": "pass"
+              },
+              {
+                "title": "an ignored folder created while a repository is first being watched gets no watch",
+                "result": "pass"
+              },
+              {
+                "title": "an ignored folder created while the watches are being remade gets no watch",
+                "result": "pass"
+              },
+              {
+                "title": "an ignored folder created while a new folder is being watched gets no watch",
+                "result": "pass"
+              },
+              {
+                "title": "the watches of a repository where nothing moved are placed once",
+                "result": "pass"
+              },
+              {
+                "title": "a folder that brings its own ignore files as a repository is first being watched is judged by them",
+                "result": "pass"
+              },
+              {
+                "title": "a folder that .gitignore comes to exclude as a repository is first being watched gets no watch",
+                "result": "pass"
+              },
+              {
+                "title": "a folder that .git/info/exclude comes to exclude as a repository is first being watched gets no watch",
+                "result": "pass"
+              },
+              {
+                "title": "a folder that stops being excluded as a repository is first being watched gets a watch",
+                "result": "pass"
+              },
+              {
+                "title": "a folder removed and made again at the same path is still watched",
+                "result": "pass"
+              },
+              {
+                "title": "a folder renamed and renamed back is still watched",
+                "result": "pass"
+              },
+              {
+                "title": "the ignore file of a folder whose name holds pattern characters keeps its folders unwatched",
+                "result": "pass"
+              },
+              {
+                "title": "a folder replaced by another of the same name stays watched and its edits are reported",
+                "result": "pass"
+              },
+              {
+                "title": "an ignored folder that takes the place of a file gets no watch",
+                "result": "pass"
+              },
+              {
+                "title": "a folder moved into an ignored place, or out of the repository, loses the watches below it",
+                "result": "pass"
+              },
+              {
+                "title": "a folder that goes asks for the clean-up pass; a new ignored folder does not",
+                "result": "pass"
+              },
+              {
+                "title": "a re-watch that fails is tried again, and what changed meanwhile is reported",
+                "result": "pass"
+              },
+              {
+                "title": "a re-watch that fails only with the new ignore list keeps the repository watched, without looping",
+                "result": "pass"
+              },
+              {
+                "title": "a config subfolder replaced by another of the same name stays watched and its edits are reported",
+                "result": "pass"
+              },
+              {
+                "title": "a config subfolder moved into .insrc/tmp loses the watches below it",
+                "result": "pass"
+              },
+              {
+                "title": "a config subfolder moved into node_modules loses the watches below it",
+                "result": "pass"
+              },
+              {
+                "title": "a config folder moved away and back is watched to its full depth",
+                "result": "pass"
+              },
+              {
+                "title": "a .git folder moved into a config folder is watched like any other there",
+                "result": "pass"
+              },
+              {
+                "title": "a config file deleted while the watches are being remade is reported as deleted",
+                "result": "pass"
+              },
+              {
+                "title": "config files that leave with their folder are reported as deleted",
+                "result": "pass"
+              },
+              {
+                "title": "config files whose .insrc is moved out of the repository are reported as deleted",
+                "result": "pass"
+              },
+              {
+                "title": "config files whose .insrc is renamed are reported as deleted",
+                "result": "pass"
+              },
+              {
+                "title": "config files whose .insrc is swapped for another are reported as deleted",
+                "result": "pass"
+              },
+              {
+                "title": "of .git only itself and .git/info are watched, and an edit to info/exclude is still noticed",
+                "result": "pass"
+              },
+              {
+                "title": "an ignored folder gets no watch when its parent mixes quotes or backslashes with pattern characters",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          },
+          {
+            "file": "src/indexer/__tests__/watcher-random.test.ts",
+            "exitCode": 0,
+            "timedOut": false,
+            "durationMs": 36887,
+            "titles": [
+              {
+                "title": "random folder changes leave the watches matching git's rules (seed 101)",
+                "result": "pass"
+              },
+              {
+                "title": "random folder changes leave the watches matching git's rules (seed 404)",
+                "result": "pass"
+              }
+            ],
+            "otherFailures": []
+          }
+        ]
+      }
+    ]
+  },
+  "citations": []
+}

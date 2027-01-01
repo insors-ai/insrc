@@ -837,6 +837,9 @@ test('of .git only itself and .git/info are watched, and an edit to info/exclude
 		git('checkout', '-qb', 'feature/x/y');
 		await settle();
 		mkdirSync(join(repo, '.git', 'info', 'made', 'later'), { recursive: true });
+		// Names that only start like the two that matter.
+		mkdirSync(join(repo, '.git', 'info-backup'));
+		mkdirSync(join(repo, '.git', 'info', 'exclude-cache'));
 		await settle();
 		const inside = (dir: string): string[] => readdirSync(dir, { withFileTypes: true })
 			.filter(e => e.isDirectory()).flatMap(e => [join(dir, e.name), ...inside(join(dir, e.name))]);
@@ -848,6 +851,19 @@ test('of .git only itself and .git/info are watched, and an edit to info/exclude
 		writeFileSync(join(dotGit, 'info', 'exclude'), 'gen/\n', 'utf8');
 		await waitFor(() => !watched(join(repo, 'gen')));
 		assert.ok(!watched(join(repo, 'gen')));
+	} finally {
+		await done();
+	}
+});
+
+test('an ignored folder gets no watch when its parent mixes quotes or backslashes with pattern characters', { skip }, async () => {
+	const names = ['"[id]"', 'x["]', 'a\\b[c]', '\\\\[d]'];
+	const { repo, done } = await watching('node_modules/\n', names.map(name => join(name, 'node_modules', 'p')));
+	try {
+		for (const name of names) {
+			assert.ok(watched(join(repo, name)), name);
+			assert.ok(!watched(join(repo, name, 'node_modules')), name);
+		}
 	} finally {
 		await done();
 	}

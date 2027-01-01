@@ -473,7 +473,7 @@ export function nativelyIgnoredPaths(filter: FileFilter): string[] {
 	const state = stateByFilter.get(filter);
 	if (state === undefined) return [];
 	const insrc = join(filter.repoPath, '.insrc');
-	return [...new Set([...state.prunedDirs, ...state.nestedRepos, '.insrc/*', '.insrc/*/**', '.git/!(info)/**', '.git/info/!(exclude)/**'])].filter(p => p !== insrc).sort();
+	return [...new Set([...state.prunedDirs, ...state.nestedRepos, '.insrc/*', '.insrc/*/**', '.git/!(info|info/**)', '.git/info/!(exclude|exclude/**)'])].filter(p => p !== insrc).sort();
 }
 
 /** Records directories the rules leave out that appeared after the filter's walk,

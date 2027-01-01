@@ -71,7 +71,7 @@ function nativeIgnores(root: string, ignored: readonly string[]): string[] {
     if (!PATTERN_CHARS.test(entry)) return [entry];
     const rel = relative(root, entry);
     if (rel === '' || rel === '..' || rel.startsWith(`..${sep}`)) return [];   // not below this root
-    return [`${rel.split(sep).map(name => name.replace(/[\\*?[\]{}()!+@|^$.]/g, '\\$&')).join('/')}/**`];
+    return [`${rel.split(sep).map(name => name.replace(/[^A-Za-z0-9_\u0080-\u{10ffff}]/gu, c => c === '\\' ? '[\\\\]' : `\\${c}`)).join('/')}/**`];
   });
 }
 

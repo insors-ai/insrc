@@ -754,3 +754,14 @@ test('a config folder moved away and back is watched to its full depth', { skip 
 	assert.equal(watched(b), true);
 	await assertEditReported(seen, join(b, 'n.md'));
 }));
+
+test('a .git folder moved into a config folder is watched like any other there', { skip }, () => configured(async (repo, templates, seen) => {
+	const made = join(repo, '.insrc', 'tmp', '.git');
+	mkdirSync(join(made, 'deep'), { recursive: true });
+	renameSync(made, join(templates, '.git'));
+	const deep = join(templates, '.git', 'deep');
+	await settle();
+	await waitFor(() => watched(deep));
+	assert.equal(watched(deep), true);
+	await assertEditReported(seen, join(deep, 'n.md'));
+}));

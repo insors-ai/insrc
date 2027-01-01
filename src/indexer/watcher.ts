@@ -219,7 +219,8 @@ export class Watcher {
       for (const e of entries) {
         const path = join(dir, e.name);
         if (e.name === '.gitignore' && e.isFile()) ignoreFiles.push(path);
-        if (!e.isDirectory() || e.name === '.git') continue;
+        // Git's own directory is left to the library; a config folder's contents are all read, whatever the name.
+        if (!e.isDirectory() || (filter !== undefined && e.name === '.git')) continue;
         if (dir === repoPath && folders !== undefined && !folders.includes(e.name)) continue;
         if (filter !== undefined && path !== insrc && excludesDirectory(filter, path)) { leftOut.push(path); continue; }
         try { const st = lstatSync(path); dirs.set(path, `${st.ino}:${st.birthtimeMs}`); } catch { continue; }
@@ -388,7 +389,7 @@ export class Watcher {
       if (this.configDirs.has(e.path)) void this.syncConfigDir(e.path, { changed: e.type !== 'create', report: true });
       if (this.compared(owner, filter)) {
         // A folder's event, or one naming where a folder was. Git's own directory is not compared.
-        if (relative(owner, e.path).split(sep).includes('.git')) continue;
+        if (filter !== undefined && relative(owner, e.path).split(sep).includes('.git')) continue;
         if (this.shapes.get(owner)?.has(e.path) === true || isFolder(e.path)) this.scheduleSettle(owner);
       }
       else if (e.type === 'create') void this.adoptDirectory(owner, e.path);

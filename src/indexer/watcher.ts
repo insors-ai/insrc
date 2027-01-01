@@ -270,7 +270,13 @@ export class Watcher {
    */
   private syncConfigDir(dirPath: string, { changed, report }: { changed: boolean; report: boolean }): Promise<void> {
     return this.inTurn(dirPath, 'config directory not watched', async () => {
-      if (changed) await this.dropSubscription(dirPath);
+      // A directory that has gone took its files with it: no event may name them.
+      if (changed || !existsSync(dirPath)) {
+        const held = this.configFiles.get(dirPath) ?? [];
+        await this.dropSubscription(dirPath);
+        for (const path of held) if (!existsSync(path)) this.pendingEvents.push({ type: 'delete', path });
+        this.scheduleDrain();
+      }
       const folders = this.configDirs.get(dirPath);
       if (this.closing || folders === undefined || this.subscriptions.has(dirPath) || !existsSync(dirPath)) return;
       const others = `!(${folders.join('|')})`;

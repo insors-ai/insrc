@@ -802,3 +802,27 @@ test('config files that leave with their folder are reported as deleted', { skip
 		rmSync(outside, { recursive: true, force: true });
 	}
 }));
+
+for (const [how, go] of [
+	['moved out of the repository', (insrc: string, outside: string) => renameSync(insrc, join(outside, 'gone'))],
+	['renamed', (insrc: string) => renameSync(insrc, `${insrc}-old`)],
+	['swapped for another', (insrc: string, outside: string) => {
+		renameSync(insrc, join(outside, 'gone'));
+		mkdirSync(join(insrc, 'templates'), { recursive: true });
+		writeFileSync(join(insrc, 'templates', 'other.md'), 'x', 'utf8');
+	}],
+] as const) {
+	test(`config files whose .insrc is ${how} are reported as deleted`, { skip }, () => configured(async (repo, templates, seen) => {
+		const files = [join(templates, 'top.md'), join(templates, 'a', 'b', 'in.md')];
+		for (const file of files) await assertEditReported(seen, file);
+		seen.length = 0;
+		const outside = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-outside-')));
+		try {
+			go(join(repo, '.insrc'), outside);
+			await waitFor(() => files.every(file => deleted(seen, file)));
+			for (const file of files) assert.ok(deleted(seen, file), file);
+		} finally {
+			rmSync(outside, { recursive: true, force: true });
+		}
+	}));
+}

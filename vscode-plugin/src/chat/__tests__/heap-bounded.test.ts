@@ -20,8 +20,13 @@ const OUTPUT_BYTES = 100 * 1024; // 3400 rows, most of 100 KB: a history over 30
 /** Peak resident memory of this process so far, in bytes. */
 const peakRss = (): number => process.resourceUsage().maxRSS * 1024;
 
-/** At most five segments of 50 MB are held (four older ones and the current one), and room for the process itself. */
-const BOUND = 5 * 50 * MB + 100 * MB;
+/**
+ * Five segments of 50 MB are held at most (four older ones and the current one). Peak resident memory also
+ * holds the process itself, the parse of one page, and what the runtime has not yet given back, so the bound
+ * is that plus 150 MB. A history three times the size must stay under the same bound: the memory does not
+ * follow the size of the history (a 900 MB history held whole would pass 900 MB).
+ */
+const BOUND = 5 * 50 * MB + 150 * MB;
 const START = peakRss();
 
 async function loadAndScroll(ROWS: number, minBytes: number): Promise<void> {

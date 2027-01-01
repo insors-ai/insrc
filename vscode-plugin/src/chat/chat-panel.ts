@@ -3326,7 +3326,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // S004 (dev-chat ux polish): the selection widget's confirm posts a selection-decision the host
       // maps back to labels + continues the run. Wired once via the sc1 selection decision sink.
       `reg.onLinkOpen(function(p){vs.postMessage({v:1,payload:p});});` +
-      `reg.onExpand(function(i){if(expander.isOpen(i)){expander.clear();return;}vs.postMessage({v:1,payload:{type:'expand-row',sessionId:cur,rowIndex:i}});});reg.onOpenDiff(function(i){vs.postMessage({v:1,payload:{type:'open-row-diff',sessionId:cur,rowIndex:i}});});` +
+      `reg.onExpand(function(i){expander.toggle(i,function(j){vs.postMessage({v:1,payload:{type:'expand-row',sessionId:cur,rowIndex:j}});});});reg.onOpenDiff(function(i){vs.postMessage({v:1,payload:{type:'open-row-diff',sessionId:cur,rowIndex:i}});});` +
       `reg.onSelectionDecision(function(requestId,selected,target){vs.postMessage({v:1,payload:{type:'selection-decision',requestId:requestId,selected:selected,target:target}});});` +
       attachScript +
       outboxScript +

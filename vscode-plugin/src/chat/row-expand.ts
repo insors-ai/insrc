@@ -112,7 +112,7 @@ export function rowExpandWebviewSource(): string {
     `if(m.note)add('insrc-expanded__note',m.note);` +
     `var at=host.querySelector?host.querySelector('[data-row="'+Number(m.rowIndex)+'"]'):null;` +
     `if(at&&at.parentNode)at.parentNode.insertBefore(box,at.nextSibling);else host.appendChild(box);openAt=Number(m.rowIndex);if(r)mark(openAt,true);}` +
-    `return {show:show,clear:clear,isOpen:function(i){return openAt===Number(i)&&box!==null;}};}`;
+    `return {show:show,clear:clear,isOpen:function(i){return openAt===Number(i)&&box!==null;},toggle:function(i,ask){if(openAt===Number(i)&&box!==null){clear();return;}ask(i);}};}`;
 }
 
 /** A diff over this many bytes (its whole file's patch) is opened in the diff view from git, not expanded in the chat. */

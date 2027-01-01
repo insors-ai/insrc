@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { marked } from 'marked';
 import { renderRegistryWebviewSource, RENDER_REGISTRY_STYLE, toViewModel } from '../render-registry.js';
 import type { RowViewModel } from '../render-registry.js';
+import { rowExpandWebviewSource } from '../row-expand.js';
 import type { TranscriptEntry } from '../session-store.js';
 import type { TurnEvent } from '../stream-events.js';
 
@@ -1605,4 +1606,44 @@ test('an expanded row is drawn as the chat draws it: a diff with every line in t
   assert.equal(result.className.includes('collapsed'), false);
   assert.equal(byClassAll(result, 'insrc-collapsed').length + byClassAll(result, 'insrc-collapse--collapsed').length, 0, 'the output is not folded');
   assert.equal(byClassAll(result, 'insrc-expand').length, 0, 'it carries no show-all control itself');
+});
+
+test('pressing the row\'s own button twice opens its expansion and then closes it, through the real expander', () => {
+  type N = FakeNode & { querySelector(sel: string): N | null; insertBefore(n: N, ref: N | null): void; nextSibling: N | null };
+  const find = (n: FakeNode, want: (x: FakeNode) => boolean): N | null => {
+    for (const c of n.children) { if (want(c)) return c as N; const hit = find(c, want); if (hit) return hit; }
+    return null;
+  };
+  const make = (tag: string): N => {
+    const n = makeNode(tag) as N;
+    n.querySelector = (sel: string) => sel === '.insrc-expand'
+      ? find(n, (x) => x.className === 'insrc-expand')
+      : find(n, (x) => `[data-row="${x.attrs['data-row']}"]` === sel);
+    n.insertBefore = (c: N, ref: N | null) => { c.parentNode = n; n.children.splice(ref ? n.children.indexOf(ref) : n.children.length, 0, c); };
+    Object.defineProperty(n, 'nextSibling', { get: () => { const p = n.parentNode; return p ? ((p.children[p.children.indexOf(n) + 1] as N | undefined) ?? null) : null; } });
+    return n;
+  };
+  const document = { createElement: (tag: string) => make(tag) };
+  const host = make('div');
+  const line = (s: string, cls?: string): N => { const d = make('div'); if (cls) d.className = cls; d.textContent = s; host.appendChild(d); return d; };
+  const reg = (eval(`(${renderRegistryWebviewSource()})`) as (doc: unknown, line: unknown) => Registry & { expanded(row: unknown): FakeNode | null })(document, line);
+  const expander = (new Function('document', `return (${rowExpandWebviewSource()});`)(document) as (h: N, r: () => unknown) => { show(m: unknown): void; toggle(i: number, ask: (j: number) => void): void })(host, () => reg);
+  const asked: number[] = [];
+  // the wiring the panel's page uses
+  reg.onExpand((i) => expander.toggle(i, (j) => asked.push(j)));
+  const lines = Array.from({ length: 30 }, (_, i) => `+line ${i}`);
+  const row = reg.appendKeyed(reg.toViewModel({ ...diffRow({ sid: 'p', lines: lines.slice(0, 5) }), preview: true }), 'r4')!;
+  const button = byClassAll(row, 'insrc-expand')[0]!;
+  assert.equal(button.textContent, '\u2922');
+  button.click(); // first press: asks the host for the whole row
+  assert.deepEqual(asked, [4]);
+  expander.show({ rowIndex: 4, row: { ...diffRow({ sid: 'p', lines }) } }); // the host's answer
+  assert.ok(find(host, (x) => x.className.startsWith('insrc-expanded')), 'the expansion is there');
+  assert.equal(button.textContent, '\u2921', 'the button shows it is open');
+  button.click(); // second press: closes it, asks nothing
+  assert.deepEqual(asked, [4], 'the host is not asked again');
+  assert.equal(find(host, (x) => x.className.startsWith('insrc-expanded')), null, 'the expansion is gone');
+  assert.equal(button.textContent, '\u2922', 'the button is as before');
+  button.click(); // and a third press asks again
+  assert.deepEqual(asked, [4, 4]);
 });

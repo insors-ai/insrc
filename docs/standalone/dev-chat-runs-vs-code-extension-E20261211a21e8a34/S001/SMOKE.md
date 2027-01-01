@@ -1,6 +1,6 @@
 # Smoke check — Story a21e8a34a23a2fbc/s1, task t11
 
-Run by the user by hand in VS Code on 2026-01-01, with the extension built from this Story's commits
+Run by the user by hand in VS Code on 2027-01-01, with the extension built from this Story's commits
 (package `insrc-vscode` 0.5.24, installed over the earlier copy, window reloaded). It is a report from the
 user, not something the build gate ran, and no log was kept.
 

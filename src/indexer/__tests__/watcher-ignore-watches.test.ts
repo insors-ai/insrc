@@ -436,7 +436,7 @@ test('an ignored folder created while a new folder is being watched gets no watc
 	await watcher.addRepo(repo, createFileFilter(repo));
 	const lib = join(repo, 'lib');
 	const folder = join(lib, 'sub', 'pkg', 'node_modules');
-	createIgnoredWhilePlacing(watcher, lib, folder);
+	createIgnoredWhilePlacing(watcher, repo, folder);
 	mkdirSync(join(lib, 'sub', 'pkg'), { recursive: true });
 	await assertLosesItsWatch(folder);
 }));
@@ -551,3 +551,138 @@ test('the ignore file of a folder whose name holds pattern characters keeps its 
 		await w.done();
 	}
 });
+
+test('a folder replaced by another of the same name stays watched and its edits are reported', { skip }, async () => {
+	const w = await watching('# none\n', ['lib/sub']);
+	const outside = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-outside-')));
+	try {
+		mkdirSync(join(outside, 'lib', 'sub'), { recursive: true });
+		rmSync(join(w.repo, 'lib'), { recursive: true });
+		renameSync(join(outside, 'lib'), join(w.repo, 'lib'));
+		const sub = join(w.repo, 'lib', 'sub');
+		await settle();
+		await waitFor(() => watched(sub));
+		assert.equal(watched(sub), true, 'the new folder under the old name is watched');
+		writeFileSync(join(sub, 'a.ts'), 'x', 'utf8');
+		await waitFor(() => reported(w.seen, join(sub, 'a.ts')));
+		assert.ok(reported(w.seen, join(sub, 'a.ts')));
+	} finally {
+		await w.done();
+		rmSync(outside, { recursive: true, force: true });
+	}
+});
+
+test('an ignored folder that takes the place of a file gets no watch', { skip }, async () => {
+	const w = await watching('out/\n', ['lib']);
+	try {
+		const out = join(w.repo, 'lib', 'out');
+		writeFileSync(out, 'x', 'utf8');
+		await settle();
+		// Removed and made again at once: the library reports the pair as an update.
+		rmSync(out);
+		mkdirSync(join(out, 'deep'), { recursive: true });
+		await settle();
+		await waitFor(() => !watched(out));
+		assert.equal(watched(out), false);
+		assert.equal(watched(join(w.repo, 'lib')), true);
+	} finally {
+		await w.done();
+	}
+});
+
+test('a folder moved into an ignored place, or out of the repository, loses its watches', { skip }, async () => {
+	const w = await watching('ign/\n', ['ign', 'one/sub', 'two/sub']);
+	const outside = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-outside-')));
+	try {
+		const ignored = join(w.repo, 'ign', 'one');
+		const gone = join(outside, 'two');
+		renameSync(join(w.repo, 'one'), ignored);
+		renameSync(join(w.repo, 'two'), gone);
+		await settle();
+		const dirs = [ignored, join(ignored, 'sub'), gone, join(gone, 'sub')];
+		await waitFor(() => dirs.every(d => !watched(d)));
+		for (const d of dirs) assert.equal(watched(d), false, `${d} is not watched`);
+	} finally {
+		await w.done();
+		rmSync(outside, { recursive: true, force: true });
+	}
+});
+
+test('a folder that goes asks for the clean-up pass; a new ignored folder does not', { skip }, async () => {
+	const w = await watching('node_modules/\n', ['lib']);
+	let asked = 0;
+	w.watcher.onFilterRefreshed(() => asked++);
+	try {
+		mkdirSync(join(w.repo, 'node_modules', 'dep'), { recursive: true });
+		await settle();
+		assert.equal(asked, 0, 'nothing left the index');
+		rmSync(join(w.repo, 'lib'), { recursive: true });
+		await waitFor(() => asked > 0);
+		assert.ok(asked > 0);
+	} finally {
+		await w.done();
+	}
+});
+
+/** A watcher whose watches can be made to fail, as they do at the system's limit. */
+class Failing extends Watcher {
+	calls = 0;
+	fails: (ignored: readonly string[]) => boolean = () => false;
+	constructor() {
+		super();
+		this.retryMs = 500;
+	}
+	protected override subscribe(...args: Parameters<Watcher['subscribe']>): ReturnType<Watcher['subscribe']> {
+		this.calls++;
+		if (this.fails(args[2])) return Promise.reject(new Error('inotify_add_watch failed: No space left on device'));
+		return super.subscribe(...args);
+	}
+}
+
+async function failing(run: (repo: string, watcher: Failing, seen: FileEvent[]) => Promise<void>): Promise<void> {
+	const repo = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-watch-failing-')));
+	execFileSync('git', ['init', '-q'], { cwd: repo });
+	writeFileSync(join(repo, '.gitignore'), '# none\n', 'utf8');
+	writeFileSync(join(repo, 'a.ts'), 'x', 'utf8');
+	const watcher = new Failing();
+	const seen: FileEvent[] = [];
+	watcher.onEvents(events => seen.push(...events));
+	try {
+		await watcher.addRepo(repo, createFileFilter(repo));
+		await settle();
+		await run(repo, watcher, seen);
+	} finally {
+		await watcher.close();
+		rmSync(repo, { recursive: true, force: true });
+	}
+}
+
+test('a re-watch that fails is tried again, and what changed meanwhile is reported', { skip }, () => failing(async (repo, watcher, seen) => {
+	watcher.fails = () => true;
+	mkdirSync(join(repo, 'lib'));
+	await settle();
+	seen.length = 0;
+	writeFileSync(join(repo, 'during.ts'), 'x', 'utf8');
+	appendFileSync(join(repo, 'a.ts'), 'y');
+	await settle();
+	assert.deepEqual(seen, [], 'nothing is watched meanwhile');
+	watcher.fails = () => false;
+	await waitFor(() => reported(seen, join(repo, 'during.ts')) && reported(seen, join(repo, 'a.ts')));
+	assert.ok(reported(seen, join(repo, 'during.ts')), 'a file made while unwatched');
+	assert.ok(reported(seen, join(repo, 'a.ts')), 'a file edited while unwatched');
+	assert.equal(watched(join(repo, 'lib')), true);
+}));
+
+test('a re-watch that fails only with the new ignore list keeps the repository watched, without looping', { skip }, () => failing(async (repo, watcher, seen) => {
+	watcher.fails = ignored => ignored.some(p => p.endsWith('gen'));
+	mkdirSync(join(repo, 'gen'));
+	writeFileSync(join(repo, '.gitignore'), 'gen/\n', 'utf8');
+	await settle();
+	const calls = watcher.calls;
+	await settle();
+	await settle();
+	assert.ok(watcher.calls - calls <= 6, `tried again at the retry interval only, not at once: ${watcher.calls - calls} calls`);
+	appendFileSync(join(repo, 'a.ts'), 'y');
+	await waitFor(() => reported(seen, join(repo, 'a.ts')));
+	assert.ok(reported(seen, join(repo, 'a.ts')));
+}));

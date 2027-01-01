@@ -52,7 +52,7 @@ import { latestWindow, pageBefore } from './transcript-window.js';
 import { createSaveGate, rowBytes } from './save-gate.js';
 import { expandRow, rowExpandWebviewSource } from './row-expand.js';
 import { SEGMENT_BYTES, SEGMENT_ROWS } from './transcript-segments.js';
-import { activateRows, asLog, boundLog, logOver, releaseRows, sentAttachment, wholeRows } from './session-index.js';
+import { activateRows, asLog, boundLog, logOver, releaseRows, sentAttachment, shownRows, wholeRows } from './session-index.js';
 import { handoverFailure, handoverMessage, handoverSource, HANDOVER_DEFAULT_MB, HANDOVER_TITLE_PREFIX, type HandoverSource } from './handover-source.js';
 import type { TranscriptLog } from './session-index.js';
 import { transcriptPagerWebviewSource } from './transcript-pager.js';
@@ -1637,7 +1637,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
     // Epic 475c05cb4d0b796a/s1: `pin` is the latest agent response computed from the FULL
     // transcript (the window above can end in tool/status rows), so the webview's pinned band
     // restores independently of pagination; lastRowIndex marks the rows the pin covers.
-    post({ type: 'session-restored', sessionId: s.id, ...(readOnly !== undefined ? { readOnly } : {}), ...(gate.blocked(s.id) ? { saveBlocked: true } : {}), viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(window.rows, {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...window.rows], mode: permissionMode, firstIndex: window.firstIndex, total: rowsLog.totalRows, pin: latestAssistantPin(rowsLog) });
+    post({ type: 'session-restored', sessionId: s.id, ...(readOnly !== undefined ? { readOnly } : {}), ...(gate.blocked(s.id) ? { saveBlocked: true } : {}), viewGeneration, progress: readTurnProgress(s), pendingTurnId: runtimes.get(s.id)?.pendingTurnId, transcript: deps.qaRepoKey ? qaHistoryRows(shownRows(s.transcript, window.firstIndex, window.rows), {repoKey:deps.qaRepoKey,sessionId:s.id}) : [...shownRows(s.transcript, window.firstIndex, window.rows)], mode: permissionMode, firstIndex: window.firstIndex, total: rowsLog.totalRows, pin: latestAssistantPin(rowsLog) });
     publishMigration();
     // A handover belongs to the chat it was asked from: showing another drops it, showing that one again shows its state.
     if (handover !== undefined && handover.sessionId !== s.id) handover = undefined;
@@ -4503,7 +4503,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
         const before = Math.min(Math.max(0, msg.before), sessionLog.totalRows);
         const active=session,generation=viewGeneration,repoKey=deps.qaRepoKey;
         const scope=repoKey?{repoKey,sessionId:active.id}:undefined;
-        post({ type: 'transcript-page', sessionId: active.id, viewGeneration:generation, before, firstIndex: page.firstIndex, rows: scope ? qaHistoryRows(page.rows,scope) : [...page.rows], total: sessionLog.totalRows });
+        post({ type: 'transcript-page', sessionId: active.id, viewGeneration:generation, before, firstIndex: page.firstIndex, rows: scope ? qaHistoryRows(shownRows(session.transcript, page.firstIndex, page.rows),scope) : [...shownRows(session.transcript, page.firstIndex, page.rows)], total: sessionLog.totalRows });
         if(scope&&!deps.qaMemoryBinding&&needsQaRestore(active))void(async()=>{
           await qaRestoring;
           if(disposed||session!==active||viewGeneration!==generation)return;

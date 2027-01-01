@@ -146,3 +146,30 @@ test('a saved command longer than 1 MB expands whole, and is cut only when the a
   assert.match(String(cut.note), /1 MB of the command/);
   assert.equal(expandRow(rows, 0, 1024).row, undefined);
 });
+
+test('a short chat shows its saved diff and command as previews and expands each to the whole row', () => {
+  const long = Array.from({ length: 30 }, (_, i) => `+line ${i}`);
+  const diff = { role: 'diff', sid: 's', path: 'a.ts', oldStart: 1, oldLines: 1, newStart: 1, newLines: 30, added: 30, removed: 0, lines: long, at: 't' } as TranscriptEntry;
+  const w = panel([diff, { role: 'tool-result', command: 'ls', output: 'a\nb\nc\nd\ne', at: 't' }, { role: 'user', text: 'hi', at: 't' } as TranscriptEntry]);
+  try {
+    const restored = w.posted.filter((m) => m.type === 'session-restored').pop()!;
+    const rows = restored['transcript'] as Array<{ role: string; preview?: boolean; lines?: string[]; output?: string }>;
+    assert.equal(rows[0]!.preview, true);
+    assert.equal(rows[0]!.lines!.length, 8);
+    assert.equal(rows[1]!.preview, true);
+    assert.equal(rows[1]!.output, 'a\nb\nc');
+    assert.equal(rows[2]!.preview, undefined);
+    w.send('expand-row', { sessionId: w.chat.id, rowIndex: 0 });
+    w.send('expand-row', { sessionId: w.chat.id, rowIndex: 1 });
+    const [d, c] = w.posted.filter((m) => m.type === 'row-expanded');
+    assert.deepEqual((d!['row'] as { lines: string[] }).lines, long);
+    assert.equal((c!['row'] as { output: string }).output, 'a\nb\nc\nd\ne');
+    // the page answering 'load-older' is cut the same way
+    w.send('load-older', { sessionId: w.chat.id, before: 3 });
+    const page = w.posted.filter((m) => m.type === 'transcript-page').pop()!;
+    assert.equal((page['rows'] as Array<{ preview?: boolean }>)[0]!.preview, true);
+    assert.equal(w.store.get(w.chat.id)!.transcript.some((r) => (r as { preview?: boolean }).preview === true), false, 'the chat itself stays whole');
+  } finally {
+    w.close();
+  }
+});

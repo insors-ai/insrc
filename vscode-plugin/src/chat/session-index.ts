@@ -5,6 +5,7 @@
  * A vscode-free module. The log reads a transcript array; the index holds row positions and flags,
  * never row text. Rows are appended or the tail is cut, and the log follows either on its next use.
  */
+import { previewOf } from './row-preview.js';
 import type { AttachmentRef } from './attachment-store.js';
 import type { TranscriptEntry } from './session-store.js';
 
@@ -64,6 +65,20 @@ export interface IndexBuilder extends SessionIndex {
 export function createIndex(): IndexBuilder { return new Index(); }
 
 /** The log a transcript was bound to, when it is a view over a log. */
+/** How many leading rows of a plain-array transcript the history file holds; a log read by segment knows this itself. */
+const savedPrefix = new WeakMap<readonly TranscriptEntry[], number>();
+export function noteSavedRows(transcript: readonly TranscriptEntry[], rows: number): void { savedPrefix.set(transcript, rows); }
+
+/**
+ * The rows of a page as the view draws them: a saved diff or command as its preview. A log read by segment
+ * holds them that way already; a short chat's plain array is cut here, on its way out, and stays whole in memory.
+ */
+export function shownRows(transcript: readonly TranscriptEntry[], firstIndex: number, rows: readonly TranscriptEntry[]): readonly TranscriptEntry[] {
+  if (boundLog(transcript) !== undefined) return rows;
+  const saved = savedPrefix.get(transcript) ?? 0;
+  return rows.map((row, i) => (firstIndex + i < saved ? previewOf(row) : row));
+}
+
 /** The rows `from`..`end` whole: a saved diff or command is read from the file, not taken as the preview held in memory. */
 export function wholeRows(log: TranscriptLog, from: number, end: number): readonly TranscriptEntry[] {
   return (log as { sliceWhole?: (a: number, b: number) => readonly TranscriptEntry[] }).sliceWhole?.(from, end) ?? log.slice(from, end);

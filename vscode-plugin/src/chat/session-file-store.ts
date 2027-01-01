@@ -31,7 +31,7 @@ import type { RowPosition, RowScan } from './session-row-reader.js';
 import type { HistoryFile } from './session-merge.js';
 import { openSegmentedLog } from './segmented-log.js';
 import type { SegmentedLog } from './segmented-log.js';
-import { activateRows, boundLog, isShown, logOver } from './session-index.js';
+import { activateRows, boundLog, isShown, logOver, noteSavedRows } from './session-index.js';
 import type { TranscriptLog } from './session-index.js';
 import { SEGMENT_ROWS } from './transcript-segments.js';
 import { checkpointHolds, hashRange, lastRowHashOf, rowHash } from './session-checkpoint.js';
@@ -643,6 +643,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
       const recorded = head.checkpoint;
       const lastRowHash = last === undefined ? '' : recorded?.rows === parsed && recorded.bytes === bytes ? recorded.lastRowHash : hashRange(fs, p.rows, last.byte, last.length);
       tracked.set(session, { count: parsed, diskRows: parsed, bytes, mtimeMs: rowsStat2?.mtimeMs ?? -1, lastRowHash });
+      noteSavedRows(session.transcript, parsed);
       rowsSeen.set(id, bytes);
       rowsMtimeSeen.set(id, rowsStat2?.mtimeMs ?? -1); // -1 sentinel matches the get() comparison for a missing rows file
       if (!hasQaState(head)) cache.set(id, { session, headMtimeMs: headStat.mtimeMs, headBytes: headStat.size });
@@ -1068,6 +1069,7 @@ export function createFileChatSessionStore(deps: FileStoreDeps): ChatSessionStor
     // next save write them again.
     const rowsStatAfter = fs.stat(p.rows);
     tracked.set(s, { count: s.transcript.length, diskRows: rowsOnDisk, bytes: rowsStatAfter?.size ?? 0, mtimeMs: rowsStatAfter?.mtimeMs ?? -1, lastRowHash });
+    noteSavedRows(s.transcript, matchesDisk && rowsOnDisk === s.transcript.length ? rowsOnDisk : 0);
     // A transcript read by segment learns what is on disk now: saved rows may be dropped, and a rewritten file is indexed again.
     const segmented = boundLog(s.transcript) as SegmentedLog | undefined;
     if (segmented !== undefined) {

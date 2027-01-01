@@ -1530,14 +1530,15 @@ test('a diff row of a file with a patch over 16 MB carries an open-diff control 
   const big = { fileDiffBytes: 17 * 1024 * 1024, oldBlob: 'a'.repeat(40), newBlob: 'b'.repeat(40) };
   const node = reg.appendKeyed(reg.toViewModel({ ...diffRow({ lines: [' a', '+b'] }), preview: true, ...big }), 'r7')!;
   const button = byClassAll(node, 'insrc-expand')[0]!;
-  assert.equal(button.textContent, 'open diff');
+  assert.equal(button.textContent, '\u2197', 'an icon only');
+  assert.equal(button.attrs['aria-label'], 'Open this diff in the diff view');
   button.click();
   assert.deepEqual([opened, expanded], [[7], []]);
   // a smaller patch, or a row without the ids, keeps the show-all control
   const small = reg.appendKeyed(reg.toViewModel({ ...diffRow({ sid: 's', lines: [' a'] }), preview: true, ...big, fileDiffBytes: 1000 }), 'r8')!;
   const old = reg.appendKeyed(reg.toViewModel({ ...diffRow({ sid: 'o', lines: [' a'] }), preview: true, fileDiffBytes: 17 * 1024 * 1024 }), 'r9')!;
-  assert.equal(byClassAll(small, 'insrc-expand')[0]!.textContent, 'show all');
-  assert.equal(byClassAll(old, 'insrc-expand')[0]!.textContent, 'show all');
+  assert.equal(byClassAll(small, 'insrc-expand')[0]!.attrs['aria-label'], 'Show the whole row');
+  assert.equal(byClassAll(old, 'insrc-expand')[0]!.textContent, '\u2922', 'an icon only');
 });
 
 test('the open-diff control is on a replayed diff without a preview (only its counts are kept), on a live one, and on a live one after it is redrawn', () => {
@@ -1568,7 +1569,7 @@ test('a diff of a file with a patch over 16 MB keeps only its first lines in the
   const node = reg.appendKeyed(reg.toViewModel({ ...diffRow({ sid: 'z', lines }), ...big }), 'r2')!;
   assert.equal(byClassAll(node, 'insrc-diffw__line').length, 8, 'the first 8 lines only');
   assert.equal(byClassAll(node, 'insrc-diffw__more').length, 0, 'no show-more button');
-  assert.equal(byClassAll(node, 'insrc-expand').map((b) => b.textContent).join(), 'open diff');
+  assert.equal(byClassAll(node, 'insrc-expand').map((b) => b.attrs['aria-label']).join(), 'Open this diff in the diff view');
   // the header does not toggle anything either
   const head = byClassAll(node, 'insrc-diffw__head')[0]!;
   head.click();
@@ -1590,4 +1591,18 @@ test('a short diff restored from the history gets the open-diff control when a l
   assert.equal(buttons.length, 1, 'it grew: the control appears');
   buttons[0]!.click();
   assert.deepEqual(opened, [12]);
+});
+
+test('an expanded row is drawn as the chat draws it: a diff with every line in the themed widget, a command result unfolded', () => {
+  const { reg } = makeRegistry();
+  const lines = Array.from({ length: 30 }, (_, i) => `+line ${i}`);
+  const diffNode = reg.expanded(diffRow({ sid: 'e', lines }))!;
+  assert.equal(byClassAll(diffNode, 'insrc-diffw__line').length, 30, 'every line');
+  assert.ok(diffNode.className.includes('insrc-diffw'), 'the diff widget class');
+  const long = Array.from({ length: 40 }, (_, i) => `out ${i}`).join('\n');
+  const result = reg.expanded({ role: 'tool-result', command: 'ls', output: long, at: 't' } as never)!;
+  assert.equal(byClassAll(result, 'insrc-toolresult__out').length, 1);
+  assert.equal(result.className.includes('collapsed'), false);
+  assert.equal(byClassAll(result, 'insrc-collapsed').length + byClassAll(result, 'insrc-collapse--collapsed').length, 0, 'the output is not folded');
+  assert.equal(byClassAll(result, 'insrc-expand').length, 0, 'it carries no show-all control itself');
 });

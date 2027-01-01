@@ -2904,7 +2904,10 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       `.insrc-term__marker--done{color:var(--muted);}.insrc-term__marker--done::before{color:var(--accent)!important;margin-right:.55em;}` +
       `.insrc-term__marker--error{color:var(--red);}.insrc-term__marker--error::before{color:var(--red)!important;margin-right:.55em;}` +
       // Bottom-pinned input bar (mock .inputbar): a full-width band with a top border + inset ground.
-      `.insrc-expanded{border:1px solid var(--border-lit);background:var(--bg-inset);margin:4px 0;padding:4px 10px;max-height:60vh;overflow:auto;font-size:11.5px;}` +
+      `.insrc-expanded{position:relative;border:1px solid var(--border-lit);background:var(--bg-inset);margin:4px 0;padding:4px 10px;max-height:60vh;overflow:auto;font-size:11.5px;}` +
+      `.insrc-expanded--drawn{border:0;background:transparent;padding:0;}` +
+      `.insrc-expanded__close{position:absolute;top:4px;right:6px;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--border-lit);background:var(--bg-inset);color:var(--muted);font-size:10px;line-height:1;cursor:pointer;z-index:1;}` +
+      `.insrc-expanded__close:hover{border-color:var(--accent);color:var(--fg);}` +
       `.insrc-expanded pre{white-space:pre-wrap;margin:2px 0;}.insrc-expanded__note{color:var(--warn);}` +
       `.ro-note{padding:6px 12px;border-top:1px solid var(--border-lit);background:var(--bg-inset);color:var(--warn);font-size:11.5px;flex:0 0 auto;}` +
       `.ro-note[hidden]{display:none;}` +
@@ -3310,7 +3313,7 @@ export function createChatPanelHost(deps: ChatPanelHostDeps): ChatPanelHost {
       // Story E20261012ddc4ede1:S001: the transcript pager, single-sourced with transcript-pager.ts.
       // Every node joins the transcript through pager.append, which follows to the bottom only
       // when the view was already there; nothing else writes the transcript's scroll position.
-      `const expander=(${rowExpandWebviewSource()})(t),pager=(${transcriptPagerWebviewSource()})(t,{bar:document.getElementById('insrc-older'),jump:document.getElementById('insrc-jump'),post:function(p){vs.postMessage({v:1,payload:p});}});` +
+      `const expander=(${rowExpandWebviewSource()})(t,function(){return reg;}),pager=(${transcriptPagerWebviewSource()})(t,{bar:document.getElementById('insrc-older'),jump:document.getElementById('insrc-jump'),post:function(p){vs.postMessage({v:1,payload:p});}});` +
       `function line(s,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=s;return pager.append(d);}` +
       // S004: the marker mapper, single-sourced with the host markerFor (markers.ts), embedded in THIS one nonce'd script.
       `const markerFor=${markerWebviewSource()};` +

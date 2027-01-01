@@ -96,14 +96,22 @@ function cutRow(transcript: readonly TranscriptEntry[], rowIndex: number, limit:
  * under the row it belongs to (at the end of the chat when that row is not drawn).
  */
 export function rowExpandWebviewSource(): string {
-  return `function(host){var box=null;` +
+  return `function(host,getReg){var box=null;` +
     `function add(cls,text){var e=document.createElement('pre');e.className=cls;e.textContent=text;box.appendChild(e);}` +
     `function clear(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null;}` +
+    // an icon-only control that takes the expansion away again
+    `function closer(){var b=document.createElement('button');b.className='insrc-expanded__close';` +
+    `if(b.setAttribute){b.setAttribute('type','button');b.setAttribute('aria-label','Close');b.setAttribute('title','Close');}` +
+    `b.textContent='\\u2715';if(b.addEventListener)b.addEventListener('click',clear);return b;}` +
     `function show(m){clear();box=document.createElement('div');box.className='insrc-expanded';var r=m.row;` +
-    `if(!r){if(!m.note)add('insrc-expanded__note','This row is no longer available.');}` +
+    // drawn as the chat draws the row itself (themed), opened in full
+    `var reg=getReg?getReg():null;var drawn=null;if(r&&reg&&reg.expanded){try{drawn=reg.expanded(r);}catch(e){drawn=null;}}` +
+    `if(drawn){box.className='insrc-expanded insrc-expanded--drawn';box.appendChild(drawn);}` +
+    `else if(!r){if(!m.note)add('insrc-expanded__note','This row is no longer available.');}` +
     `else if(r.role==='diff'){add('insrc-expanded__head',String(r.path));add('insrc-expanded__body',(r.lines||[]).join('\\n'));if(r.omitted>0)add('insrc-expanded__note',r.omitted+' more line'+(r.omitted===1?'':'s')+' not saved');}` +
     `else{if(r.command!=null)add('insrc-expanded__head',String(r.command));add('insrc-expanded__body',String(r.output));}` +
     `if(m.note)add('insrc-expanded__note',m.note);` +
+    `box.appendChild(closer());` +
     `var at=host.querySelector?host.querySelector('[data-row="'+Number(m.rowIndex)+'"]'):null;` +
     `if(at&&at.parentNode)at.parentNode.insertBefore(box,at.nextSibling);else host.appendChild(box);}` +
     `return {show:show,clear:clear};}`;

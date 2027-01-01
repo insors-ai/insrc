@@ -273,7 +273,8 @@ export const RENDER_REGISTRY_STYLE =
   `.insrc-attchip__glyph{color:var(--muted);flex:0 0 auto;}` +
   `.insrc-attchip__name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}` +
   `.insrc-attchip__size{color:var(--muted);flex:0 0 auto;}` +
-  `.insrc-expand{display:block;font:inherit;font-size:11.5px;padding:3px 10px;color:var(--link);background:transparent;border:0;cursor:pointer;}` +
+  `.insrc-expand{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin:3px 0 3px 8px;padding:0;font:inherit;font-size:12px;line-height:1;color:var(--muted);background:transparent;border:1px solid var(--border-lit);border-radius:50%;cursor:pointer;}` +
+  `.insrc-expand:hover{border-color:var(--accent);color:var(--fg);}` +
   `.insrc-toolresult__cmd{color:var(--fg-strong);white-space:pre-wrap;word-break:break-word;}` +
   `.insrc-toolresult__prompt{color:var(--accent);}` +
   `.insrc-toolresult__sep{height:1px;background:var(--border);margin:6px 0;}` +
@@ -418,7 +419,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `function bigDiff(meta){return !!meta&&meta.role==='diff'&&typeof meta.fileDiffBytes==='number'&&meta.fileDiffBytes>16777216&&(typeof meta.oldBlob==='string'||typeof meta.newBlob==='string');}` +
     `function expandable(node,meta){var big=bigDiff(meta);var i=meta&&(meta.preview===true||big)&&typeof meta.rowIndex==='number'?meta.rowIndex:-1;if(i<0||!node)return node;` +
     `node.setAttribute('data-row',String(i));var b=document.createElement('button');b.className='insrc-expand';b.setAttribute('type','button');` +
-    `var tip=big?'Open this diff in the diff view':'Show the whole row';b.setAttribute('aria-label',tip);b.setAttribute('title',tip);b.textContent=big?'open diff':'show all';` +
+    `var tip=big?'Open this diff in the diff view':'Show the whole row';b.setAttribute('aria-label',tip);b.setAttribute('title',tip);b.textContent=big?'\\u2197':'\\u2922';` +
     `b.addEventListener('click',function(){if(big){if(ODEC)ODEC(i);}else if(XDEC)XDEC(i);});node.appendChild(b);return node;}` +
     // Epic babd84c6e2fb480a Story S001: the link-open sink. chat-panel registers a callback via onLinkOpen(cb); one
     // delegated click handler on the document hands it the message for a clicked link or code reference.
@@ -669,14 +670,14 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     `if(cmd!==''&&cmd!==pend.cmd){pend.box.removeChild(pend.head);pend.box.appendChild(toolCmd(cmd,host));}` +
     `var ps=document.createElement('div');ps.className='insrc-toolresult__sep';pend.box.appendChild(ps);` +
     `var po=document.createElement('div');po.className='insrc-toolresult__out';po.textContent=output;` +
-    `pend.box.appendChild(isLong(output)?host.collapsible(po,{defaultCollapsed:true}):po);return expandable(pend.wrap,meta);}` +
+    `pend.box.appendChild(isLong(output)?host.collapsible(po,{defaultCollapsed:!meta.open}):po);return expandable(pend.wrap,meta);}` +
     `var wrap=line('');wrap.textContent='';wrap.className='insrc-msg insrc-msg--toolresult';` +
     `if(cmd!==''){var c=document.createElement('div');c.className='insrc-toolresult__cmd';` +
     `var p=document.createElement('span');p.className='insrc-toolresult__prompt';p.textContent='$';c.appendChild(p);` +
     `var ct=document.createElement('span');ct.textContent=' '+cmd;c.appendChild(ct);wrap.appendChild(c);}` +
     `var sep=document.createElement('div');sep.className='insrc-toolresult__sep';wrap.appendChild(sep);` +
     `var out=document.createElement('div');out.className='insrc-toolresult__out';out.textContent=output;` +
-    `wrap.appendChild(isLong(output)?host.collapsible(out,{defaultCollapsed:true}):out);return expandable(wrap,meta);}` +
+    `wrap.appendChild(isLong(output)?host.collapsible(out,{defaultCollapsed:!meta.open}):out);return expandable(wrap,meta);}` +
     `register('tool-result',function(vm,host){return toolResultRow(vm,host);});` +
     // Story E20261013b2e8109f:S001: the diff widget, one per section of a file's diff (the mock is
     // docs/mocks/chat-diff-widget.html). Built through line() like every saved kind, so the live
@@ -856,8 +857,11 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // tool row; and a pending tool row whose node was trimmed is dropped, so a later result
     // renders as its own row instead of inside a node that is no longer shown.
     `function forgetKeysBefore(idx){for(var k in KEYS){if(/^r\\d+$/.test(k)&&Number(k.slice(1))<idx)delete KEYS[k];}}` +
+    // A saved row drawn in full as the chat draws it, for the expansion: a diff with every line shown, a command result unfolded.
+    `function expanded(row){if(!row)return null;if(row.role==='diff'){var db=line('');fillDiff(db,row,true);return db;}` +
+    `var vm=toViewModel(row);if(vm&&vm.meta){vm.meta.open=true;vm.meta.preview=false;}return withIsolatedPending(function(){return renderRow(vm);});}` +
     `function withIsolatedPending(fn){var live=PEND,runs=LIVE_RUNS;PEND=[];LIVE_RUNS=[];try{return fn();}finally{PEND=live;LIVE_RUNS=runs;if(LIVE_RUNS.length>0&&LIVE_TICK===null)LIVE_TICK=setInterval(tickRuns,1000);}}` +
     `function forgetPendingIn(nodes){` + (options.qa ? `qaForget(nodes);` : '') + `PEND=PEND.filter(function(p){return nodes.indexOf(p.wrap)<0;});LIVE_RUNS=LIVE_RUNS.filter(function(r){return nodes.indexOf(r.wrap)<0;});for(var c in CALLS){if(nodes.indexOf(CALLS[c].wrap)>=0)delete CALLS[c];}for(var k in DIFFS){if(nodes.indexOf(DIFFS[k])>=0)delete DIFFS[k];}}` +
-    `return {register:register,onExpand:onExpand,onOpenDiff:onOpenDiff,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,toolProgress:toolProgress,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset,qaNotice:qaNotice,qaOptions:qaOptions,qaRestoreSource:qaRestoreSource,qaSnapshot:qaSnapshot,qaRecoveryMessage:qaRecoveryMessage' : '') + `};}`
+    `return {register:register,expanded:expanded,onExpand:onExpand,onOpenDiff:onOpenDiff,renderRow:renderRow,collapsible:collapsible,toViewModel:toViewModel,appendKeyed:appendKeyed,resetKeys:resetKeys,onApprovalDecision:onApprovalDecision,approvalPosition:approvalPosition,forgetKeysBefore:forgetKeysBefore,withIsolatedPending:withIsolatedPending,forgetPendingIn:forgetPendingIn,toolProgress:toolProgress,redrawDiff:redrawDiff,onSelectionDecision:onSelectionDecision,onAttachmentOpen:onAttachmentOpen,onLinkOpen:onLinkOpen,setRunIdentity:setRunIdentity,attachmentSize:attSize` + (options.qa ? ',qaMessage:qaMessage,qaReset:qaReset,qaNotice:qaNotice,qaOptions:qaOptions,qaRestoreSource:qaRestoreSource,qaSnapshot:qaSnapshot,qaRecoveryMessage:qaRecoveryMessage' : '') + `};}`
   );
 }

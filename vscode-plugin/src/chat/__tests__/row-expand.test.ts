@@ -54,6 +54,10 @@ class Node_ {
   parentNode: Node_ | null = null;
   className = '';
   textContent = '';
+  private handlers: Array<() => void> = [];
+  setAttribute(): void {}
+  addEventListener(_: string, h: () => void): void { this.handlers.push(h); }
+  click(): void { this.handlers.forEach((h) => h()); }
   appendChild(n: Node_): Node_ { n.parentNode = this; this.children.push(n); return n; }
   removeChild(n: Node_): Node_ { this.children.splice(this.children.indexOf(n), 1); n.parentNode = null; return n; }
   text(): string { return this.textContent + this.children.map((c) => c.text()).join('|'); }
@@ -248,4 +252,29 @@ test('a diff of a file with a patch over 16 MB opens the diff view', { skip: !HA
     w.close();
     fs.rmSync(repo, { recursive: true, force: true });
   }
+});
+
+test('an expansion has an icon-only close control that takes it away, and one drawn by the chat is themed', () => {
+  const document = { createElement: () => new Node_() };
+  const host = new Node_();
+  const make = new Function('document', `return (${rowExpandWebviewSource()});`)(document) as (h: Node_, reg?: () => unknown) => { show: (m: unknown) => void };
+  // drawn by the chat's own renderer when it is given one
+  const themed = new Node_();
+  themed.className = 'insrc-diffw';
+  const asked: unknown[] = [];
+  const view = make(host, () => ({ expanded: (row: unknown) => { asked.push(row); return themed; } }));
+  view.show({ rowIndex: 3, row: { role: 'diff', path: 'a.ts', lines: ['+x'] } });
+  assert.equal(asked.length, 1);
+  const box = host.children[0]!;
+  assert.equal(box.className, 'insrc-expanded insrc-expanded--drawn');
+  assert.equal(box.children[0], themed);
+  const close = box.children.find((c) => c.className === 'insrc-expanded__close')!;
+  assert.equal(close.textContent, '\u2715', 'an icon only');
+  close.click();
+  assert.equal(host.children.length, 0, 'the close control removes the expansion');
+  // without one (or when it fails) the plain form is shown, and it closes the same way
+  make(host).show({ rowIndex: 3, row: { role: 'tool-result', command: 'ls', output: 'a' } });
+  assert.equal(host.children.length, 1);
+  host.children[0]!.children.find((c) => c.className === 'insrc-expanded__close')!.click();
+  assert.equal(host.children.length, 0);
 });

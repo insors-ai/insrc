@@ -357,7 +357,11 @@ test("chat theme: every selector and element id of the shell and the row rendere
   assert.deepEqual([...now].filter((s) => !before.selectors.includes(s)).sort(), [
     // Expanded retained rows and native tool lifetime status chips.
     '.insrc-expand',
+    '.insrc-expand:hover',
     '.insrc-expanded',
+    '.insrc-expanded--drawn',
+    '.insrc-expanded__close',
+    '.insrc-expanded__close:hover',
     '.insrc-expanded pre',
     '.insrc-expanded__note',
     '.insrc-toolrow.insrc-toolrow--result .insrc-toolrow__status',

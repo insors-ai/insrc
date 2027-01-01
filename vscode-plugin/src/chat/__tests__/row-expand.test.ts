@@ -212,6 +212,9 @@ test('a diff of a file with a patch over 16 MB opens the diff view', { skip: !HA
   assert.equal(await textOf(right), make('after'), 'the right side is the file after it');
   assert.equal(await realOpen({ path: 'big.txt', oldBlob: 'f'.repeat(40), newBlob: section!.newBlob }), false, 'a version git does not have opens nothing');
   assert.equal(shown.length, 1);
+  // a version that is gone after the diff was opened is an error the host can report, never an empty document
+  await assert.rejects(blobText('/' + 'f'.repeat(40) + '/big.txt', readBlob), /no longer has this version/);
+  assert.equal(await blobText('/empty', readBlob), '');
   const big = { role: 'diff', sid: 'b', ...section!, at: 't' } as TranscriptEntry;
   const legacy = { role: 'diff', sid: 'c', path: 'old.txt', oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, added: 1, removed: 1, lines: ['-a', '+b'], at: 't' } as TranscriptEntry;
   const opened: Array<{ path: string; oldBlob?: string | undefined; newBlob?: string | undefined }> = [];

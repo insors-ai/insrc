@@ -58,7 +58,7 @@ import { createOrphanKill, readManagedPid } from './panels/orphan-kill.js';
 import type { PanelHandle } from './panels/types.js';
 import { runSetModelTier, type DecisionResult, type ModelCheckResult } from './models/model-tier-picker.js';
 import { runDaemonFreshnessCheck } from './freshness/daemon-freshness.js';
-import { BLOB_SCHEME, blobText, openBlobDiff as openBlobDiffIn, type BlobDiffTarget } from './chat/blob-diff.js';
+import { BLOB_GONE, BLOB_SCHEME, blobText, openBlobDiff as openBlobDiffIn, type BlobDiffTarget } from './chat/blob-diff.js';
 import { createChatPanelHost, CHAT_PANEL_TITLE, CHAT_VIEW_TYPE, DEFAULT_TURN_LOCK_TIMEOUT_MS, type ChatPanelChannel } from './chat/chat-panel.js';
 import { clampHandoverMB } from './chat/handover-source.js';
 import { createScratchStore } from './chat/scratch-store.js';
@@ -968,7 +968,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       });
     context.subscriptions.push(
       vscode.workspace.registerTextDocumentContentProvider(BLOB_SCHEME, {
-        provideTextDocumentContent: (uri) => blobText(uri.path, readBlob),
+        // A version that is gone after the diff was opened is said so, and the editor shows an empty side.
+        provideTextDocumentContent: async (uri) => {
+          try {
+            return await blobText(uri.path, readBlob);
+          } catch (e) {
+            void vscode.window.showWarningMessage(`insrc: ${e instanceof Error ? e.message : BLOB_GONE}`);
+            return '';
+          }
+        },
       }),
     );
     const openBlobDiff = (t: BlobDiffTarget): Promise<boolean> =>

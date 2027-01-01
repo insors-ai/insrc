@@ -33,8 +33,15 @@ export async function openBlobDiff(target: BlobDiffTarget, deps: BlobDiffDeps): 
   return true;
 }
 
-/** The text of the version at a blob address ('' for the empty side or a version git cannot give). */
+/** What the editor is told when git no longer has a version after the diff was opened. */
+export const BLOB_GONE = 'git no longer has this version of the file, so it cannot be shown.';
+
+/** The text of the version at a blob address ('' for the empty side of a new or deleted file); throws when git no longer has it. */
 export async function blobText(uriPath: string, read: (id: string) => Promise<string | undefined>): Promise<string> {
   const id = blobIdOf(uriPath);
-  return id === undefined ? '' : (await read(id)) ?? '';
+  if (uriPath === '/empty') return '';
+  if (id === undefined) throw new Error(BLOB_GONE);
+  const text = await read(id);
+  if (text === undefined) throw new Error(BLOB_GONE);
+  return text;
 }

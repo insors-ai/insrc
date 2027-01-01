@@ -105,9 +105,10 @@ export function createGitBaseline(deps: GitBaselineDeps): WorkspaceBaseline {
         }
       }
       const zero = '0'.repeat(file.oldId.length);
+      const known = one?.ok === true ? Buffer.byteLength(one.stdout, 'utf8') : undefined;
       const n = numbers.get(file.path);
       const mode = file.mode === '000000' ? '100644' : file.mode;
-      out += `diff --git a/${file.path} b/${file.path}\n${file.oldId === zero ? `new file mode ${mode}\n` : file.newId === zero ? `deleted file mode ${mode}\n` : ''}index ${file.oldId}..${file.newId} ${mode}\n${OVERSIZE_LINE} ${n?.added ?? '0'} ${n?.removed ?? '0'}\n`;
+      out += `diff --git a/${file.path} b/${file.path}\n${file.oldId === zero ? `new file mode ${mode}\n` : file.newId === zero ? `deleted file mode ${mode}\n` : ''}index ${file.oldId}..${file.newId} ${mode}\n${OVERSIZE_LINE} ${n?.added ?? '0'} ${n?.removed ?? '0'}${known !== undefined ? ` ${known}` : ''}\n`;
     }
     return out;
   };

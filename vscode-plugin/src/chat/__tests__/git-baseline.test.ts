@@ -195,4 +195,6 @@ test('git-baseline: small files after large ones still give their sections when 
   assert.deepEqual(byPath.get('small.txt')!.lines, ['-x', '+y'], 'the small file after the large ones still has its lines');
   assert.equal(byPath.get('big1.txt')!.lines.length > 0, true, 'the first large patch fits the limit');
   assert.equal(byPath.get('big2.txt')!.lines.length, 0, 'the second one does not, and stands as its counts');
+  const real = Buffer.byteLength(bigPatch('big2.txt'), 'utf8');
+  assert.equal(byPath.get('big2.txt')!.fileDiffBytes, real, 'with its real size, since it was read');
 });

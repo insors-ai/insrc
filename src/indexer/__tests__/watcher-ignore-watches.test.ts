@@ -533,3 +533,21 @@ test('a folder renamed and renamed back is still watched', { skip }, async () =>
 		}
 	}
 });
+
+test('the ignore file of a folder whose name holds pattern characters keeps its folders unwatched', { skip }, async () => {
+	const w = await watching('# none\n');
+	try {
+		for (const name of ['[id]', '[...slug]']) mkdirSync(join(w.repo, 'app', name, 'out', 'deep'), { recursive: true });
+		await settle();
+		for (const name of ['[id]', '[...slug]']) writeFileSync(join(w.repo, 'app', name, '.gitignore'), '/out/\n', 'utf8');
+		await settle();
+		for (const name of ['[id]', '[...slug]']) {
+			const out = join(w.repo, 'app', name, 'out');
+			await waitFor(() => !watched(out));
+			assert.equal(watched(out), false, `${out} is not watched`);
+			assert.equal(watched(join(w.repo, 'app', name)), true);
+		}
+	} finally {
+		await w.done();
+	}
+});

@@ -218,3 +218,36 @@ test('the clone\'s exclude file outranks the global ignore file, as in git, and 
 		rmSync(xdg, { recursive: true, force: true });
 	}
 });
+
+test("rules of a folder whose name holds pattern characters apply to that folder only, as in git", () => {
+	const repo = realpathSync(mkdtempSync(join(tmpdir(), 'insrc-s6t12-names-')));
+	const write = (rel: string, body = 'x\n'): void => {
+		mkdirSync(dirname(join(repo, rel)), { recursive: true });
+		writeFileSync(join(repo, rel), body, 'utf8');
+	};
+	try {
+		execFileSync('git', ['init', '-q'], { cwd: repo });
+		// A folder holding rules, then a sibling its name would match if read as a pattern.
+		const pairs: [string, string][] = [
+			['src/[id]', 'src/i'], ['src/[...slug]', 'src/s'], ['src/st*r', 'src/star'], ['src/q?', 'src/qq'],
+			['src/back\\[s]', 'src/backs'], ['[top]', 't'], ['!bang', 'bang'], ['#hash', 'hash'], ['src/{a}', 'src/a'], ['src/(x)/[y]', 'src/(x)/y'],
+		];
+		const files: string[] = [];
+		for (const [dir, sibling] of pairs) {
+			write(`${dir}/.gitignore`, '/out/\ngen/\n*.log\n!keep.log\n');
+			for (const d of [dir, sibling]) {
+				for (const f of ['out/o.ts', 'deep/gen/g.ts', 'a.log', 'keep.log', 'kept.ts']) {
+					write(`${d}/${f}`);
+					files.push(`${d}/${f}`);
+				}
+			}
+		}
+		const filter = createFileFilter(repo);
+		const mine = files.filter(f => !filter.includes(join(repo, f))).sort();
+		const gits = files.filter(f => gitIgnores(repo, f)).sort();
+		assert.ok(gits.includes('src/[id]/out/o.ts') && !gits.includes('src/i/out/o.ts'), 'the fixture says what it means to');
+		assert.deepEqual(mine, gits);
+	} finally {
+		rmSync(repo, { recursive: true, force: true });
+	}
+});

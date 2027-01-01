@@ -207,7 +207,9 @@ function readRuleLines(path: string): string[] {
  *  matcher reproduces nested-`.gitignore` semantics — a negation's `!` stays
  *  first, the prefix moves after it. */
 function addPrefixed(ig: Ignore, lines: readonly string[], dirRelPath: string): void {
-	const prefix = dirRelPath === '' ? '' : `${dirRelPath.split(sep).join('/')}/`;
+	// The folder's own name is a name, not a pattern: `[id]` must match only itself.
+	const folder = dirRelPath.split(sep).map(name => name.replace(/[\\*?[\]]/g, '\\$&')).join('/').replace(/^[!#]/, '\\$&');
+	const prefix = dirRelPath === '' ? '' : `${folder}/`;
 	for (const raw of lines) {
 		const line = raw.trimEnd();
 		if (line.trim().length === 0 || line.trimStart().startsWith('#')) continue;

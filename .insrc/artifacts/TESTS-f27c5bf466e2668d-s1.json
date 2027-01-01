@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "5dc58aafe3b708858badd2584e57e22a151f91f36ced4b42252899b39f1a822d",
+        "at": "2027-01-01T18:25:33.376Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": []
+    },
+    "workflow": "tests",
+    "epicHash": "f27c5bf466e2668d",
+    "storyId": "s1",
+    "createdAt": "2027-01-01T18:23:16.489Z",
+    "updatedAt": "2027-01-01T18:25:33.229Z",
+    "standalone": true,
+    "epicCreatedAt": "2027-01-01T18:11:07.907Z",
+    "epicSlug": "draw-expanded-chat-row-themed-let",
+    "revision": 2
+  },
+  "body": {
+    "tasks": [
+      {
+        "taskId": "s1",
+        "commit": "fc2d6e5b3",
+        "ranAt": "2027-01-01T18:25:33.229Z",
+        "testsPassed": false,
+        "tests": [],
+        "files": [],
+        "note": "the LLD names no test file"
+      }
+    ]
+  },
+  "citations": []
+}

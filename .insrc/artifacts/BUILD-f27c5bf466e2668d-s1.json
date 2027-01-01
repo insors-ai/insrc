@@ -1,0 +1,66 @@
+{
+  "meta": {
+    "envelope": {
+      "description": "",
+      "references": [],
+      "attachments": []
+    },
+    "lifecycle": {
+      "status": "completed",
+      "revision": {
+        "number": 2,
+        "contentHash": "38905bfe76f5c429039d3287adb4f3f842ebd6c143a9ce6974e0bc6fc2b57c79",
+        "at": "2027-01-01T18:26:15.932Z",
+        "by": {
+          "id": "insrc:build",
+          "kind": "system",
+          "properties": {}
+        }
+      },
+      "signoffs": [],
+      "approval": {
+        "revision": 2,
+        "by": {
+          "id": "insrc:approval",
+          "kind": "system",
+          "properties": {}
+        },
+        "at": "2027-01-01T19:09:43.627Z",
+        "override": {
+          "reason": "Accepted by the user. The gate ran no tests because no design document names test files for this small fix; the related test files pass by hand (463 tests, 0 failures), including the test that presses the row's button twice. The user tried the installed build and reported it works."
+        }
+      }
+    },
+    "workflow": "build",
+    "runId": "store-c3aaf54d-fd50-4510-9987-15e1afbd753d",
+    "repoPath": "/home/subho/work/dev/insors/insrc",
+    "createdAt": "2027-01-01T18:23:16.489Z",
+    "epicCreatedAt": "2027-01-01T18:11:07.907Z",
+    "elapsedMs": 0,
+    "repoIndexedAt": null,
+    "schemaVersion": 1,
+    "epicHash": "f27c5bf466e2668d",
+    "storyId": "s1",
+    "revision": 2,
+    "updatedAt": "2027-01-01T18:25:33.229Z",
+    "authoredBy": "controller",
+    "standalone": true,
+    "sizeClass": "small",
+    "epicSlug": "draw-expanded-chat-row-themed-let"
+  },
+  "body": {
+    "tasks": [
+      {
+        "id": "s1",
+        "passed": false
+      }
+    ],
+    "summary": "The fix was built before its ISSUE existed, at the user's request after the smoke check of task t11 of Story a21e8a34a23a2fbc/s1 (commits 0f344da42, b3843f89d). The latest commit (fc2d6e5b3) adds expander.toggle, used by the page's expand handler, and a test in vscode-plugin/src/chat/__tests__/render-registry.test.ts, 'pressing the row's own button twice opens its expansion and then closes it, through the real expander', that presses the real rendered button: the first press asks the host, the answer opens the expansion and the button shows it is open, the second press closes it and asks nothing, a third asks again. I passed no tests mapping because the build names no tests (an attempted mapping was refused as 'not a test this Task names'); the test files run and pass by hand: render-registry, row-expand, chat-theme, chat-panel, chat-lock-panel (463 pass, 0 fail). The user tried the installed build and reported that it works.",
+    "testRecord": {
+      "md": "docs/standalone/draw-expanded-chat-row-themed-let-E20270101f27c5bf4/S001/TESTS.md"
+    },
+    "changeLog": [],
+    "commit": "537dc22a3"
+  },
+  "citations": []
+}

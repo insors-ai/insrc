@@ -848,7 +848,7 @@ function qaForget(nodes){qaEntries.forEach(function(e,key){if(nodes.indexOf(e.no
     // instead of double-rendering. resetKeys() is called when the transcript is cleared on
     // session-restored, so the fresh replay re-keys from an empty map.
     `var KEYS={};` +
-    `function appendKeyed(vm,key){if(vm&&vm.meta&&(vm.meta.preview===true||bigDiff(vm.meta))&&typeof key==='string'&&/^r\\d+$/.test(key))vm.meta.rowIndex=Number(key.slice(1));if(key==null)return renderRow(vm);if(KEYS[key])return KEYS[key];var n=renderRow(vm);if(n)KEYS[key]=n;return n;}` +
+    `function appendKeyed(vm,key){if(vm&&vm.meta&&(vm.meta.preview===true||vm.meta.role==='diff')&&typeof key==='string'&&/^r\\d+$/.test(key))vm.meta.rowIndex=Number(key.slice(1));if(key==null)return renderRow(vm);if(KEYS[key])return KEYS[key];var n=renderRow(vm);if(n)KEYS[key]=n;return n;}` +
     `function resetKeys(){KEYS={};PEND=[];APOS={};DIFFS={};LIVE_RUNS=[];CALLS={};CALL_IDS=[];stopTick();}` +
     // Story E20261012ddc4ede1:S001: the registry's part in paging the transcript. A row trimmed
     // from the view must render again when its page is reloaded, so its key is forgotten; an older

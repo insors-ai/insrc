@@ -1577,3 +1577,17 @@ test('a diff of a file with a patch over 16 MB keeps only its first lines in the
   const small = reg.appendKeyed(reg.toViewModel(diffRow({ sid: 'y', lines })), 'r3')!;
   assert.equal(byClassAll(small, 'insrc-diffw__more').length, 1);
 });
+
+test('a short diff restored from the history gets the open-diff control when a later version of it grows over 16 MB', () => {
+  const { reg } = makeRegistry();
+  const opened: number[] = [];
+  reg.onOpenDiff((i) => opened.push(i));
+  const small = reg.appendKeyed(reg.toViewModel(diffRow({ sid: 'g', lines: [' a', '+b'] })), 'r12')!;
+  assert.equal(byClassAll(small, 'insrc-expand').length, 0, 'short: no control');
+  const big = { fileDiffBytes: 20 * 1024 * 1024, oldBlob: 'a'.repeat(40), newBlob: 'b'.repeat(40) };
+  assert.equal(reg.redrawDiff({ ...diffRow({ sid: undefined, replaces: 'g', lines: [' a', '+b', '+c'] }), ...big }), true);
+  const buttons = byClassAll(small, 'insrc-expand');
+  assert.equal(buttons.length, 1, 'it grew: the control appears');
+  buttons[0]!.click();
+  assert.deepEqual(opened, [12]);
+});
